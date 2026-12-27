@@ -67,6 +67,8 @@
      · css/58-page-par-page.css
      · css/59-le-repertoire.css
      · css/60-l-annexe-du-combat.css
+     · css/61-le-dashboard.css
+     · css/62-les-medailles.css
    ════════════════════════════════════════════════════════════════════ */
 
 :where(:root) {
@@ -21076,10 +21078,6 @@ body.wm-focus-visible #modernbb :focus-visible {
   margin-bottom: var(--wm-espace-16, 16px);
 }
 
-#modernbb .wm-carnet__bloc-tete:has(.wm-carnet__dresseur) {
-  align-items: center;
-}
-
 #modernbb .wm-carnet__bloc-titre {
   margin: 0;
   color: var(--wm-accent-fort, #1f5470);
@@ -21119,202 +21117,6 @@ body.wm-focus-visible #modernbb :focus-visible {
   background: var(--wm-fond-surface-haute, #fcf4ec);
 }
 
-#modernbb .wm-carnet__chiffres {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wm-espace-24, 24px);
-  margin-left: auto;
-}
-
-#modernbb .wm-carnet__chiffre {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--wm-espace-2, 2px);
-}
-
-#modernbb .wm-carnet__chiffre b {
-  color: var(--wm-encre, #2e2018);
-  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-chiffre, 20px);
-  font-weight: var(--wm-graisse-demi, 600);
-}
-
-#modernbb .wm-carnet__chiffre span {
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-etiquette, 10px);
-}
-
-#modernbb .wm-carnet__jauge {
-  display: flex;
-  align-items: center;
-  gap: var(--wm-espace-12, 12px);
-  width: 100%;
-}
-
-#modernbb .wm-carnet__jauge-piste {
-  flex: 1 1 0;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--wm-fond-douce, #f3e1d2);
-}
-
-#modernbb .wm-carnet__jauge-piste i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--wm-accent-primaire, #275e7a);
-}
-
-#modernbb .wm-carnet__jauge-mot {
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-etiquette, 10px);
-  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-#modernbb .wm-carnet__equipe {
-  display: grid;
-  gap: var(--wm-espace-12, 12px);
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-#modernbb .wm-carnet__pkmn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--wm-espace-6, 6px);
-  padding: var(--wm-espace-14, 14px) var(--wm-espace-8, 8px);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-radius: var(--wm-rayon-md, 8px);
-  text-align: center;
-}
-
-#modernbb .wm-carnet__pkmn--libre {
-  border-style: dashed;
-  color: var(--wm-texte-pale, #69564c);
-}
-
-#modernbb .wm-carnet__sprite {
-  display: block;
-  box-sizing: border-box;
-  width: 56px;
-  height: 56px;
-  padding: 6px;
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-terre, #f8eae1);
-  object-fit: scale-down;
-  object-position: bottom;
-}
-
-#modernbb .wm-carnet__pkmn-nom {
-  margin: 0;
-  overflow: hidden;
-  font-size: var(--wm-taille-petit, 11.5px);
-  font-weight: var(--wm-graisse-gras, 700);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
-}
-
-#modernbb .wm-carnet__pkmn-niveau {
-  margin: 0;
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-etiquette, 10px);
-}
-
-#modernbb .wm-carnet__pkmn--pension {
-  opacity: 0.62;
-}
-
-#modernbb .wm-carnet__pension {
-  display: grid;
-  gap: var(--wm-espace-12, 12px);
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-#modernbb .wm-carnet__depot {
-  display: flex;
-  align-items: center;
-  gap: var(--wm-espace-12, 12px);
-  padding: var(--wm-espace-12, 12px);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-terre, #f8eae1);
-}
-
-#modernbb .wm-carnet__depot img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-}
-
-#modernbb .wm-carnet__badges {
-  display: grid;
-  gap: var(--wm-espace-12, 12px);
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-#modernbb .wm-carnet__badge {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--wm-espace-4, 4px);
-  padding: var(--wm-espace-12, 12px) var(--wm-espace-8, 8px);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-radius: var(--wm-rayon-md, 8px);
-  font-size: var(--wm-taille-etiquette, 10px);
-  text-align: center;
-}
-
-#modernbb .wm-carnet__badge img {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-}
-
-#modernbb .wm-carnet__badge--agagner {
-  border-style: dashed;
-  color: var(--wm-texte-pale, #69564c);
-}
-
-#modernbb .wm-carnet__badge--agagner img {
-  filter: grayscale(1);
-  opacity: 0.35;
-}
-
-#modernbb .wm-carnet__dresseur {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wm-espace-14, 14px);
-  align-items: center;
-}
-
-#modernbb .wm-carnet__dresseur-mots {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-2, 2px);
-  min-width: 0;
-}
-
-#modernbb .wm-carnet__dresseur-groupe {
-  margin: 0;
-  color: var(--wm-accent-terre, #8b4725);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
-  text-transform: uppercase;
-}
-
 #modernbb .wm-carnet__portrait {
   display: flex;
   flex: 0 0 auto;
@@ -21339,21 +21141,6 @@ body.wm-focus-visible #modernbb :focus-visible {
 #modernbb .wm-carnet__portrait--barre .wm-carnet__portrait-image {
   width: 48px;
   height: 48px;
-}
-
-#modernbb .wm-carnet__avatar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-6, 6px);
-  margin-bottom: var(--wm-espace-16, 16px);
-}
-
-#modernbb .wm-carnet__avatar-mot {
-  color: var(--wm-accent-terre, #8b4725);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-surtitre, 0.018em);
-  text-transform: uppercase;
 }
 
 #modernbb .wm-carnet__avatar-ligne {
@@ -21804,13 +21591,6 @@ body.wm-focus-visible #modernbb :focus-visible {
 #modernbb .wm-carnet__sac-apte-vers {
   color: var(--wm-accent-primaire, #275e7a);
   font-size: var(--wm-taille-petit, 11.5px);
-}
-
-#modernbb .wm-carnet__pkmn-evolution {
-  margin: 0;
-  color: var(--wm-accent-primaire, #275e7a);
-  font-size: var(--wm-taille-etiquette, 10px);
-  line-height: var(--wm-interligne-courant, 1.5);
 }
 
 #modernbb .wm-carnet__filtres {
@@ -22858,14 +22638,6 @@ body.wm-focus-visible #modernbb :focus-visible {
 
   #modernbb .wm-carnet__corps {
     padding: var(--wm-espace-24, 24px) var(--wm-espace-16, 16px);
-  }
-
-  #modernbb .wm-carnet__equipe {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  #modernbb .wm-carnet__badges {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   #modernbb .wm-carnet__grille {
@@ -25996,61 +25768,6 @@ body.wm-focus-visible #modernbb :focus-visible {
   opacity: 0.55;
 }
 
-#modernbb .wm-carnet__poster-carte {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--wm-espace-10, 10px);
-  margin-top: var(--wm-espace-14, 14px);
-  padding-top: var(--wm-espace-14, 14px);
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
-}
-
-#modernbb .wm-carnet__poster-carte > .wm-carnet__bloc-dit {
-  flex: 1 1 18rem;
-  min-width: 0;
-  margin: 0;
-}
-
-#modernbb .wm-carnet__raccourcis {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
-  gap: var(--wm-espace-10, 10px);
-  margin-bottom: var(--wm-espace-20, 20px);
-}
-
-#modernbb a.wm-carnet__raccourci {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-2, 2px);
-  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
-  border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-texte-doux, #6e5749);
-  text-decoration: none;
-}
-
-#modernbb a.wm-carnet__raccourci:hover,
-#modernbb a.wm-carnet__raccourci:focus-visible {
-  border-color: var(--wm-accent-primaire, #275e7a);
-}
-
-#modernbb .wm-carnet__raccourci b {
-  color: var(--wm-accent-fort, #1f5470);
-  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-titre-section, 19px);
-  font-weight: var(--wm-graisse-demi, 600);
-  line-height: 1.1;
-}
-
-#modernbb .wm-carnet__raccourci span {
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
-  text-transform: uppercase;
-}
-
 #modernbb button.wm-carnet__ailleurs {
   margin-left: auto;
   padding: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
@@ -26068,96 +25785,6 @@ body.wm-focus-visible #modernbb :focus-visible {
 #modernbb button.wm-carnet__ailleurs:hover,
 #modernbb button.wm-carnet__ailleurs:focus-visible {
   background: var(--wm-fond-surface-haute, #fcf4ec);
-}
-
-#modernbb .wm-carnet__nouvelles {
-  border: 1px solid var(--wm-accent-primaire, #275e7a);
-  background: var(--wm-fond-surface-haute, #fcf4ec);
-}
-
-#modernbb .wm-carnet__nouvelles-liste {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-8, 8px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-#modernbb .wm-carnet__nouvelle {
-  display: flex;
-  align-items: stretch;
-  gap: var(--wm-espace-8, 8px);
-}
-
-#modernbb a.wm-carnet__nouvelle-lien {
-  display: flex;
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
-  min-width: 0;
-  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-encre, #2e2018);
-  text-decoration: none;
-}
-
-#modernbb a.wm-carnet__nouvelle-lien:hover,
-#modernbb a.wm-carnet__nouvelle-lien:focus-visible {
-  background: var(--wm-fond-page, #eecfb5);
-}
-
-#modernbb .wm-carnet__nouvelle-quoi {
-  flex: none;
-  padding: var(--wm-espace-2, 2px) var(--wm-espace-8, 8px);
-  border-radius: var(--wm-rayon-sm, 6px);
-  background: var(--wm-accent-primaire, #275e7a);
-  color: var(--wm-texte-inverse, #fffbf7);
-  font-size: var(--wm-taille-etiquette, 10px);
-  font-weight: var(--wm-graisse-gras, 700);
-  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
-  text-transform: uppercase;
-}
-
-#modernbb .wm-carnet__nouvelle-titre {
-  overflow: hidden;
-  flex: 1 1 12rem;
-  min-width: 0;
-  font-weight: var(--wm-graisse-demi, 600);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-#modernbb .wm-carnet__nouvelle-qui {
-  flex: none;
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-petit, 11.5px);
-}
-
-#modernbb button.wm-carnet__nouvelle-croix {
-  display: flex;
-  width: var(--wm-cible-tactile, 44px);
-  min-height: var(--wm-cible-tactile, 44px);
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-radius: var(--wm-rayon-md, 8px);
-  background: none;
-  color: var(--wm-texte-doux, #6e5749);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: var(--wm-taille-chapo, 21px);
-  line-height: 1;
-}
-
-#modernbb button.wm-carnet__nouvelle-croix:hover,
-#modernbb button.wm-carnet__nouvelle-croix:focus-visible {
-  background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-encre, #2e2018);
 }
 
 #modernbb .wm-blocs {
@@ -34185,6 +33812,15 @@ body.wm-focus-visible #modernbb :focus-visible {
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-staff__evenements .wm-staff__date-ligne {
+  flex-wrap: wrap;
+}
+
+#modernbb .wm-staff__evenement-nom {
+  flex: 1 1 200px;
+  min-width: 0;
 }
 
 
@@ -42381,12 +42017,47 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 }
 
 #modernbb .wm-moncoin--carnet {
+  overflow: hidden;
   border: 0;
+  border-radius: 14px;
   background: var(--wm-fond-surface, #fffbf7);
 }
 
+#modernbb .wm-moncoin--carnet .wm-moncoin__tete {
+  gap: 2px 12px;
+  padding: 16px 22px 10px;
+  border: 0;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__titre {
+  color: var(--wm-accent-fort, #1f5470);
+  font-size: 22px;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__tete > .wm-moncoin__dit {
+  order: 3;
+  flex: 1 1 100%;
+  font-size: 13px;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__tete > .wm-moncoin__bouton {
+  margin-left: auto;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__favoris {
+  padding: 8px 22px 16px;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__note {
+  padding: 14px 22px 20px;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__sous-titre {
+  font-size: 15px;
+}
+
 #modernbb .wm-moncoin--carnet .wm-moncoin__champ {
-  height: 240px;
+  height: 116px;
 }
 
 #modernbb .wm-suit__panneau {
@@ -46301,6 +45972,1179 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 
   #modernbb a.wm-cbt__lieu {
     min-height: 130px;
+  }
+}
+
+
+#modernbb [data-wm-carnet-page="mon-jeu"],
+#modernbb [data-wm-carnet-page="mes-medailles"] {
+  container-type: inline-size;
+}
+
+#modernbb .wm-dash__tete {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  margin-bottom: 20px;
+  padding: 24px 28px;
+  border-radius: 14px;
+  background: var(--wm-fond-nuit, #3a2a22) center 60% / cover;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+}
+
+#modernbb .wm-dash__qui {
+  display: flex;
+  align-items: center;
+  flex: 1 1 260px;
+  gap: 20px;
+  min-width: 0;
+}
+
+#modernbb .wm-dash__photo {
+  position: relative;
+  flex: none;
+}
+
+#modernbb .wm-dash__photo .wm-carnet__portrait {
+  padding: 0;
+  border: 0;
+}
+
+#modernbb .wm-dash__photo .wm-carnet__portrait-image {
+  width: 92px;
+  height: 92px;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb button.wm-dash__crayon {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--wm-fond-surface, #fffbf7) 16px, transparent 16.5px);
+  color: var(--wm-accent-primaire, #275e7a);
+  cursor: pointer;
+}
+
+#modernbb .wm-dash__photo:has(.wm-carnet__portrait[hidden]) .wm-dash__crayon {
+  position: static;
+}
+
+#modernbb [data-wm-carnet-page="mon-jeu"] [hidden] {
+  display: none;
+}
+
+#modernbb .wm-dash__trace {
+  width: 18px;
+  height: 18px;
+}
+
+#modernbb .wm-dash__mots {
+  min-width: 0;
+}
+
+#modernbb .wm-dash__groupe {
+  margin: 0;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#modernbb h1.wm-dash__nom {
+  margin: 0;
+  color: inherit;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-dash__comptes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__compte {
+  display: flex;
+  flex-direction: column;
+}
+
+#modernbb .wm-dash__compte b {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+#modernbb .wm-dash__compte span {
+  font-size: 13px;
+}
+
+#modernbb .wm-dash__grille {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 336px;
+}
+
+#modernbb .wm-dash__colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+#modernbb .wm-dash__bloc {
+  box-sizing: border-box;
+  padding: 22px;
+  border-radius: 14px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-dash__avatar,
+#modernbb .wm-dash__bloc[data-wm-dash-stats] {
+  margin-top: 20px;
+}
+
+#modernbb .wm-dash__avatar {
+  margin-bottom: 20px;
+}
+
+#modernbb .wm-dash__entete {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+#modernbb h2.wm-dash__titre {
+  margin: 0;
+  color: var(--wm-accent-fort, #1f5470);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#modernbb .wm-dash__soustitre {
+  margin: 0;
+  color: var(--wm-accent-terre, #8b4725);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-dash__dit {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+#modernbb .wm-dash__bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 10px;
+  color: var(--wm-accent-fort, #1f5470);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+#modernbb .wm-dash__bouton:hover,
+#modernbb .wm-dash__bouton:focus-visible {
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb a.wm-dash__bouton--plein,
+#modernbb a.wm-dash__bouton--plein:hover,
+#modernbb a.wm-dash__bouton--plein:focus-visible {
+  border-color: transparent;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb a.wm-dash__bouton--clair {
+  border-color: transparent;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-dash__liste {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__chose {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+#modernbb .wm-dash__chose + .wm-dash__chose {
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-dash__chose:last-child {
+  padding-bottom: 0;
+}
+
+#modernbb .wm-dash__rond {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-dash__rond-sprite {
+  max-width: 38px;
+  max-height: 38px;
+}
+
+#modernbb .wm-dash__chose-mots {
+  flex: 1;
+  min-width: 0;
+}
+
+#modernbb .wm-dash__chose-titre {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+#modernbb button.wm-dash__croix {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+#modernbb button.wm-dash__croix:hover,
+#modernbb button.wm-dash__croix:focus-visible {
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wm-dash__pastille {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--wm-chiffre-sur-nuit, #d99e80);
+  color: #2e2018;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#modernbb .wm-carnet__barre[data-wm-repliee] .wm-dash__pastille {
+  display: none;
+}
+
+#modernbb .wm-dash__equipe {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__pkmn {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 3px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 10px 8px 14px;
+  border-radius: 12px;
+  background: var(--wm-fond-terre, #f8eae1);
+  text-align: center;
+}
+
+#modernbb .wm-dash__image {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 76px;
+}
+
+#modernbb .wm-dash__sprite {
+  width: auto;
+  max-width: min(76px, 100%);
+  height: auto;
+  max-height: 76px;
+}
+
+#modernbb .wm-dash__pkmn-nom {
+  overflow: hidden;
+  max-width: 100%;
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-dash__pkmn-niveau {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+}
+
+#modernbb .wm-dash__pkmn-etat {
+  margin: 0;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#modernbb .wm-dash__pkmn--libre {
+  justify-content: center;
+  border: 1px dashed var(--wm-texte-doux, #6e5749);
+  background: none;
+}
+
+#modernbb .wm-dash__pkmn--libre a {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 100%;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+}
+
+#modernbb .wm-dash__jauge {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 6px;
+  margin-top: 7px;
+  border-radius: 9px;
+  background: var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb .wm-dash__jauge i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-dash__pension {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--wm-fond-terre, #f8eae1);
+  font-size: 14px;
+}
+
+#modernbb .wm-dash__defi {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#modernbb .wm-dash__defi-photo {
+  align-self: center;
+  width: calc(100% + 44px);
+  max-width: none;
+  height: 84px;
+  margin: -22px -22px 0;
+  object-fit: cover;
+}
+
+#modernbb .wm-dash__defi-qui {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+#modernbb .wm-dash__defi-badge {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+#modernbb .wm-dash__defis {
+  padding-top: 12px;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-dash__defis-titre {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#modernbb .wm-dash__badges {
+  display: grid;
+  gap: 10px 4px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__badge {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+#modernbb .wm-dash__badge > span:last-child {
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-dash__badge--agagner > span:last-child,
+#modernbb .wm-dash__badge:last-child > span:last-child {
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-dash__badge-image {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 4px;
+  object-fit: contain;
+}
+
+#modernbb .wm-dash__badge--agagner .wm-dash__badge-image {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+#modernbb .wm-dash__badge-ligue {
+  border: 2px dashed var(--wm-accent-terre, #8b4725);
+  border-radius: 50%;
+}
+
+#modernbb .wm-dash__stats {
+  display: grid;
+  gap: 18px 28px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 14px;
+}
+
+#modernbb .wm-dash__stats-liste {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+}
+
+#modernbb .wm-dash__stat b {
+  color: var(--wm-accent-fort, #1f5470);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@container (width < 860px) {
+  #modernbb .wm-dash__grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-dash__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-dash__badges {
+    grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  }
+
+  #modernbb .wm-dash__defi-photo {
+    height: 120px;
+  }
+}
+
+@container (width < 560px) {
+  #modernbb .wm-dash__tete {
+    padding: 18px;
+  }
+
+  #modernbb .wm-dash__photo .wm-carnet__portrait-image {
+    width: 72px;
+    height: 72px;
+  }
+
+  #modernbb h1.wm-dash__nom {
+    font-size: 24px;
+  }
+
+  #modernbb .wm-dash__comptes {
+    display: grid;
+    width: 100%;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-dash__compte b {
+    font-size: 19px;
+  }
+
+  #modernbb .wm-dash__tete > .wm-dash__bouton {
+    width: 100%;
+  }
+
+  #modernbb .wm-dash__bloc {
+    padding: 18px 16px;
+  }
+
+  #modernbb .wm-dash__defi-photo {
+    width: calc(100% + 32px);
+    margin: -18px -16px 0;
+  }
+
+  #modernbb .wm-dash__equipe {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-dash__chose {
+    display: grid;
+    gap: 10px 12px;
+    grid-template-columns: 48px minmax(0, 1fr) 44px;
+  }
+
+  #modernbb .wm-dash__chose > .wm-dash__bouton {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #modernbb .wm-dash__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+#modernbb .wm-med {
+  color: var(--wm-encre, #2e2018);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#modernbb .wm-med p,
+#modernbb .wm-med h1,
+#modernbb .wm-med h2,
+#modernbb .wm-med h3,
+#modernbb .wm-med ul {
+  margin: 0;
+  padding: 0;
+}
+
+#modernbb .wm-med ul {
+  list-style: none;
+}
+
+#modernbb .wm-med [hidden] {
+  display: none;
+}
+
+#modernbb .wm-med__tete {
+  padding: 24px 28px;
+  border-radius: 14px;
+  background: var(--wm-fond-nuit, #3a2a22) center 60% / cover;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+}
+
+#modernbb .wm-med__tete-haut {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+#modernbb .wm-med h1.wm-med__titre {
+  color: inherit;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+#modernbb .wm-med__score {
+  display: flex;
+  flex-direction: column;
+}
+
+#modernbb .wm-med__score b {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+#modernbb .wm-med h2.wm-med__proches-titre {
+  margin-top: 18px;
+  color: inherit;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#modernbb .wm-med__proches {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 10px;
+}
+
+#modernbb .wm-med .wm-med__proches {
+  margin-top: 10px;
+}
+
+#modernbb .wm-med__proche {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-med__proche-nom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#modernbb .wm-med__proche-nom span {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#modernbb .wm-med .wm-med__proche-dit {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+#modernbb .wm-med__dit {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+}
+
+#modernbb .wm-med__ou {
+  color: var(--wm-accent-fort, #1f5470);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+#modernbb .wm-med__filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+#modernbb button.wm-med__filtre {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 99px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#modernbb button.wm-med__filtre[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .wm-med__grille {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+
+#modernbb .wm-med__corps {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modernbb .wm-med__suite,
+#modernbb .wm-med__fiche,
+#modernbb .wm-med__dernieres {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-med__suite {
+  grid-column: 1 / -1;
+}
+
+#modernbb .wm-med__suite--demie {
+  grid-column: auto;
+}
+
+#modernbb .wm-med__ame {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#modernbb .wm-med__cote {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#modernbb .wm-med__fiche-place:empty {
+  display: none;
+}
+
+#modernbb .wm-med__fiche {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px solid var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-med__suite > .wm-med__fiche-place {
+  margin-top: 14px;
+}
+
+#modernbb .wm-med__suite-tete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#modernbb .wm-med__suite-tete > b {
+  white-space: nowrap;
+}
+
+#modernbb .wm-med h2.wm-med__suite-titre {
+  color: var(--wm-accent-fort, #1f5470);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+#modernbb .wm-med__suite > .wm-dash__jauge {
+  height: 8px;
+  margin: 16px 0 6px;
+}
+
+#modernbb .wm-med .wm-med__sous {
+  margin: 18px 0 8px;
+}
+
+#modernbb .wm-med__echelle {
+  display: grid;
+  gap: 16px 0;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+#modernbb .wm-med .wm-med__echelle {
+  margin-top: 14px;
+}
+
+#modernbb .wm-med__echelle--longue {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+#modernbb .wm-med__echelle li {
+  position: relative;
+}
+
+#modernbb .wm-med__echelle li::before {
+  position: absolute;
+  top: 31px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--wm-bord-net, #d9c3b1);
+  content: "";
+}
+
+#modernbb .wm-med__echelle li:first-child::before {
+  left: 50%;
+}
+
+#modernbb .wm-med__echelle li:last-child::before {
+  right: 50%;
+}
+
+#modernbb button.wm-med__palier {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  font: inherit;
+  cursor: pointer;
+}
+
+#modernbb .wm-med__rond {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  border: 2px dashed var(--wm-texte-doux, #6e5749);
+  border-radius: 50%;
+  background: var(--wm-fond-terre, #f8eae1);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+#modernbb .wm-med__rond--long {
+  font-size: 12px;
+}
+
+#modernbb .wm-med__palier-nom {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+#modernbb .wm-med__palier--obtenue .wm-med__palier-nom,
+#modernbb .wm-med__palier--prochaine .wm-med__palier-nom {
+  color: var(--wm-encre, #2e2018);
+  font-weight: 700;
+}
+
+#modernbb .wm-med__palier--prochaine .wm-med__rond {
+  border: 2px solid var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-med__palier--obtenue .wm-med__rond {
+  border: 0;
+  background: #8b4725;
+  box-shadow: inset 0 0 0 3px #8b4725, inset 0 0 0 5px #f0c9a2;
+  color: #fffbf7;
+}
+
+#modernbb .wm-med__palier[aria-pressed="true"] .wm-med__rond {
+  outline: 3px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 3px;
+}
+
+#modernbb .wm-med__coche {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.6;
+}
+
+#modernbb .wm-med__petite-coche {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+#modernbb .wm-med__famille {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+#modernbb .wm-med .wm-med__famille--types {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  margin-top: 14px;
+}
+
+#modernbb button.wm-med__petite {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--wm-fond-terre, #f8eae1);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#modernbb button.wm-med__petite[aria-pressed="true"] {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb button.wm-med__petite--obtenue {
+  border-color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-med__petite img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+#modernbb .wm-med__petite-mots {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+#modernbb .wm-med__etape {
+  margin-top: 16px;
+}
+
+#modernbb .wm-med__etape + .wm-med__etape {
+  padding-top: 16px;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-med h3.wm-med__etape-titre {
+  color: inherit;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#modernbb .wm-med__lieux {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#modernbb .wm-med .wm-med__lieux {
+  margin-top: 10px;
+}
+
+#modernbb .wm-med__lieu {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px dashed var(--wm-texte-doux, #6e5749);
+  border-radius: 99px;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+#modernbb .wm-med__lieu--vu {
+  border: 1px solid transparent;
+  background: #8b4725;
+  color: #fffbf7;
+}
+
+#modernbb .wm-med__cache {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#modernbb .wm-med__lignes {
+  display: grid;
+  gap: 0 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modernbb .wm-med .wm-med__lignes {
+  margin-top: 10px;
+}
+
+#modernbb .wm-med__ligne {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-med__puce {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 2px dashed var(--wm-texte-doux, #6e5749);
+  border-radius: 50%;
+}
+
+#modernbb .wm-med__ligne--obtenue .wm-med__puce {
+  border: 0;
+  background: #8b4725;
+  color: #fffbf7;
+}
+
+#modernbb .wm-med__dates li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-med__dernieres .wm-med__dates {
+  margin-top: 8px;
+}
+
+#modernbb .wm-med__dates span {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@media (width <= 1100px) {
+  #modernbb .wm-med__grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-med__cote {
+    position: static;
+  }
+}
+
+@container (width < 760px) {
+  #modernbb .wm-med__proches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (width < 560px) {
+  #modernbb .wm-med__tete {
+    padding: 18px 16px;
+  }
+
+  #modernbb .wm-med h1.wm-med__titre {
+    font-size: 26px;
+  }
+
+  #modernbb .wm-med__corps,
+  #modernbb .wm-med__lignes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-med__suite,
+  #modernbb .wm-med__fiche,
+  #modernbb .wm-med__dernieres {
+    padding: 16px;
+  }
+
+  #modernbb .wm-med__echelle,
+  #modernbb .wm-med__echelle--longue {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-med__famille,
+  #modernbb .wm-med .wm-med__famille--types {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-med__famille--types img {
+    width: 26px;
+    height: 26px;
+  }
+
+  #modernbb .wm-med__filtres {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+  }
+
+  #modernbb button.wm-med__filtre {
+    flex: none;
   }
 }
 

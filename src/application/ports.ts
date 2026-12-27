@@ -1833,6 +1833,9 @@ export type SujetDUnJoueur = {
   readonly dernierAuteur: string;
   readonly dernierMessage: number | null;
   readonly participants: readonly ParticipantVu[];
+  /** Qui a ouvert le sujet, `null` quand la page ne le nomme pas. C'est
+   *  ce qui distingue sa propre présentation de celle qu'on accueille. */
+  readonly ouvertPar?: number | null;
 };
 
 /** Lire les sujets où un membre a écrit.
@@ -1874,7 +1877,50 @@ export interface RegistreDesRp {
  *  membre absent de la liste garde le nom qu'on a déjà. Mieux vaut un
  *  nom vieux d'une heure qu'un personnage renommé « rien ». */
 export interface LecteurDesPseudos {
-  pseudosDuForum(): Promise<ReadonlyMap<number, string>>;
+  annuaireDuForum(): Promise<AnnuaireDuForum>;
+}
+
+/** Ce que dit la liste des membres : les noms, et combien chacun a posté.
+ *  Un compte illisible est ABSENT de `messages`, jamais à zéro. */
+export type AnnuaireDuForum = {
+  readonly pseudos: ReadonlyMap<number, string>;
+  readonly messages: ReadonlyMap<number, number>;
+};
+
+/* ── L'entraide — médailles du 27 décembre 2026 (0179) ────────────── */
+
+/** Un message du sujet d'aide à la création, tel que la base le lit. */
+export type MessageDAide = {
+  readonly id: number;
+  readonly auteurId: number;
+  readonly pseudo: string;
+  /** Il porte le formulaire « J'ai besoin d'aide ». */
+  readonly demande: boolean;
+  /** Assez long pour être une aide, et pas un simple « bon courage ». */
+  readonly assezLong: boolean;
+  /** Les pseudos des messages qu'il cite. */
+  readonly cite: readonly string[];
+};
+
+/** Ce qui compte pour les médailles d'entraide et de messages.
+ *
+ *  LA BASE DÉCIDE CE QUI COMPTE UNE FOIS : ici on lui dit ce qu'on a lu,
+ *  et relire la même chose ne la fait pas compter deux fois. */
+export interface RegistreDEntraide {
+  noterLesMessages(messages: ReadonlyMap<number, number>): Promise<number>;
+  noterLesBienvenues(joueurId: string, sujets: readonly number[]): Promise<number>;
+  noterLAide(messages: readonly MessageDAide[]): Promise<number>;
+  noterLesIdees(
+    messages: readonly { readonly auteurId: number; readonly jour: string }[],
+  ): Promise<number>;
+}
+
+/** Les messages d'un sujet, avec leur corps. */
+export interface LecteurDeSujetEntier {
+  messagesDuSujet(
+    sujetId: number,
+    depuisMessageId: number,
+  ): Promise<readonly (MessageDuForum & { readonly corps: string })[]>;
 }
 
 /** Qui est administratrice, AUJOURD'HUI.

@@ -1,5 +1,5 @@
 {
-  "lisezMoi": "Les 64 médailles, relevées mot pour mot sur t1012 le 26 novembre 2026. SOURCE UNIQUE : la table `medaille` de Supabase en est dérivée. `condition` et `recompense` sont le texte de Callista et ne se réécrivent pas ici. `pokedollars` et `objets` sont la même récompense, lue par la machine : c'est ce que `decerner()` verse.",
+  "lisezMoi": "Les 110 médailles. Les 64 premières viennent de t1012 (26 novembre 2026) ; les autres paliers ont été décidés avec Callista le 27 décembre 2026. SOURCE UNIQUE : la table `medaille` de Supabase en est dérivée. `condition` et `recompense` sont le texte montré aux joueurs. `pokedollars` et `objets` sont la même récompense, lue par la machine : c'est ce que `decerner()` verse.",
   "commentCaTombe": "`mesure` nomme ce que la base doit savoir compter, et `seuil` la valeur à atteindre. Quand `mesure` est nulle, la base ne sait pas voir la médaille : elle est décernée à la main par le staff. Les deux passent par la même fonction `decerner()`.",
   "categories": [
     {
@@ -18,6 +18,16 @@
       "note": "ne concernent pas les RPs solos et des réponses de plus de 300 mots"
     },
     {
+      "clef": "forum",
+      "nom": "Parler sur le forum",
+      "note": ""
+    },
+    {
+      "clef": "entraide",
+      "nom": "Accueil et entraide",
+      "note": ""
+    },
+    {
       "clef": "speciale",
       "nom": "MÉDAILLES SPÉCIALES",
       "note": ""
@@ -28,11 +38,11 @@
       "slug": "petit-collectionneur",
       "nom": "Petit collectionneur",
       "categorie": "capture",
-      "condition": "Posséder 5 Pokémon",
+      "condition": "Attraper 5 espèces différentes",
       "recompense": "100 Pokédollars",
       "pokedollars": 100,
       "objets": [],
-      "mesure": "pokemon_possedes",
+      "mesure": "especes_attrapees",
       "seuil": 5,
       "serie": "collection",
       "rangDansLaSerie": 1
@@ -41,7 +51,7 @@
       "slug": "collectionneur-en-herbe",
       "nom": "Collectionneur en herbe",
       "categorie": "capture",
-      "condition": "Posséder 10 Pokémon",
+      "condition": "Attraper 10 espèces différentes",
       "recompense": "200 Pokédollars + 2 Poké Balls",
       "pokedollars": 200,
       "objets": [
@@ -50,7 +60,7 @@
           "quantite": 2
         }
       ],
-      "mesure": "pokemon_possedes",
+      "mesure": "especes_attrapees",
       "seuil": 10,
       "serie": "collection",
       "rangDansLaSerie": 2
@@ -59,7 +69,7 @@
       "slug": "dresseur-confirme",
       "nom": "Dresseur confirmé",
       "categorie": "capture",
-      "condition": "Posséder 20 Pokémon",
+      "condition": "Attraper 25 espèces différentes",
       "recompense": "300 Pokédollars + 2 Super Balls",
       "pokedollars": 300,
       "objets": [
@@ -68,8 +78,8 @@
           "quantite": 2
         }
       ],
-      "mesure": "pokemon_possedes",
-      "seuil": 20,
+      "mesure": "especes_attrapees",
+      "seuil": 25,
       "serie": "collection",
       "rangDansLaSerie": 3
     },
@@ -77,7 +87,7 @@
       "slug": "grand-collectionneur",
       "nom": "Grand collectionneur",
       "categorie": "capture",
-      "condition": "Posséder 50 Pokémon",
+      "condition": "Attraper 50 espèces différentes",
       "recompense": "500 Pokédollars + 3 Super Balls",
       "pokedollars": 500,
       "objets": [
@@ -86,16 +96,34 @@
           "quantite": 3
         }
       ],
-      "mesure": "pokemon_possedes",
+      "mesure": "especes_attrapees",
       "seuil": 50,
       "serie": "collection",
       "rangDansLaSerie": 4
     },
     {
+      "slug": "oeil-de-lynx",
+      "nom": "Œil de lynx",
+      "categorie": "capture",
+      "condition": "Attraper 75 espèces différentes",
+      "recompense": "600 Pokédollars + 1 Hyper Ball",
+      "pokedollars": 600,
+      "objets": [
+        {
+          "slug": "ultra-ball",
+          "quantite": 1
+        }
+      ],
+      "mesure": "especes_attrapees",
+      "seuil": 75,
+      "serie": "collection",
+      "rangDansLaSerie": 5
+    },
+    {
       "slug": "dresseur-aguerri",
       "nom": "Dresseur aguerri",
       "categorie": "capture",
-      "condition": "Posséder 100 Pokémon",
+      "condition": "Attraper 100 espèces différentes",
       "recompense": "750 Pokédollars + 2 Hyper Balls",
       "pokedollars": 750,
       "objets": [
@@ -104,16 +132,34 @@
           "quantite": 2
         }
       ],
-      "mesure": "pokemon_possedes",
+      "mesure": "especes_attrapees",
       "seuil": 100,
       "serie": "collection",
-      "rangDansLaSerie": 5
+      "rangDansLaSerie": 6
+    },
+    {
+      "slug": "traqueur-de-rhode",
+      "nom": "Traqueur de Rhode",
+      "categorie": "capture",
+      "condition": "Attraper 150 espèces différentes",
+      "recompense": "900 Pokédollars + 3 Hyper Balls",
+      "pokedollars": 900,
+      "objets": [
+        {
+          "slug": "ultra-ball",
+          "quantite": 3
+        }
+      ],
+      "mesure": "especes_attrapees",
+      "seuil": 150,
+      "serie": "collection",
+      "rangDansLaSerie": 7
     },
     {
       "slug": "encyclopedie-vivante",
       "nom": "Encyclopédie vivante",
       "categorie": "capture",
-      "condition": "Posséder 150 Pokémon",
+      "condition": "Attraper 200 espèces différentes",
       "recompense": "1 000 Pokédollars + 1 Super Bonbon",
       "pokedollars": 1000,
       "objets": [
@@ -122,70 +168,214 @@
           "quantite": 1
         }
       ],
-      "mesure": "pokemon_possedes",
-      "seuil": 150,
+      "mesure": "especes_attrapees",
+      "seuil": 200,
       "serie": "collection",
-      "rangDansLaSerie": 6
+      "rangDansLaSerie": 8
+    },
+    {
+      "slug": "assistant-du-professeur",
+      "nom": "Assistant du Professeur",
+      "categorie": "capture",
+      "condition": "Attraper 300 espèces différentes",
+      "recompense": "1 250 Pokédollars + 2 Super Bonbons",
+      "pokedollars": 1250,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "especes_attrapees",
+      "seuil": 300,
+      "serie": "collection",
+      "rangDansLaSerie": 9
+    },
+    {
+      "slug": "chercheur-pokemon",
+      "nom": "Chercheur Pokémon",
+      "categorie": "capture",
+      "condition": "Attraper 400 espèces différentes",
+      "recompense": "1 500 Pokédollars + 2 Super Bonbons",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "especes_attrapees",
+      "seuil": 400,
+      "serie": "collection",
+      "rangDansLaSerie": 10
+    },
+    {
+      "slug": "professeur-pokemon",
+      "nom": "Professeur Pokémon",
+      "categorie": "capture",
+      "condition": "Attraper 500 espèces différentes",
+      "recompense": "1 750 Pokédollars + 3 Super Bonbons",
+      "pokedollars": 1750,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 3
+        }
+      ],
+      "mesure": "especes_attrapees",
+      "seuil": 500,
+      "serie": "collection",
+      "rangDansLaSerie": 11
     },
     {
       "slug": "maitre-collectionneur",
       "nom": "Maître collectionneur",
       "categorie": "capture",
-      "condition": "Posséder 200 Pokémon",
-      "recompense": "1500 000 Pokédollars + 2 Master Ball",
-      "pokedollars": 1500000,
+      "condition": "Attraper 650 espèces différentes",
+      "recompense": "2 000 Pokédollars + 2 Master Balls",
+      "pokedollars": 2000,
       "objets": [
         {
           "slug": "master-ball",
           "quantite": 2
         }
       ],
-      "mesure": "pokemon_possedes",
-      "seuil": 200,
+      "mesure": "especes_attrapees",
+      "seuil": 650,
       "serie": "collection",
-      "rangDansLaSerie": 7
+      "rangDansLaSerie": 12
     },
     {
-      "slug": "famille-nombreuse",
-      "nom": "Famille nombreuse",
+      "slug": "gardien-du-pokedex",
+      "nom": "Gardien du Pokédex",
       "categorie": "capture",
-      "condition": "Avoir son équipe au complet",
-      "recompense": "200 Pokédollars + 2 Potions",
-      "pokedollars": 200,
+      "condition": "Attraper 800 espèces différentes",
+      "recompense": "2 500 Pokédollars + 3 Master Balls",
+      "pokedollars": 2500,
       "objets": [
         {
-          "slug": "potion",
-          "quantite": 2
+          "slug": "master-ball",
+          "quantite": 3
         }
       ],
-      "mesure": "equipe_complete",
-      "seuil": 1,
-      "serie": null,
-      "rangDansLaSerie": null
+      "mesure": "especes_attrapees",
+      "seuil": 800,
+      "serie": "collection",
+      "rangDansLaSerie": 13
     },
     {
-      "slug": "favoritisme",
-      "nom": "Favoritisme",
+      "slug": "legende-du-pokedex",
+      "nom": "Légende du Pokédex",
       "categorie": "capture",
-      "condition": "Avoir une équipe composée uniquement de Pokémon du même type (les doubles types sont acceptés)",
-      "recompense": "300 Pokédollars + 1 pierre d’évolution du type concerné",
-      "pokedollars": 300,
+      "condition": "Attraper les 905 espèces du Pokédex de Rhode, sans les formes d'autres régions",
+      "recompense": "5 000 Pokédollars + 1 Pokémon chromatique au choix",
+      "pokedollars": 5000,
       "objets": [
         {
-          "slug": "bon-pierre-evolution",
+          "slug": "bon-chromatique",
           "quantite": 1
         }
       ],
-      "mesure": "equipe_mono_type",
-      "seuil": 1,
-      "serie": null,
-      "rangDansLaSerie": null
+      "mesure": "especes_attrapees",
+      "seuil": 905,
+      "serie": "collection",
+      "rangDansLaSerie": 14
     },
     {
-      "slug": "la-diversite-fait-la-force",
-      "nom": "La diversité fait la force",
+      "slug": "drole-de-forme",
+      "nom": "Drôle de forme",
       "categorie": "capture",
-      "condition": "Avoir attrapé au moins un Pokémon de chaque type connu",
+      "condition": "Attraper une forme d'une autre région",
+      "recompense": "200 Pokédollars + 2 Super Balls",
+      "pokedollars": 200,
+      "objets": [
+        {
+          "slug": "great-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "formes_ailleurs",
+      "seuil": 1,
+      "serie": "formes",
+      "rangDansLaSerie": 1
+    },
+    {
+      "slug": "oeil-pour-les-formes",
+      "nom": "Œil pour les formes",
+      "categorie": "capture",
+      "condition": "Attraper 5 formes d'autres régions",
+      "recompense": "400 Pokédollars + 3 Super Balls",
+      "pokedollars": 400,
+      "objets": [
+        {
+          "slug": "great-ball",
+          "quantite": 3
+        }
+      ],
+      "mesure": "formes_ailleurs",
+      "seuil": 5,
+      "serie": "formes",
+      "rangDansLaSerie": 2
+    },
+    {
+      "slug": "passeur-de-breches",
+      "nom": "Passeur de brèches",
+      "categorie": "capture",
+      "condition": "Attraper 10 formes d'autres régions",
+      "recompense": "750 Pokédollars + 2 Hyper Balls",
+      "pokedollars": 750,
+      "objets": [
+        {
+          "slug": "ultra-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "formes_ailleurs",
+      "seuil": 10,
+      "serie": "formes",
+      "rangDansLaSerie": 3
+    },
+    {
+      "slug": "sans-frontieres",
+      "nom": "Sans frontières",
+      "categorie": "capture",
+      "condition": "Attraper 25 formes d'autres régions",
+      "recompense": "1 500 Pokédollars + 2 Super Bonbons",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "formes_ailleurs",
+      "seuil": 25,
+      "serie": "formes",
+      "rangDansLaSerie": 4
+    },
+    {
+      "slug": "de-tous-les-horizons",
+      "nom": "De tous les horizons",
+      "categorie": "capture",
+      "condition": "Attraper 50 formes d'autres régions",
+      "recompense": "3 000 Pokédollars + 1 Master Ball",
+      "pokedollars": 3000,
+      "objets": [
+        {
+          "slug": "master-ball",
+          "quantite": 1
+        }
+      ],
+      "mesure": "formes_ailleurs",
+      "seuil": 50,
+      "serie": "formes",
+      "rangDansLaSerie": 5
+    },
+    {
+      "slug": "soleil-d-alola",
+      "nom": "Soleil d'Alola",
+      "categorie": "capture",
+      "condition": "Attraper les 18 formes d'Alola",
       "recompense": "1 000 Pokédollars + 1 Super Bonbon",
       "pokedollars": 1000,
       "objets": [
@@ -194,10 +384,46 @@
           "quantite": 1
         }
       ],
-      "mesure": "types_attrapes",
+      "mesure": "formes_alola",
       "seuil": 18,
-      "serie": null,
-      "rangDansLaSerie": null
+      "serie": "regions",
+      "rangDansLaSerie": 1
+    },
+    {
+      "slug": "chevalier-de-galar",
+      "nom": "Chevalier de Galar",
+      "categorie": "capture",
+      "condition": "Attraper les 16 formes de Galar",
+      "recompense": "1 000 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": "formes_galar",
+      "seuil": 16,
+      "serie": "regions",
+      "rangDansLaSerie": 2
+    },
+    {
+      "slug": "memoire-de-hisui",
+      "nom": "Mémoire de Hisui",
+      "categorie": "capture",
+      "condition": "Attraper les 16 formes de Hisui",
+      "recompense": "1 000 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": "formes_hisui",
+      "seuil": 16,
+      "serie": "regions",
+      "rangDansLaSerie": 3
     },
     {
       "slug": "eleve",
@@ -488,6 +714,60 @@
       "rangDansLaSerie": 16
     },
     {
+      "slug": "famille-nombreuse",
+      "nom": "Famille nombreuse",
+      "categorie": "capture",
+      "condition": "Avoir son équipe au complet",
+      "recompense": "200 Pokédollars + 2 Potions",
+      "pokedollars": 200,
+      "objets": [
+        {
+          "slug": "potion",
+          "quantite": 2
+        }
+      ],
+      "mesure": "equipe_complete",
+      "seuil": 1,
+      "serie": null,
+      "rangDansLaSerie": null
+    },
+    {
+      "slug": "favoritisme",
+      "nom": "Favoritisme",
+      "categorie": "capture",
+      "condition": "Avoir une équipe composée uniquement de Pokémon du même type (les doubles types sont acceptés)",
+      "recompense": "300 Pokédollars + 1 pierre d’évolution du type concerné",
+      "pokedollars": 300,
+      "objets": [
+        {
+          "slug": "bon-pierre-evolution",
+          "quantite": 1
+        }
+      ],
+      "mesure": "equipe_mono_type",
+      "seuil": 1,
+      "serie": null,
+      "rangDansLaSerie": null
+    },
+    {
+      "slug": "la-diversite-fait-la-force",
+      "nom": "La diversité fait la force",
+      "categorie": "capture",
+      "condition": "Avoir attrapé au moins un Pokémon de chaque type connu",
+      "recompense": "1 000 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": "types_attrapes",
+      "seuil": 18,
+      "serie": null,
+      "rangDansLaSerie": null
+    },
+    {
       "slug": "premiers-pas",
       "nom": "Premiers pas",
       "categorie": "progression",
@@ -560,8 +840,8 @@
       "rangDansLaSerie": 4
     },
     {
-      "slug": "au-sommet",
-      "nom": "Au sommet",
+      "slug": "a-mi-chemin",
+      "nom": "À mi-chemin",
       "categorie": "progression",
       "condition": "Posséder 3 Pokémon de niveau 50 ou plus",
       "recompense": "500 Pokédollars + 2 Super Bonbons",
@@ -578,6 +858,96 @@
       "rangDansLaSerie": 5
     },
     {
+      "slug": "volonte-de-fer",
+      "nom": "Volonté de fer",
+      "categorie": "progression",
+      "condition": "Posséder 3 Pokémon de niveau 60 ou plus",
+      "recompense": "750 Pokédollars + 2 Super Bonbons",
+      "pokedollars": 750,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_niveau_60",
+      "seuil": 3,
+      "serie": "entrainement",
+      "rangDansLaSerie": 6
+    },
+    {
+      "slug": "coeur-vaillant",
+      "nom": "Cœur vaillant",
+      "categorie": "progression",
+      "condition": "Posséder 3 Pokémon de niveau 70 ou plus",
+      "recompense": "1 000 Pokédollars + 3 Super Bonbons",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 3
+        }
+      ],
+      "mesure": "pokemon_niveau_70",
+      "seuil": 3,
+      "serie": "entrainement",
+      "rangDansLaSerie": 7
+    },
+    {
+      "slug": "hors-du-commun",
+      "nom": "Hors du commun",
+      "categorie": "progression",
+      "condition": "Posséder 3 Pokémon de niveau 80 ou plus",
+      "recompense": "1 500 Pokédollars + 3 Super Bonbons",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 3
+        }
+      ],
+      "mesure": "pokemon_niveau_80",
+      "seuil": 3,
+      "serie": "entrainement",
+      "rangDansLaSerie": 8
+    },
+    {
+      "slug": "derniere-ligne-droite",
+      "nom": "Dernière ligne droite",
+      "categorie": "progression",
+      "condition": "Posséder 3 Pokémon de niveau 90 ou plus",
+      "recompense": "2 000 Pokédollars + 1 Master Ball",
+      "pokedollars": 2000,
+      "objets": [
+        {
+          "slug": "master-ball",
+          "quantite": 1
+        }
+      ],
+      "mesure": "pokemon_niveau_90",
+      "seuil": 3,
+      "serie": "entrainement",
+      "rangDansLaSerie": 9
+    },
+    {
+      "slug": "au-sommet",
+      "nom": "Au sommet",
+      "categorie": "progression",
+      "condition": "Posséder 3 Pokémon de niveau 100 ou plus",
+      "recompense": "3 000 Pokédollars + 2 Master Balls",
+      "pokedollars": 3000,
+      "objets": [
+        {
+          "slug": "master-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_niveau_100",
+      "seuil": 3,
+      "serie": "entrainement",
+      "rangDansLaSerie": 10
+    },
+    {
       "slug": "equipe-de-choc",
       "nom": "Équipe de choc",
       "categorie": "progression",
@@ -592,8 +962,241 @@
       ],
       "mesure": "pokemon_niveau_40",
       "seuil": 6,
-      "serie": null,
-      "rangDansLaSerie": null
+      "serie": "defis",
+      "rangDansLaSerie": 1
+    },
+    {
+      "slug": "equipe-redoutable",
+      "nom": "Équipe redoutable",
+      "categorie": "progression",
+      "condition": "Posséder 6 Pokémon de niveau 70 ou plus",
+      "recompense": "1 500 Pokédollars + 3 Super Bonbons",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 3
+        }
+      ],
+      "mesure": "pokemon_niveau_70",
+      "seuil": 6,
+      "serie": "defis",
+      "rangDansLaSerie": 2
+    },
+    {
+      "slug": "le-premier-cent",
+      "nom": "Le premier cent",
+      "categorie": "progression",
+      "condition": "Posséder un Pokémon de niveau 100",
+      "recompense": "1 500 Pokédollars + 1 Master Ball",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "master-ball",
+          "quantite": 1
+        }
+      ],
+      "mesure": "pokemon_niveau_100",
+      "seuil": 1,
+      "serie": "defis",
+      "rangDansLaSerie": 3
+    },
+    {
+      "slug": "equipe-de-reve",
+      "nom": "Équipe de rêve",
+      "categorie": "progression",
+      "condition": "Posséder 6 Pokémon de niveau 100",
+      "recompense": "5 000 Pokédollars + 2 Master Balls",
+      "pokedollars": 5000,
+      "objets": [
+        {
+          "slug": "master-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "pokemon_niveau_100",
+      "seuil": 6,
+      "serie": "defis",
+      "rangDansLaSerie": 4
+    },
+    {
+      "slug": "premiere-victoire",
+      "nom": "Première victoire",
+      "categorie": "progression",
+      "condition": "Obtenir son premier badge, d'arène ou de colosseum",
+      "recompense": "200 Pokédollars + 1 Rappel",
+      "pokedollars": 200,
+      "objets": [
+        {
+          "slug": "revive",
+          "quantite": 1
+        }
+      ],
+      "mesure": "badges",
+      "seuil": 1,
+      "serie": "arenes",
+      "rangDansLaSerie": 1
+    },
+    {
+      "slug": "combattant-aguerri",
+      "nom": "Combattant aguerri",
+      "categorie": "progression",
+      "condition": "Obtenir 3 badges, arènes et colosseums confondus",
+      "recompense": "400 Pokédollars + 1 Super Bonbon + 1 Super Potion",
+      "pokedollars": 400,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        },
+        {
+          "slug": "super-potion",
+          "quantite": 1
+        }
+      ],
+      "mesure": "badges",
+      "seuil": 3,
+      "serie": "arenes",
+      "rangDansLaSerie": 2
+    },
+    {
+      "slug": "esprit-competitif",
+      "nom": "Esprit compétitif",
+      "categorie": "progression",
+      "condition": "Obtenir 5 badges, arènes et colosseums confondus",
+      "recompense": "600 Pokédollars + 2 Super Bonbons",
+      "pokedollars": 600,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "badges",
+      "seuil": 5,
+      "serie": "arenes",
+      "rangDansLaSerie": 3
+    },
+    {
+      "slug": "dresseur-d-elite",
+      "nom": "Dresseur d'élite",
+      "categorie": "progression",
+      "condition": "Obtenir 8 badges, arènes et colosseums confondus",
+      "recompense": "1 000 Pokédollars + 2 Super Bonbons",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "badges",
+      "seuil": 8,
+      "serie": "arenes",
+      "rangDansLaSerie": 4
+    },
+    {
+      "slug": "top-dresseur",
+      "nom": "Top dresseur",
+      "categorie": "progression",
+      "condition": "Obtenir les 11 badges : sept arènes et quatre colosseums",
+      "recompense": "1 500 Pokédollars + 1 CT au choix",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "bon-ct",
+          "quantite": 1
+        }
+      ],
+      "mesure": "badges",
+      "seuil": 11,
+      "serie": "arenes",
+      "rangDansLaSerie": 5
+    },
+    {
+      "slug": "champion-de-rhode",
+      "nom": "Champion de Rhode",
+      "categorie": "progression",
+      "condition": "Avoir vaincu la Ligue",
+      "recompense": "2 500 Pokédollars + 1 objet rare au choix",
+      "pokedollars": 2500,
+      "objets": [
+        {
+          "slug": "bon-objet-rare",
+          "quantite": 1
+        }
+      ],
+      "mesure": null,
+      "seuil": null,
+      "serie": "arenes",
+      "rangDansLaSerie": 6
+    },
+    {
+      "slug": "voyageur-en-herbe",
+      "nom": "Voyageur en herbe",
+      "categorie": "progression",
+      "condition": "Écrire un RP dans chacune des six zones faciles",
+      "recompense": "200 Pokédollars + 5 Poké Balls",
+      "pokedollars": 200,
+      "objets": [
+        {
+          "slug": "poke-ball",
+          "quantite": 5
+        }
+      ],
+      "mesure": "zones_palier_1",
+      "seuil": 6,
+      "serie": "voyage",
+      "rangDansLaSerie": 1
+    },
+    {
+      "slug": "voyageur-aguerri",
+      "nom": "Voyageur aguerri",
+      "categorie": "progression",
+      "condition": "Écrire un RP dans chacune des six zones moyennes",
+      "recompense": "400 Pokédollars + 5 Super Balls",
+      "pokedollars": 400,
+      "objets": [
+        {
+          "slug": "great-ball",
+          "quantite": 5
+        }
+      ],
+      "mesure": "zones_palier_2",
+      "seuil": 6,
+      "serie": "voyage",
+      "rangDansLaSerie": 2
+    },
+    {
+      "slug": "grand-explorateur",
+      "nom": "Grand explorateur",
+      "categorie": "progression",
+      "condition": "Écrire un RP dans chacune des cinq zones sauvages",
+      "recompense": "750 Pokédollars + 2 Hyper Ball",
+      "pokedollars": 750,
+      "objets": [
+        {
+          "slug": "ultra-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "zones_palier_3",
+      "seuil": 5,
+      "serie": "voyage",
+      "rangDansLaSerie": 3
+    },
+    {
+      "slug": "rhode-n-a-plus-de-secrets",
+      "nom": "Rhode n'a plus de secrets",
+      "categorie": "progression",
+      "condition": "Écrire un RP dans chacune des huit villes",
+      "recompense": "1 000 Pokédollars",
+      "pokedollars": 1000,
+      "objets": [],
+      "mesure": "villes",
+      "seuil": 8,
+      "serie": "voyage",
+      "rangDansLaSerie": 4
     },
     {
       "slug": "ascension-fulgurante",
@@ -663,167 +1266,6 @@
       "rangDansLaSerie": null
     },
     {
-      "slug": "premiere-victoire",
-      "nom": "Première victoire",
-      "categorie": "progression",
-      "condition": "Obtenir son premier badge d'arène",
-      "recompense": "200 Pokédollars + 1 Rappel",
-      "pokedollars": 200,
-      "objets": [
-        {
-          "slug": "revive",
-          "quantite": 1
-        }
-      ],
-      "mesure": "badges",
-      "seuil": 1,
-      "serie": "arenes",
-      "rangDansLaSerie": 1
-    },
-    {
-      "slug": "combattant-aguerri",
-      "nom": "Combattant aguerri",
-      "categorie": "progression",
-      "condition": "Avoir obtenu son troisième badge d'arène",
-      "recompense": "400 Pokédollars + 1 Super Bonbon + 1 Super Potion",
-      "pokedollars": 400,
-      "objets": [
-        {
-          "slug": "rare-candy",
-          "quantite": 1
-        },
-        {
-          "slug": "super-potion",
-          "quantite": 1
-        }
-      ],
-      "mesure": "badges",
-      "seuil": 3,
-      "serie": "arenes",
-      "rangDansLaSerie": 2
-    },
-    {
-      "slug": "esprit-competitif",
-      "nom": "Esprit compétitif",
-      "categorie": "progression",
-      "condition": "Avoir obtenu son cinquième badge d'arène",
-      "recompense": "600 Pokédollars + 2 Super Bonbons",
-      "pokedollars": 600,
-      "objets": [
-        {
-          "slug": "rare-candy",
-          "quantite": 2
-        }
-      ],
-      "mesure": "badges",
-      "seuil": 5,
-      "serie": "arenes",
-      "rangDansLaSerie": 3
-    },
-    {
-      "slug": "top-dresseur",
-      "nom": "Top dresseur",
-      "categorie": "progression",
-      "condition": "Avoir obtenu tous les badges d'arène",
-      "recompense": "1 500 Pokédollars + 1 CT au choix",
-      "pokedollars": 1500,
-      "objets": [
-        {
-          "slug": "bon-ct",
-          "quantite": 1
-        }
-      ],
-      "mesure": "badges",
-      "seuil": 8,
-      "serie": "arenes",
-      "rangDansLaSerie": 4
-    },
-    {
-      "slug": "champion-de-rhode",
-      "nom": "Champion de Rhode",
-      "categorie": "progression",
-      "condition": "Avoir vaincu la Ligue",
-      "recompense": "2 500 Pokédollars + 1 objet rare au choix",
-      "pokedollars": 2500,
-      "objets": [
-        {
-          "slug": "bon-objet-rare",
-          "quantite": 1
-        }
-      ],
-      "mesure": null,
-      "seuil": null,
-      "serie": "arenes",
-      "rangDansLaSerie": 5
-    },
-    {
-      "slug": "voyageur-en-herbe",
-      "nom": "Voyageur en herbe",
-      "categorie": "progression",
-      "condition": "Avoir visité toutes les zones faciles de la région",
-      "recompense": "200 Pokédollars + 5 Poké Balls",
-      "pokedollars": 200,
-      "objets": [
-        {
-          "slug": "poke-ball",
-          "quantite": 5
-        }
-      ],
-      "mesure": null,
-      "seuil": null,
-      "serie": "voyage",
-      "rangDansLaSerie": 1
-    },
-    {
-      "slug": "voyageur-aguerri",
-      "nom": "Voyageur aguerri",
-      "categorie": "progression",
-      "condition": "Avoir visité toutes les zones moyennes de la région",
-      "recompense": "400 Pokédollars + 5 Super Balls",
-      "pokedollars": 400,
-      "objets": [
-        {
-          "slug": "great-ball",
-          "quantite": 5
-        }
-      ],
-      "mesure": null,
-      "seuil": null,
-      "serie": "voyage",
-      "rangDansLaSerie": 2
-    },
-    {
-      "slug": "grand-explorateur",
-      "nom": "Grand explorateur",
-      "categorie": "progression",
-      "condition": "Avoir visité toutes les zones sauvages de la région",
-      "recompense": "750 Pokédollars + 2 Hyper Ball",
-      "pokedollars": 750,
-      "objets": [
-        {
-          "slug": "ultra-ball",
-          "quantite": 2
-        }
-      ],
-      "mesure": null,
-      "seuil": null,
-      "serie": "voyage",
-      "rangDansLaSerie": 3
-    },
-    {
-      "slug": "rhode-n-a-plus-de-secrets",
-      "nom": "Rhode n'a plus de secrets",
-      "categorie": "progression",
-      "condition": "Avoir visité toutes les villes de la région en RP",
-      "recompense": "1 000 Pokédollars",
-      "pokedollars": 1000,
-      "objets": [],
-      "mesure": null,
-      "seuil": null,
-      "serie": "voyage",
-      "rangDansLaSerie": 4
-    },
-    {
       "slug": "premiers-mots",
       "nom": "Premiers mots",
       "categorie": "rp",
@@ -881,6 +1323,86 @@
       "rangDansLaSerie": 4
     },
     {
+      "slug": "premieres-rencontres",
+      "nom": "Premières rencontres",
+      "categorie": "rp",
+      "condition": "Avoir fait un RP avec cinq membres différents",
+      "recompense": "250 Pokédollars",
+      "pokedollars": 250,
+      "objets": [],
+      "mesure": "partenaires",
+      "seuil": 5,
+      "serie": "rencontres",
+      "rangDansLaSerie": 1
+    },
+    {
+      "slug": "toujours-plus-d-amis",
+      "nom": "Toujours plus d'amis",
+      "categorie": "rp",
+      "condition": "Avoir fait un RP avec dix membres différents",
+      "recompense": "500 Pokédollars + 2 Super Balls",
+      "pokedollars": 500,
+      "objets": [
+        {
+          "slug": "great-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "partenaires",
+      "seuil": 10,
+      "serie": "rencontres",
+      "rangDansLaSerie": 2
+    },
+    {
+      "slug": "engage-dans-la-vie-active",
+      "nom": "Engagé dans la vie active",
+      "categorie": "rp",
+      "condition": "Participer à son premier événement officiel du forum",
+      "recompense": "300 Pokédollars",
+      "pokedollars": 300,
+      "objets": [],
+      "mesure": "evenements",
+      "seuil": 1,
+      "serie": "evenements",
+      "rangDansLaSerie": 1
+    },
+    {
+      "slug": "toujours-de-la-partie",
+      "nom": "Toujours de la partie",
+      "categorie": "rp",
+      "condition": "Avoir participé à trois événements officiels du forum",
+      "recompense": "600 Pokédollars + 1 objet exclusif d'événement",
+      "pokedollars": 600,
+      "objets": [
+        {
+          "slug": "bon-objet-evenement",
+          "quantite": 1
+        }
+      ],
+      "mesure": "evenements",
+      "seuil": 3,
+      "serie": "evenements",
+      "rangDansLaSerie": 2
+    },
+    {
+      "slug": "fidele-au-rendez-vous",
+      "nom": "Fidèle au rendez-vous",
+      "categorie": "rp",
+      "condition": "Avoir participé à dix événements officiels du forum",
+      "recompense": "1 500 Pokédollars + 1 pierre d’évolution au choix",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "bon-pierre-evolution",
+          "quantite": 1
+        }
+      ],
+      "mesure": "evenements",
+      "seuil": 10,
+      "serie": "evenements",
+      "rangDansLaSerie": 3
+    },
+    {
       "slug": "toujours-inspire",
       "nom": "Toujours inspiré",
       "categorie": "rp",
@@ -930,84 +1452,417 @@
       "rangDansLaSerie": null
     },
     {
-      "slug": "premieres-rencontres",
-      "nom": "Premières rencontres",
-      "categorie": "rp",
-      "condition": "Avoir fait un RP avec cinq membres différents",
-      "recompense": "250 Pokédollars",
-      "pokedollars": 250,
+      "slug": "premiers-echanges",
+      "nom": "Premiers échanges",
+      "categorie": "forum",
+      "condition": "Avoir posté 50 messages sur le forum",
+      "recompense": "100 Pokédollars",
+      "pokedollars": 100,
       "objets": [],
-      "mesure": "partenaires",
-      "seuil": 5,
-      "serie": "rencontres",
+      "mesure": "messages_forum",
+      "seuil": 50,
+      "serie": "messages",
       "rangDansLaSerie": 1
     },
     {
-      "slug": "toujours-plus-d-amis",
-      "nom": "Toujours plus d'amis",
-      "categorie": "rp",
-      "condition": "Avoir fait un RP avec dix membres différents",
-      "recompense": "500 Pokédollars + 2 Super Balls",
-      "pokedollars": 500,
+      "slug": "moulin-a-paroles",
+      "nom": "Moulin à paroles",
+      "categorie": "forum",
+      "condition": "Avoir posté 100 messages sur le forum",
+      "recompense": "150 Pokédollars",
+      "pokedollars": 150,
+      "objets": [],
+      "mesure": "messages_forum",
+      "seuil": 100,
+      "serie": "messages",
+      "rangDansLaSerie": 2
+    },
+    {
+      "slug": "pipelette",
+      "nom": "Pipelette",
+      "categorie": "forum",
+      "condition": "Avoir posté 300 messages sur le forum",
+      "recompense": "200 Pokédollars",
+      "pokedollars": 200,
+      "objets": [],
+      "mesure": "messages_forum",
+      "seuil": 300,
+      "serie": "messages",
+      "rangDansLaSerie": 3
+    },
+    {
+      "slug": "accro-du-clavier",
+      "nom": "Accro du clavier",
+      "categorie": "forum",
+      "condition": "Avoir posté 500 messages sur le forum",
+      "recompense": "400 Pokédollars + 5 Poké Balls",
+      "pokedollars": 400,
+      "objets": [
+        {
+          "slug": "poke-ball",
+          "quantite": 5
+        }
+      ],
+      "mesure": "messages_forum",
+      "seuil": 500,
+      "serie": "messages",
+      "rangDansLaSerie": 4
+    },
+    {
+      "slug": "veteran-de-rhode",
+      "nom": "Vétéran de Rhode",
+      "categorie": "forum",
+      "condition": "Avoir posté 1 000 messages sur le forum",
+      "recompense": "1 000 Pokédollars + 1 objet au choix de la boutique pokemon",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "bon-boutique",
+          "quantite": 1
+        }
+      ],
+      "mesure": "messages_forum",
+      "seuil": 1000,
+      "serie": "messages",
+      "rangDansLaSerie": 5
+    },
+    {
+      "slug": "voix-de-rhode",
+      "nom": "Voix de Rhode",
+      "categorie": "forum",
+      "condition": "Avoir posté 2 000 messages sur le forum",
+      "recompense": "1 250 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 1250,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": "messages_forum",
+      "seuil": 2000,
+      "serie": "messages",
+      "rangDansLaSerie": 6
+    },
+    {
+      "slug": "pilier-du-forum",
+      "nom": "Pilier du forum",
+      "categorie": "forum",
+      "condition": "Avoir posté 3 500 messages sur le forum",
+      "recompense": "1 500 Pokédollars + 2 Super Bonbons",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "messages_forum",
+      "seuil": 3500,
+      "serie": "messages",
+      "rangDansLaSerie": 7
+    },
+    {
+      "slug": "memoire-du-forum",
+      "nom": "Mémoire du forum",
+      "categorie": "forum",
+      "condition": "Avoir posté 5 000 messages sur le forum",
+      "recompense": "2 000 Pokédollars + 3 Super Bonbons",
+      "pokedollars": 2000,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 3
+        }
+      ],
+      "mesure": "messages_forum",
+      "seuil": 5000,
+      "serie": "messages",
+      "rangDansLaSerie": 8
+    },
+    {
+      "slug": "monument-de-rhode",
+      "nom": "Monument de Rhode",
+      "categorie": "forum",
+      "condition": "Avoir posté 7 500 messages sur le forum",
+      "recompense": "2 500 Pokédollars + 1 Master Ball",
+      "pokedollars": 2500,
+      "objets": [
+        {
+          "slug": "master-ball",
+          "quantite": 1
+        }
+      ],
+      "mesure": "messages_forum",
+      "seuil": 7500,
+      "serie": "messages",
+      "rangDansLaSerie": 9
+    },
+    {
+      "slug": "institution-de-rhode",
+      "nom": "Institution de Rhode",
+      "categorie": "forum",
+      "condition": "Avoir posté 10 000 messages sur le forum",
+      "recompense": "4 000 Pokédollars + 2 Master Balls",
+      "pokedollars": 4000,
+      "objets": [
+        {
+          "slug": "master-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "messages_forum",
+      "seuil": 10000,
+      "serie": "messages",
+      "rangDansLaSerie": 10
+    },
+    {
+      "slug": "premier-bonjour",
+      "nom": "Premier bonjour",
+      "categorie": "entraide",
+      "condition": "Souhaiter la bienvenue dans une présentation",
+      "recompense": "100 Pokédollars",
+      "pokedollars": 100,
+      "objets": [],
+      "mesure": "entraide_accueil",
+      "seuil": 1,
+      "serie": "accueil",
+      "rangDansLaSerie": 1
+    },
+    {
+      "slug": "visage-familier",
+      "nom": "Visage familier",
+      "categorie": "entraide",
+      "condition": "Souhaiter la bienvenue dans 5 présentations",
+      "recompense": "300 Pokédollars + 2 Super Balls",
+      "pokedollars": 300,
       "objets": [
         {
           "slug": "great-ball",
           "quantite": 2
         }
       ],
-      "mesure": "partenaires",
-      "seuil": 10,
-      "serie": "rencontres",
+      "mesure": "entraide_accueil",
+      "seuil": 5,
+      "serie": "accueil",
       "rangDansLaSerie": 2
     },
     {
-      "slug": "engage-dans-la-vie-active",
-      "nom": "Engagé dans la vie active",
-      "categorie": "rp",
-      "condition": "Participer à son premier événement officiel du forum",
-      "recompense": "300 Pokédollars",
-      "pokedollars": 300,
-      "objets": [],
-      "mesure": null,
-      "seuil": null,
-      "serie": "evenements",
-      "rangDansLaSerie": 1
-    },
-    {
-      "slug": "toujours-de-la-partie",
-      "nom": "Toujours de la partie",
-      "categorie": "rp",
-      "condition": "Avoir participé à trois événements officiels du forum",
-      "recompense": "600 Pokédollars + 1 objet exclusif d'événement",
+      "slug": "comite-d-accueil",
+      "nom": "Comité d'accueil",
+      "categorie": "entraide",
+      "condition": "Souhaiter la bienvenue dans 15 présentations",
+      "recompense": "600 Pokédollars + 1 Super Bonbon",
       "pokedollars": 600,
       "objets": [
         {
-          "slug": "bon-objet-evenement",
+          "slug": "rare-candy",
           "quantite": 1
         }
       ],
-      "mesure": null,
-      "seuil": null,
-      "serie": "evenements",
+      "mesure": "entraide_accueil",
+      "seuil": 15,
+      "serie": "accueil",
+      "rangDansLaSerie": 3
+    },
+    {
+      "slug": "chaleur-humaine",
+      "nom": "Chaleur humaine",
+      "categorie": "entraide",
+      "condition": "Souhaiter la bienvenue dans 30 présentations",
+      "recompense": "1 000 Pokédollars + 2 Super Bonbons",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "entraide_accueil",
+      "seuil": 30,
+      "serie": "accueil",
+      "rangDansLaSerie": 4
+    },
+    {
+      "slug": "coeur-de-rhode",
+      "nom": "Cœur de Rhode",
+      "categorie": "entraide",
+      "condition": "Souhaiter la bienvenue dans 60 présentations",
+      "recompense": "2 000 Pokédollars + 1 Master Ball",
+      "pokedollars": 2000,
+      "objets": [
+        {
+          "slug": "master-ball",
+          "quantite": 1
+        }
+      ],
+      "mesure": "entraide_accueil",
+      "seuil": 60,
+      "serie": "accueil",
+      "rangDansLaSerie": 5
+    },
+    {
+      "slug": "coup-de-main",
+      "nom": "Coup de main",
+      "categorie": "entraide",
+      "condition": "Aider quelqu'un à créer son personnage",
+      "recompense": "200 Pokédollars",
+      "pokedollars": 200,
+      "objets": [],
+      "mesure": "entraide_aide",
+      "seuil": 1,
+      "serie": "aide",
+      "rangDansLaSerie": 1
+    },
+    {
+      "slug": "bon-conseil",
+      "nom": "Bon conseil",
+      "categorie": "entraide",
+      "condition": "Aider 5 personnes à créer leur personnage",
+      "recompense": "600 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 600,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 1
+        }
+      ],
+      "mesure": "entraide_aide",
+      "seuil": 5,
+      "serie": "aide",
       "rangDansLaSerie": 2
     },
     {
-      "slug": "fidele-au-rendez-vous",
-      "nom": "Fidèle au rendez-vous",
-      "categorie": "rp",
-      "condition": "Avoir participé à dix événements officiels du forum",
-      "recompense": "1 500 Pokédollars + 1 pierre d’évolution au choix",
+      "slug": "mentor-de-rhode",
+      "nom": "Mentor de Rhode",
+      "categorie": "entraide",
+      "condition": "Aider 10 personnes à créer leur personnage",
+      "recompense": "1 500 Pokédollars + 2 Super Bonbons",
       "pokedollars": 1500,
       "objets": [
         {
-          "slug": "bon-pierre-evolution",
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "entraide_aide",
+      "seuil": 10,
+      "serie": "aide",
+      "rangDansLaSerie": 3
+    },
+    {
+      "slug": "petite-idee",
+      "nom": "Petite idée",
+      "categorie": "entraide",
+      "condition": "Poster une demande ou une suggestion",
+      "recompense": "100 Pokédollars",
+      "pokedollars": 100,
+      "objets": [],
+      "mesure": "entraide_idees",
+      "seuil": 1,
+      "serie": "idees",
+      "rangDansLaSerie": 1
+    },
+    {
+      "slug": "boite-a-idees",
+      "nom": "Boîte à idées",
+      "categorie": "entraide",
+      "condition": "Poster 5 demandes ou suggestions, une par jour au plus",
+      "recompense": "400 Pokédollars + 2 Super Balls",
+      "pokedollars": 400,
+      "objets": [
+        {
+          "slug": "great-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "entraide_idees",
+      "seuil": 5,
+      "serie": "idees",
+      "rangDansLaSerie": 2
+    },
+    {
+      "slug": "architecte-du-forum",
+      "nom": "Architecte du forum",
+      "categorie": "entraide",
+      "condition": "Poster 15 demandes ou suggestions, une par jour au plus",
+      "recompense": "1 000 Pokédollars + 1 Super Bonbon",
+      "pokedollars": 1000,
+      "objets": [
+        {
+          "slug": "rare-candy",
           "quantite": 1
         }
       ],
-      "mesure": null,
-      "seuil": null,
-      "serie": "evenements",
+      "mesure": "entraide_idees",
+      "seuil": 15,
+      "serie": "idees",
       "rangDansLaSerie": 3
+    },
+    {
+      "slug": "porte-ouverte",
+      "nom": "Porte ouverte",
+      "categorie": "entraide",
+      "condition": "Lancer un RP libre que quelqu'un rejoint",
+      "recompense": "200 Pokédollars",
+      "pokedollars": 200,
+      "objets": [],
+      "mesure": "entraide_libres",
+      "seuil": 1,
+      "serie": "libres",
+      "rangDansLaSerie": 1
+    },
+    {
+      "slug": "rendez-vous-regulier",
+      "nom": "Rendez-vous régulier",
+      "categorie": "entraide",
+      "condition": "Lancer 5 RP libres que quelqu'un rejoint",
+      "recompense": "600 Pokédollars + 2 Hyper Balls",
+      "pokedollars": 600,
+      "objets": [
+        {
+          "slug": "ultra-ball",
+          "quantite": 2
+        }
+      ],
+      "mesure": "entraide_libres",
+      "seuil": 5,
+      "serie": "libres",
+      "rangDansLaSerie": 2
+    },
+    {
+      "slug": "rassembleur",
+      "nom": "Rassembleur",
+      "categorie": "entraide",
+      "condition": "Lancer 15 RP libres que quelqu'un rejoint",
+      "recompense": "1 500 Pokédollars + 2 Super Bonbons",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "rare-candy",
+          "quantite": 2
+        }
+      ],
+      "mesure": "entraide_libres",
+      "seuil": 15,
+      "serie": "libres",
+      "rangDansLaSerie": 3
+    },
+    {
+      "slug": "ame-de-rhode",
+      "nom": "Âme de Rhode",
+      "categorie": "entraide",
+      "condition": "Avoir une médaille dans chacune des quatre séries d'entraide",
+      "recompense": "1 500 Pokédollars + 1 Master Ball",
+      "pokedollars": 1500,
+      "objets": [
+        {
+          "slug": "master-ball",
+          "quantite": 1
+        }
+      ],
+      "mesure": "entraide_familles",
+      "seuil": 4
     },
     {
       "slug": "chance-insolente",
@@ -1075,67 +1930,30 @@
       "seuil": 21,
       "serie": null,
       "rangDansLaSerie": null
-    },
-    {
-      "slug": "pipelette",
-      "nom": "Pipelette",
-      "categorie": "speciale",
-      "condition": "Avoir posté plus de 300 messages sur le forum",
-      "recompense": "200 Pokédollars",
-      "pokedollars": 200,
-      "objets": [],
-      "mesure": "messages_forum",
-      "seuil": 301,
-      "serie": "messages",
-      "rangDansLaSerie": 1
-    },
-    {
-      "slug": "accro-du-clavier",
-      "nom": "Accro du clavier",
-      "categorie": "speciale",
-      "condition": "Avoir posté plus de 500 messages sur le forum",
-      "recompense": "400 Pokédollars + 5 Poké Balls",
-      "pokedollars": 400,
-      "objets": [
-        {
-          "slug": "poke-ball",
-          "quantite": 5
-        }
-      ],
-      "mesure": "messages_forum",
-      "seuil": 501,
-      "serie": "messages",
-      "rangDansLaSerie": 2
-    },
-    {
-      "slug": "veteran-de-rhode",
-      "nom": "Vétéran de Rhode",
-      "categorie": "speciale",
-      "condition": "Avoir posté plus de 1 000 messages sur le forum",
-      "recompense": "1 000 Pokédollars + 1 objet au choix de la boutique pokemon",
-      "pokedollars": 1000,
-      "objets": [
-        {
-          "slug": "bon-boutique",
-          "quantite": 1
-        }
-      ],
-      "mesure": "messages_forum",
-      "seuil": 1001,
-      "serie": "messages",
-      "rangDansLaSerie": 3
     }
   ],
   "series": [
     {
       "clef": "collection",
-      "nom": "Collectionner",
+      "nom": "Compléter le Pokédex",
       "forme": "echelle",
-      "combien": 7
+      "combien": 14
+    },
+    {
+      "clef": "formes",
+      "nom": "Formes d'ailleurs",
+      "forme": "echelle",
+      "combien": 5
+    },
+    {
+      "clef": "regions",
+      "nom": "Une région complète",
+      "forme": "famille",
+      "combien": 3
     },
     {
       "clef": "types",
-      "nom": "Un de chaque type",
+      "nom": "Dix de chaque type",
       "forme": "famille",
       "combien": 16
     },
@@ -1143,13 +1961,19 @@
       "clef": "entrainement",
       "nom": "Entraîner son équipe",
       "forme": "echelle",
-      "combien": 5
+      "combien": 10
+    },
+    {
+      "clef": "defis",
+      "nom": "Les grands défis",
+      "forme": "famille",
+      "combien": 4
     },
     {
       "clef": "arenes",
-      "nom": "Les arènes, puis la Ligue",
+      "nom": "Arènes et colosseums, puis la Ligue",
       "forme": "echelle",
-      "combien": 5
+      "combien": 6
     },
     {
       "clef": "voyage",
@@ -1179,8 +2003,32 @@
       "clef": "messages",
       "nom": "Parler sur le forum",
       "forme": "echelle",
+      "combien": 10
+    },
+    {
+      "clef": "accueil",
+      "nom": "Accueillir",
+      "forme": "echelle",
+      "combien": 5
+    },
+    {
+      "clef": "aide",
+      "nom": "Aider",
+      "forme": "echelle",
+      "combien": 3
+    },
+    {
+      "clef": "idees",
+      "nom": "Proposer",
+      "forme": "echelle",
+      "combien": 3
+    },
+    {
+      "clef": "libres",
+      "nom": "Réunir",
+      "forme": "echelle",
       "combien": 3
     }
   ],
-  "serieLisezMoi": "Ce qui se lit comme une échelle (« petit collectionneur » jusqu'à « maître collectionneur ») et ce qui se lit comme une collection (un type après l'autre). Relevé sur t1012, et pas déduit d'une mesure : deux de ces séries — les zones, les événements — n'en ont aucune, et deux médailles de la même mesure ne forment pas forcément une échelle."
+  "serieLisezMoi": "Une « echelle » se monte palier après palier, une « famille » se complète dans l'ordre qu'on veut. Le 27 décembre, les paliers des séries ont été revus : Pokédex compté en espèces, niveaux jusqu'à 100, onze badges."
 }

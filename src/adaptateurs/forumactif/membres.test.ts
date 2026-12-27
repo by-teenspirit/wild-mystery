@@ -8,6 +8,7 @@ import { assertEquals } from "@std/assert";
 import {
   AdministrateursForumactif,
   membresDuGroupe,
+  messagesDeLaListe,
   pagesDeLaListe,
   pseudosDeLaListe,
 } from "./membres.ts";
@@ -159,4 +160,27 @@ Deno.test("une page du groupe en panne remonte, elle ne rend pas une liste court
     leve = (e as Error).message;
   }
   assertEquals(leve, "HTTP 503");
+});
+
+// ── combien de messages chacun a postés ─────────────────────────────
+
+const chiffre = (v: string) =>
+  `<span class="wm-membres__col wm-membres__col--chiffre">${v}</span>`;
+const compte = (id: number, ...v: string[]) =>
+  ligne(id, "x").replace("</li>", `${v.map(chiffre).join("")}</li>`);
+
+Deno.test("LES MESSAGES SONT LA DERNIÈRE COLONNE CHIFFRÉE, pas les points", () => {
+  const t = messagesDeLaListe(compte(5, "12", "340") + compte(4, "87"));
+  assertEquals([...t], [[5, 340], [4, 87]]);
+});
+
+Deno.test("un millier se lit avec son séparateur, et zéro reste zéro", () => {
+  const t = messagesDeLaListe(compte(5, "1&nbsp;204") + compte(4, "0") + compte(3, "2.050"));
+  assertEquals([...t], [[5, 1204], [4, 0], [3, 2050]]);
+});
+
+Deno.test("UN COMPTE ILLISIBLE EST ABSENT, jamais à zéro", () => {
+  assertEquals(messagesDeLaListe(LISTE).size, 0);
+  assertEquals(messagesDeLaListe(compte(5, "—") + chiffre("9")).size, 0);
+  assertEquals(messagesDeLaListe("").size, 0);
 });

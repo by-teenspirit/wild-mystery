@@ -53,6 +53,16 @@ import {
   poserLaBandeDuCoin,
   tenirLeCoinAJour,
 } from "../src/adaptateurs/navigateur/module-mon-coin.ts";
+import {
+  batirLesPages,
+  direDesMedailles,
+  poserCeQuiAttend,
+  poserLeDashboard,
+  poserLesChiffres,
+} from "../src/adaptateurs/navigateur/module-dashboard.ts";
+import { poserLesMedailles } from "../src/adaptateurs/navigateur/module-medailles.ts";
+import { ceQuiAttend } from "../src/navigateur/dashboard.ts";
+import { avancementDepuis, catalogueDepuis } from "../src/navigateur/medailles-du-carnet.ts";
 import { poserLUsage } from "../src/adaptateurs/navigateur/module-usage.ts";
 import { envoyerLUsage } from "../src/adaptateurs/navigateur/usage-distant.ts";
 import { ouvrirLeCoin } from "../src/adaptateurs/navigateur/mon-coin-distant.ts";
@@ -63,8 +73,6 @@ import {
   type Decor,
   direLeSouci,
   poserLaBarre,
-  poserLeCompteDesRp,
-  poserLesNouvelles,
   poserLesOnglets,
   poserLEtat,
   poserMesBoites,
@@ -115,7 +123,6 @@ import { poserLaForme } from "../src/adaptateurs/navigateur/forme-de-la-fiche.ts
 import { poserLesSousOnglets } from "../src/adaptateurs/navigateur/sous-onglets.ts";
 import { poserLesBlocs } from "../src/adaptateurs/navigateur/blocs.ts";
 import { poserLesRp } from "../src/adaptateurs/navigateur/rp.ts";
-import { etatVu } from "../src/navigateur/tableau-des-rp.ts";
 import {
   CLE_ECARTEES,
   ecarteesDepuis,
@@ -123,7 +130,7 @@ import {
   type SujetQuiARepondu,
   texteDesEcartees,
 } from "../src/navigateur/notifications.ts";
-import { avecLePseudoDuForum, type Carnet } from "../src/navigateur/carnet.ts";
+import { avecLePseudoDuForum, type Carnet, nomAffiche } from "../src/navigateur/carnet.ts";
 import { lireLesEvolutions } from "../src/navigateur/evolutions.ts";
 import { ctDepuis, objetsDesCt } from "../src/navigateur/ct-du-sac.ts";
 import { fossilesDepuis, objetsDesFossiles } from "../src/navigateur/fossiles-du-sac.ts";
@@ -185,6 +192,9 @@ function ecrireLeRangement(cle: string, valeur: string): void {
 let ecartees = ecarteesDepuis(lireLeRangement(CLE_ECARTEES));
 let lignesDesRp: readonly SujetQuiARepondu[] = [];
 let pseudoDesRp = "";
+/** Le carnet affiché. « À faire » se repeint avec lui : une attaque
+ *  choisie dans « Mes boîtes » n'attend plus. */
+let ouvert: { carnet: Carnet; decor: Decor } | null = null;
 
 function ecarter(clefs: Iterable<string>): void {
   ecartees = new Set([...ecartees, ...clefs]);
@@ -198,19 +208,20 @@ function repeindreLesNouvelles(
 ): void {
   lignesDesRp = lignes;
   pseudoDesRp = pseudo;
-  const nouvelles = lesNouvelles(lignes, pseudo, ecartees);
-  poserLesNouvelles(document, nouvelles, {
-    ecarter: (clef) => ecarter([clef]),
-    //  ── « CACHER CE BLOC » ÉCARTE CE QU'IL MONTRE ─────────────────
-    //
-    //  Et pas « ne plus jamais montrer ce bloc ». Un réglage qui
-    //  éteint les nouvelles pour toujours se pose un soir de ménage
-    //  et se paie trois semaines plus tard, quand une réponse attend
-    //  sans que rien ne le dise. Là, le bloc revient de lui-même à la
-    //  réponse suivante — c'est exactement ce que fait la croix d'une
-    //  ligne, pour toutes les lignes à la fois.
-    cacher: () => ecarter(nouvelles.map((n) => n.clef)),
-  });
+  if (ouvert === null) return;
+  const { carnet, decor } = ouvert;
+  poserCeQuiAttend(
+    document,
+    ceQuiAttend(
+      lesNouvelles(lignes, pseudo, ecartees),
+      carnet.pokemon,
+      decor.evolutions,
+      (p) => nomAffiche(p, decor.especes),
+      ecartees,
+    ),
+    decor,
+    (clef) => ecarter([clef]),
+  );
 }
 
 //  ── LE MODULE D'ACCESSIBILITÉ, ICI AUSSI ────────────────────────────
@@ -685,12 +696,12 @@ function ramasserLeRetour(): "lie" | "refuse" | null {
   return "lie";
 }
 
-/** « Mon coin » dans le Dashboard, sous les raccourcis : les mêmes
+/** « Mon coin » dans le Dashboard, à droite : les mêmes
  *  favoris et la même note que sur le forum (0160). Posé par le script,
  *  donc la page n'est pas à recoller. */
 async function poserMonCoin(acces: ConfigSupabase, compte: number): Promise<void> {
   if (document.querySelector(".wm-moncoin") !== null) return;
-  const avant = document.querySelector(".wm-carnet__raccourcis")?.nextElementSibling ?? null;
+  const avant = document.querySelector("[data-wm-dash-coin]");
   if (avant === null) return;
   const mien = await ouvrirLeCoin(acces, compte);
   if (mien === null || document.querySelector(".wm-moncoin") !== null) return;
@@ -701,6 +712,30 @@ async function poserMonCoin(acces: ConfigSupabase, compte: number): Promise<void
     origine: location.origin,
     avant,
   });
+}
+
+/** Où en est la personne : ses seize chiffres, et ses médailles. */
+async function poserLAvancement(
+  acces: ConfigSupabase,
+  jeton: string,
+  forumUserId: number,
+  carnet: Carnet,
+  decor: Decor,
+): Promise<boolean> {
+  const [r, livre] = await Promise.all([
+    appelerAvecLeJeton(acces, jeton, "mon_avancement", { forumUserId }),
+    lire("medailles.json"),
+  ]);
+  if (!r.ok) {
+    console.error("wm/carnet : l'avancement a été refusé —", r.status);
+    return false;
+  }
+  const avancement = avancementDepuis(await r.json().catch(() => null));
+  if (avancement === null) return false;
+  const catalogue = catalogueDepuis(livre);
+  poserLesChiffres(document, carnet, decor, avancement, catalogue?.medailles.length ?? null);
+  return catalogue !== null &&
+    poserLesMedailles({ doc: document, catalogue, avancement, depot: DEPOT });
 }
 
 /** Le carnet du membre connecté, ou le mot qui dit pourquoi non.
@@ -930,7 +965,20 @@ async function ouvrirLeCarnet(): Promise<void> {
       },
     ).catch(() => false);
 
+    ouvert = { carnet, decor };
     poserMonCoin(config, compte.id).catch(() => {});
+    //  LES MÉDAILLES ET LES CHIFFRES, À PART (0179) : le Dashboard se
+    //  peint sans les attendre, et sans eux il reste entier.
+    poserLAvancement(config, laissez.jeton, compte.id, carnet, decor)
+      .catch(() => false)
+      .then((fait) => {
+        if (fait) return;
+        direDesMedailles(
+          document,
+          "Tes médailles n'ont pas pu être lues. Recharge la page dans un moment.",
+        );
+      });
+    poserLeDashboard(document, carnet, decor);
     poserMonJeu(document, carnet, decor, async (adresse) => {
       const id = carnet.dresseur?.joueurId ?? "";
       if (id === "") return false;
@@ -1065,7 +1113,10 @@ async function ouvrirLeCarnet(): Promise<void> {
       relire: async () => {
         const neuf = await lireLeCarnet(config, laissez.jeton, compte.id);
         if (neuf === null || neuf === "panne") return null;
-        return avecLePseudoDuForum(neuf, compte);
+        const frais = avecLePseudoDuForum(neuf, compte);
+        ouvert = { carnet: frais, decor };
+        poserLeDashboard(document, frais, decor);
+        return frais;
       },
     };
     //  CE QUE LES SUJETS OUVERTS ENGAGENT (0146), dans le carnet
@@ -1227,10 +1278,6 @@ async function ouvrirLeCarnet(): Promise<void> {
         //  relues. La règle du carnet — un seul appel — tient.
         surLesLignes: (lignes) => {
           const pseudo = carnet.dresseur?.pseudo ?? "";
-          poserLeCompteDesRp(
-            document,
-            lignes.filter((l) => etatVu(l, pseudo) === "a-moi").length,
-          );
           repeindreLesNouvelles(lignes, pseudo);
         },
       });
@@ -1294,6 +1341,7 @@ async function ouvrirLeCarnet(): Promise<void> {
     poserLesOnglets(document, (actif) => {
       poserLaBarre(document, carnet, actif, decor);
       if (actif === "mes-boites") chargerLesOeufs();
+      if (actif === "mon-jeu") repeindreLesNouvelles();
     });
   } catch (e) {
     console.error("wm/carnet : la base a répondu, c'est le dessin qui a lâché —", e);
@@ -1406,6 +1454,7 @@ try {
 
 //  LES ONGLETS D'ABORD, SANS DONNÉES. Cliquer doit marcher pendant que
 //  ça charge, sinon la page a l'air morte.
+batirLesPages(document, DEPOT);
 poserLesOnglets(document, () => {});
 
 //  ── LES AIDES, AVANT LES DONNÉES ELLES AUSSI ────────────────────────

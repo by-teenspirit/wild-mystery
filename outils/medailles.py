@@ -2,7 +2,7 @@
 # ════════════════════════════════════════════════════════════════════
 #  outils/medailles.py
 #
-#  `data/medailles.json` est la SOURCE UNIQUE des soixante-quatre
+#  `data/medailles.json` est la SOURCE UNIQUE des cent dix
 #  médailles. Deux choses en sont dérivées :
 #
 #    · le seed SQL de la table `medaille`, que `decerner()` relit pour
@@ -36,10 +36,10 @@ MEDAILLES = RACINE / "data" / "medailles.json"
 OBJETS = RACINE / "data" / "objets.json"
 SEED = RACINE / "supabase" / "seeds" / "medailles.sql"
 
-#  Les quatre catégories de t1012, et ce que le sujet en annonce. Un
-#  compte qui bouge ici veut dire que le sujet a bougé : on relit t1012
-#  avant de changer ce nombre.
-ATTENDU = {"capture": 26, "progression": 19, "rp": 12, "speciale": 7}
+#  Les six catégories, et ce que chacune compte. Un
+#  compte qui bouge ici veut dire qu'une médaille a bougé : on demande
+#  à Callista avant de changer ce nombre.
+ATTENDU = {"capture": 41, "progression": 28, "rp": 12, "forum": 10, "entraide": 15, "speciale": 4}
 
 
 class CatalogueIncoherent(Exception):

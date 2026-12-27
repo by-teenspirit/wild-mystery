@@ -227,7 +227,7 @@ export function avecLePseudoDuForum(
   return { ...c, dresseur: { ...d, pseudo: vivant } };
 }
 
-/** Les huit onglets, dans l'ordre de la barre latérale.
+/** Les onglets, dans l'ordre de la barre latérale.
  *
  *  ── LE DASHBOARD EST PREMIER ──────────────────────────────────────
  *
@@ -248,6 +248,7 @@ export const ONGLETS = [
   { clef: "mes-boites", titre: "Mes boîtes" },
   { clef: "mon-sac", titre: "Mon sac" },
   { clef: "mon-pokedex", titre: "Mon Pokédex" },
+  { clef: "mes-medailles", titre: "Mes médailles" },
 ] as const;
 
 /** Les clefs qui ont disparu, et où elles mènent maintenant.
@@ -324,6 +325,9 @@ export interface Arene {
   type: string;
   ville: string;
   genre: "arene" | "colosseum";
+  /** Le niveau de l'équipe du champion, et l'adresse de son forum. */
+  niveau?: number;
+  forum?: string;
 }
 
 export interface CaseDeBadge {
@@ -360,20 +364,17 @@ export function badgesAffiches(
   }));
 }
 
-/** « 3 / 7 » — le compteur de la Ligue.
+/** « 3 / 11 » — le compteur de la Ligue.
  *
- *  IL NE COMPTE QUE LES ARÈNES. La planche 36 dit qu'il faut les sept
- *  badges d'arène « ainsi que les Colosseums », la maquette de Mon jeu
- *  écrit « les colosseums, eux, ne comptent pas », et `paliers_a_revoir()`
- *  met son seuil à 7. Deux sources sur trois comptent sept : on compte
- *  sept, et on montre les colosseums à part plutôt que de les noyer. */
+ *  LES COLOSSEUMS COMPTENT COMME LES ARÈNES (27 décembre 2026 : « la
+ *  Ligue : les 11 »). Il a compté sept pendant deux mois, sur une
+ *  maquette qui disait le contraire de la planche 36. */
 export function compteDeBadges(badges: Badge[], arenes: Arene[]): string {
-  const liste = arenes.filter((a) => a.genre === "arene");
-  const noms = new Set(liste.map((a) => a.nom));
-  const obtenus = liste.length === 0
+  const noms = new Set(arenes.map((a) => a.nom));
+  const obtenus = arenes.length === 0
     ? badges.length
     : badges.filter((b) => noms.has(b.arene)).length;
-  return liste.length === 0 ? `${obtenus}` : `${obtenus} / ${liste.length}`;
+  return arenes.length === 0 ? `${obtenus}` : `${obtenus} / ${arenes.length}`;
 }
 
 /** Les familles du sac, dans l'ordre de la maquette, avec le titre

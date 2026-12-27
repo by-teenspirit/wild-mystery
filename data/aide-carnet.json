@@ -5,13 +5,18 @@
   "_capture": "Chemin relatif à la racine du dépôt. LES IMAGES SONT DÉRIVÉES : `deno task carnet --captures` les refait depuis le carnet monté avec ses données d'essai, donc elles ne peuvent pas vieillir sans que le harnais le dise. Ne pas les retoucher à la main.",
   "pages": {
     "mon-jeu": {
-      "titre": "Mon jeu",
-      "aQuoi": "Pour voir d'un coup ce que le serveur sait de ta partie, sans avoir à le demander à personne.",
+      "titre": "Dashboard",
+      "aQuoi": "Pour voir d'un coup ce qui t'attend et où tu en es, sans avoir à le demander à personne.",
       "gestes": [
-        "Tout est en lecture seule : rien ne se modifie depuis cette page.",
-        "Ça bouge quand tu écris, quand tu clôtures une scène, quand tu passes à la boutique ou à la pension.",
-        "Un chiffre qui te semble faux se signale au staff : c'est le registre du jeu qui est à corriger, pas l'affichage.",
-        "Passe la souris sur un Pokémon de l'équipe pour voir ses chiffres."
+        "« À faire » : les réponses à tes RP et à ta fiche de liens, les évolutions prêtes, les attaques à choisir. La croix écarte une ligne ; elle revient s'il y a du nouveau.",
+        "« Mon équipe » : la barre sous chaque Pokémon dit où il en est vers le niveau suivant.",
+        "« Prochaine arène » : celle qui a le niveau le plus bas parmi celles qu'il te reste. Les onze badges, arènes et colosseums, ouvrent la Ligue.",
+        "« Mes statistiques » : les mêmes chiffres que ta Trainer Card.",
+        "Le crayon sur ton image permet de la changer."
+      ],
+      "precisions": [
+        "Le reste ne se modifie pas ici : ça bouge quand tu écris, quand tu clôtures une scène, quand tu passes à la boutique ou à la pension.",
+        "Un chiffre qui te semble faux se signale au staff."
       ],
       "capture": "img/aide/mon-jeu.png"
     },
@@ -428,6 +433,21 @@
         "Pour que ta fiche publiée suive : après tes changements, clique « Mettre à jour ma fiche » dans le bandeau du haut."
       ],
       "capture": null
+    },
+    "mes-medailles": {
+      "titre": "Mes médailles",
+      "aQuoi": "Pour suivre tes médailles : celles que tu as, celles qui approchent, et ce que chacune rapporte.",
+      "gestes": [
+        "« Presque obtenues » montre les trois plus proches.",
+        "Touche une médaille pour lire ce qu'elle demande et ce qu'elle rapporte.",
+        "Les filtres trient par famille, ou ne gardent que les obtenues ou celles en cours."
+      ],
+      "precisions": [
+        "Tu n'as rien à réclamer : la médaille tombe toute seule, et sa récompense arrive dans ton sac.",
+        "Six médailles sont données par le staff. Elles portent la mention « staff ».",
+        "Les messages, les bienvenues et l'aide aux nouveaux se comptent une fois par heure."
+      ],
+      "capture": "img/aide/mes-medailles.png"
     }
   },
   "_precisions": "Ce qui n'est pas un geste mais qu'il faut savoir, et qui vivait avant en bloc sur la page. « La partie \"ce que le compteur compte\", mets dans le \"?\" sinon. Enlève-le de la page. » — 1er décembre. Facultatif : une page sans précision n'en montre pas."

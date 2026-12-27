@@ -8,6 +8,7 @@ import {
   enClair,
   ESSAIS_DE_VERROU,
   etatDuSujetClos,
+  lireLesEvenements,
   lireLesSujetsARanger,
   lirEtatDeLaReleve,
   type MedailleACocher,
@@ -272,4 +273,17 @@ Deno.test("UNE RÉPONSE QUI N'EST PAS UN ÉTAT SE DIT NULLE", () => {
   //  Une relève qui n'a rien écrit depuis deux jours rend une liste
   //  vide, pas une absence : le panneau doit pouvoir le dire.
   assertEquals(lirEtatDeLaReleve({ taches: [] }), []);
+});
+
+Deno.test("les événements se lisent, ou se disent illisibles", () => {
+  assertEquals(
+    lireLesEvenements([{ id: 1, nom: "Halloween", jour: "2026-10-31", present: true }]),
+    [
+      { nom: "Halloween", jour: "2026-10-31", present: true },
+    ],
+  );
+  assertEquals(lireLesEvenements([]), []);
+  for (const x of [null, {}, [null], [{ nom: 3, jour: "2026-10-31" }], [{ nom: "a" }]]) {
+    assertEquals(lireLesEvenements(x), null);
+  }
 });

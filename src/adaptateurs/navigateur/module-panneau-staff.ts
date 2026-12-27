@@ -54,6 +54,7 @@ import {
   enClair,
   etatDuSujetClos,
   type JoueurVu,
+  lireLesEvenements,
   lireLesSujetsARanger,
   lirEtatDeLaReleve,
   type MedailleACocher,
@@ -91,6 +92,8 @@ const CATEGORIES: Record<string, string> = {
   capture: "Capture",
   progression: "Progression",
   rp: "Écriture",
+  forum: "Forum",
+  entraide: "Entraide",
   speciale: "Spéciales",
 };
 
@@ -829,7 +832,7 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
     const tete = elem("div", "wm-staff__tete");
     const avatar = catalogue.find((m) => m.forumUserId === vu.forumUserId)?.avatar;
     tete.append(bulle(vu.pseudo, avatar, true), quiEst(vu.pseudo, vu.forumUserId));
-    vue.append(tete, offrir(vu), medailles(vu));
+    vue.append(tete, offrir(vu), medailles(vu), evenements(vu));
   }
 
   // ── OFFRIR (0164) — en premier, demandé sur la maquette ───────────
@@ -1151,6 +1154,127 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
       deja.append(l);
     }
     bloc.append(deja);
+    return bloc;
+  }
+
+  // ── LES ÉVÉNEMENTS DU FORUM (0179) ────────────────────────────────
+  //
+  //  Trois médailles les comptent. Personne d'autre que le staff ne sait
+  //  qui y était : c'est ici que ça se note, d'un clic par personne.
+  function evenements(vu: JoueurVu): HTMLElement {
+    const bloc = elem("section", "wm-staff__bloc wm-staff__evenements");
+    bloc.append(
+      elem("h4", "wm-staff__surtitre", "Les événements du forum"),
+      elem(
+        "p",
+        "wm-staff__aide",
+        "Note ici ceux auxquels ce personnage a participé. Les médailles d'événement " +
+          "tombent ensuite toutes seules. Un événement ajouté une fois reste proposé " +
+          "pour les autres membres.",
+      ),
+    );
+    const liste = elem("ul", "wm-staff__medaille-liste");
+    const dit = elem("p", "wm-staff__mot", "Un instant…");
+    dit.setAttribute("role", "status");
+
+    const nom = document.createElement("input");
+    nom.type = "text";
+    nom.className = "wm-staff__champ wm-staff__evenement-nom";
+    nom.id = `wm-staff-evenement-${vu.forumUserId}`;
+    nom.maxLength = 120;
+    nom.placeholder = "Le nom de l'événement";
+    const jour = document.createElement("input");
+    jour.type = "date";
+    jour.className = "wm-staff__champ wm-staff__date-champ";
+    jour.id = `wm-staff-evenement-jour-${vu.forumUserId}`;
+    jour.max = dateDuJour(new Date());
+    const ajouter = bouton("wm-staff__creux wm-staff__evenement-ajouter", "Il y était");
+
+    const noter = async (
+      e: { nom: string; jour: string; present: boolean },
+      b: HTMLButtonElement,
+    ) => {
+      b.disabled = true;
+      try {
+        const jeton = await leJeton();
+        if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+        peindre(
+          await appel(acces, jeton, "noter_une_participation", {
+            forumUserId: vu.forumUserId,
+            ...e,
+          }),
+        );
+        return true;
+      } catch (x) {
+        dit.className = "wm-staff__mot wm-staff__mot--refus";
+        dit.textContent = message(x);
+        return false;
+      } finally {
+        b.disabled = false;
+      }
+    };
+
+    const peindre = (brut: unknown): void => {
+      const lus = lireLesEvenements(brut);
+      if (lus === null) throw new Error(ILLISIBLE);
+      const venus = lus.filter((e) => e.present).length;
+      dit.className = "wm-staff__mot";
+      dit.textContent = lus.length === 0
+        ? "Aucun événement noté pour l'instant."
+        : `Présent à ${venus} sur ${lus.length}.`;
+      liste.replaceChildren(...lus.map((e) => {
+        const li = elem("li", "wm-staff__ligne");
+        const txt = elem("div", "wm-staff__ligne-texte");
+        txt.append(
+          elem("strong", "wm-staff__nom", e.nom),
+          elem(
+            "span",
+            "wm-staff__date",
+            `le ${dateCourte(e.jour)}${e.present ? " · présent" : ""}`,
+          ),
+        );
+        const b = bouton(
+          "wm-staff__creux wm-staff__evenement",
+          e.present ? "Retirer" : "Il y était",
+        );
+        b.setAttribute(
+          "aria-label",
+          e.present ? `Retirer « ${e.nom} »` : `Noter sa présence à « ${e.nom} »`,
+        );
+        b.addEventListener(
+          "click",
+          () => void noter({ nom: e.nom, jour: e.jour, present: !e.present }, b),
+        );
+        li.append(txt, b);
+        return li;
+      }));
+    };
+
+    ajouter.addEventListener("click", async () => {
+      if (await noter({ nom: nom.value.trim(), jour: jour.value, present: true }, ajouter)) {
+        nom.value = "";
+      }
+    });
+    const ligne = elem("div", "wm-staff__date-ligne");
+    const lNom = elem("label", "wm-staff__etiquette-champ", "Un nouvel événement");
+    lNom.setAttribute("for", nom.id);
+    const lJour = elem("label", "wm-staff__etiquette-champ", "Le");
+    lJour.setAttribute("for", jour.id);
+    ligne.append(lNom, nom, lJour, jour, ajouter);
+    bloc.append(dit, liste, ligne);
+
+    void (async () => {
+      try {
+        const jeton = await leJeton();
+        if (jeton === null) return;
+        peindre(
+          await appel(acces, jeton, "evenements_du_membre", { forumUserId: vu.forumUserId }),
+        );
+      } catch (e) {
+        dit.className = "wm-staff__mot wm-staff__mot--refus";
+        dit.textContent = message(e);
+      }
+    })();
     return bloc;
   }
 

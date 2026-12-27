@@ -13,15 +13,21 @@
 //
 //  ── POURQUOI LE CATALOGUE EST UN FICHIER, PAS DU CODE ───────────────
 //
-//  Les soixante-quatre textes sont ceux de Callista, mot pour mot, sur
-//  t1012. Les écrire ici les ferait réécrire par la première personne
+//  Les textes sont ceux de Callista : soixante-quatre relevés mot
+//  pour mot sur t1012, les autres décidés avec elle le 27 décembre. Les écrire ici les ferait réécrire par la première personne
 //  qui trouve une tournure plus courte. `data/medailles.json` est la
 //  source, `outils/medailles.py` en dérive la table, et ce module ne
 //  fait que la lire.
 // ════════════════════════════════════════════════════════════════════
 
-/** Les quatre familles de t1012. */
-export type Categorie = "capture" | "progression" | "rp" | "speciale";
+/** Les quatre familles de t1012, et les deux du 27 décembre. */
+export type Categorie =
+  | "capture"
+  | "progression"
+  | "rp"
+  | "forum"
+  | "entraide"
+  | "speciale";
 
 export type Objet = { readonly slug: string; readonly quantite: number };
 
@@ -39,10 +45,24 @@ export type Medaille = {
   /** Ce que la base doit savoir compter. Nul = décernée par le staff. */
   readonly mesure: string | null;
   readonly seuil: number | null;
+  /** La suite de paliers à laquelle elle appartient, s'il y en a une. */
+  readonly serie?: string | null;
+  readonly rangDansLaSerie?: number | null;
+};
+
+/** Une suite de médailles. `echelle` : chaque palier suit le précédent
+ *  sur le même compte. `famille` : des médailles sœurs, chacune avec le
+ *  sien (une par type, une par région). */
+export type Serie = {
+  readonly clef: string;
+  readonly nom: string;
+  readonly forme: "echelle" | "famille";
+  readonly combien: number;
 };
 
 export type Catalogue = {
   readonly categories: readonly { clef: Categorie; nom: string; note: string }[];
+  readonly series?: readonly Serie[];
   readonly medailles: readonly Medaille[];
 };
 
@@ -95,13 +115,13 @@ export function score(c: Catalogue, obtenues: Obtenues): {
 } {
   //  ON COMPTE CE QUI EST AU CATALOGUE, pas ce qui est dans la carte.
   //  Une médaille retirée du sujet laisserait sa ligne en base, et un
-  //  joueur afficherait 65 / 64.
+  //  joueur afficherait 111 / 110.
   const vraies = c.medailles.filter((m) => obtenues.has(m.slug));
   return { obtenues: vraies.length, total: c.medailles.length };
 }
 
 /** Les dernières décrochées, la plus récente d'abord. C'est le bandeau
- *  de la carte dresseur, qui n'a pas la place des soixante-quatre. */
+ *  de la carte dresseur, qui n'a pas la place des cent dix. */
 export function lesDernieres(
   c: Catalogue,
   obtenues: Obtenues,
@@ -114,9 +134,9 @@ export function lesDernieres(
     .slice(0, combien);
 }
 
-/** Ce que le staff peut décerner à la main pour ce joueur : les treize
+/** Ce que le staff peut décerner à la main pour ce joueur : les six
  *  que la base ne voit pas, moins celles qu'il a déjà. C'est la liste
- *  du formulaire — lui présenter les soixante-quatre l'inviterait à
+ *  du formulaire — lui présenter les cent dix l'inviterait à
  *  décerner une médaille que la relève allait poser la nuit même. */
 export function aLaMain(c: Catalogue, obtenues: Obtenues): Medaille[] {
   return c.medailles.filter((m) => !seCompte(m) && !obtenues.has(m.slug));

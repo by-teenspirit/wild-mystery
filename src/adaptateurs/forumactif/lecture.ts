@@ -18,9 +18,10 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { dateDuForum, sujetsDeLaRecherche } from "./recherche.ts";
-import { pagesDeLaListe, pseudosDeLaListe } from "./membres.ts";
+import { messagesDeLaListe, pagesDeLaListe, pseudosDeLaListe } from "./membres.ts";
 import type {
   ActionLue,
+  AnnuaireDuForum,
   CommandeLue,
   DemandeDeClotureLue,
   DemandeDeMiracleLue,
@@ -552,6 +553,7 @@ export class ForumactifEnLecture
       dernierLe: dateDuForum(s.dernierLeBrut, maintenant),
       dernierAuteur: s.dernierAuteurPseudo,
       dernierMessage: s.dernierMessageId,
+      ouvertPar: s.ouvertParId,
       //  CEUX QUE LA PAGE NOMME : celui qui a ouvert et celui du
       //  dernier message. Le personnage relevé s'ajoute par-dessus,
       //  dans le cas d'usage — c'est lui qui sait de qui il s'agit.
@@ -586,8 +588,15 @@ export class ForumactifEnLecture
    *  qu'on a lu. La table peut être partielle, c'est écrit dans le port,
    *  et un membre absent garde le nom qu'on lui connaît. */
   async pseudosDuForum(): Promise<ReadonlyMap<number, string>> {
+    return (await this.annuaireDuForum()).pseudos;
+  }
+
+  /** Les noms ET le nombre de messages : les deux sont sur la même page,
+   *  et la relire pour un chiffre doublerait les demandes au forum. */
+  async annuaireDuForum(): Promise<AnnuaireDuForum> {
     const PLAFOND = 20;
     const table = new Map<number, string>();
+    const messages = new Map<number, number>();
     const vues = new Set<string>();
     const aLire = ["/memberlist"];
 
@@ -608,11 +617,12 @@ export class ForumactifEnLecture
       }
 
       for (const [id, nom] of pseudosDeLaListe(html)) table.set(id, nom);
+      for (const [id, n] of messagesDeLaListe(html)) messages.set(id, n);
       for (const suivante of pagesDeLaListe(html)) {
         if (!vues.has(suivante)) aLire.push(suivante);
       }
     }
 
-    return table;
+    return { pseudos: table, messages };
   }
 }

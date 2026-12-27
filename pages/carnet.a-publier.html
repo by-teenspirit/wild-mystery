@@ -73,6 +73,9 @@
               <li><a class="wm-carnet__onglet" href="#mon-pokedex" data-wm-carnet-onglet="mon-pokedex">
             <svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.4 4.2h13.2v11.6H3.4Z"/><circle cx="7.1" cy="7.6" r="1.8"/><path d="M11 6.6h3.6M11 9.2h3.6M6 12.4h8.6"/></svg>
             <span class="wm-carnet__onglet-mot">Mon Pokédex</span></a></li>
+              <li><a class="wm-carnet__onglet" href="#mes-medailles" data-wm-carnet-onglet="mes-medailles">
+            <svg class="wm-carnet__icone" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14a5 5 0 100-10 5 5 0 000 10z"/><path d="M8.8 13L7.5 21l4.5-2.6L16.5 21l-1.3-8"/></svg>
+            <span class="wm-carnet__onglet-mot">Mes médailles</span></a></li>
             </ul>
           </nav>
 
@@ -278,143 +281,6 @@
           </div>
 
           <section class="wm-carnet__onglet-page" data-wm-carnet-page="mon-jeu" hidden>
-            <header class="wm-carnet__entete">
-              <p class="wm-carnet__surtitre">Le carnet de bord</p>
-              <h1 class="wm-carnet__titre"><b>Dashboard</b></h1>
-              <p class="wm-carnet__chapo">
-            Tout ce que le serveur sait de toi, au même endroit, en lecture
-            seule. Rien ne se modifie ici : ça bouge quand tu écris, quand tu
-            clôtures une scène, quand tu passes à la boutique ou à la pension.
-          </p>
-            </header>
-
-            <div class="wm-carnet__bloc wm-carnet__nouvelles"
-              data-wm-carnet-nouvelles-bloc hidden>
-              <div class="wm-carnet__bloc-tete">
-                <h2 class="wm-carnet__bloc-titre">On t'a répondu</h2>
-                <button type="button" class="wm-carnet__ailleurs"
-                  data-wm-carnet-nouvelles-cacher>Cacher ce bloc</button>
-                <p class="wm-carnet__bloc-dit" data-wm-carnet-nouvelles-dit></p>
-              </div>
-              <ul class="wm-carnet__nouvelles-liste" data-wm-carnet-nouvelles></ul>
-            </div>
-
-            <nav class="wm-carnet__raccourcis" aria-label="Aller à un onglet">
-              <a class="wm-carnet__raccourci" href="#mes-rp">
-                <b data-wm-carnet-raccourci-rp>—</b><span>RP à moi</span></a>
-              <a class="wm-carnet__raccourci" href="#mes-boites">
-                <b data-wm-carnet-raccourci-pokemon>—</b><span>pokémon</span></a>
-              <a class="wm-carnet__raccourci" href="#mon-sac">
-                <b data-wm-carnet-raccourci-sac>—</b><span>objets</span></a>
-              <a class="wm-carnet__raccourci" href="#mon-pokedex">
-                <b data-wm-carnet-raccourci-dex>—</b><span>au Pokédex</span></a>
-            </nav>
-
-            <div class="wm-carnet__bloc">
-
-              <div class="wm-carnet__bloc-tete">
-                <div class="wm-carnet__dresseur">
-                  <p class="wm-carnet__portrait" data-wm-carnet-portrait hidden></p>
-                  <div class="wm-carnet__dresseur-mots">
-                    <h2 class="wm-carnet__bloc-titre" data-wm-carnet-jeu-nom>—</h2>
-                    <p class="wm-carnet__dresseur-groupe" data-wm-carnet-jeu-groupe hidden></p>
-                  </div>
-                </div>
-                <div class="wm-carnet__chiffres">
-                  <span
-                    class="wm-carnet__chiffre"><b data-wm-carnet-argent>—</b><span>pokédollars</span></span>
-                  <span
-                    class="wm-carnet__chiffre"><b data-wm-carnet-palier>—</b><span>palier</span></span>
-                  <span
-                    class="wm-carnet__chiffre"><b data-wm-carnet-badges-compte>—</b><span>badges d'arène</span></span>
-                </div>
-              </div>
-
-              <form class="wm-carnet__avatar" data-wm-carnet-avatar-forme hidden>
-                <label class="wm-carnet__avatar-mot" for="wm-carnet-avatar">
-              L'adresse de mon image
-            </label>
-                <div class="wm-carnet__avatar-ligne">
-                  <input class="wm-carnet__avatar-champ" id="wm-carnet-avatar"
-                    type="url" inputmode="url" spellcheck="false"
-                    placeholder="https://…" data-wm-carnet-avatar-champ>
-                  <button type="submit" class="wm-carnet__bouton"
-                    data-wm-carnet-avatar-garder>Garder</button>
-                </div>
-                <p class="wm-carnet__bloc-dit" data-wm-carnet-avatar-dit role="status">
-              Colle l'adresse d'une image. Elle s'affiche ici, dans la barre de
-              gauche et sur ta fiche du répertoire.
-            </p>
-              </form>
-
-              <div class="wm-carnet__poster-carte">
-                <a class="wm-carnet__bouton wm-carnet__bouton--plein"
-                  href="/f45-cartes-dresseur"
-                  target="_blank" rel="noopener"
-                  data-wm-carnet-poster-carte>Voir ma Trainer Card</a>
-                <p class="wm-carnet__bloc-dit">Le Maître du Jeu la crée quand ton
-            personnage est validé. Elle se remplit toute seule, tu n'as rien à
-            poster.</p>
-              </div>
-            </div>
-
-            <div class="wm-carnet__bloc">
-              <div class="wm-carnet__bloc-tete">
-                <h2 class="wm-carnet__bloc-titre">Mon équipe</h2>
-                <a class="wm-carnet__ailleurs" href="#mes-boites">Mes boîtes →</a>
-                <p class="wm-carnet__bloc-dit">
-              <span data-wm-carnet-equipe-compte>—</span> places prises sur six.
-              Un pokémon en pension garde la sienne.
-            </p>
-              </div>
-              <ul class="wm-carnet__equipe" data-wm-carnet-equipe></ul>
-            </div>
-
-            <div class="wm-carnet__bloc" data-wm-carnet-evolutions-bloc hidden>
-              <div class="wm-carnet__bloc-tete">
-                <h2 class="wm-carnet__bloc-titre">Prêts à évoluer</h2>
-                <p class="wm-carnet__bloc-dit">
-              Ils ont le niveau qu'il faut. L'évolution se demande dans un sujet,
-              avec le bloc d'action — rien ne se fait tout seul.
-            </p>
-              </div>
-              <ul class="wm-carnet__equipe" data-wm-carnet-evolutions></ul>
-            </div>
-
-            <div class="wm-carnet__bloc" data-wm-carnet-pension-bloc hidden>
-              <div class="wm-carnet__bloc-tete">
-                <h2 class="wm-carnet__bloc-titre">En pension</h2>
-                <a class="wm-carnet__ailleurs"
-                  href="/f18-station-service">Le sujet de la pension →</a>
-                <p class="wm-carnet__bloc-dit">
-              Ils gagnent un niveau tous les dix jours. Tu les récupères quand
-              tu veux, en répondant au sujet de la pension.
-            </p>
-              </div>
-              <ul class="wm-carnet__pension" data-wm-carnet-pension></ul>
-            </div>
-
-            <div class="wm-carnet__bloc" data-wm-carnet-badges-bloc>
-              <div class="wm-carnet__bloc-tete">
-                <h2 class="wm-carnet__bloc-titre">Mes badges d'arène</h2>
-                <p class="wm-carnet__bloc-dit">
-              Les sept badges d'arène ouvrent la Ligue. L'ordre est imposé :
-              on ne peut pas les affronter dans le désordre.
-            </p>
-              </div>
-              <ul class="wm-carnet__badges" data-wm-carnet-badges="arene"></ul>
-            </div>
-
-            <div class="wm-carnet__bloc" data-wm-carnet-badges-bloc>
-              <div class="wm-carnet__bloc-tete">
-                <h2 class="wm-carnet__bloc-titre">Mes colosseums</h2>
-                <p class="wm-carnet__bloc-dit">
-              On y combat en deux contre deux. Ils ne comptent pas dans les
-              sept badges de la Ligue.
-            </p>
-              </div>
-              <ul class="wm-carnet__badges" data-wm-carnet-badges="colosseum"></ul>
-            </div>
 
           </section>
 
@@ -533,6 +399,8 @@
               </p>
             </div>
           </section>
+
+          <section class="wm-carnet__onglet-page" data-wm-carnet-page="mes-medailles" hidden></section>
 
           <section class="wm-carnet__onglet-page wm-rp" data-wm-carnet-page="mes-rp" hidden>
             <header class="wm-carnet__entete">

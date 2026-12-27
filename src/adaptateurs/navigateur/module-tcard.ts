@@ -164,9 +164,16 @@ export interface CarteDresseur {
 
     LE BLOC EST POSÉ PAR LE SCRIPT, pas écrit dans le code collé : les
     cartes déjà postées l'ont donc aussi, sans que personne réédite. */
-type Compte = { readonly clef: string; readonly mot: string; readonly surTotal?: string };
+export type Compte = {
+  readonly clef: string;
+  readonly mot: string;
+  readonly surTotal?: string;
+};
 
-const COMPTES: readonly { readonly titre: string; readonly comptes: readonly Compte[] }[] = [
+export const COMPTES: readonly {
+  readonly titre: string;
+  readonly comptes: readonly Compte[];
+}[] = [
   {
     titre: "RP",
     comptes: [

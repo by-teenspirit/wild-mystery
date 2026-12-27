@@ -83,26 +83,21 @@ import {
   tuilesDesPaliers,
   tuilesDuPokedex,
 } from "../../navigateur/pokedex-du-carnet.ts";
-import { type Nouvelle, phraseDesNouvelles } from "../../navigateur/notifications.ts";
 import { Sprites, type StyleDeSprite } from "../../navigateur/sprites.ts";
 import {
   aptesALObjet,
   type CarteDesEvolutions,
   formesEnClair,
-  pretsAEvoluer,
 } from "../../navigateur/evolutions.ts";
 import {
   type Arene,
-  badgesAffiches,
   type Carnet,
   type CaseDePokedex,
   CASES_PAR_BOITE,
   chiffre,
   type ClefDOnglet,
   combienDeBoites,
-  compteDeBadges,
   compteDuPokedex,
-  equipeAffichee,
   type EspeceDeRhode,
   FAMILLES_DU_SAC,
   jauge,
@@ -212,7 +207,7 @@ function el<K extends keyof HTMLElementTagNameMap>(
  *
  *  Quand l'espèce n'est pas couverte, on rend une case vide : une
  *  silhouette manquante se voit moins qu'une image cassée. */
-function sprite(doc: Document, decor: Decor, id: number, classe: string): HTMLElement {
+export function sprite(doc: Document, decor: Decor, id: number, classe: string): HTMLElement {
   const adresse = decor.depot === null
     ? null
     : adresseDuSprite(decor.sprites, decor.depot, id, decor.style);
@@ -298,144 +293,12 @@ export function poserLaBarre(
 
 /* ── Mon jeu ──────────────────────────────────────────────────────── */
 
-function poserLEquipe(doc: Document, c: Carnet, decor: Decor): void {
-  const liste = doc.querySelector("[data-wm-carnet-equipe]");
-  if (liste === null) return;
-  liste.replaceChildren(
-    ...equipeAffichee(c.pokemon).map(({ pokemon }) => {
-      const li = el(doc, "li", "wm-carnet__pkmn");
-      if (pokemon === null) {
-        li.classList.add("wm-carnet__pkmn--libre");
-        li.append(
-          el(doc, "span", "wm-carnet__sprite"),
-          el(doc, "p", "wm-carnet__pkmn-nom", "Place libre"),
-        );
-        return li;
-      }
-      if (pokemon.enPension) li.classList.add("wm-carnet__pkmn--pension");
-      li.append(
-        sprite(doc, decor, pokemon.especeId, "wm-carnet__sprite"),
-        el(doc, "p", "wm-carnet__pkmn-nom", nomAffiche(pokemon, decor.especes)),
-        el(
-          doc,
-          "p",
-          "wm-carnet__pkmn-niveau",
-          pokemon.enPension ? `niv. ${pokemon.niveau} · en pension` : `niv. ${pokemon.niveau}`,
-        ),
-      );
-      return li;
-    }),
-  );
-}
-
-/*  ── PRÊTS À ÉVOLUER ──────────────────────────────────────────────
- *
- *  « Dans le dashboard, afficher aussi les pokémons que l'on peut
- *  faire évoluer (via des niveaux seulement). » — 3 décembre.
- *
- *  L'ÉQUIPE ET LES BOÎTES. Un pokémon rangé en boîte évolue aussi, et
- *  c'est même là qu'on l'oublie — n'afficher que l'équipe aurait fait
- *  du bloc un doublon de celui du dessus.
- *
- *  AUCUN PRÊT, AUCUN BLOC : un cadre vide sous « Mon équipe » se lit
- *  comme un manque, pas comme « personne pour l'instant ».
- *
- *  ET IL N'Y A RIEN À CLIQUER ICI. Le carnet montre, il n'agit pas :
- *  l'évolution se demande dans un sujet, par le bloc d'action, et
- *  c'est la relève qui relit le niveau avant de la faire. Un bouton
- *  ici laisserait croire que le carnet décide. */
-function poserLesPretsAEvoluer(doc: Document, c: Carnet, decor: Decor): void {
-  const bloc = doc.querySelector("[data-wm-carnet-evolutions-bloc]");
-  const liste = doc.querySelector("[data-wm-carnet-evolutions]");
-  if (!(bloc instanceof HTMLElement) || liste === null) return;
-
-  const prets = pretsAEvoluer(
-    c.pokemon.filter((p) => !p.enPension),
-    decor.evolutions,
-  );
-  bloc.hidden = prets.length === 0;
-  liste.replaceChildren(...prets.map(({ bete, formes }) => {
-    const li = el(doc, "li", "wm-carnet__pkmn");
-    li.append(
-      sprite(doc, decor, bete.especeId, "wm-carnet__sprite"),
-      el(doc, "p", "wm-carnet__pkmn-nom", nomAffiche(bete, decor.especes)),
-      el(doc, "p", "wm-carnet__pkmn-niveau", `niv. ${bete.niveau}`),
-      //  CE VERS QUOI, ET PAS SEULEMENT « il peut » : Évoli a huit
-      //  formes et Débugant trois, et le joueur choisit la sienne.
-      el(doc, "p", "wm-carnet__pkmn-evolution", `→ ${formesEnClair(formes)}`),
-    );
-    return li;
-  }));
-}
-
-function poserLaPension(doc: Document, c: Carnet, decor: Decor): void {
-  const bloc = doc.querySelector("[data-wm-carnet-pension-bloc]");
-  const liste = doc.querySelector("[data-wm-carnet-pension]");
-  //  AUCUN DÉPÔT, AUCUN BLOC. Une section « En pension » vide dit au
-  //  joueur qu'il lui manque quelque chose, ce qui n'est pas vrai.
-  if (bloc instanceof HTMLElement) bloc.hidden = c.pension.length === 0;
-  if (liste === null) return;
-
-  const parId = new Map(c.pokemon.map((p) => [p.id, p]));
-  liste.replaceChildren(...c.pension.map((s) => {
-    const p = parId.get(s.pokemonId);
-    const li = el(doc, "li", "wm-carnet__depot");
-    if (p !== undefined) li.append(sprite(doc, decor, p.especeId, ""));
-    const bloc = el(doc, "div");
-    bloc.append(
-      el(doc, "p", "wm-carnet__pkmn-nom", p === undefined ? "—" : nomAffiche(p, decor.especes)),
-      el(
-        doc,
-        "p",
-        "wm-carnet__pkmn-niveau",
-        p === undefined
-          ? `niveau ${s.niveauAuDepot} au dépôt`
-          : `niv. ${s.niveauAuDepot} → ${p.niveau} · déposé le ${jour(s.deposeLe)}`,
-      ),
-    );
-    li.append(bloc);
-    return li;
-  }));
-}
-
 /** « 2026-09-03T… » → « 03/09/2026 ». Pas `toLocaleDateString`, qui
  *  suit la langue du système : une page française ne doit pas dater à
  *  l'américaine chez quelqu'un dont l'ordinateur est en anglais. */
 export function jour(iso: string): string {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return m === null ? iso : `${m[3]}/${m[2]}/${m[1]}`;
-}
-
-function poserLesBadges(doc: Document, c: Carnet, decor: Decor): void {
-  for (const genre of ["arene", "colosseum"] as const) {
-    const liste = doc.querySelector(`[data-wm-carnet-badges="${genre}"]`);
-    if (liste === null) continue;
-    const cases = badgesAffiches(c.badges, decor.arenes, genre);
-    const section = liste.closest("[data-wm-carnet-badges-bloc]");
-    //  PAS DE LISTE, PAS DE SECTION : tant que `data/arenes.json` est
-    //  vide pour un genre, on ne dessine pas de cases inventées.
-    if (section instanceof HTMLElement) section.hidden = cases.length === 0;
-
-    liste.replaceChildren(...cases.map((b) => {
-      const li = el(doc, "li", "wm-carnet__badge");
-      if (b.obtenuLe === null) li.classList.add("wm-carnet__badge--agagner");
-      if (b.slug !== null && decor.depot !== null) {
-        const img = el(doc, "img");
-        //  `img/badges/`, PAS `assets/badges/` : ce dernier n'existe
-        //  pas, et les onze badges étaient en 404.
-        img.src = `${decor.depot}img/badges/${b.slug}.png`;
-        img.alt = "";
-        img.loading = "lazy";
-        li.append(img);
-      }
-      li.append(el(doc, "span", "", b.arene));
-      li.append(el(doc, "span", "", b.obtenuLe === null ? "à gagner" : jour(b.obtenuLe)));
-      return li;
-    }));
-  }
-
-  const compte = doc.querySelector("[data-wm-carnet-badges-compte]");
-  if (compte !== null) compte.textContent = compteDeBadges(c.badges, decor.arenes);
 }
 
 /*  ── LE PORTRAIT, AUX DEUX ENDROITS À LA FOIS ──────────────────────
@@ -511,12 +374,18 @@ function poserLeChampDAvatar(
   const champ = doc.querySelector<HTMLInputElement>("[data-wm-carnet-avatar-champ]");
   const bouton = doc.querySelector<HTMLButtonElement>("[data-wm-carnet-avatar-garder]");
   const dit = doc.querySelector("[data-wm-carnet-avatar-dit]");
-  if (forme === null || champ === null || bouton === null || dit === null) return;
+  const crayon = doc.querySelector<HTMLButtonElement>("[data-wm-carnet-avatar-ouvrir]");
+  if (
+    forme === null || champ === null || bouton === null || dit === null || crayon === null
+  ) return;
+  //  LE CHAMP NAÎT REPLIÉ (27 décembre) : on change d'image une fois par
+  //  mois, on ouvre son Dashboard tous les jours. Le crayon l'ouvre, et
+  //  c'est lui qui se cache quand on ne peut rien écrire.
+  crayon.hidden = garder === undefined || c.dresseur === null;
   if (garder === undefined || c.dresseur === null) {
     forme.hidden = true;
     return;
   }
-  forme.hidden = false;
 
   //  DEUX FOIS NE DONNE PAS DEUX ÉCOUTEURS. `poserMonJeu` repasse à
   //  chaque lecture du carnet, et un second `submit` branché écrirait
@@ -527,6 +396,11 @@ function poserLeChampDAvatar(
   }
   forme.dataset.wmBranche = "oui";
   champ.value = c.dresseur.avatar ?? "";
+  crayon.addEventListener("click", () => {
+    forme.hidden = !forme.hidden;
+    crayon.setAttribute("aria-expanded", String(!forme.hidden));
+    if (!forme.hidden) champ.focus();
+  });
 
   forme.addEventListener("submit", (ev) => {
     ev.preventDefault();
@@ -579,7 +453,7 @@ export async function reglerLeLienDeLaCarte(
 ): Promise<boolean> {
   const lien = doc.querySelector<HTMLAnchorElement>("[data-wm-carnet-poster-carte]");
   if (lien === null) return false;
-  lien.textContent = "Voir ma Trainer Card";
+  lien.textContent = "Ma Trainer Card";
   lien.setAttribute("href", ADRESSE_DES_CARTES);
   const dit = lien.parentElement?.querySelector(".wm-carnet__bloc-dit") ?? null;
   if (dit !== null) {
@@ -634,125 +508,8 @@ export function poserMonJeu(
     palier.textContent = d?.palier === null || d === null ? "—" : String(d.palier);
   }
 
-  const compte = doc.querySelector("[data-wm-carnet-equipe-compte]");
-  if (compte !== null) {
-    const dans = c.pokemon.filter((p) => p.emplacement === "equipe").length;
-    compte.textContent = `${dans} / 6`;
-  }
-
   poserLePortrait(doc, c);
   poserLeChampDAvatar(doc, c, garderLAvatar);
-  poserLEquipe(doc, c, decor);
-  poserLesPretsAEvoluer(doc, c, decor);
-  poserLaPension(doc, c, decor);
-  poserLesBadges(doc, c, decor);
-  poserLesRaccourcis(doc, c, decor);
-}
-
-/* ── les raccourcis du Dashboard ──────────────────────────────────── */
-
-/*  « Et afficher peut-être un lien rapide vers les autres onglets »
-    — 3 décembre.
-
-    CHACUN PORTE SON CHIFFRE. Sans lui, ce serait la barre de gauche
-    une deuxième fois, et on ne recopie pas une navigation. Le chiffre
-    est ce qu'on venait voir : combien de RP attendent, combien de
-    pokémon, combien d'objets, où en est le Pokédex.
-
-    LES RP SONT LE SEUL QU'ON NE SAIT PAS ENCORE. Ils arrivent avec
-    l'onglet « Mes RP », plus tard que le reste ; `poserLeCompteDesRp`
-    le pose quand il tombe, et le tiret reste jusque-là. */
-function poserLesRaccourcis(doc: Document, c: Carnet, decor: Decor): void {
-  const dire = (nom: string, mot: string): void => {
-    const e = doc.querySelector(`[data-wm-carnet-raccourci-${nom}]`);
-    if (e !== null) e.textContent = mot;
-  };
-  dire("pokemon", String(c.pokemon.length));
-  dire("sac", String(c.sac.reduce((somme, l) => somme + l.quantite, 0)));
-  const dex = compteDuPokedex(pokedexAffiche(decor.pokedex, c.pokedex));
-  dire("dex", `${dex.croisees} / ${dex.enTout}`);
-}
-
-/** Le chiffre des RP, posé quand l'onglet « Mes RP » a chargé.
- *
- *  SÉPARÉ DU RESTE PARCE QUE SA DONNÉE L'EST : le carnet et la table
- *  des RP sont deux appels, et le Dashboard s'affiche sans attendre le
- *  second. */
-export function poserLeCompteDesRp(doc: Document, combien: number): void {
-  const e = doc.querySelector("[data-wm-carnet-raccourci-rp]");
-  if (e !== null) e.textContent = String(combien);
-}
-
-/* ── on t'a répondu ───────────────────────────────────────────────── */
-
-export interface GestesDesNouvelles {
-  /** Ranger une nouvelle — la croix de sa ligne. */
-  readonly ecarter: (clef: string) => void;
-  /** Ranger le bloc entier. */
-  readonly cacher: () => void;
-}
-
-/*  « un bloc de notif si quelqu'un a répondu a ma fiche de liens, à
-    mon rp. Et la possibilité de supprimer/cacher ça. » — 3 décembre.
-
-    RIEN À ANNONCER, PAS DE BLOC. Un cadre « aucune nouvelle » est une
-    nouvelle de plus à lire tous les jours, et il apprend à ne plus
-    regarder là — donc à rater la vraie.
-
-    LA LIGNE EST UN LIEN VERS LE MESSAGE, pas vers le sujet : on vient
-    lire ce qu'on vient d'écrire sous le nôtre. */
-export function poserLesNouvelles(
-  doc: Document,
-  nouvelles: readonly Nouvelle[],
-  gestes: GestesDesNouvelles,
-  montrerLeBloc = true,
-): void {
-  const bloc = doc.querySelector("[data-wm-carnet-nouvelles-bloc]");
-  const liste = doc.querySelector("[data-wm-carnet-nouvelles]");
-  if (!(bloc instanceof HTMLElement) || liste === null) return;
-
-  bloc.hidden = !montrerLeBloc || nouvelles.length === 0;
-
-  const dit = doc.querySelector("[data-wm-carnet-nouvelles-dit]");
-  if (dit !== null) dit.textContent = phraseDesNouvelles(nouvelles);
-
-  liste.replaceChildren(...nouvelles.map((n) => {
-    const li = el(doc, "li", "wm-carnet__nouvelle");
-    const lien = el(doc, "a", "wm-carnet__nouvelle-lien");
-    lien.setAttribute("href", n.adresse);
-    lien.append(
-      el(
-        doc,
-        "span",
-        "wm-carnet__nouvelle-quoi",
-        n.quoi === "fiche" ? "Fiche de liens" : "RP",
-      ),
-      el(doc, "span", "wm-carnet__nouvelle-titre", n.titre),
-      el(
-        doc,
-        "span",
-        "wm-carnet__nouvelle-qui",
-        n.quand === null ? n.qui : `${n.qui} · ${jour(n.quand)}`,
-      ),
-    );
-    const croix = el(doc, "button", "wm-carnet__nouvelle-croix", "×");
-    croix.setAttribute("type", "button");
-    //  LE NOM DU SUJET DANS L'ÉTIQUETTE : une page de dix croix
-    //  identiques ne se parcourt pas au lecteur d'écran.
-    croix.setAttribute("aria-label", `Écarter « ${n.titre} »`);
-    croix.addEventListener("click", () => gestes.ecarter(n.clef));
-    li.append(lien, croix);
-    return li;
-  }));
-
-  const cacher = doc.querySelector("[data-wm-carnet-nouvelles-cacher]");
-  if (cacher instanceof HTMLElement && cacher.dataset.wmBranche !== "oui") {
-    cacher.dataset.wmBranche = "oui";
-    cacher.addEventListener("click", () => {
-      bloc.hidden = true;
-      gestes.cacher();
-    });
-  }
 }
 
 /* ── Mon sac ──────────────────────────────────────────────────────── */

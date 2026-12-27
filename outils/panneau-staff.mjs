@@ -187,6 +187,7 @@ const LECTURES = new Set([
   "releve_etat",
   "membres_pour_le_staff",
   "carnet_usage_lire",
+  "evenements_du_membre",
 ]);
 
 /** Monte le panneau dans un navigateur, avec une base simulée.
@@ -210,6 +211,7 @@ async function monter(
     sujets_clos_a_ranger: [],
     releve_etat: { taches: [] },
     carnet_usage_lire: USAGE,
+    evenements_du_membre: [],
     membres_pour_le_staff: MEMBRES,
     ...donnees,
   };
@@ -542,8 +544,8 @@ console.log("\n── le carnet (0166) : ce qui coince d'abord ──");
     bas.resume,
   );
   ok(
-    "LES SEPT ONGLETS, du plus ouvert au moins ouvert, à l'échelle",
-    bas.noms.length === 7 && bas.noms[0] === "Dashboard" &&
+    "LES HUIT ONGLETS, du plus ouvert au moins ouvert, à l'échelle",
+    bas.noms.length === 8 && bas.noms[0] === "Dashboard" &&
       Math.abs(bas.seconde / bas.premiere - 51 / 64) < 0.02,
     bas,
   );
@@ -1010,8 +1012,8 @@ console.log("\n── membres : chercher par le début du nom ──");
   );
   ok("avec un lien vers son profil", tete.profil === "/u7", tete);
   ok(
-    "OFFRIR VIENT EN PREMIER, puis les médailles",
-    JSON.stringify(tete.ordre) === '["Offrir quelque chose","Médailles à décerner toi-même"]',
+    "OFFRIR VIENT EN PREMIER, puis les médailles et les événements",
+    JSON.stringify(tete.ordre) === '["Offrir quelque chose","Médailles à décerner toi-même","Les événements du forum"]',
     tete.ordre,
   );
   ok("« A-t-elle écrit… » n'est plus là", !tete.ecrit, tete);
@@ -1505,7 +1507,7 @@ console.log("\n── les médailles à décerner à la main ──");
     puces: [...document.querySelectorAll(".wm-staff__medailles .wm-staff__puce")].map((b) =>
       b.textContent
     ),
-    dates: document.querySelectorAll(".wm-staff__date-champ").length,
+    dates: document.querySelectorAll(".wm-staff__medailles .wm-staff__date-champ").length,
     score: document.querySelector(".wm-staff__score")?.textContent,
   }));
   ok("les trois médailles à la main sont là", lu.lignes.length === 3, lu);
@@ -1713,6 +1715,48 @@ const contraste = (p, sel) =>
       ok(`rien ne déborde à ${largeur} dans « ${cle} »`, trop.length === 0, trop);
     }
   }
+  await p.close();
+}
+
+// ── LES ÉVÉNEMENTS DU FORUM (0179) ──────────────────────────────────
+{
+  let vus = [{ id: 1, nom: "Halloween", jour: "2026-10-31", present: false }];
+  const { p, envois, erreurs } = await monter(nav, {
+    largeur: 390,
+    reponses: {
+      medailles_a_decerner: vuDeBase(),
+      evenements_du_membre: () => vus,
+      noter_une_participation: (n) => {
+        vus = n === 1
+          ? [{ ...vus[0], present: true }]
+          : [{ id: 2, nom: "Noël", jour: "2026-12-24", present: true }, ...vus];
+        return vus;
+      },
+    },
+  });
+  await chercher(p, "win");
+  await p.waitForSelector(".wm-staff__evenement");
+  await p.click(".wm-staff__evenement");
+  await p.waitForTimeout(150);
+  const mot = () => p.textContent(".wm-staff__evenements .wm-staff__mot");
+  const premier = await mot();
+  await p.fill(".wm-staff__evenement-nom", "  Noël ");
+  await p.fill(".wm-staff__evenements input[type=date]", "2026-12-24");
+  await p.click(".wm-staff__evenement-ajouter");
+  await p.waitForTimeout(150);
+  const notes = envois.filter((e) => e.fonction === "noter_une_participation").map((e) => e.p);
+  ok(
+    "NOTER UNE PRÉSENCE, d'un clic ou en créant l'événement",
+    premier === "Présent à 1 sur 1." && await mot() === "Présent à 2 sur 2." &&
+      notes[0].nom === "Halloween" && notes[0].present === true &&
+      notes[1].nom === "Noël" && notes[1].jour === "2026-12-24" && erreurs.length === 0,
+    { premier, notes, erreurs },
+  );
+  const deborde = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__evenements *")]
+      .some((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+  );
+  ok("et le bloc tient au téléphone", !deborde);
   await p.close();
 }
 

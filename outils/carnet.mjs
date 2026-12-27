@@ -425,6 +425,64 @@ const RETOUR_OK = `#access_token=${JETON}&expires_in=3600` +
   `&refresh_token=${RAFRAICHIR}&token_type=bearer&type=magiclink`;
 const RETOUR_MORT = "#error=access_denied&error_code=otp_expired";
 
+/** Ce que `mon_avancement` rend (0179), pour Eliott. */
+const AVANCEMENT = {
+  stats: {
+    rpClotures: 8,
+    rpAPlusieurs: 6,
+    partenaires: 4,
+    memeZone: 3,
+    zones: 5,
+    zonesEnTout: 17,
+    fouilles: 9,
+    morceaux: 2,
+    captures: 11,
+    chromatiques: 0,
+    typesEnEquipe: 4,
+    pensions: 1,
+    combatsGagnes: 14,
+    duelsGagnes: 2,
+    koEncaisses: 3,
+    depenses: 12860,
+  },
+  mesures: {
+    especes_attrapees: 11,
+    badges: 3,
+    rp_clotures: 8,
+    partenaires: 4,
+    messages_forum: 143,
+    pokemon_niveau_30: 0,
+    formes_ailleurs: 0,
+    zones_palier_1: 4,
+    zones_palier_2: 1,
+    zones_palier_3: 0,
+    villes: 3,
+    evenements: 2,
+    type_eau: 2,
+    type_normal: 3,
+    type_feu: 0,
+  },
+  obtenues: [
+    { slug: "ca-va-chauffer", le: "2026-12-20" },
+    { slug: "collectionneur-en-herbe", le: "2026-12-02" },
+    { slug: "combattant-aguerri", le: "2026-11-28" },
+    { slug: "petit-collectionneur", le: "2026-11-20" },
+    { slug: "premiers-pas", le: "2026-11-19" },
+    { slug: "premiere-victoire", le: "2026-11-18" },
+    { slug: "engage-dans-la-vie-active", le: "2026-10-31" },
+    { slug: "premiers-echanges", le: "2026-10-20" },
+    { slug: "moulin-a-paroles", le: "2026-10-30" },
+  ],
+  lieux: [
+    { groupe: "palier-1", nom: "Steppes Arides", visite: true },
+    { groupe: "palier-1", nom: "Lande Broussailleuse", visite: false },
+    { groupe: "palier-2", nom: "Canyon Lekro", visite: true },
+    { groupe: "palier-3", nom: "Océan Mystérieux", visite: false },
+    { groupe: "ville", nom: "Phenacit", visite: true },
+  ],
+  evenements: [{ nom: "Halloween", jour: "2026-10-31" }],
+};
+
 async function monter(
   {
     /*  ── UNE COPIE PAR MONTAGE, ET PAS LE DÉCOR LUI-MÊME ───────
@@ -511,6 +569,9 @@ async function monter(
     //  l'essai — pour qu'on puisse mesurer ce que la page a demandé.
     laForme = null,
     lesMomentsLies = [],
+    //  CE QUE `mon_avancement` RÉPOND (0179) ; `null` : la migration
+    //  n'est pas posée.
+    avancement = AVANCEMENT,
   } = {},
 ) {
   const q = await nav.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -779,6 +840,16 @@ async function monter(
     }
 
     //  MON COIN (0160) : le vrai détail est éprouvé par accueil.mjs.
+    //  OÙ EN EST LA PERSONNE (0179) : ses chiffres et ses médailles.
+    if (u.pathname.endsWith("/rest/v1/rpc/mon_avancement")) {
+      appels.push({ ou: "mon_avancement" });
+      if (avancement === null) return route.fulfill({ status: 404, body: "{}" });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(avancement),
+      });
+    }
+
     if (/\/rpc\/(mon_coin|coin_\w+)$/.test(u.pathname)) {
       const corps = JSON.parse(route.request().postData() ?? "{}");
       appels.push({ ou: u.pathname.split("/").pop(), corps });
@@ -2319,8 +2390,8 @@ const TROIS = [
   //  revient quand on retourne sur l'onglet. Les forums, eux, sont des
   //  fichiers statiques : ils ne passent pas par la base.
   dire(
-    "LE CARNET ET MON COIN AU CHARGEMENT, TROIS À L'OUVERTURE D'ÉCRIRE, ET PLUS RIEN",
-    auChargement === 2 && apresEcrire === 5 && appels.length === 5,
+    "LE CARNET, MON COIN ET L'AVANCEMENT AU CHARGEMENT, TROIS À L'OUVERTURE D'ÉCRIRE, ET PLUS RIEN",
+    auChargement === 3 && apresEcrire === 6 && appels.length === 6,
     JSON.stringify({ auChargement, apresEcrire, total: appels.length }),
   );
   await q.close();
@@ -5689,106 +5760,62 @@ const { q: p, appels } = await monter();
   //  est dans le registre des collages et dans les liens que les gens
   //  se sont envoyés —, le mot de la barre, oui.
   dire(
-    "le carnet s'ouvre d'un appel, plus celui de Mon coin, sur le Dashboard",
+    "le carnet s'ouvre d'un appel, plus Mon coin et l'avancement, sur le Dashboard",
     vu.etat === "pret" && vu.nom === "Eliott Vanner" && vu.actif === "Dashboard" &&
-      vu.barre.includes("1 240") && appels.length === 2 &&
-      appels[1]?.ou === "mon_coin" && appels[0]?.corps?.p?.forumUserId === MEMBRE.id,
+      vu.barre.includes("1 240") && appels.length === 3 &&
+      appels.slice(1).map((a) => a.ou).sort().join() === "mon_avancement,mon_coin" && appels[0]?.corps?.p?.forumUserId === MEMBRE.id,
     JSON.stringify({ ...vu, appels: appels.length }),
   );
 }
 
-/*  ── LE BLOC « ON T'A RÉPONDU », ET LES RACCOURCIS ─────────────────
+/*  ── « À FAIRE » (27 décembre) ─────────────────────────────────────
 
-    « Affiche "mon jeu" comme premier onglet. On pourrait l'appeler
-    Dashboard. Et afficher peut-être un lien rapide vers les autres
-    onglets, et un bloc de notif si quelqu'un a répondu a ma fiche de
-    liens, à mon rp. Et la possibilité de supprimer/cacher ça. »
-    — 3 décembre.
-
-    SANS UN APPEL DE PLUS, et c'est la moitié de l'affaire : les
-    lignes viennent de `carnet()` (0109). Le contrôle ci-dessus vient
-    de compter UN appel au chargement, et il compte toujours un.  */
+    Les réponses reçues, puis ce que l'équipe demande : SANS UN APPEL DE
+    PLUS, tout vient de `carnet()`.  */
 {
-  const vu = await p.evaluate(() => ({
-    visible: document.querySelector("[data-wm-carnet-nouvelles-bloc]")?.hidden === false,
-    dit: document.querySelector("[data-wm-carnet-nouvelles-dit]")?.textContent?.trim() ?? "",
-    lignes: [...document.querySelectorAll(".wm-carnet__nouvelle")].map((li) => ({
-      quoi: li.querySelector(".wm-carnet__nouvelle-quoi")?.textContent?.trim() ?? "",
-      titre: li.querySelector(".wm-carnet__nouvelle-titre")?.textContent?.trim() ?? "",
-      vers: li.querySelector("a")?.getAttribute("href") ?? "",
-    })),
-  }));
+  const lire = () =>
+    p.evaluate(() => ({
+      visible: document.querySelector("[data-wm-dash-attend]")?.hidden === false,
+      dit: document.querySelector("[data-wm-dash-attend-dit]")?.textContent ?? "",
+      lignes: [...document.querySelectorAll(".wm-dash__chose")].map((li) => ({
+        quoi: li.getAttribute("data-wm-dash-quoi"),
+        titre: li.querySelector(".wm-dash__chose-titre")?.textContent ?? "",
+        geste: li.querySelector("a")?.textContent ?? "",
+        vers: li.querySelector("a")?.getAttribute("href") ?? "",
+      })),
+      pastilles: [...document.querySelectorAll(".wm-dash__pastille")].map((e) =>
+        `${e.closest("a").getAttribute("data-wm-carnet-onglet")}=${e.textContent}`
+      ),
+      range: localStorage.getItem("wm.notifs.ecartees") ?? "",
+    }));
+  const vu = await lire();
   dire(
-    "le bloc annonce les deux réponses reçues, la plus récente en haut",
-    vu.visible && vu.lignes.length === 2 &&
-      vu.lignes[0].quoi === "Fiche de liens" && vu.lignes[0].titre === "Les liens d'Eliott" &&
-      vu.lignes[1].quoi === "RP" && vu.lignes[1].titre === "La brume ne lève pas" &&
-      vu.dit === "On t'a répondu : 1 RP et ta fiche de liens.",
+    "« À FAIRE » ANNONCE LES DEUX RÉPONSES, la plus récente en haut, et la barre les compte",
+    vu.visible && vu.lignes[0]?.quoi === "fiche" && vu.lignes[0]?.geste === "Lire" &&
+      vu.lignes[0]?.titre === "Les liens d'Eliott" && vu.lignes[1]?.quoi === "rp" &&
+      vu.lignes[1]?.geste === "Répondre" && vu.lignes[1]?.titre === "La brume ne lève pas" &&
+      vu.pastilles.join() === "mes-rp=1,mes-liens=1" &&
+      vu.dit === `${vu.lignes.length} choses t'attendent`,
     JSON.stringify(vu),
   );
-  //  CELUI QUE J'AI ÉCRIT MOI-MÊME N'EST PAS UNE RÉPONSE, et c'est le
-  //  seul tri que la base ne pouvait pas faire : `joueur.pseudo` est
-  //  le nom du jour de la liaison, jamais relu (13 novembre).
   dire(
     "et celui où c'est moi qui ai écrit en dernier n'y est pas",
     vu.lignes.every((l) => !l.titre.includes("en dernier")),
     JSON.stringify(vu.lignes.map((l) => l.titre)),
   );
-  //  LE LIEN MÈNE AU MESSAGE, pas en haut du sujet : on vient lire ce
-  //  qu'on vient d'écrire sous le nôtre.
   dire(
-    "chaque ligne mène au message, pas au sujet",
-    vu.lignes.every((l) => /#\d+$/.test(l.vers)),
+    "chaque réponse mène au message, pas au sujet",
+    vu.lignes.slice(0, 2).every((l) => /#\d+$/.test(l.vers)),
     JSON.stringify(vu.lignes.map((l) => l.vers)),
   );
-
-  //  LA CROIX RANGE SA LIGNE, et seulement la sienne.
-  await p.click(".wm-carnet__nouvelle:first-child .wm-carnet__nouvelle-croix");
+  await p.click(".wm-dash__chose:first-child .wm-dash__croix");
   await p.waitForTimeout(80);
-  const apresLaCroix = await p.evaluate(() => ({
-    restantes: document.querySelectorAll(".wm-carnet__nouvelle").length,
-    visible: document.querySelector("[data-wm-carnet-nouvelles-bloc]")?.hidden === false,
-    range: localStorage.getItem("wm.notifs.ecartees") ?? "",
-  }));
+  const apres = await lire();
   dire(
-    "la croix range une seule nouvelle, et s'en souvient",
-    apresLaCroix.restantes === 1 && apresLaCroix.visible &&
-      apresLaCroix.range === "t1099#15910",
-    JSON.stringify(apresLaCroix),
-  );
-
-  //  « CACHER CE BLOC » ÉCARTE CE QU'IL MONTRE, et pas « ne plus jamais
-  //  montrer ce bloc » : la réponse suivante le rallume toute seule.
-  await p.click("[data-wm-carnet-nouvelles-cacher]");
-  await p.waitForTimeout(80);
-  const apresCacher = await p.evaluate(() => ({
-    visible: document.querySelector("[data-wm-carnet-nouvelles-bloc]")?.hidden === false,
-    range: localStorage.getItem("wm.notifs.ecartees") ?? "",
-  }));
-  dire(
-    "« Cacher ce bloc » écarte ce qu'il montre, sans l'éteindre pour toujours",
-    !apresCacher.visible && apresCacher.range.includes("t1028#15900"),
-    JSON.stringify(apresCacher),
-  );
-}
-
-{
-  //  LES RACCOURCIS PORTENT LEUR CHIFFRE. Sans lui, ce serait la barre
-  //  de gauche une deuxième fois, et on ne recopie pas une navigation.
-  const vu = await p.evaluate(() => ({
-    pokemon: document.querySelector("[data-wm-carnet-raccourci-pokemon]")?.textContent ?? "",
-    sac: document.querySelector("[data-wm-carnet-raccourci-sac]")?.textContent ?? "",
-    dex: document.querySelector("[data-wm-carnet-raccourci-dex]")?.textContent ?? "",
-    vers: [...document.querySelectorAll(".wm-carnet__raccourci")].map((a) =>
-      a.getAttribute("href")
-    ),
-  }));
-  dire(
-    "les quatre raccourcis mènent aux onglets et portent leur chiffre",
-    vu.vers.join(" ") === "#mes-rp #mes-boites #mon-sac #mon-pokedex" &&
-      vu.pokemon !== "—" && Number(vu.pokemon) > 0 &&
-      vu.sac !== "—" && Number(vu.sac) > 0 && /\d+ \/ \d+/.test(vu.dex),
-    JSON.stringify(vu),
+    "la croix range une seule ligne, sa pastille avec, et s'en souvient",
+    apres.lignes.length === vu.lignes.length - 1 && apres.pastilles.join() === "mes-rp=1" &&
+      apres.range === "t1099#15910",
+    JSON.stringify(apres),
   );
 }
 
@@ -5820,6 +5847,7 @@ const { q: p, appels } = await monter();
       "ecrire",
       "mes-liens",
       "mes-boites",
+      "mes-medailles",
       "mon-jeu",
     ]
   ) {
@@ -5837,6 +5865,7 @@ const { q: p, appels } = await monter();
       "ecrire",
       "mes-liens",
       "mes-rp",
+      "mes-medailles",
       "mon-jeu",
     ]
   ) {
@@ -5894,44 +5923,59 @@ const { q: p, appels } = await monter();
 
 {
   const vu = await p.evaluate(() => {
-    const cases = [...document.querySelectorAll("[data-wm-carnet-equipe] .wm-carnet__pkmn")];
+    const cases = [...document.querySelectorAll("[data-wm-carnet-equipe] .wm-dash__pkmn")];
     return {
       places: cases.length,
-      libres: cases.filter((c) => c.classList.contains("wm-carnet__pkmn--libre")).length,
-      noms: cases.map((c) =>
-        c.querySelector(".wm-carnet__pkmn-nom")?.textContent?.trim() ?? ""
-      ),
-      niveaux: cases.map((c) =>
-        c.querySelector(".wm-carnet__pkmn-niveau")?.textContent?.trim() ?? ""
-      ),
-      pension: cases.filter((c) => c.classList.contains("wm-carnet__pkmn--pension")).length,
-      compte: document.querySelector("[data-wm-carnet-equipe-compte]")?.textContent?.trim() ??
-        "",
+      libres: cases.filter((c) => c.classList.contains("wm-dash__pkmn--libre")).length,
+      noms: cases.map((c) => c.querySelector(".wm-dash__pkmn-nom")?.textContent ?? ""),
+      jauges: cases.map((c) => c.querySelector(".wm-dash__jauge") !== null),
+      etat: cases[1]?.querySelector(".wm-dash__pkmn-etat")?.textContent ?? "",
+      pension: document.querySelector("[data-wm-dash-pension]")?.textContent ?? "",
+      rangees: new Set(cases.map((c) => Math.round(c.getBoundingClientRect().top))).size,
     };
   });
   dire(
-    "l'équipe a six places, le pokémon en boîte n'y est pas, celui en pension garde la sienne",
-    vu.places === 6 && vu.libres === 3 && vu.noms[0] === "Onix" && vu.noms[1] === "Pika" &&
-      vu.noms[3] === "Carapuce" && !vu.noms.includes("EnBoite") && vu.pension === 1 &&
-      vu.niveaux[1] === "niv. 24 · en pension" && vu.compte === "3 / 6",
+    "l'équipe tient en une ligne de six, le pokémon en boîte n'y est pas, celui en pension garde la sienne",
+    vu.places === 6 && vu.libres === 3 && vu.rangees === 1 && vu.noms[0] === "Onix" &&
+      vu.noms[1] === "Pika" && vu.noms[3] === "Carapuce" && !vu.noms.includes("EnBoite") &&
+      vu.jauges[0] && !vu.jauges[1] && vu.etat === "En pension" &&
+      /^Pika est en pension\./.test(vu.pension),
+    JSON.stringify(vu),
+  );
+}
+
+{
+  const vu = await p.evaluate(() => {
+    const b = [...document.querySelectorAll("[data-wm-dash-badge]")];
+    return {
+      ordre: b.map((e) => e.querySelector("b").textContent).join(" "),
+      gagnes: b.filter((e) => !e.classList.contains("wm-dash__badge--agagner")).length,
+      compte: document.querySelector("[data-wm-carnet-badges-compte]")?.textContent ?? "",
+      prochaine: document.querySelector("[data-wm-dash-defi] h2")?.textContent ?? "",
+      vers: document.querySelector("[data-wm-dash-defi] a")?.getAttribute("href") ?? "",
+      images: b.every((e) => e.querySelector("img")?.naturalWidth > 0),
+    };
+  });
+  dire(
+    "LES ONZE BADGES ENSEMBLE, dans l'ordre des niveaux, et la prochaine arène",
+    vu.ordre ===
+        "Eau Feu Targare Plante Roche Acier Phenacit Rhode Vol Ténèbres Titanite" &&
+      vu.gagnes === 3 && vu.compte === "3 / 11" && vu.prochaine === "Arène Eau" &&
+      /^\/f\d+-arene-eau$/.test(vu.vers) && vu.images,
     JSON.stringify(vu),
   );
 }
 
 {
   const vu = await p.evaluate(() => ({
-    arenes:
-      document.querySelectorAll("[data-wm-carnet-badges='arene'] .wm-carnet__badge").length,
-    colos:
-      document.querySelectorAll("[data-wm-carnet-badges='colosseum'] .wm-carnet__badge").length,
-    gagnes: document.querySelectorAll(
-      "[data-wm-carnet-badges='arene'] .wm-carnet__badge:not(.wm-carnet__badge--agagner)",
-    ).length,
-    compte: document.querySelector("[data-wm-carnet-badges-compte]")?.textContent?.trim() ?? "",
+    medailles: document.querySelector("[data-wm-dash-medailles]")?.textContent ?? "",
+    dex: document.querySelector("[data-wm-dash-dex]")?.textContent ?? "",
+    stats: [...document.querySelectorAll(".wm-dash__stat")].map((e) => e.textContent),
   }));
   dire(
-    "sept arènes, quatre colosseums, et le compteur de la Ligue ne compte que les arènes",
-    vu.arenes === 7 && vu.colos === 4 && vu.gagnes === 2 && vu.compte === "2 / 7",
+    "LES SEIZE CHIFFRES DE LA TRAINER CARD, et le compte des médailles",
+    vu.medailles === "9 / 110" && /^\d+ \/ 955$/.test(vu.dex) && vu.stats.length === 16 &&
+      vu.stats.includes("zones visitées5 / 17"),
     JSON.stringify(vu),
   );
 }
@@ -5978,7 +6022,7 @@ const { q: p, appels } = await monter();
     const groupe = page?.querySelector("[data-wm-carnet-jeu-groupe]") ?? null;
     const c = cadre === null ? null : getComputedStyle(cadre);
     const i = img === null ? null : getComputedStyle(img);
-    const dres = page?.querySelector(".wm-carnet__dresseur") ?? null;
+    const dres = page?.querySelector(".wm-dash__qui") ?? null;
     const nom = page?.querySelector("[data-wm-carnet-jeu-nom]") ?? null;
     return {
       src: img?.getAttribute("src") ?? "",
@@ -5998,9 +6042,8 @@ const { q: p, appels } = await monter();
     };
   });
   dire(
-    "le portrait est rond, cerné d'un filet à distance, et le groupe est écrit en entier",
-    vu.chargee > 0 && vu.src.endsWith("359.png") && /50%|32px/.test(vu.rond) &&
-      parseFloat(vu.bord) >= 1 && parseFloat(vu.ecart) >= 3 &&
+    "le portrait est rond, à gauche du nom, et le groupe est écrit en entier",
+    vu.chargee > 0 && vu.src.endsWith("359.png") && /50%/.test(vu.rond) &&
       vu.groupe === "Hardi" && vu.capitales === "uppercase" &&
       vu.aGauche && vu.enLigne === "row",
     JSON.stringify(vu),
@@ -6014,23 +6057,20 @@ const { q: p, appels } = await monter();
     l'autre feuille : la place laissée au dessin doit être plus petite
     que la case.  */
 {
-  const vu = await p.evaluate(() => {
-    const img = document.querySelector("[data-wm-carnet-equipe] img.wm-carnet__sprite");
-    if (img === null) return { pas: "aucun sprite dans l'équipe de Mon jeu" };
-    const s = getComputedStyle(img);
-    return {
-      fit: s.objectFit,
-      boite: [img.offsetWidth, img.offsetHeight],
-      dessin: [
-        img.offsetWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
-        img.offsetHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom),
-      ],
-    };
-  });
+  const vu = await p.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-carnet-equipe] img.wm-dash__sprite")].map((i) => ({
+      vu: [i.offsetWidth, i.offsetHeight],
+      vrai: [i.naturalWidth, i.naturalHeight],
+      place: i.parentElement.clientWidth,
+    }))
+  );
   dire(
-    "dans « Mon jeu » aussi, le sprite ne touche pas les bords de sa case",
-    vu.pas === undefined && vu.fit !== "fill" &&
-      vu.dessin[0] <= vu.boite[0] - 8 && vu.dessin[1] <= vu.boite[1] - 8,
+    "LES SPRITES FONT 76 px AU PLUS, jamais agrandis, jamais plus larges que leur case",
+    vu.length === 3 &&
+      vu.every((x) =>
+        x.vrai[0] > 0 && x.vu[0] <= Math.min(76, x.vrai[0]) && x.vu[1] <= Math.min(76, x.vrai[1]) &&
+        x.vu[0] <= x.place
+      ),
     JSON.stringify(vu),
   );
 }
@@ -6058,42 +6098,6 @@ const { q: p, appels } = await monter();
     "le sous-titre dit le groupe, le palier et les pokédollars — et l'emblème a quitté la barre",
     /^Hardi · Palier 2 · /.test(vu.etat) && /pokédollars$/.test(vu.etat) &&
       vu.embleme === 0 && vu.imagesDeGroupe === 0,
-    JSON.stringify(vu),
-  );
-}
-
-/*  ── LES CHIFFRES S'ALIGNENT SUR LE PORTRAIT ───────────────────────
-
-    « Pourquoi les infos à droite ne sont pas alignées avec les infos à
-    gauche ? » — 1er décembre. `align-items: baseline` collait les
-    pokédollars sur la ligne de base du NOM, donc en haut du portrait.
-
-    ON MESURE LES DEUX MILIEUX, pas la propriété : c'est le décalage
-    qu'elle voit, et une valeur de `align-items` juste n'empêche pas un
-    décalage venu d'ailleurs.  */
-{
-  const vu = await p.evaluate(() => {
-    //  LA TÊTE DU DRESSEUR, ET PAS LA PREMIÈRE DU PANNEAU : depuis
-    //  que le Dashboard annonce les réponses reçues (3 décembre), le
-    //  premier `.wm-carnet__bloc-tete` de la page est celui du bloc
-    //  des nouvelles. On nomme donc ce qu'on mesure.
-    const tete = document.querySelector(
-      "[data-wm-carnet-page='mon-jeu'] .wm-carnet__bloc-tete:has(.wm-carnet__dresseur)",
-    );
-    const gauche = tete?.querySelector(".wm-carnet__dresseur");
-    const droite = tete?.querySelector(".wm-carnet__chiffres");
-    if (!gauche || !droite) return { pas: "tête incomplète" };
-    const g = gauche.getBoundingClientRect(), d = droite.getBoundingClientRect();
-    return {
-      milieuGauche: Math.round(g.top + g.height / 2),
-      milieuDroite: Math.round(d.top + d.height / 2),
-      //  ET ILS SONT BIEN L'UN À GAUCHE, L'AUTRE À DROITE.
-      cote: Math.round(d.left - g.right) >= 0,
-    };
-  });
-  dire(
-    "les chiffres de droite sont alignés au milieu du portrait de gauche",
-    vu.pas === undefined && Math.abs(vu.milieuGauche - vu.milieuDroite) <= 2 && vu.cote,
     JSON.stringify(vu),
   );
 }
@@ -6132,12 +6136,11 @@ for (
     return {
       mot: b?.textContent?.trim() ?? "",
       vers: b?.getAttribute("href") ?? "",
-      dit: b?.parentElement?.querySelector(".wm-carnet__bloc-dit")?.textContent ?? "",
     };
   });
   dire(
     quoi,
-    vu.mot === "Voir ma Trainer Card" && vu.vers === vers && /rien à poster/.test(vu.dit),
+    vu.mot === "Ma Trainer Card" && vu.vers === vers,
     JSON.stringify(vu),
   );
   await q.close();
@@ -6160,9 +6163,10 @@ for (
     montre: document.querySelector("[data-wm-carnet-avatar-forme]")?.hidden === false,
     valeur: document.querySelector("[data-wm-carnet-avatar-champ]")?.value ?? null,
   }));
+  await q.click("[data-wm-carnet-avatar-ouvrir]");
   dire(
-    "le champ est là, rempli de l'adresse qui est en base",
-    depart.montre && (depart.valeur ?? "").endsWith("359.png"),
+    "le champ attend derrière le crayon, rempli de l'adresse qui est en base",
+    depart.montre === false && await q.isVisible("[data-wm-carnet-avatar-champ]") && (depart.valeur ?? "").endsWith("359.png"),
     JSON.stringify(depart),
   );
 
@@ -6198,6 +6202,7 @@ for (
   const { q, appels } = await monter();
   await q.click('[data-wm-carnet-onglet="mon-jeu"]');
   await q.waitForTimeout(200);
+  await q.click("[data-wm-carnet-avatar-ouvrir]");
   await q.fill("[data-wm-carnet-avatar-champ]", "");
   await q.click("[data-wm-carnet-avatar-garder]");
   await q.waitForTimeout(400);
@@ -6223,6 +6228,7 @@ for (
   const { q } = await monter({ avatarRefuse: true });
   await q.click('[data-wm-carnet-onglet="mon-jeu"]');
   await q.waitForTimeout(200);
+  await q.click("[data-wm-carnet-avatar-ouvrir]");
   await q.fill("[data-wm-carnet-avatar-champ]", "https://exemple.test/refusee.png");
   await q.click("[data-wm-carnet-avatar-garder]");
   await q.waitForTimeout(400);
@@ -6666,7 +6672,7 @@ for (
   await p.click("[data-wm-carnet-onglet='mon-jeu']");
   await p.waitForTimeout(200);
   const vu = await p.evaluate(() => ({
-    badges: [...document.querySelectorAll("[data-wm-carnet-badges] img")]
+    badges: [...document.querySelectorAll("[data-wm-dash-badge] img")]
       .map((i) => i.getAttribute("src") ?? ""),
     equipe: [...document.querySelectorAll("[data-wm-carnet-equipe] img")]
       .map((i) => i.getAttribute("src") ?? ""),
@@ -7276,6 +7282,7 @@ if (Deno.args.includes("--captures")) {
     "mes-boites",
     "mon-sac",
     "mon-pokedex",
+    "mes-medailles",
   ];
   const { q } = await monter({ brouillons: TROIS });
   //  UNE FENÊTRE LARGE : la capture sert à reconnaître la page d'un
@@ -8212,7 +8219,7 @@ const INVITES = [
   );
   dire(
     "CHAQUE ONGLET PORTE UNE ICÔNE ET SON MOT",
-    icones.length === 7 && icones.every((o) => o.icone && o.mot !== ""),
+    icones.length === 8 && icones.every((o) => o.icone && o.mot !== ""),
     JSON.stringify(icones),
   );
 
@@ -8264,7 +8271,7 @@ const INVITES = [
   dire(
     "REPLIÉE, IL NE RESTE QUE LES ICÔNES — ET ELLES Y SONT TOUTES LES SEPT",
     apres.large <= 80 && apres.ouverte === "false" && apres.motVisible === false &&
-      apres.onglets === 7 && apres.icones === 7,
+      apres.onglets === 8 && apres.icones === 8,
     JSON.stringify(apres),
   );
 
@@ -10020,26 +10027,14 @@ console.log("\n── prêts à évoluer ──");
   const { q } = await monter({ reponse });
   await q.waitForTimeout(400);
 
-  const vu = await q.evaluate(() => {
-    const bloc = document.querySelector("[data-wm-carnet-evolutions-bloc]");
-    return {
-      cache: bloc === null ? null : bloc.hidden,
-      lignes: [...document.querySelectorAll("[data-wm-carnet-evolutions] li")].map((li) => ({
-        nom: li.querySelector(".wm-carnet__pkmn-nom")?.textContent?.trim() ?? "",
-        niveau: li.querySelector(".wm-carnet__pkmn-niveau")?.textContent?.trim() ?? "",
-        vers: li.querySelector(".wm-carnet__pkmn-evolution")?.textContent?.trim() ?? "",
-      })),
-    };
-  });
-  dire(
-    "LE BLOC PARAÎT, ET IL NE PORTE QUE CEUX QUI ONT LE NIVEAU",
-    vu.cache === false && vu.lignes.length === 1,
-    JSON.stringify(vu),
+  const vu = await q.evaluate(() =>
+    [...document.querySelectorAll('[data-wm-dash-quoi="evolution"] .wm-dash__chose-titre')]
+      .map((e) => e.textContent)
   );
   dire(
-    "et il dit vers quoi, pas seulement « il peut »",
-    vu.lignes[0]?.vers === "→ Carabaffe" && vu.lignes[0]?.niveau === "niv. 20",
-    JSON.stringify(vu.lignes[0]),
+    "« À FAIRE » NE PORTE QUE CELUI QUI A LE NIVEAU, et il dit vers quoi",
+    vu.length === 1 && vu[0] === "Carapuce peut évoluer en Carabaffe",
+    JSON.stringify(vu),
   );
 
   //  ── LE SAC, LA PIERRE EN MAIN ───────────────────────────────────
@@ -10142,9 +10137,9 @@ console.log("\n── prêts à évoluer ──");
   });
   await q.waitForTimeout(400);
   const cache = await q.evaluate(() =>
-    document.querySelector("[data-wm-carnet-evolutions-bloc]")?.hidden ?? null
+    document.querySelector('[data-wm-dash-quoi="evolution"]') === null
   );
-  dire("PERSONNE DE PRÊT, PAS DE BLOC", cache === true, String(cache));
+  dire("PERSONNE DE PRÊT, PAS DE LIGNE", cache === true, String(cache));
   await q.close();
 }
 
@@ -10880,6 +10875,7 @@ async function ouvrirUnPokemon(indice = 0) {
   const sansNom = new Set();
   for (
     const clef of [
+      "mes-medailles",
       "mon-jeu",
       "mes-rp",
       "ecrire",
@@ -10938,17 +10934,134 @@ async function ouvrirUnPokemon(indice = 0) {
   await q.close();
 }
 
+console.log("\n── mes médailles ──");
+{
+  const { q } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-medailles"]');
+  await q.waitForTimeout(400);
+  const vu = await q.evaluate(() => ({
+    score: document.querySelector(".wm-med__score b")?.textContent ?? "",
+    proches: [...document.querySelectorAll(".wm-med__proche-nom b")].map((e) => e.textContent),
+    suites: [...document.querySelectorAll("[data-wm-med-suite]")].map((e) =>
+      e.getAttribute("data-wm-med-suite")
+    ),
+    lieux: [...document.querySelectorAll(".wm-med__lieu--vu")].map((e) => e.textContent),
+    prochaine: document.querySelector(
+      '[data-wm-med-suite="collection"] .wm-med__palier--prochaine',
+    )?.getAttribute("aria-label"),
+    //  TOUT Y EST : les paliers, les médailles sœurs, les étapes du
+    //  voyage, et les autres.
+    combien: document.querySelectorAll(
+      "[data-wm-medaille], .wm-med__etape, .wm-med__ligne, .wm-med__ame",
+    ).length,
+    types: [...document.querySelectorAll(".wm-med__famille--types img")]
+      .filter((i) => /img\/types\/[a-z]+\.png$/.test(i.src)).length,
+  }));
+  dire(
+    "LES 110 MÉDAILLES SONT LÀ, chacune une fois",
+    vu.combien === 110 && vu.score === "9 / 110" && vu.types === 16,
+    JSON.stringify(vu),
+  );
+  dire(
+    "les trois plus proches en tête, et chaque suite montre la prochaine",
+    vu.proches.length === 3 && vu.proches[0] === "Premières rencontres" &&
+      vu.prochaine === "Dresseur confirmé : 11 sur 25" &&
+      vu.lieux.join() === "Steppes Arides, visité,Canyon Lekro, visité,Phenacit, visité",
+    JSON.stringify(vu),
+  );
+  await q.click('[data-wm-medaille="dresseur-confirme"]');
+  const fiche = await q.evaluate(() => ({
+    mot: document.querySelector(".wm-med__fiche")?.textContent ?? "",
+    aDroite: document.querySelector(".wm-med__cote .wm-med__fiche") !== null,
+    presse: document.querySelectorAll('[data-wm-medaille][aria-pressed="true"]').length,
+  }));
+  dire(
+    "TOUCHER UNE MÉDAILLE DIT CE QU'ELLE DEMANDE ET RAPPORTE, à droite",
+    /Attraper 25 espèces différentes/.test(fiche.mot) && /₽/.test(fiche.mot) &&
+      fiche.aDroite && fiche.presse === 1,
+    JSON.stringify(fiche),
+  );
+  const filtre = async (clef) => {
+    await q.click(`[data-wm-med-filtre="${clef}"]`);
+    return await q.evaluate(() => ({
+      lignes: document.querySelectorAll(".wm-med__corps .wm-med__ligne").length,
+      suites: [...document.querySelectorAll("[data-wm-med-suite]")].map((e) =>
+        e.getAttribute("data-wm-med-suite")
+      ).join(),
+    }));
+  };
+  const eues = await filtre("obtenues");
+  const forum = await filtre("forum");
+  dire(
+    "les filtres : les neuf obtenues, puis la seule suite du forum",
+    eues.lignes === 9 && forum.suites === "messages" && forum.lignes === 0,
+    JSON.stringify({ eues, forum }),
+  );
+  await filtre("toutes");
+  if (Deno.args.includes("--voir")) {
+    for (const [nom, l, sombre] of [["bureau", 1440, 0], ["tel", 390, 0], ["sombre", 1440, 1], ["tel-sombre", 390, 1]]) {
+      await q.setViewportSize({ width: l, height: 1000 });
+      await q.evaluate((o) => document.documentElement.classList.toggle("wm-sombre", !!o), sombre);
+      for (const o of ["mon-jeu", "mes-medailles"]) {
+        await q.evaluate((c) => document.querySelector(`[data-wm-carnet-onglet="${c}"]`).click(), o);
+        await q.waitForTimeout(250);
+        await q.screenshot({ path: `/tmp/voir-${o}-${nom}.png`, fullPage: true });
+      }
+    }
+    await q.evaluate(() => document.documentElement.classList.remove("wm-sombre"));
+  }
+  await q.setViewportSize({ width: 390, height: 900 });
+  for (const onglet of ["mon-jeu", "mes-medailles"]) {
+    await q.evaluate((c) =>
+      document.querySelector(`[data-wm-carnet-onglet="${c}"]`).click(), onglet);
+    await q.waitForTimeout(150);
+    const large = await q.evaluate((c) => {
+      const page = document.querySelector(`[data-wm-carnet-page="${c}"]`);
+      const bord = document.documentElement.clientWidth;
+      return [...page.querySelectorAll("*")].filter((e) =>
+        e.closest(".wm-med__filtres") === null && !e.closest(".wm-tuto, [hidden]") &&
+        e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > bord + 1
+      ).map((e) => e.className).slice(0, 5);
+    }, onglet);
+    dire(`AU TÉLÉPHONE, « ${onglet} » NE DÉBORDE PAS`, large.length === 0, JSON.stringify(large));
+  }
+  await q.click('[data-wm-medaille="grand-collectionneur"]');
+  dire(
+    "et la fiche s'ouvre sous sa suite, pas en bas de la page",
+    await q.locator('[data-wm-med-suite="collection"] .wm-med__fiche').count() === 1,
+  );
+  await q.close();
+}
+{
+  //  TANT QUE LA 0179 N'EST PAS POSÉE : le Dashboard tient, et l'onglet
+  //  dit pourquoi il est vide.
+  const { q } = await monter({ avancement: null });
+  await q.waitForTimeout(400);
+  const vu = await q.evaluate(() => ({
+    equipe: document.querySelectorAll(".wm-dash__pkmn").length,
+    stats: document.querySelector("[data-wm-dash-stats]")?.hidden,
+    dit: document.querySelector('[data-wm-carnet-page="mes-medailles"] [role="status"]')
+      ?.textContent ?? "",
+  }));
+  dire(
+    "SANS L'AVANCEMENT, LE DASHBOARD TIENT ET L'ONGLET LE DIT",
+    vu.equipe === 6 && vu.stats === true && /n'ont pas pu être lues/.test(vu.dit),
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
 {
   //  ── MON COIN, DANS LE DASHBOARD (0160) ─────────────────────────
   const { q, appels } = await monter();
   await q.waitForTimeout(500);
   const coin = q.locator(".wm-moncoin--carnet");
   dire(
-    "MON COIN EST DANS LE DASHBOARD, SOUS LES RACCOURCIS, OUVERT",
+    "MON COIN EST DANS LE DASHBOARD, SOUS LA PROCHAINE ARÈNE, OUVERT",
     (await coin.locator(".wm-moncoin__un").count()) === 1 &&
       await coin.locator("textarea").isVisible() &&
       await q.evaluate(() =>
-        document.querySelector(".wm-carnet__raccourcis").nextElementSibling.classList
+        document.querySelector("[data-wm-dash-defi]").nextElementSibling.classList
           .contains("wm-moncoin")
       ),
   );

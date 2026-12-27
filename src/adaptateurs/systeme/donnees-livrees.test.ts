@@ -49,21 +49,51 @@ Deno.test("le catalogue livré ne porte aucune plainte", async () => {
   assertEquals(plaintes(await livre(), await slugsDesObjets()), []);
 });
 
-Deno.test("le catalogue livré compte ce que t1012 annonce", async () => {
-  //  Vingt-six, dix-neuf, douze, sept. Relevé le 26 novembre 2026.
-  //  Ce test est là pour qu'un changement du sujet se voie ici.
+Deno.test("le catalogue livré compte ses cent dix médailles", async () => {
+  //  Soixante-quatre relevées sur t1012 le 26 novembre, les autres
+  //  paliers décidés le 27 décembre 2026.
   const c = await livre();
-  assertEquals(c.medailles.length, 64);
+  assertEquals(c.medailles.length, 110);
   const n = (k: string) => c.medailles.filter((m) => m.categorie === k).length;
-  assertEquals([n("capture"), n("progression"), n("rp"), n("speciale")], [26, 19, 12, 7]);
+  assertEquals(
+    [n("capture"), n("progression"), n("rp"), n("forum"), n("entraide"), n("speciale")],
+    [41, 28, 12, 10, 15, 4],
+  );
 });
 
-Deno.test("treize médailles restent au staff, et pas une de plus", async () => {
+Deno.test("six médailles restent au staff, et pas une de plus", async () => {
   //  Ce nombre est le coût du formulaire. L'écrire ici le rend
   //  visible : chaque médaille que la relève apprend à compter le fait
   //  descendre, et personne ne l'apprend par hasard.
   const c = await livre();
-  assertEquals(c.medailles.filter((m) => !seCompte(m)).length, 13);
+  assertEquals(c.medailles.filter((m) => !seCompte(m)).length, 6);
+});
+
+Deno.test("LES PALIERS D'UNE SÉRIE MONTENT, sans trou ni doublon", async () => {
+  //  Un seuil plus bas que le précédent ferait tomber le grand palier
+  //  avant le petit, et l'onglet du carnet afficherait une jauge à
+  //  l'envers.
+  const c = await livre();
+  for (const s of c.series ?? []) {
+    const siennes = c.medailles
+      .filter((m) => m.serie === s.clef)
+      .sort((a, b) => a.rangDansLaSerie! - b.rangDansLaSerie!);
+    assertEquals(siennes.length, s.combien, s.clef);
+    assertEquals(siennes.map((m) => m.rangDansLaSerie), siennes.map((_, i) => i + 1), s.clef);
+    if (s.forme !== "echelle") continue;
+    //  L'entraînement met son palier dans le NOM de la mesure (« trois
+    //  Pokémon au niveau 40 »), les autres dans le seuil. On ne compare
+    //  que des marches qui comptent la même chose : « Parcourir Rhode »
+    //  change de zones à chaque pas.
+    const parMesure = Map.groupBy(
+      siennes.filter(seCompte),
+      (m) => m.mesure!.replace(/_\d+$/, (n) => n === "_1" || n === "_2" || n === "_3" ? n : ""),
+    );
+    for (const memes of parMesure.values()) {
+      const marches = memes.map((m) => Number(/niveau_(\d+)$/.exec(m.mesure!)?.[1] ?? m.seuil));
+      assertEquals(marches, [...new Set(marches)].sort((a, b) => a - b), s.clef);
+    }
+  }
 });
 
 Deno.test("chaque médaille livrée verse quelque chose", async () => {

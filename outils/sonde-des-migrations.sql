@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0178 ».
+--  ligne, « la base porte les 0001 à 0179 ».
 --
---  452 repères, tirés de 177 migrations.
+--  469 repères, tirés de 178 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -286,6 +286,16 @@ with attendu (migration, genre, nom, detail) as (values
   ('0178', 'fonction', 'jouer_un_tour_double', ''),
   ('0178', 'fonction', 'mon_double', ''),
   ('0178', 'fonction', 'refuser_un_defi', ''),
+  ('0179', 'fonction', 'evenements_du_membre', ''),
+  ('0179', 'fonction', 'lieu_visite_noter', ''),
+  ('0179', 'fonction', 'lieux_du_joueur', ''),
+  ('0179', 'fonction', 'mon_avancement', ''),
+  ('0179', 'fonction', 'noter_l_aide', ''),
+  ('0179', 'fonction', 'noter_les_bienvenues', ''),
+  ('0179', 'fonction', 'noter_les_idees', ''),
+  ('0179', 'fonction', 'noter_les_messages', ''),
+  ('0179', 'fonction', 'noter_une_participation', ''),
+  ('0179', 'fonction', 'region_de_la_forme', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -386,6 +396,7 @@ with attendu (migration, genre, nom, detail) as (values
   ('0175', 'colonne', 'fiche_journal', 'image_cote'),
   ('0178', 'colonne', 'combat', 'format'),
   ('0178', 'colonne', 'defi', 'contre_id'),
+  ('0179', 'colonne', 'joueur', 'messages_forum'),
   ('0001', 'table', 'analyse_fossile', ''),
   ('0001', 'table', 'cloture', ''),
   ('0001', 'table', 'commande', ''),
@@ -463,7 +474,13 @@ with attendu (migration, genre, nom, detail) as (values
   ('0165', 'table', 'medaille_retiree', ''),
   ('0166', 'table', 'usage_carnet', ''),
   ('0168', 'table', 'fiche_journal', ''),
-  ('0173', 'table', 'rp_projet', '')
+  ('0173', 'table', 'rp_projet', ''),
+  ('0179', 'table', 'aide_demandee', ''),
+  ('0179', 'table', 'entraide', ''),
+  ('0179', 'table', 'evenement_du_forum', ''),
+  ('0179', 'table', 'lieu_de_ville', ''),
+  ('0179', 'table', 'lieu_visite', ''),
+  ('0179', 'table', 'presence_a_un_evenement', '')
 ),
 manquant as (
   select * from attendu a
@@ -487,5 +504,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0178 — rien ne manque'
+  'la base porte les 0001 à 0179 — rien ne manque'
 ) as "où en est la base";

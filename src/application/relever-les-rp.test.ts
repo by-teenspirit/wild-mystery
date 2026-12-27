@@ -1,10 +1,12 @@
 import { assert, assertEquals } from "@std/assert";
 import { MINUTES_ENTRE_DEUX_PASSAGES, ReleverLesRp, TACHE } from "./relever-les-rp.ts";
 import type {
+  AnnuaireDuForum,
   JoueurARelever,
   JournalDeReleve,
   LecteurDesPseudos,
   LecteurDesSujetsDUnMembre,
+  RegistreDEntraide,
   RegistreDesPseudos,
   RegistreDesRp,
   Renommage,
@@ -75,12 +77,16 @@ class AnnuaireFeint implements LecteurDesPseudos {
   constructor(
     private readonly noms: Record<number, string> = {},
     private readonly tombe = false,
+    private readonly messages: ReadonlyMap<number, number> = new Map(),
   ) {}
-  pseudosDuForum(): Promise<ReadonlyMap<number, string>> {
+  annuaireDuForum(): Promise<AnnuaireDuForum> {
     this.appels += 1;
     if (this.tombe) return Promise.reject(new Error("HTTP 503"));
     return Promise.resolve(
-      new Map(Object.entries(this.noms).map(([id, nom]) => [Number(id), nom])),
+      {
+        pseudos: new Map(Object.entries(this.noms).map(([id, nom]) => [Number(id), nom])),
+        messages: this.messages,
+      },
     );
   }
 }
@@ -93,6 +99,24 @@ class PseudosFeints implements RegistreDesPseudos {
     if (this.tombe) return Promise.reject(new Error("base muette"));
     return Promise.resolve(changements.length);
   }
+}
+
+class EntraideFeinte implements RegistreDEntraide {
+  messages: [number, number][] = [];
+  bienvenues: { joueurId: string; sujets: readonly number[] }[] = [];
+  constructor(private readonly tombe = false) {}
+  noterLesMessages(m: ReadonlyMap<number, number>): Promise<number> {
+    if (this.tombe) return Promise.reject(new Error("base muette"));
+    this.messages = [...m];
+    return Promise.resolve(m.size);
+  }
+  noterLesBienvenues(joueurId: string, sujets: readonly number[]): Promise<number> {
+    if (this.tombe) return Promise.reject(new Error("base muette"));
+    this.bienvenues.push({ joueurId, sujets });
+    return Promise.resolve(sujets.length);
+  }
+  noterLAide = () => Promise.resolve(0);
+  noterLesIdees = () => Promise.resolve(0);
 }
 
 const SCRIBE: JoueurARelever = { joueurId: "j1", forumUserId: 4, pseudo: "Scribe" };
@@ -112,6 +136,7 @@ Deno.test("elle relève chaque personnage et compte ses sujets", async () => {
     quand,
     new AnnuaireFeint({ 4: "Scribe", 7: "Ombre" }),
     new PseudosFeints(),
+    new EntraideFeinte(),
   ).executer();
 
   assertEquals(passage.tourne, true);
@@ -136,6 +161,7 @@ Deno.test("LE PERSONNAGE EST PARTICIPANT DE CHACUN DE SES SUJETS", async () => {
     quand,
     new AnnuaireFeint(),
     new PseudosFeints(),
+    new EntraideFeinte(),
   ).executer();
   assertEquals(registre.recu[0].sujets[0].participants, [{ id: 4, pseudo: "Scribe" }]);
 });
@@ -154,6 +180,7 @@ Deno.test("et il n'y figure pas deux fois quand la page le nomme déjà", async 
     quand,
     new AnnuaireFeint(),
     new PseudosFeints(),
+    new EntraideFeinte(),
   ).executer();
   assertEquals(registre.recu[0].sujets[0].participants, [
     { id: 4, pseudo: "Scribe" },
@@ -173,6 +200,7 @@ Deno.test("UN PERSONNAGE QUI ÉCHOUE N'EMPORTE PAS LES AUTRES", async () => {
     quand,
     new AnnuaireFeint(),
     new PseudosFeints(),
+    new EntraideFeinte(),
   ).executer();
 
   assertEquals(passage.joueurs, 1);
@@ -199,6 +227,7 @@ Deno.test("ELLE NE TOURNE PAS SI LE DERNIER PASSAGE EST RÉCENT", async () => {
     quand,
     annuaire,
     new PseudosFeints(),
+    new EntraideFeinte(),
   ).executer();
 
   assertEquals(passage.tourne, false);
@@ -219,6 +248,7 @@ Deno.test("mais elle tourne passé l'heure", async () => {
     quand,
     new AnnuaireFeint(),
     new PseudosFeints(),
+    new EntraideFeinte(),
   ).executer();
   assertEquals(passage.tourne, true);
 });
@@ -235,6 +265,7 @@ Deno.test("UN JOURNAL ILLISIBLE FAIT SAUTER LE PASSAGE, il ne le déclenche pas"
     quand,
     new AnnuaireFeint(),
     new PseudosFeints(),
+    new EntraideFeinte(),
   ).executer();
 
   assertEquals(passage.tourne, false);
@@ -254,6 +285,7 @@ Deno.test("ON NOTE LE JOURNAL MÊME QUAND TOUT A ÉCHOUÉ", async () => {
     quand,
     new AnnuaireFeint(),
     new PseudosFeints(),
+    new EntraideFeinte(),
   ).executer();
 
   assertEquals(journal.notes.length, 1);
@@ -281,6 +313,7 @@ Deno.test("UN PSEUDO CHANGÉ EST CORRIGÉ, ET LA RECHERCHE PART AVEC LE NEUF", a
     quand,
     new AnnuaireFeint({ 4: "Jake Dalziel" }),
     pseudos,
+    new EntraideFeinte(),
   ).executer();
 
   assertEquals(pseudos.recu, [[{ forumUserId: 4, pseudo: "Jake Dalziel" }]]);
@@ -306,6 +339,7 @@ Deno.test("un nom qui n'a pas changé n'est pas envoyé", async () => {
     quand,
     new AnnuaireFeint({ 4: "Scribe" }),
     pseudos,
+    new EntraideFeinte(),
   ).executer();
   assertEquals(pseudos.recu, [], "aucun appel de renommage");
   assertEquals(passage.renommes, 0);
@@ -325,6 +359,7 @@ Deno.test("UN MEMBRE ABSENT DE L'ANNUAIRE GARDE LE NOM QU'ON A", async () => {
     quand,
     new AnnuaireFeint({ 4: "Scribe" }),
     pseudos,
+    new EntraideFeinte(),
   ).executer();
   assertEquals(pseudos.recu, []);
   assertEquals(forum.demandes, ["Scribe", "Ombre"]);
@@ -343,6 +378,7 @@ Deno.test("UN ANNUAIRE ILLISIBLE NE FAIT PAS SAUTER LE PASSAGE", async () => {
     quand,
     new AnnuaireFeint({}, true),
     new PseudosFeints(),
+    new EntraideFeinte(),
   ).executer();
 
   assertEquals(passage.tourne, true);
@@ -370,6 +406,7 @@ Deno.test("UN RENOMMAGE REFUSÉ FAIT CHERCHER AVEC LES ANCIENS NOMS", async () =
     quand,
     new AnnuaireFeint({ 4: "Jake Dalziel" }),
     new PseudosFeints(true),
+    new EntraideFeinte(),
   ).executer();
 
   assertEquals(forum.demandes, ["Compte de test"]);
@@ -393,6 +430,7 @@ Deno.test("CELUI QUI A OUVERT LE SUJET A UN NOM, même s'il n'a pas de carnet", 
     quand,
     new AnnuaireFeint({ 1: "Arceus", 4: "Scribe" }),
     new PseudosFeints(),
+    new EntraideFeinte(),
   ).executer();
   assertEquals(registre.recu[0].sujets[0].participants, [
     { id: 4, pseudo: "Scribe" },
@@ -400,4 +438,45 @@ Deno.test("CELUI QUI A OUVERT LE SUJET A UN NOM, même s'il n'a pas de carnet", 
     //  INCONNU DE L'ANNUAIRE : rien d'inventé, la base garde ce qu'elle a.
     { id: 99, pseudo: "" },
   ]);
+});
+
+Deno.test("LES BIENVENUES : les présentations des autres, jamais la sienne", async () => {
+  const forum = new ForumFeint({
+    Scribe: [
+      sujet(1, { forumId: 7, ouvertPar: 9 }),
+      sujet(2, { forumId: 49, ouvertPar: 7 }),
+      sujet(3, { forumId: 7, ouvertPar: 4 }),
+      sujet(4, { forumId: 7, ouvertPar: null }),
+      sujet(5, { forumId: 12, ouvertPar: 9 }),
+    ],
+  });
+  const entraide = new EntraideFeinte();
+  const passage = await new ReleverLesRp(
+    forum,
+    new RegistreFeint([SCRIBE]),
+    new JournalFeint(null),
+    quand,
+    new AnnuaireFeint({ 4: "Scribe" }, false, new Map([[4, 320]])),
+    new PseudosFeints(),
+    entraide,
+  ).executer();
+  assertEquals(passage.erreurs, []);
+  assertEquals(entraide.bienvenues, [{ joueurId: "j1", sujets: [1, 2] }]);
+  assertEquals(entraide.messages, [[4, 320]]);
+});
+
+Deno.test("UNE ENTRAIDE QUI TOMBE N'EMPÊCHE PAS LE TABLEAU DES RP", async () => {
+  const registre = new RegistreFeint([SCRIBE]);
+  const passage = await new ReleverLesRp(
+    new ForumFeint({ Scribe: [sujet(1, { forumId: 7, ouvertPar: 9 })] }),
+    registre,
+    new JournalFeint(null),
+    quand,
+    new AnnuaireFeint({ 4: "Scribe" }, false, new Map([[4, 320]])),
+    new PseudosFeints(),
+    new EntraideFeinte(true),
+  ).executer();
+  assertEquals(passage.joueurs, 1);
+  assertEquals(registre.recu.length, 1);
+  assertEquals(passage.erreurs.length, 2);
 });

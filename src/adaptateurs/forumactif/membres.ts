@@ -87,6 +87,35 @@ export function pseudosDeLaListe(code: string): Map<number, string> {
   return table;
 }
 
+/** Combien de messages chacun a postés, d'après une page de `/memberlist`
+ *  (27 décembre 2026, pour les médailles de messages).
+ *
+ *  LA DERNIÈRE COLONNE CHIFFRÉE DE LA LIGNE, et pas la première : quand
+ *  les points sont activés dans le panneau, ils prennent une colonne de
+ *  la même classe juste avant.
+ *
+ *  UN NOMBRE ILLISIBLE EST ABSENT, jamais zéro. */
+export function messagesDeLaListe(code: string): Map<number, number> {
+  const table = new Map<number, number>();
+  for (const reste of code.split(/<li\b[^>]*\bclass="[^"]*\bwm-membres__ligne\b/i).slice(1)) {
+    const ligne = reste.split(/<\/li>/i)[0];
+    const id = /\bwm-membres__nom\b[^>]*\bhref="\/u(\d+)"/i.exec(ligne)?.[1];
+    if (id === undefined) continue;
+    const chiffres = [
+      ...ligne.matchAll(
+        /class="[^"]*\bwm-membres__col--chiffre\b[^"]*"[^>]*>([\s\S]*?)<\/span>/gi,
+      ),
+    ];
+    const brut = chiffres.at(-1)?.[1].replace(/<[^>]*>/g, "").replace(
+      /&nbsp;|[\s.,\u202f\u00a0]/g,
+      "",
+    );
+    if (brut === undefined || !/^\d{1,9}$/.test(brut)) continue;
+    table.set(Number(id), Number(brut));
+  }
+  return table;
+}
+
 /** Les adresses des pages suivantes, sans doublon et sans la courante.
  *
  *  On SUIT LES LIENS DU FORUM plutôt que de deviner un pas. Mesuré le

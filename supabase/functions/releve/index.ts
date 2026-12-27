@@ -128,6 +128,8 @@ import { RetenirLesVisages } from "../../../src/application/retenir-les-visages.
 import { SuivreLeStaff } from "../../../src/application/suivre-le-staff.ts";
 import { SynchroniserLePalier } from "../../../src/application/synchroniser-le-palier.ts";
 import { OublierLesAbandons } from "../../../src/application/oublier-les-abandons.ts";
+import { CompterLEntraide } from "../../../src/application/compter-l-entraide.ts";
+import { EntraideSupabase } from "../../../src/adaptateurs/supabase/entraide.ts";
 import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
 
 /**
@@ -144,7 +146,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-26-l-annexe-du-combat";
+const VERSION = "2026-12-27-les-cent-dix-medailles";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -169,7 +171,7 @@ const VERSION = "2026-12-26-l-annexe-du-combat";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "d599022090a0c62e";
+const EMPREINTE = "ecc7ab7222de1810";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -334,6 +336,9 @@ type Montage = {
    *  semaine, en lisant la date de son dernier passage dans le journal. */
   readonly menage: OublierLesAbandons;
   readonly rp: ReleverLesRp;
+  /** Tâche 18 : l'aide à la création et les idées, une fois par heure
+   *  (0179). Elle ne décerne rien : elle note, les médailles comptent. */
+  readonly entraide: CompterLEntraide;
   readonly verrou: VerrouSupabase;
 };
 
@@ -811,6 +816,13 @@ function assembler(reglages: Reglages): Montage {
     //  demanderait plus de huit mille pages par jour au forum, qui est
     //  un hébergement partagé. Elle se limite elle-même à une fois par
     //  heure, en lisant son dernier passage dans le journal.
+    entraide: new CompterLEntraide(
+      forumEnLecture,
+      new EntraideSupabase(appeler),
+      new CurseurSupabase(appeler),
+      new JournalSupabase(appeler),
+      { maintenant: () => new Date() },
+    ),
     rp: new ReleverLesRp(
       forumEnLecture,
       new RpSupabase(appeler),
@@ -823,6 +835,7 @@ function assembler(reglages: Reglages): Montage {
       //  ça répare « personne n'a écrit » après un changement de pseudo.
       forumEnLecture,
       new PseudosSupabase(appeler),
+      new EntraideSupabase(appeler),
     ),
     verrou: new VerrouSupabase(appeler),
   };
@@ -889,6 +902,7 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     reponses,
     menage,
     rp,
+    entraide,
     verrou,
   } = assembler(reglages);
 
@@ -1175,6 +1189,9 @@ Deno.serve(async (requete: Request): Promise<Response> => {
     //  de ce qui précède n'est perdu, et son erreur se lit dans le
     //  journal sous son propre nom.
     const tableaux = await rp.executer();
+    //  L'ENTRAIDE JUSTE APRÈS : elle aussi ne fait que lire, et elle ne
+    //  lève jamais.
+    const coupsDeMain = await entraide.executer();
 
     const nettoyage = await menage.executer();
 
@@ -1256,6 +1273,10 @@ Deno.serve(async (requete: Request): Promise<Response> => {
       //  et son carnet annonçait que personne n'avait écrit.
       rp_renommes: tableaux.renommes,
       rp_en_echec: tableaux.erreurs,
+      entraide_sautee: !coupsDeMain.tourne,
+      entraide_aides: coupsDeMain.aides,
+      entraide_idees: coupsDeMain.idees,
+      entraide_en_echec: coupsDeMain.erreurs,
       //  Attendu à ZÉRO. Un nombre non nul veut dire qu'il manque une
       //  ligne dans `fossile_espece` : le joueur n'a rien perdu, n'est
       //  pas prévenu, et sa demande repartira toute seule le jour où la

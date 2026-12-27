@@ -65,7 +65,8 @@ overriding system value values
   (990114, 'bon-ct', 'Bon pour une CT', 'divers', null, false),
   (990115, 'bon-objet-rare', 'Bon pour un objet rare', 'divers', null, false),
   (990116, 'bon-objet-evenement', 'Bon pour un objet d''événement', 'divers', null, false),
-  (990117, 'bon-boutique', 'Bon pour un objet de la boutique', 'divers', null, false)
+  (990117, 'bon-boutique', 'Bon pour un objet de la boutique', 'divers', null, false),
+  (990118, 'bon-chromatique', 'Bon pour un Pokémon chromatique au choix', 'divers', null, false)
 on conflict (id) do update set
   slug = excluded.slug,
   nom = excluded.nom,

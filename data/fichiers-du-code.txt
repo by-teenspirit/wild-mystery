@@ -59,6 +59,8 @@ css/57-mes-rp.css
 css/58-page-par-page.css
 css/59-le-repertoire.css
 css/60-l-annexe-du-combat.css
+css/61-le-dashboard.css
+css/62-les-medailles.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -353,6 +355,7 @@ src/adaptateurs/navigateur/module-combat.test.ts
 src/adaptateurs/navigateur/module-combat.ts
 src/adaptateurs/navigateur/module-commandes.ts
 src/adaptateurs/navigateur/module-confort.ts
+src/adaptateurs/navigateur/module-dashboard.ts
 src/adaptateurs/navigateur/module-demandes-de-rp.ts
 src/adaptateurs/navigateur/module-depot.ts
 src/adaptateurs/navigateur/module-engagements.ts
@@ -368,6 +371,7 @@ src/adaptateurs/navigateur/module-fossiles.ts
 src/adaptateurs/navigateur/module-infobulle.ts
 src/adaptateurs/navigateur/module-marche.test.ts
 src/adaptateurs/navigateur/module-marche.ts
+src/adaptateurs/navigateur/module-medailles.ts
 src/adaptateurs/navigateur/module-mention.test.ts
 src/adaptateurs/navigateur/module-mention.ts
 src/adaptateurs/navigateur/module-messagerie.ts
@@ -434,6 +438,8 @@ src/adaptateurs/supabase/combat.ts
 src/adaptateurs/supabase/demandes-de-rp.test.ts
 src/adaptateurs/supabase/demandes-de-rp.ts
 src/adaptateurs/supabase/duels.ts
+src/adaptateurs/supabase/entraide.test.ts
+src/adaptateurs/supabase/entraide.ts
 src/adaptateurs/supabase/evenement.test.ts
 src/adaptateurs/supabase/evenement.ts
 src/adaptateurs/supabase/fossile.test.ts
@@ -470,6 +476,8 @@ src/application/carte-de-rencontre.test.ts
 src/application/carte-de-rencontre.ts
 src/application/cloturer-un-sujet.test.ts
 src/application/cloturer-un-sujet.ts
+src/application/compter-l-entraide.test.ts
+src/application/compter-l-entraide.ts
 src/application/decerner-les-medailles.test.ts
 src/application/decerner-les-medailles.ts
 src/application/fiche-de-combat.test.ts
@@ -610,6 +618,8 @@ src/domaine/demandes-de-rp.test.ts
 src/domaine/demandes-de-rp.ts
 src/domaine/depot-en-pension.test.ts
 src/domaine/depot-en-pension.ts
+src/domaine/entraide.test.ts
+src/domaine/entraide.ts
 src/domaine/etat-de-la-releve.test.ts
 src/domaine/etat-de-la-releve.ts
 src/domaine/experience.test.ts
@@ -692,6 +702,8 @@ src/navigateur/couture-de-la-fiche.test.ts
 src/navigateur/couture-de-la-fiche.ts
 src/navigateur/ct-du-sac.test.ts
 src/navigateur/ct-du-sac.ts
+src/navigateur/dashboard.test.ts
+src/navigateur/dashboard.ts
 src/navigateur/demandes-de-rp.test.ts
 src/navigateur/demandes-de-rp.ts
 src/navigateur/dex.test.ts
@@ -724,6 +736,8 @@ src/navigateur/jauge-d-experience.test.ts
 src/navigateur/jauge-d-experience.ts
 src/navigateur/marche.test.ts
 src/navigateur/marche.ts
+src/navigateur/medailles-du-carnet.test.ts
+src/navigateur/medailles-du-carnet.ts
 src/navigateur/mes-onglets.test.ts
 src/navigateur/mes-onglets.ts
 src/navigateur/mes-rp-attente.test.ts
@@ -995,6 +1009,7 @@ supabase/migrations/0175_les_images_de_l_histoire_et_du_journal.sql
 supabase/migrations/0176_toute_l_equipe_gagne.sql
 supabase/migrations/0177_le_journal_avec_l_identite.sql
 supabase/migrations/0178_ce_que_dit_l_annexe_du_combat.sql
+supabase/migrations/0179_les_cent_dix_medailles.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1019,6 +1034,7 @@ supabase/tests/garanties-duel-toute-l-equipe.sql
 supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-hors-rp.sql
 supabase/tests/garanties-marche.sql
+supabase/tests/garanties-medailles.sql
 supabase/tests/garanties-miracle.sql
 supabase/tests/garanties-naitre-avec-ses-attaques.sql
 supabase/tests/garanties-offrir.sql

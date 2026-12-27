@@ -292,12 +292,50 @@
 /* ── dans le carnet ───────────────────────────────────────────────── */
 
 #modernbb .wm-moncoin--carnet {
+  overflow: hidden;
   border: 0;
+  border-radius: 14px;
   background: var(--wm-fond-surface, #fffbf7);
 }
 
+/*  À CÔTÉ DE L'ÉQUIPE depuis le 27 décembre : une colonne étroite, où
+    les favoris et la note se suivent. La note garde quatre lignes — sa
+    poignée l'agrandit. */
+#modernbb .wm-moncoin--carnet .wm-moncoin__tete {
+  gap: 2px 12px;
+  padding: 16px 22px 10px;
+  border: 0;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__titre {
+  color: var(--wm-accent-fort, #1f5470);
+  font-size: 22px;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__tete > .wm-moncoin__dit {
+  order: 3;
+  flex: 1 1 100%;
+  font-size: 13px;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__tete > .wm-moncoin__bouton {
+  margin-left: auto;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__favoris {
+  padding: 8px 22px 16px;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__note {
+  padding: 14px 22px 20px;
+}
+
+#modernbb .wm-moncoin--carnet .wm-moncoin__sous-titre {
+  font-size: 15px;
+}
+
 #modernbb .wm-moncoin--carnet .wm-moncoin__champ {
-  height: 240px;
+  height: 116px;
 }
 
 /* ── celui qui suit ───────────────────────────────────────────────── */

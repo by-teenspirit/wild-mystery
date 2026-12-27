@@ -396,6 +396,14 @@
       "famille": "divers",
       "prix": null,
       "enVente": false
+    },
+    {
+      "id": 990118,
+      "slug": "bon-chromatique",
+      "nom": "Bon pour un Pokémon chromatique au choix",
+      "famille": "divers",
+      "prix": null,
+      "enVente": false
     }
   ],
   "horsBoutiqueLisezMoi": "Des objets que la table `objet` doit connaître parce qu'une récompense de médaille les verse dans un sac, mais qui ne sont PAS en vente : ils n'ont donc pas de prix, et le message du sujet de boutique ne les montre pas. Les cinq « bons » existent parce qu'une récompense comme « 1 objet rare au choix » ne se crédite pas toute seule : le bon tombe dans le sac, et il s'échange auprès du staff. `decerner()` n'a jamais à s'arrêter pour attendre un choix humain."

@@ -1,0 +1,591 @@
+/* ════════════════════════════════════════════════════════════════════
+   62 · « MES MÉDAILLES », DANS LE CARNET (27 décembre 2026)
+
+   Bâti par `module-medailles.ts`. Les jauges, les sous-titres et le
+   conteneur viennent de la feuille 61.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-med {
+  color: var(--wm-encre, #2e2018);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#modernbb .wm-med p,
+#modernbb .wm-med h1,
+#modernbb .wm-med h2,
+#modernbb .wm-med h3,
+#modernbb .wm-med ul {
+  margin: 0;
+  padding: 0;
+}
+
+#modernbb .wm-med ul {
+  list-style: none;
+}
+
+#modernbb .wm-med [hidden] {
+  display: none;
+}
+
+/* ── la tête ──────────────────────────────────────────────────────── */
+
+#modernbb .wm-med__tete {
+  padding: 24px 28px;
+  border-radius: 14px;
+  background: var(--wm-fond-nuit, #3a2a22) center 60% / cover;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+}
+
+#modernbb .wm-med__tete-haut {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+#modernbb .wm-med h1.wm-med__titre {
+  color: inherit;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+#modernbb .wm-med__score {
+  display: flex;
+  flex-direction: column;
+}
+
+#modernbb .wm-med__score b {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+#modernbb .wm-med h2.wm-med__proches-titre {
+  margin-top: 18px;
+  color: inherit;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#modernbb .wm-med__proches {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 10px;
+}
+
+#modernbb .wm-med .wm-med__proches {
+  margin-top: 10px;
+}
+
+#modernbb .wm-med__proche {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-med__proche-nom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#modernbb .wm-med__proche-nom span {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#modernbb .wm-med .wm-med__proche-dit {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+#modernbb .wm-med__dit {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+}
+
+#modernbb .wm-med__ou {
+  color: var(--wm-accent-fort, #1f5470);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* ── les filtres ──────────────────────────────────────────────────── */
+
+#modernbb .wm-med__filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+#modernbb button.wm-med__filtre {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 99px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#modernbb button.wm-med__filtre[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+/* ── les suites ───────────────────────────────────────────────────── */
+
+#modernbb .wm-med__grille {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+
+#modernbb .wm-med__corps {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modernbb .wm-med__suite,
+#modernbb .wm-med__fiche,
+#modernbb .wm-med__dernieres {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-med__suite {
+  grid-column: 1 / -1;
+}
+
+#modernbb .wm-med__suite--demie {
+  grid-column: auto;
+}
+
+#modernbb .wm-med__ame {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#modernbb .wm-med__cote {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+#modernbb .wm-med__fiche-place:empty {
+  display: none;
+}
+
+#modernbb .wm-med__fiche {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px solid var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-med__suite > .wm-med__fiche-place {
+  margin-top: 14px;
+}
+
+#modernbb .wm-med__suite-tete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#modernbb .wm-med__suite-tete > b {
+  white-space: nowrap;
+}
+
+#modernbb .wm-med h2.wm-med__suite-titre {
+  color: var(--wm-accent-fort, #1f5470);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+#modernbb .wm-med__suite > .wm-dash__jauge {
+  height: 8px;
+  margin: 16px 0 6px;
+}
+
+#modernbb .wm-med .wm-med__sous {
+  margin: 18px 0 8px;
+}
+
+/*  LE TRAIT PASSE DERRIÈRE CHAQUE ROND, moitié par moitié : il suit la
+    suite quel que soit l'endroit où elle va à la ligne. */
+#modernbb .wm-med__echelle {
+  display: grid;
+  gap: 16px 0;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+#modernbb .wm-med .wm-med__echelle {
+  margin-top: 14px;
+}
+
+#modernbb .wm-med__echelle--longue {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+#modernbb .wm-med__echelle li {
+  position: relative;
+}
+
+#modernbb .wm-med__echelle li::before {
+  position: absolute;
+  top: 31px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--wm-bord-net, #d9c3b1);
+  content: "";
+}
+
+#modernbb .wm-med__echelle li:first-child::before {
+  left: 50%;
+}
+
+#modernbb .wm-med__echelle li:last-child::before {
+  right: 50%;
+}
+
+#modernbb button.wm-med__palier {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  font: inherit;
+  cursor: pointer;
+}
+
+#modernbb .wm-med__rond {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  border: 2px dashed var(--wm-texte-doux, #6e5749);
+  border-radius: 50%;
+  background: var(--wm-fond-terre, #f8eae1);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+#modernbb .wm-med__rond--long {
+  font-size: 12px;
+}
+
+#modernbb .wm-med__palier-nom {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+}
+
+#modernbb .wm-med__palier--obtenue .wm-med__palier-nom,
+#modernbb .wm-med__palier--prochaine .wm-med__palier-nom {
+  color: var(--wm-encre, #2e2018);
+  font-weight: 700;
+}
+
+#modernbb .wm-med__palier--prochaine .wm-med__rond {
+  border: 2px solid var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-med__palier--obtenue .wm-med__rond {
+  border: 0;
+  background: #8b4725;
+  box-shadow: inset 0 0 0 3px #8b4725, inset 0 0 0 5px #f0c9a2;
+  color: #fffbf7;
+}
+
+#modernbb .wm-med__palier[aria-pressed="true"] .wm-med__rond {
+  outline: 3px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: 3px;
+}
+
+#modernbb .wm-med__coche {
+  width: 24px;
+  height: 24px;
+  stroke-width: 2.6;
+}
+
+#modernbb .wm-med__petite-coche {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+
+/* ── les médailles sœurs ──────────────────────────────────────────── */
+
+#modernbb .wm-med__famille {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+#modernbb .wm-med .wm-med__famille--types {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  margin-top: 14px;
+}
+
+#modernbb button.wm-med__petite {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--wm-fond-terre, #f8eae1);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#modernbb button.wm-med__petite[aria-pressed="true"] {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb button.wm-med__petite--obtenue {
+  border-color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-med__petite img {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+#modernbb .wm-med__petite-mots {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+/* ── les lieux ────────────────────────────────────────────────────── */
+
+#modernbb .wm-med__etape {
+  margin-top: 16px;
+}
+
+#modernbb .wm-med__etape + .wm-med__etape {
+  padding-top: 16px;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-med h3.wm-med__etape-titre {
+  color: inherit;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#modernbb .wm-med__lieux {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#modernbb .wm-med .wm-med__lieux {
+  margin-top: 10px;
+}
+
+#modernbb .wm-med__lieu {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px dashed var(--wm-texte-doux, #6e5749);
+  border-radius: 99px;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+#modernbb .wm-med__lieu--vu {
+  border: 1px solid transparent;
+  background: #8b4725;
+  color: #fffbf7;
+}
+
+#modernbb .wm-med__cache {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── les lignes ───────────────────────────────────────────────────── */
+
+#modernbb .wm-med__lignes {
+  display: grid;
+  gap: 0 28px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modernbb .wm-med .wm-med__lignes {
+  margin-top: 10px;
+}
+
+#modernbb .wm-med__ligne {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-med__puce {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 2px dashed var(--wm-texte-doux, #6e5749);
+  border-radius: 50%;
+}
+
+#modernbb .wm-med__ligne--obtenue .wm-med__puce {
+  border: 0;
+  background: #8b4725;
+  color: #fffbf7;
+}
+
+#modernbb .wm-med__dates li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-med__dernieres .wm-med__dates {
+  margin-top: 8px;
+}
+
+#modernbb .wm-med__dates span {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* ── quand la place manque ────────────────────────────────────────── */
+
+@media (width <= 1100px) {
+  #modernbb .wm-med__grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-med__cote {
+    position: static;
+  }
+}
+
+@container (width < 760px) {
+  #modernbb .wm-med__proches {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (width < 560px) {
+  #modernbb .wm-med__tete {
+    padding: 18px 16px;
+  }
+
+  #modernbb .wm-med h1.wm-med__titre {
+    font-size: 26px;
+  }
+
+  #modernbb .wm-med__corps,
+  #modernbb .wm-med__lignes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-med__suite,
+  #modernbb .wm-med__fiche,
+  #modernbb .wm-med__dernieres {
+    padding: 16px;
+  }
+
+  /*  TROIS PAR LIGNE : à cinq, les noms passaient sur quatre lignes. */
+  #modernbb .wm-med__echelle,
+  #modernbb .wm-med__echelle--longue {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-med__famille,
+  #modernbb .wm-med .wm-med__famille--types {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-med__famille--types img {
+    width: 26px;
+    height: 26px;
+  }
+
+  /*  Une rangée qui défile du doigt, plutôt que quatre lignes de
+      boutons avant la première médaille. */
+  #modernbb .wm-med__filtres {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 4px;
+  }
+
+  #modernbb button.wm-med__filtre {
+    flex: none;
+  }
+}

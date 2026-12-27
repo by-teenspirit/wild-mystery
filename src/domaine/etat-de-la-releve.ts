@@ -109,6 +109,8 @@ export const RETARD_EN_SECONDES = 180;
 export const CADENCE_EN_SECONDES: Readonly<Record<string, number>> = {
   //  « Un tableau de RP n'est pas un fil d'actualité. »
   rp: 60 * 60,
+  //  Trois sujets de service, sans urgence (0179).
+  entraide: 60 * 60,
   //  « Un sujet mort depuis soixante jours n'est pas pressé. »
   menage: 7 * 24 * 60 * 60,
 };

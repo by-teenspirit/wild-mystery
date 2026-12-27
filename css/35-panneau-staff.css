@@ -913,3 +913,14 @@
   border-radius: var(--wm-rayon-md, 8px);
   background: var(--wm-fond-surface-haute, #fcf4ec);
 }
+
+/* ── les événements du forum (0179) ───────────────────────────────── */
+
+#modernbb .wm-staff__evenements .wm-staff__date-ligne {
+  flex-wrap: wrap;
+}
+
+#modernbb .wm-staff__evenement-nom {
+  flex: 1 1 200px;
+  min-width: 0;
+}

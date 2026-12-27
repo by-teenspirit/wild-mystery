@@ -1,0 +1,636 @@
+/* ════════════════════════════════════════════════════════════════════
+   61 · LE DASHBOARD DU CARNET (27 décembre 2026)
+
+   Proposition A de la maquette. Bâti par `module-dashboard.ts`.
+
+   LES SEUILS SONT DES `@container` : à côté de la barre de gauche,
+   ouverte ou repliée, l'écran ne dit rien de la place qui reste.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb [data-wm-carnet-page="mon-jeu"],
+#modernbb [data-wm-carnet-page="mes-medailles"] {
+  container-type: inline-size;
+}
+
+/* ── la tête ──────────────────────────────────────────────────────── */
+
+/*  LA PHOTO ET SON VOILE SONT POSÉS PAR LE SCRIPT (`poserLaPhoto`) :
+    aucune feuille d'ici n'appelle le réseau. Le fond foncé tient le
+    contraste tant qu'elle n'est pas là. */
+#modernbb .wm-dash__tete {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px 28px;
+  margin-bottom: 20px;
+  padding: 24px 28px;
+  border-radius: 14px;
+  background: var(--wm-fond-nuit, #3a2a22) center 60% / cover;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+}
+
+#modernbb .wm-dash__qui {
+  display: flex;
+  align-items: center;
+  flex: 1 1 260px;
+  gap: 20px;
+  min-width: 0;
+}
+
+#modernbb .wm-dash__photo {
+  position: relative;
+  flex: none;
+}
+
+#modernbb .wm-dash__photo .wm-carnet__portrait {
+  padding: 0;
+  border: 0;
+}
+
+#modernbb .wm-dash__photo .wm-carnet__portrait-image {
+  width: 92px;
+  height: 92px;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+/*  44 px À TOUCHER, 32 px À VOIR : le rond clair est dessiné par le
+    dégradé, le bouton garde sa marge autour. */
+#modernbb button.wm-dash__crayon {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--wm-fond-surface, #fffbf7) 16px, transparent 16.5px);
+  color: var(--wm-accent-primaire, #275e7a);
+  cursor: pointer;
+}
+
+/*  Sans image, le crayon ne flotte plus sur rien. */
+#modernbb .wm-dash__photo:has(.wm-carnet__portrait[hidden]) .wm-dash__crayon {
+  position: static;
+}
+
+#modernbb [data-wm-carnet-page="mon-jeu"] [hidden] {
+  display: none;
+}
+
+#modernbb .wm-dash__trace {
+  width: 18px;
+  height: 18px;
+}
+
+#modernbb .wm-dash__mots {
+  min-width: 0;
+}
+
+#modernbb .wm-dash__groupe {
+  margin: 0;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#modernbb h1.wm-dash__nom {
+  margin: 0;
+  color: inherit;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-dash__comptes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__compte {
+  display: flex;
+  flex-direction: column;
+}
+
+#modernbb .wm-dash__compte b {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+#modernbb .wm-dash__compte span {
+  font-size: 13px;
+}
+
+/* ── les blocs ────────────────────────────────────────────────────── */
+
+#modernbb .wm-dash__grille {
+  display: grid;
+  align-items: start;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 336px;
+}
+
+#modernbb .wm-dash__colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+#modernbb .wm-dash__bloc {
+  box-sizing: border-box;
+  padding: 22px;
+  border-radius: 14px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-dash__avatar,
+#modernbb .wm-dash__bloc[data-wm-dash-stats] {
+  margin-top: 20px;
+}
+
+#modernbb .wm-dash__avatar {
+  margin-bottom: 20px;
+}
+
+#modernbb .wm-dash__entete {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+#modernbb h2.wm-dash__titre {
+  margin: 0;
+  color: var(--wm-accent-fort, #1f5470);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#modernbb .wm-dash__soustitre {
+  margin: 0;
+  color: var(--wm-accent-terre, #8b4725);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-dash__dit {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+#modernbb .wm-dash__bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 10px;
+  color: var(--wm-accent-fort, #1f5470);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+#modernbb .wm-dash__bouton:hover,
+#modernbb .wm-dash__bouton:focus-visible {
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb a.wm-dash__bouton--plein,
+#modernbb a.wm-dash__bouton--plein:hover,
+#modernbb a.wm-dash__bouton--plein:focus-visible {
+  border-color: transparent;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb a.wm-dash__bouton--clair {
+  border-color: transparent;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/* ── à faire ──────────────────────────────────────────────────────── */
+
+#modernbb .wm-dash__liste {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__chose {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+#modernbb .wm-dash__chose + .wm-dash__chose {
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-dash__chose:last-child {
+  padding-bottom: 0;
+}
+
+#modernbb .wm-dash__rond {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-accent-fort, #1f5470);
+}
+
+#modernbb .wm-dash__rond-sprite {
+  max-width: 38px;
+  max-height: 38px;
+}
+
+#modernbb .wm-dash__chose-mots {
+  flex: 1;
+  min-width: 0;
+}
+
+#modernbb .wm-dash__chose-titre {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+#modernbb button.wm-dash__croix {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--wm-texte-doux, #6e5749);
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+#modernbb button.wm-dash__croix:hover,
+#modernbb button.wm-dash__croix:focus-visible {
+  background: var(--wm-fond-terre, #f8eae1);
+}
+
+#modernbb .wm-dash__pastille {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--wm-chiffre-sur-nuit, #d99e80);
+  color: #2e2018;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#modernbb .wm-carnet__barre[data-wm-repliee] .wm-dash__pastille {
+  display: none;
+}
+
+/* ── l'équipe ─────────────────────────────────────────────────────── */
+
+#modernbb .wm-dash__equipe {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__pkmn {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 3px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 10px 8px 14px;
+  border-radius: 12px;
+  background: var(--wm-fond-terre, #f8eae1);
+  text-align: center;
+}
+
+#modernbb .wm-dash__image {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 76px;
+}
+
+/*  À SA TAILLE, 76 px AU PLUS, JAMAIS AGRANDI. */
+#modernbb .wm-dash__sprite {
+  width: auto;
+  max-width: min(76px, 100%);
+  height: auto;
+  max-height: 76px;
+}
+
+#modernbb .wm-dash__pkmn-nom {
+  overflow: hidden;
+  max-width: 100%;
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#modernbb .wm-dash__pkmn-niveau {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+}
+
+#modernbb .wm-dash__pkmn-etat {
+  margin: 0;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#modernbb .wm-dash__pkmn--libre {
+  justify-content: center;
+  border: 1px dashed var(--wm-texte-doux, #6e5749);
+  background: none;
+}
+
+#modernbb .wm-dash__pkmn--libre a {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 100%;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+}
+
+#modernbb .wm-dash__jauge {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 6px;
+  margin-top: 7px;
+  border-radius: 9px;
+  background: var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb .wm-dash__jauge i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-dash__pension {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--wm-fond-terre, #f8eae1);
+  font-size: 14px;
+}
+
+/* ── la prochaine arène, et les onze badges ───────────────────────── */
+
+#modernbb .wm-dash__defi {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#modernbb .wm-dash__defi-photo {
+  align-self: center;
+  width: calc(100% + 44px);
+  max-width: none;
+  height: 84px;
+  margin: -22px -22px 0;
+  object-fit: cover;
+}
+
+#modernbb .wm-dash__defi-qui {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+#modernbb .wm-dash__defi-badge {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+#modernbb .wm-dash__defis {
+  padding-top: 12px;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-dash__defis-titre {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+#modernbb .wm-dash__badges {
+  display: grid;
+  gap: 10px 4px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__badge {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+#modernbb .wm-dash__badge > span:last-child {
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-dash__badge--agagner > span:last-child,
+#modernbb .wm-dash__badge:last-child > span:last-child {
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-dash__badge-image {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 4px;
+  object-fit: contain;
+}
+
+#modernbb .wm-dash__badge--agagner .wm-dash__badge-image {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+#modernbb .wm-dash__badge-ligue {
+  border: 2px dashed var(--wm-accent-terre, #8b4725);
+  border-radius: 50%;
+}
+
+/* ── les chiffres ─────────────────────────────────────────────────── */
+
+#modernbb .wm-dash__stats {
+  display: grid;
+  gap: 18px 28px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 14px;
+}
+
+#modernbb .wm-dash__stats-liste {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-dash__stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--wm-bord-fin, #eadacd);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+}
+
+#modernbb .wm-dash__stat b {
+  color: var(--wm-accent-fort, #1f5470);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── quand la place manque ────────────────────────────────────────── */
+
+@container (width < 860px) {
+  #modernbb .wm-dash__grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #modernbb .wm-dash__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-dash__badges {
+    grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  }
+
+  #modernbb .wm-dash__defi-photo {
+    height: 120px;
+  }
+}
+
+@container (width < 560px) {
+  #modernbb .wm-dash__tete {
+    padding: 18px;
+  }
+
+  #modernbb .wm-dash__photo .wm-carnet__portrait-image {
+    width: 72px;
+    height: 72px;
+  }
+
+  #modernbb h1.wm-dash__nom {
+    font-size: 24px;
+  }
+
+  #modernbb .wm-dash__comptes {
+    display: grid;
+    width: 100%;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-dash__compte b {
+    font-size: 19px;
+  }
+
+  #modernbb .wm-dash__tete > .wm-dash__bouton {
+    width: 100%;
+  }
+
+  #modernbb .wm-dash__bloc {
+    padding: 18px 16px;
+  }
+
+  #modernbb .wm-dash__defi-photo {
+    width: calc(100% + 32px);
+    margin: -18px -16px 0;
+  }
+
+  #modernbb .wm-dash__equipe {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /*  LE GESTE PASSE DESSOUS, sur toute la largeur : à côté, il ne
+      resterait que trois mots par ligne au titre. */
+  #modernbb .wm-dash__chose {
+    display: grid;
+    gap: 10px 12px;
+    grid-template-columns: 48px minmax(0, 1fr) 44px;
+  }
+
+  #modernbb .wm-dash__chose > .wm-dash__bouton {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #modernbb .wm-dash__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

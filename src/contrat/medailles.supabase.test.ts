@@ -241,10 +241,10 @@ essai("une médaille inconnue lève plutôt que de ne rien faire", async (url) =
 // ── le balayage ─────────────────────────────────────────────────────
 
 essai("le balayage décerne ce que la base voit, et rien d'autre", async (url) => {
-  //  Douze pokémon de type Vol au niveau 20 : « Petit collectionneur »,
-  //  « Collectionneur en herbe », « Ornithologue », « Premiers pas » et
-  //  « Ça va chauffer » tombent. « Pipelette » non — la base ne connaît
-  //  pas le nombre de messages du forum.
+  //  Douze pokémon de type Vol au niveau 20 : « Ornithologue », « Premiers
+  //  pas » et « Ça va chauffer » tombent. « Petit collectionneur » non :
+  //  depuis la 0179 on compte des ESPÈCES, et ils sont douze de la même. « Pipelette » non — la relève n'a pas
+  //  encore lu son nombre de messages.
   await psql(
     url,
     `insert into pokemon (joueur_id, espece_id, niveau, emplacement)
@@ -254,7 +254,7 @@ essai("le balayage décerne ce que la base voit, et rien d'autre", async (url) =
     url,
     `select balayer_les_medailles(jsonb_build_object('joueurId','${NOE}'))->>'decernees'`,
   );
-  assertEquals(passage, "5");
+  assertEquals(passage, "3");
 
   const tombees = await psql(
     url,
@@ -263,13 +263,13 @@ essai("le balayage décerne ce que la base voit, et rien d'autre", async (url) =
   );
   assertEquals(
     tombees,
-    "ca-va-chauffer,collectionneur-en-herbe,ornithologue,petit-collectionneur,premiers-pas",
+    "ca-va-chauffer,ornithologue,premiers-pas",
   );
 });
 
 essai("une mesure absente vaut ABSENTE, pas zéro", async (url) => {
-  //  Le nombre de messages du forum n'est pas en base. Dans un
-  //  balayage général il n'est pas posé, et « Pipelette » ne doit donc
+  //  Tant que la relève n'a pas lu la liste des membres, le nombre de
+  //  messages n'est pas posé (`joueur.messages_forum` est nul, 0179), et « Pipelette » ne doit donc
   //  pas tomber — ni être tenue pour ratée à zéro message.
   await psql(url, `select balayer_les_medailles('{}'::jsonb)`);
   assertEquals(
@@ -523,7 +523,7 @@ essaiStaff("le formulaire ne propose que les manuelles pas encore obtenues", asy
      select jsonb_array_length(
        medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb) -> 'aDecerner')`,
   );
-  assertEquals(avant, "13");
+  assertEquals(avant, "6");
 
   await psql(
     url,
@@ -537,7 +537,7 @@ essaiStaff("le formulaire ne propose que les manuelles pas encore obtenues", asy
      select jsonb_array_length(
        medailles_a_decerner('{"forumUserId": ${COMPTE_SIMPLE}}'::jsonb) -> 'aDecerner')`,
   );
-  assertEquals(apres, "12");
+  assertEquals(apres, "5");
 });
 
 //  ── LE PANNEAU DEMANDE UN SEUL APPEL (0077) ───────────────────────

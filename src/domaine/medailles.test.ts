@@ -81,7 +81,7 @@ Deno.test("les dernières se coupent au nombre demandé", () => {
 });
 
 Deno.test("le formulaire du staff ne propose que ce que la base ne voit pas", () => {
-  //  Lui présenter les soixante-quatre l'inviterait à décerner une
+  //  Lui présenter les cent dix l'inviterait à décerner une
   //  médaille que la relève allait poser la nuit même.
   assertEquals(aLaMain(cat(), rien).map((x) => x.slug), ["evenement", "legendaire"]);
 });

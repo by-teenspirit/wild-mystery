@@ -117,6 +117,10 @@ export function enClair(code: string): string {
         "Rien n'a été retiré.";
     case "MEDAILLE_PAS_OBTENUE":
       return "Cette médaille n'est déjà plus à ce membre. Rien n'a été retiré.";
+    case "NOM_MANQUANT":
+      return "Écris le nom de l'événement (120 caractères au plus). Rien n'a été noté.";
+    case "JOUR_ILLISIBLE":
+      return "Il faut le jour de l'événement. Rien n'a été noté.";
     case "CADEAU_ILLISIBLE":
       return "La base n'a pas pu lire ce cadeau. Rien n'a été versé.";
     default:
@@ -376,4 +380,22 @@ export function lirEtatDeLaReleve(brut: unknown): PassageDeTache[] | null {
     });
   }
   return sortie;
+}
+
+/** Un événement du forum, et si ce membre y était (0179). */
+export type EvenementVu = {
+  readonly nom: string;
+  readonly jour: string;
+  readonly present: boolean;
+};
+
+/** La réponse de `evenements_du_membre`, ou nul si elle est illisible. */
+export function lireLesEvenements(brut: unknown): EvenementVu[] | null {
+  if (!Array.isArray(brut)) return null;
+  const lus: EvenementVu[] = [];
+  for (const e of brut) {
+    if (typeof e?.nom !== "string" || typeof e?.jour !== "string") return null;
+    lus.push({ nom: e.nom, jour: e.jour, present: e.present === true });
+  }
+  return lus;
 }

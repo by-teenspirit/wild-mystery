@@ -51,11 +51,13 @@
 //  de relève du tout, et l'erreur est dans le journal.
 
 import { CADENCE_EN_SECONDES } from "../domaine/etat-de-la-releve.ts";
+import { bienvenuesParmi } from "../domaine/entraide.ts";
 import type {
   Horloge,
   JournalDeReleve,
   LecteurDesPseudos,
   LecteurDesSujetsDUnMembre,
+  RegistreDEntraide,
   RegistreDesPseudos,
   RegistreDesRp,
 } from "./ports.ts";
@@ -93,6 +95,10 @@ export class ReleverLesRp {
     //  qu'on répare — et elle ne s'en plaindrait jamais.
     private readonly annuaire: LecteurDesPseudos,
     private readonly pseudos: RegistreDesPseudos,
+    //  LES MÉDAILLES D'ENTRAIDE SE NOURRISSENT D'ICI (0179) : la
+    //  recherche rend déjà les présentations où chacun a écrit, et
+    //  l'annuaire son nombre de messages. Pas une page de plus.
+    private readonly entraide: RegistreDEntraide,
     private readonly minutes = MINUTES_ENTRE_DEUX_PASSAGES,
   ) {}
 
@@ -161,6 +167,7 @@ export class ReleverLesRp {
         const fait = await this.registre.relever(j.joueurId, avecLui);
         joueurs += 1;
         sujets += fait.ecrits;
+        await this.accueillir(j, trouves, erreurs);
       } catch (e) {
         //  LE NOM DE CELUI QUI A MANQUÉ EST DANS L'ERREUR : sans lui,
         //  « une recherche a échoué » n'aide personne à chercher.
@@ -170,6 +177,22 @@ export class ReleverLesRp {
 
     await this.noter(sujets, erreurs);
     return { tourne: true, joueurs, sujets, renommes, erreurs };
+  }
+
+  /** Les présentations des autres où il a écrit. SON ÉCHEC NE COÛTE QUE
+   *  LUI : le tableau des RP est déjà rangé quand on arrive ici. */
+  private async accueillir(
+    j: { joueurId: string; forumUserId: number; pseudo: string },
+    trouves: Parameters<typeof bienvenuesParmi>[1],
+    erreurs: string[],
+  ): Promise<void> {
+    const accueillis = bienvenuesParmi(j.forumUserId, trouves);
+    if (accueillis.length === 0) return;
+    try {
+      await this.entraide.noterLesBienvenues(j.joueurId, accueillis);
+    } catch (e) {
+      erreurs.push(`rp : bienvenues de ${j.pseudo} — ${raison(e)}`);
+    }
   }
 
   /** L'annuaire du forum, comparé à ce qu'on a rangé.
@@ -195,7 +218,15 @@ export class ReleverLesRp {
   }> {
     let annuaire: ReadonlyMap<number, string>;
     try {
-      annuaire = await this.annuaire.pseudosDuForum();
+      const lu = await this.annuaire.annuaireDuForum();
+      annuaire = lu.pseudos;
+      if (lu.messages.size > 0) {
+        try {
+          await this.entraide.noterLesMessages(lu.messages);
+        } catch (e) {
+          erreurs.push(`rp : nombre de messages refusé — ${raison(e)}`);
+        }
+      }
     } catch (e) {
       //  ON RELÈVE QUAND MÊME, avec les noms qu'on a. L'annuaire est
       //  une amélioration de la relève, pas sa condition.

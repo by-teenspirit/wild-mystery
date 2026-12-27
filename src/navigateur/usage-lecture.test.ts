@@ -109,7 +109,7 @@ Deno.test("l'appareil choisi filtre tout, et ne se répète pas", () => {
       "1 visite s'est arrêtée à la connexion.",
   );
   assertEquals(tous.onglets[0], { nom: "Mon sac", ouvertures: 2, temps: 70 });
-  assertEquals(tous.onglets.length, 7);
+  assertEquals(tous.onglets.length, 8);
   assertEquals(tous.problemes[0].detail, "3 fois, toujours sur téléphone");
   assertEquals(regarder(r, "telephone").problemes[0].detail, "3 fois");
   const ordi = regarder(r, "ordinateur");

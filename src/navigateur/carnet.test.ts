@@ -113,14 +113,13 @@ Deno.test("avec la liste, chaque arène a sa case, gagnée ou non", () => {
   ]);
 });
 
-Deno.test("les colosseums ont leurs propres cases et ne comptent pas pour la Ligue", () => {
+Deno.test("LES COLOSSEUMS COMPTENT POUR LA LIGUE, comme les arènes", () => {
   const badges = [
     { arene: "Arène Feu", obtenuLe: "2026-08-12" },
     { arene: "Colosseum de Rhode", obtenuLe: "2026-09-20" },
   ];
-  //  LE COMPTEUR DIT 1 / 2, PAS 2 / 2 : le colosseum est obtenu, il
-  //  n'ouvre pas la Ligue. C'est le seuil de `paliers_a_revoir()`.
-  assertEquals(compteDeBadges(badges, ARENES), "1 / 2");
+  //  « La Ligue : les 11 » — 27 décembre 2026.
+  assertEquals(compteDeBadges(badges, ARENES), `2 / ${ARENES.length}`);
   const colos = badgesAffiches(badges, ARENES, "colosseum");
   assertEquals(colos.map((c) => [c.arene, c.obtenuLe]), [["Colosseum de Rhode", "2026-09-20"]]);
 });
