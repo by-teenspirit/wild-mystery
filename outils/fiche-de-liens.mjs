@@ -1269,7 +1269,11 @@ console.log("\n── l'édition demandée par « Actualiser » ──");
   const { p, erreurs } = await monter({
     adresse: "/post?p=15876&mode=editpost&wm=fiche",
     html: POSTER({
-      brouillon: '<div class="wm-fdl"><div>l\'ancienne fiche</div></div>\n[i]Un mot à moi.[/i]',
+      //  LA RACINE D'UNE FICHE PUBLIÉE DEPUIS LA 0158 porte plusieurs
+      //  classes. Le banc écrivait `class="wm-fdl"` seule, et passait
+      //  pendant que les vraies fiches n'étaient jamais remplacées (27 déc.).
+      brouillon: '<div class="wm-fdl wm-fdl--identite-onglets wm-fdl--lac">' +
+        '<div>l\'ancienne fiche</div></div>\n[i]Un mot à moi.[/i]',
       titre: "Jake Dalziel",
     }),
   });

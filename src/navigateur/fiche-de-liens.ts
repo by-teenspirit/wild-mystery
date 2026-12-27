@@ -263,14 +263,26 @@ export function envoiRecent(retenuLe: string | null, maintenant: number): boolea
     maintenant - t < DUREE_D_UN_ENVOI_MS;
 }
 
-/** Remplace la fiche (`<div class="wm-fdl">…</div>`) dans le message,
- *  et seulement elle : ce qui est écrit avant ou après reste. `null` si
- *  le message n'a pas de fiche — on ne remplace alors rien.
+/** Remplace la fiche (`<div class="wm-fdl …">…</div>`) dans le
+ *  message, et seulement elle : ce qui est écrit avant ou après reste.
+ *  `null` si le message n'a pas de fiche — on ne remplace alors rien.
  *
  *  LES `<div>` SE COMPTENT : la fiche en contient d'autres, et la fin
- *  de la fiche est celle qui ramène le compte à zéro. */
+ *  de la fiche est celle qui ramène le compte à zéro.
+ *
+ *  LA RACINE PORTE PLUSIEURS CLASSES DEPUIS LA 0158 : `wm-fdl
+ *  wm-fdl--identite-onglets wm-fdl--lac…`. On cherchait `class="wm-fdl"`
+ *  tout court, que plus aucune fiche n'écrivait : « Actualiser ma
+ *  fiche » laissait l'ancienne dans le message, et le code à jour
+ *  n'arrivait jamais (« le code qui est livré quand je souhaite publier
+ *  à nouveau ne correspond pas » — 27 décembre). On reconnaît
+ *  maintenant `wm-fdl` parmi les classes, où qu'elle soit, avec des
+ *  guillemets simples, doubles ou sans — mais pas `wm-fdl__…` ni
+ *  `wm-fdl--…` seuls, qui sont des morceaux de la fiche, pas elle. */
 export function remplacerLaFiche(message: string, fiche: string): string | null {
-  const debut = /<div\s+class="wm-fdl"/i.exec(message);
+  const debut =
+    /<div\b[^>]*?\bclass\s*=\s*(?:"(?:[^"]*\s)?wm-fdl(?=[\s"])[^"]*"|'(?:[^']*\s)?wm-fdl(?=[\s'])[^']*'|wm-fdl(?=[\s>]))/i
+      .exec(message);
   if (debut === null) return null;
   const balise = /<(\/?)div\b[^>]*>/gi;
   balise.lastIndex = debut.index;

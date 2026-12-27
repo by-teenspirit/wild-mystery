@@ -239,6 +239,30 @@ Deno.test("ACTUALISER REMPLACE LA FICHE, ET ELLE SEULE", () => {
   assertEquals(remplacerLaFiche('<div class="wm-fdl"><div>pas fermée', neuve), null);
 });
 
+Deno.test("LA FICHE SE RETROUVE QUAND SA RACINE PORTE PLUSIEURS CLASSES (0158 et après)", () => {
+  //  « le code qui est livré quand je souhaite publier à nouveau ne
+  //  correspond pas » — 27 décembre. Toute fiche publiée depuis la 0158
+  //  commence ainsi ; l'ancienne recherche ne la trouvait jamais.
+  const ancienne = '<div class="wm-fdl wm-fdl--identite-onglets wm-fdl--lac">' +
+    '<div class="wm-fdl__qui"><div class="wm-fdl__nom">Jake</div></div>' +
+    '<div class="wm-fdl__partie">vieux</div></div>';
+  const neuve = '<div class="wm-fdl wm-fdl--suite wm-fdl--mousse"><div>neuve</div></div>';
+  assertEquals(remplacerLaFiche(ancienne, neuve), neuve);
+  assertEquals(
+    remplacerLaFiche(`Avant.\n${ancienne}\nAprès.`, neuve),
+    `Avant.\n${neuve}\nAprès.`,
+  );
+  //  L'ÉDITEUR PEUT RÉÉCRIRE LA BALISE : autre ordre, autres guillemets.
+  assertEquals(
+    remplacerLaFiche(`<div id="x" class='wm-fdl wm-fdl--lac'><div>a</div></div>`, neuve),
+    neuve,
+  );
+  assertEquals(remplacerLaFiche(`<div class=wm-fdl><div>a</div></div>`, neuve), neuve);
+  //  UN MORCEAU DE FICHE N'EST PAS UNE FICHE.
+  assertEquals(remplacerLaFiche('<div class="wm-fdl__nom">Jake</div>', neuve), null);
+  assertEquals(remplacerLaFiche('<div class="wm-fdl--lac">x</div>', neuve), null);
+});
+
 Deno.test("LE MODE DE L'HISTOIRE SE LIT SUR LES INTERRUPTEURS", () => {
   //  « on peut afficher une histoire en bloc, une chronologie ou les
   //  deux » — 25 décembre (0167).
