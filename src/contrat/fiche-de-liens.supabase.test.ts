@@ -120,6 +120,40 @@ async function decor(url: string): Promise<void> {
 const fiche = (url: string): Promise<string> => psql(url, `select fiche_en_bbcode('${MOI}');`);
 
 if (CIBLE === "postgres" && PGURL !== undefined) {
+  Deno.test("LE MAÎTRE DU JEU ET ARCEUS NE SONT PAS DES PARTENAIRES DE RP (0182)", async () => {
+    //  « comment je peux avoir 3 rps clôturés à plusieurs alors que
+    //  j'étais tout seul dans mes rps » — 27 décembre.
+    await decor(PGURL);
+    await psql(
+      PGURL,
+      `insert into rp (joueur_id, sujet_id, titre, forum_id, etat, description, ordre)
+         values ('${MOI}', 91200, 'Seul en zone', 12, 'cloture', '', 2);
+       insert into rp_participant (sujet_id, forum_user_id, pseudo) values
+         (91200, ${COMPTE}, 'Jake Dalziel'), (91200, 3, 'Maître du Jeu'), (91200, 2, 'Arceus'),
+         (91099, ${COMPTE}, 'Jake Dalziel'), (91099, 3, 'Maître du Jeu');
+       insert into cloture (sujet_id, clos_par, resultat, code) values
+         (91200, '${MOI}', '{}', 'x'), (91099, '${MOI}', '{}', 'y');`,
+    );
+    try {
+      const stats = await psql(PGURL, `select stats_du_joueur('${MOI}');`);
+      assertStringIncludes(stats, '"rpClotures": 2');
+      assertStringIncludes(stats, '"rpAPlusieurs": 0');
+      //  Seule Erin, qui a vraiment écrit dans 91028.
+      assertStringIncludes(stats, '"partenaires": 1');
+      const mesures = await psql(
+        PGURL,
+        `select mesures_du_joueur('${MOI}') ->> 'partenaires';`,
+      );
+      assertEquals(mesures.trim(), "1");
+      const html = await fiche(PGURL);
+      assert(!html.includes("Maître du Jeu"), "la fiche écrit « avec Maître du Jeu »");
+    } finally {
+      //  Une clôture tient le joueur : sans ce ménage, le décor suivant
+      //  ne pourrait plus le retirer.
+      await psql(PGURL, `delete from cloture where sujet_id in (91200, 91099);`);
+    }
+  });
+
   Deno.test("SANS AUCUN BLOC, LA FICHE SE PUBLIE QUAND MÊME", async () => {
     //  Tous ceux qui ont rempli leur fiche avant la 0110 sont dans ce
     //  cas. Leur demander d'aller cliquer quelque part avant de
