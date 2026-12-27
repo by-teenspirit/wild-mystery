@@ -4967,6 +4967,61 @@ const RP = [
 }
 
 {
+  //  « ON FAIT LA MÊME CHOSE POUR "MON SAC" » — 26 décembre : quatre
+  //  étapes illustrées, et « Bon à savoir » en encart.
+  const { q } = await monter({});
+  await q.click('[data-wm-carnet-onglet="mon-sac"]');
+  await q.waitForTimeout(300);
+  await q.click('[data-wm-carnet-page="mon-sac"] .wm-tuto__bouton');
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => {
+    const a = document.getElementById("wm-aide-mon-sac");
+    return {
+      ouvert: a?.hidden === false,
+      etapes: [...(a?.querySelectorAll(".wm-aide__etape") ?? [])].map((e) => ({
+        image: /img\/aide\/sac-[a-z-]+\.png$/.test(e.querySelector("img")?.src ?? ""),
+        points: e.querySelectorAll(".wm-aide__reperes li").length,
+      })),
+      gras: [...(a?.querySelectorAll(".wm-aide__savoir li strong") ?? [])].length,
+    };
+  });
+  dire(
+    "LE « ? » DE MON SAC : QUATRE ÉTAPES ILLUSTRÉES ET NUMÉROTÉES, PUIS « BON À SAVOIR » EN ENCART",
+    vu.ouvert && vu.etapes.length === 4 && vu.etapes.every((e) => e.image && e.points >= 2) &&
+      vu.gras === 5,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  « MAINTENANT TU ME PRÉPARES LE TUTO DE MES BOÎTES » — 27 décembre.
+  const { q } = await monter({});
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(300);
+  await q.click('[data-wm-carnet-page="mes-boites"] .wm-tuto__bouton');
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => {
+    const a = document.getElementById("wm-aide-mes-boites");
+    return {
+      ouvert: a?.hidden === false,
+      etapes: [...(a?.querySelectorAll(".wm-aide__etape") ?? [])].map((e) => ({
+        image: /img\/aide\/boites-[a-z]+\.png$/.test(e.querySelector("img")?.src ?? ""),
+        points: e.querySelectorAll(".wm-aide__reperes li").length,
+      })),
+      gras: [...(a?.querySelectorAll(".wm-aide__savoir li strong") ?? [])].length,
+    };
+  });
+  dire(
+    "LE « ? » DE MES BOÎTES : QUATRE ÉTAPES ILLUSTRÉES ET NUMÉROTÉES, PUIS « BON À SAVOIR » EN ENCART",
+    vu.ouvert && vu.etapes.length === 4 && vu.etapes.every((e) => e.image && e.points >= 2) &&
+      vu.gras === 5,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
   //  LE TIRET N'EST PAS DÉCORATIF (13 novembre : `/t996` rend 404). On
   //  vérifie la RÈGLE sur toutes les adresses de sujet de l'onglet, des
   //  deux vues.
@@ -7079,8 +7134,10 @@ await p.close();
   );
   dire(
     "et elle porte sa capture, avec une alternative qui dit quoi",
-    ouvert.capture !== null && /img\/aide\/mon-sac\.png$/.test(ouvert.capture) &&
-      (ouvert.alt ?? "").includes("Mon sac"),
+    //  DEPUIS LE 26 DÉCEMBRE, la capture est celle de la première étape
+    //  du pas à pas, et son alternative dit ce qu'elle montre.
+    ouvert.capture !== null && /img\/aide\/sac-ecran\.png$/.test(ouvert.capture) &&
+      /capture/.test(ouvert.alt ?? ""),
     JSON.stringify({ capture: ouvert.capture, alt: ouvert.alt }),
   );
 
@@ -7188,7 +7245,8 @@ if (Deno.args.includes("--captures")) {
   const aide = JSON.parse(readFileSync(R + "data/aide-carnet.json", "utf8"));
   const servies = new Set(
     Object.values(aide.pages ?? {})
-      .map((p) => String(p?.capture ?? ""))
+      .flatMap((p) => [p?.capture, ...(p?.etapes ?? []).map((e) => e?.capture)])
+      .map((c) => String(c ?? ""))
       .filter((c) => c !== "")
       .map((c) => c.replace(/^img\/aide\//, "")),
   );

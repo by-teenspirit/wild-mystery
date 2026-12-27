@@ -61,33 +61,120 @@
     },
     "mes-boites": {
       "titre": "Mes boîtes",
-      "aQuoi": "Pour ranger ce que tu as attrapé, et composer l'équipe que tu emmènes.",
+      "aQuoi": "Tes boîtes rangent les Pokémon que tu n'emmènes pas. C'est ici, et nulle part ailleurs, que tu composes ton équipe, que tu ranges leurs attaques et que tu leur apprends ce qui attend.",
       "gestes": [
-        "Trois boîtes de trente places. C'est ici, et nulle part ailleurs, que l'équipe se change.",
-        "Glisse un Pokémon vers l'équipe pour l'emmener, et l'inverse pour le déposer.",
-        "Six places dans l'équipe, pas une de plus : il faut en sortir un pour en entrer un autre.",
-        "Un Pokémon en pension n'est ni dans la boîte ni dans l'équipe — il revient à la fin du dépôt."
+        "Rien à valider : chaque déplacement s'enregistre au moment où tu lâches le Pokémon.",
+        "Glisse un Pokémon de la boîte vers l'équipe pour l'emmener, et l'inverse pour le ranger.",
+        "Lâché sur un autre Pokémon, il prend sa place, et l'autre prend la sienne.",
+        "Clique un Pokémon pour ouvrir sa fiche : ses attaques, ce qu'il apprend, et les boutons pour le déplacer.",
+        "Six places dans l'équipe, quinze boîtes de trente places."
       ],
-      "capture": "img/aide/mes-boites.png"
+      "etapes": [
+        {
+          "titre": "L'écran en un coup d'œil",
+          "capture": "img/aide/boites-ecran.png",
+          "points": [
+            "Ton équipe : six places. Un Pokémon en pension y garde sa place, mais ne bouge pas.",
+            "La recherche et le tri de tes boîtes.",
+            "Tes quinze boîtes. La petite barre sous chaque numéro montre combien elle est remplie.",
+            "La boîte ouverte. Le chiffre en bas d'une case, c'est le niveau du Pokémon.",
+            "La fiche du Pokémon que tu as cliqué."
+          ]
+        },
+        {
+          "titre": "Chercher, filtrer et trier",
+          "capture": "img/aide/boites-boites.png",
+          "points": [
+            "Cherche par nom ou par surnom, et filtre par type ou par niveau. La recherche fouille toutes tes boîtes et dit dans laquelle est chaque Pokémon.",
+            "« Trier » range une boîte, ou toutes, par numéro de Pokédex, nom, niveau, type ou date d'arrivée. Le tri est enregistré.",
+            "Clique un numéro pour ouvrir cette boîte. Pendant une recherche, les boîtes où il y a un résultat sont mises en avant."
+          ]
+        },
+        {
+          "titre": "Ses attaques",
+          "capture": "img/aide/boites-attaques.png",
+          "points": [
+            "Ses quatre attaques. Glisse-en une pour changer leur ordre, ou clique-la puis clique sa nouvelle case. « Oublier » libère une case, mais il en garde toujours au moins une.",
+            "Une attaque qui attend une place : il l'a gagnée en montant de niveau, mais ses quatre cases sont prises.",
+            "« Apprendre » : une attaque de son niveau qu'il peut prendre tout de suite. Si ses cases sont pleines, tu choisis celle qu'elle remplace.",
+            "Pour une attaque qui attend, choisis celle qu'elle remplace. Les niveaux à venir sont listés dessous, et ceux déjà appris en gris."
+          ]
+        },
+        {
+          "titre": "Le déplacer sans le glisser",
+          "capture": "img/aide/boites-deplacer.png",
+          "points": [
+            "« Mettre dans l'équipe » le place dans la première place libre. Si ton équipe est au complet, range-en un d'abord.",
+            "« Ranger dans » : choisis une boîte, il ira à sa première case libre."
+          ]
+        }
+      ],
+      "precisions": [
+        "Seulement ici : l'équipe ne se change nulle part ailleurs, pas même dans un sujet.",
+        "Un Pokémon en pension : il garde sa place, dans l'équipe ou dans sa boîte, jusqu'à ce que tu le récupères.",
+        "Le bandeau du haut : il compte les attaques qui attendent une place, dans l'équipe et les boîtes.",
+        "Les œufs : quand tu en as, une boîte « Œufs » apparaît après la quinzième. L'éclosion se demande dans le sujet de la pension.",
+        "Le surnom : clique « Surnommer » sur sa fiche."
+      ],
+      "capture": null
     },
     "mon-sac": {
       "titre": "Mon sac",
-      "aQuoi": "Pour savoir ce que tu transportes avant d'écrire une scène où tu t'en sers.",
+      "aQuoi": "Ton sac montre tout ce que tu transportes, poche par poche, et ce que tes sujets ouverts vont te prendre. C'est ici qu'on apprend une CT et qu'on voit qui peut utiliser une pierre.",
       "gestes": [
-        "Clique un carré : l'objet s'ouvre à droite, avec son image en grand et ce à quoi il sert.",
-        "Le chiffre en bas à droite d'un carré est la quantité.",
-        "Une CT s'apprend depuis ici : choisis le Pokémon, puis l'attaque qu'il oublie. Elle se consomme.",
-        "Une pierre d'évolution dit qui peut s'en servir dans ton équipe et tes boîtes — l'évolution, elle, se demande en RP.",
-        "Tout le reste se sort EN RP, dans le message où tu t'en sers : le serveur lit la scène et retire l'objet.",
-        "Les objets s'achètent à la boutique du forum, pas ici."
+        "Clique une case pour ouvrir la fiche de l'objet à droite.",
+        "Le chiffre en haut à droite d'une case, c'est combien tu en as.",
+        "Une CT s'apprend d'ici : choisis le Pokémon, il l'apprend tout de suite.",
+        "Les autres objets s'utilisent en RP, dans le message où ton personnage s'en sert.",
+        "Pour remplir ton sac : la boutique, les fouilles et les récompenses."
+      ],
+      "etapes": [
+        {
+          "titre": "L'écran en un coup d'œil",
+          "capture": "img/aide/sac-ecran.png",
+          "points": [
+            "Les poches : « Tout », puis une poche par sorte d'objet, avec leur nombre. Les flèches passent d'une poche à l'autre. Une poche vide reste grisée.",
+            "Tes pokédollars et le nombre d'objets que tu portes.",
+            "Tes objets, une case par objet.",
+            "La fiche de l'objet que tu as cliqué.",
+            "« La boutique » t'emmène au forum de la boutique, pour acheter."
+          ]
+        },
+        {
+          "titre": "Lire une case",
+          "capture": "img/aide/sac-case.png",
+          "points": [
+            "La marque de la poche : un rond pour attraper, un carré pour soigner, un triangle pour faire évoluer, un trait pour une CT. La légende est sous la grille.",
+            "Un point plein : l'objet est engagé dans un de tes sujets ouverts.",
+            "Combien tu en as."
+          ]
+        },
+        {
+          "titre": "Ce que tes sujets ouverts engagent",
+          "capture": "img/aide/sac-fiche.png",
+          "points": [
+            "La barre et sa phrase : combien d'exemplaires tes sujets ouverts vont prendre, combien il en reste de libres, ou combien il en manquera.",
+            "S'il en manque, la phrase te dit ce qui se passera à la clôture.",
+            "Les sujets qui l'utilisent, et combien chacun en prend. Un clic t'y emmène."
+          ]
+        },
+        {
+          "titre": "Les CT et les pierres",
+          "capture": "img/aide/sac-ct-pierre.png",
+          "points": [
+            "Une CT : les Pokémon qui peuvent l'apprendre, dans ton équipe et tes boîtes. Clique sur l'un d'eux. Si ses quatre attaques sont prises, choisis celle qu'il oublie. La CT est alors utilisée.",
+            "Une pierre : les Pokémon qu'elle peut faire évoluer, et en quoi. L'évolution, elle, se demande dans un sujet, avec le bloc d'action."
+          ]
+        }
       ],
       "precisions": [
-        "La barre d'actions du sujet propose ce que tu as — si un objet manque là-bas, c'est qu'il n'est pas dans le sac.",
-        "Les quantités se mettent à jour quand la relève lit ton message, pas au moment où tu l'écris.",
-        "Ce qui est retiré est tracé : chaque objet consommé laisse une ligne avec le message qui l'a sorti.",
-        "Les fossiles ne s'utilisent pas. Ils se portent au laboratoire de Samaragd, dans son sujet."
+        "Rien ne sort avant la clôture : un objet utilisé en RP reste dans ton sac jusqu'à la clôture du sujet, et c'est elle qui le retire.",
+        "Rien n'est réservé : deux sujets peuvent compter sur la même Potion. La première clôture la prend, la suivante attendra que tu en rachètes.",
+        "Dans un sujet : la barre d'actions te propose ce qui est dans ton sac. Si un objet n'y est pas, c'est que tu ne l'as pas.",
+        "Tout est noté : chaque objet retiré laisse une ligne avec le message qui l'a utilisé.",
+        "Les fossiles : ils ne s'utilisent pas en RP, ils se portent au laboratoire de Samaragd, dans son sujet."
       ],
-      "capture": "img/aide/mon-sac.png"
+      "capture": null
     },
     "mon-pokedex": {
       "titre": "Mon Pokédex",
