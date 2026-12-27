@@ -139,6 +139,12 @@
   background: var(--wm-fond-surface, #fffbf7);
 }
 
+#modernbb .wm-staff__releve {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-14, 14px);
+}
+
 /*  ── LES MOTS ─────────────────────────────────────────────────────── */
 #modernbb .wm-staff__mot,
 #modernbb .wm-staff__aide {

@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0179 ».
+--  ligne, « la base porte les 0001 à 0180 ».
 --
---  469 repères, tirés de 178 migrations.
+--  478 repères, tirés de 179 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -296,6 +296,13 @@ with attendu (migration, genre, nom, detail) as (values
   ('0179', 'fonction', 'noter_les_messages', ''),
   ('0179', 'fonction', 'noter_une_participation', ''),
   ('0179', 'fonction', 'region_de_la_forme', ''),
+  ('0180', 'fonction', 'breche_ouverte', ''),
+  ('0180', 'fonction', 'breches_du_staff', ''),
+  ('0180', 'fonction', 'entrer_dans_la_breche', ''),
+  ('0180', 'fonction', 'fermer_la_breche', ''),
+  ('0180', 'fonction', 'ouvrir_une_breche', ''),
+  ('0180', 'fonction', 'region_apres', ''),
+  ('0180', 'fonction', 'tenir_les_breches', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -480,7 +487,9 @@ with attendu (migration, genre, nom, detail) as (values
   ('0179', 'table', 'evenement_du_forum', ''),
   ('0179', 'table', 'lieu_de_ville', ''),
   ('0179', 'table', 'lieu_visite', ''),
-  ('0179', 'table', 'presence_a_un_evenement', '')
+  ('0179', 'table', 'presence_a_un_evenement', ''),
+  ('0180', 'table', 'breche', ''),
+  ('0180', 'table', 'breche_entree', '')
 ),
 manquant as (
   select * from attendu a
@@ -504,5 +513,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0179 — rien ne manque'
+  'la base porte les 0001 à 0180 — rien ne manque'
 ) as "où en est la base";

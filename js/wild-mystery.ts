@@ -170,6 +170,17 @@ import {
 } from "../src/adaptateurs/navigateur/module-revente.ts";
 import { sacDuJoueur } from "../src/adaptateurs/navigateur/sac-du-joueur.ts";
 import type { Brouillon } from "../src/adaptateurs/navigateur/editeur.ts";
+import {
+  poserLaBrecheDeZone,
+  poserLaBrecheSurLAccueil,
+} from "../src/adaptateurs/navigateur/module-breche.ts";
+import {
+  brecheDepuis,
+  type BrecheVue,
+  type ReglagesDuForum,
+  reglagesDuForum,
+  sontAllumees,
+} from "../src/navigateur/breche.ts";
 import { poserLePanneauDuStaff } from "../src/adaptateurs/navigateur/module-panneau-staff.ts";
 import { poserLeSignalement } from "../src/adaptateurs/navigateur/module-signalement.ts";
 import { poserLaValidation } from "../src/adaptateurs/navigateur/module-validation.ts";
@@ -408,6 +419,15 @@ async function poserLaBarre(): Promise<void> {
     lieu === null ? undefined : { sauvage: false, format: formatDuLieu(lieu) },
   );
   barre.poser(formulaire);
+  //  UNE BRÈCHE OUVERTE ICI ajoute son choix (V2). `#breche` vient du
+  //  bouton de la zone.
+  if (zone !== null) {
+    laBrecheOuverte().then((b) => {
+      if (b?.vue.zoneId === zone.forumId) {
+        barre.ouvrirLaBreche(b.vue.region.nom, location.hash === "#breche");
+      }
+    }).catch(() => {});
+  }
 
   //  ── ET ELLE BASCULE SI UN COMBAT EST OUVERT ─────────────────────
   //
@@ -841,6 +861,81 @@ function poserLesFaitsDInfobulle(): void {
       return await appeler(config, "infobulles", { comptes });
     },
   });
+}
+
+// ── LES BRÈCHES (0180, pour la V2) ──────────────────────────────────
+//
+//  « Tu peux les coder mais sans les rendre visibles » — 27 décembre.
+//  L'INTERRUPTEUR EST `data/breches.json`. Éteint, on lit ce seul petit
+//  fichier sur les pages concernées, et tout s'arrête là.
+let reglagesDesBreches: Promise<ReglagesDuForum | null> | null = null;
+function lesReglagesDesBreches(): Promise<ReglagesDuForum | null> {
+  const lire = (nom: string): Promise<unknown> =>
+    fetch(`${RACINE}${nom}`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  reglagesDesBreches ??= (async () => {
+    if (RACINE === null) return null;
+    const brut = await lire("breches.json");
+    return sontAllumees(brut) ? reglagesDuForum(brut, await lire("hors-nature.json")) : null;
+  })();
+  return reglagesDesBreches;
+}
+
+let brecheLue: Promise<{ vue: BrecheVue; reglages: ReglagesDuForum } | null> | null = null;
+function laBrecheOuverte(): NonNullable<typeof brecheLue> {
+  brecheLue ??= (async () => {
+    const reglages = await lesReglagesDesBreches();
+    if (reglages === null) return null;
+    const config = await configSupabase();
+    if (config === null) return null;
+    const forumUserId = identifiantDuCompte();
+    //  AVEC SA SESSION, ses entrées et ses formes ; sinon la brèche seule.
+    const brut =
+      (forumUserId === null
+        ? undefined
+        : await avecLeLaissez(config, "breche_ouverte", { forumUserId })) ??
+        await appeler(config, "breche_ouverte", {}).catch(() => null);
+    const vue = brecheDepuis(brut, reglages);
+    return vue === null ? null : { vue, reglages };
+  })();
+  return brecheLue;
+}
+
+async function poserLaBreche(): Promise<void> {
+  const surLIndex = estLIndex(location.pathname);
+  if (!surLIndex && document.querySelector("ul.topics") === null) return;
+  const lue = await laBrecheOuverte();
+  if (lue === null || RACINE === null) return;
+  const { vue, reglages } = lue;
+  if (!surLIndex) {
+    const zone = zoneDe(
+      forumDeLaPage(document),
+      await new CatalogueDistant(RACINE).zones(),
+    );
+    if (zone?.forumId !== vue.zoneId) return;
+    poserLaBrecheDeZone({
+      doc: document,
+      breche: vue,
+      reglages,
+      image: zone.image ?? null,
+      spriteDe: (id) => DEPOT === null ? null : `${DEPOT}assets/sprites-figes/forum/${id}.png`,
+    });
+    return;
+  }
+  const carte = await fetch(`${RACINE}carte.json`, { credentials: "omit" })
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const lieu = (carte?.lieux ?? []).find((l: { forumId?: unknown }) =>
+    l.forumId === vue.zoneId
+  );
+  if (lieu === undefined) return;
+  //  LA CARTE ET LA VIE SE POSENT D'ELLES-MÊMES, plus ou moins tard : on
+  //  regarde la page changer, dix secondes au plus.
+  const essayer = () =>
+    poserLaBrecheSurLAccueil(document, vue, { nom: lieu.nom, ancre: lieu.ancre ?? null });
+  essayer();
+  const obs = new MutationObserver(essayer);
+  obs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(() => obs.disconnect(), 10_000);
 }
 
 /** L'encart « La vie de Rhode », sur l'accueil et nulle part ailleurs.
@@ -2400,8 +2495,13 @@ desQueLeCorpsEstLa(() => {
   //  réservé à quatre personnes.
   if (document.querySelector("[data-wm-staff]") !== null) {
     configSupabase()
-      .then((c) => {
-        if (c !== null) poserLePanneauDuStaff(c);
+      .then(async (c) => {
+        if (c === null) return;
+        const reglages = await lesReglagesDesBreches();
+        const zones = reglages === null || RACINE === null
+          ? []
+          : (await new CatalogueDistant(RACINE).zones()).filter((z) => z.palier === 1);
+        poserLePanneauDuStaff(c, reglages === null ? null : { reglages, zones });
       })
       .catch(() => {});
   }
@@ -2501,6 +2601,7 @@ desQueLeCorpsEstLa(() => {
   //  traîne.
   reveiller().catch(() => {});
   poserLaVie().catch(() => {});
+  poserLaBreche().catch(() => {});
   //  LE PRÉAMBULE DE FORUMACTIF EN PREMIER, AVANT TOUS LES AUTRES.
   //
   //  Sur un forum QUI A DES SOUS-FORUMS, Forumactif pose avant notre

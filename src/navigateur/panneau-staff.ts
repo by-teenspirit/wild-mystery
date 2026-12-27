@@ -117,6 +117,10 @@ export function enClair(code: string): string {
         "Rien n'a été retiré.";
     case "MEDAILLE_PAS_OBTENUE":
       return "Cette médaille n'est déjà plus à ce membre. Rien n'a été retiré.";
+    case "BRECHE_DEJA_OUVERTE":
+      return "Une brèche est déjà ouverte. Ferme-la d'abord.";
+    case "DUREE_INVALIDE":
+      return "La durée doit aller de 1 à 30 jours.";
     case "NOM_MANQUANT":
       return "Écris le nom de l'événement (120 caractères au plus). Rien n'a été noté.";
     case "JOUR_ILLISIBLE":

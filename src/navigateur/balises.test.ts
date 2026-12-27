@@ -50,7 +50,11 @@ Deno.test("LES ACTIONS DU SUJET SONT CELLES DU DOMAINE, EXACTEMENT", () => {
     .filter((v): v is string => v !== null);
   //  TRIÉS POUR COMPARER, mais pas dans le fichier : l'ordre du sujet
   //  est celui où on les rencontre en jouant, pas l'alphabet.
-  assertEquals([...dits].sort(), [...VERBES].sort());
+  //
+  //  `breche` MANQUE EXPRÈS : les brèches attendent la V2, et ce sujet
+  //  est lu par les membres. Le jour où `data/breches.json` les allume,
+  //  on ajoute la ligne au sujet et on retire ce filtre.
+  assertEquals([...dits].sort(), VERBES.filter((v) => v !== "breche").sort());
 });
 
 Deno.test("CHAQUE ACTION EST ÉCRITE UNE SEULE FOIS", () => {

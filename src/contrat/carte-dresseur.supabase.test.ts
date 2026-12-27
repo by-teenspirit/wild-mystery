@@ -393,6 +393,10 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
   //  une pension au nom d'un autre ou fermait la sienne ; `est_staff`
   //  demande un jeton par nature, et le panneau le lui donne.
   assertEquals(vu.split("\n").map((l) => l.trim()).filter((l) => l !== ""), [
+    //  `breche_ouverte` (0180) : l'accueil et la zone l'annoncent aux
+    //  invités aussi. La région, la zone, deux dates ; ce qui est à moi
+    //  (entrées, formes) demande un jeton.
+    "breche_ouverte",
     "carnet",
     "carnet_reclamer",
     //  `carnet_usage` (0166) : ajoute à des compteurs, et ne rend qu'un

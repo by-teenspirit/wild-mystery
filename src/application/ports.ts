@@ -11,6 +11,7 @@
 //  pas à feindre de savoir poster.
 // ════════════════════════════════════════════════════════════════════
 
+import type { FormeDAilleurs, RegionDeBreche } from "../domaine/breche.ts";
 import type { Engage, ObjetEnMain, Places } from "../domaine/combat-double.ts";
 import type { Geste } from "../domaine/marche.ts";
 import type { DemandeDeRp, TypeDeRp } from "../domaine/demandes-de-rp.ts";
@@ -2426,4 +2427,45 @@ export interface ReglagesDuRefuge {
   prix(): Promise<Readonly<Record<1 | 2 | 3, number>>>;
   /** Les espèces de base qu'on peut trouver au refuge. */
   especes(): Promise<readonly number[]>;
+}
+
+/* ── Les brèches (0180, pour la V2) ───────────────────────────────── */
+
+export type RegionOuverte = {
+  readonly clef: RegionDeBreche;
+  readonly nom: string;
+  readonly formes: readonly FormeDAilleurs[];
+};
+
+export type ReglagesDesBreches = {
+  /** L'INTERRUPTEUR. Faux : personne n'ouvre, personne n'entre. */
+  readonly actives: boolean;
+  readonly jours: number;
+  readonly intervalle: number;
+  readonly entrees: number;
+  readonly regions: readonly RegionOuverte[];
+};
+
+export interface CatalogueDesBreches {
+  reglages(): Promise<ReglagesDesBreches>;
+}
+
+export type EntreeDansLaBreche =
+  | { readonly entre: true; readonly region: RegionDeBreche }
+  | { readonly entre: false; readonly raison: string };
+
+export interface Breches {
+  /** Ouvre la suivante si c'est l'heure. Rend la région, ou nul. */
+  tenir(q: {
+    readonly zones: readonly number[];
+    readonly jours: number;
+    readonly intervalle: number;
+  }): Promise<RegionDeBreche | null>;
+  entrer(q: {
+    readonly messageId: number;
+    readonly sujetId: number;
+    readonly joueurId: string;
+    readonly zoneId: number;
+    readonly entrees: number;
+  }): Promise<EntreeDansLaBreche>;
 }

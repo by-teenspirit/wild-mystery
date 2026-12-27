@@ -13,13 +13,21 @@
 --  joueur, sans message.
 
 begin;
-select plan(267);
+select plan(275);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler apprendre_une_capacite')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'apprendre_une_capacite' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler breche_ouverte')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'breche_ouverte' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler breches_du_staff')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'breches_du_staff' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler capacites_a_venir')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -88,6 +96,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler evenements_du_membre')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'evenements_du_membre' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler fermer_la_breche')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'fermer_la_breche' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler fiche_a_publier')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -184,6 +196,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler oublier_une_capacite')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'oublier_une_capacite' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler ouvrir_une_breche')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'ouvrir_une_breche' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler pensionnaires_du_sujet')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -536,6 +552,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'double_pour_jouer reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'double_pour_jouer' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'entrer_dans_la_breche reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'entrer_dans_la_breche' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'entrer_dans_la_breche reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'entrer_dans_la_breche' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'etat_du_joueur reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -1064,6 +1088,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'synchroniser_le_staff reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'synchroniser_le_staff' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'tenir_les_breches reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'tenir_les_breches' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'tenir_les_breches reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'tenir_les_breches' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'tour_echoue reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

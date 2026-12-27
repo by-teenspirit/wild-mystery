@@ -7274,21 +7274,18 @@ await p.close();
 //  LES DONNÉES SONT CELLES DU DÉCOR, et c'est volontaire : aucune
 //  capture ne montre le carnet de quelqu'un.
 if (Deno.args.includes("--captures")) {
-  const PAGES = [
-    "mes-rp",
-    "ecrire",
-    "mes-liens",
-    "mon-jeu",
-    "mes-boites",
-    "mon-sac",
-    "mon-pokedex",
-    "mes-medailles",
-  ];
+  //  CELLES QUI N'ONT PAS LEUR PAS À PAS : les autres ont leurs propres
+  //  captures d'étape, prises à part.
+  const PAGES = ["ecrire", "mon-jeu", "mes-medailles"];
   const { q } = await monter({ brouillons: TROIS });
   //  UNE FENÊTRE LARGE : la capture sert à reconnaître la page d'un
   //  coup d'œil dans un panneau d'aide, pas à lire son texte. En
   //  colonne étroite, les huit se ressembleraient toutes.
   await q.setViewportSize({ width: 1280, height: 900 });
+  //  LA BARRE COLLANTE se peindrait par-dessus le haut de la page.
+  await q.addStyleTag({
+    content: "#modernbb .wm-retour, #modernbb .wm-coin { visibility: hidden !important; }",
+  });
   mkdirSync(R + "img/aide", { recursive: true });
   for (const nom of PAGES) {
     await q.click(`[data-wm-carnet-onglet="${nom}"]`);
@@ -7320,6 +7317,13 @@ if (Deno.args.includes("--captures")) {
     //  replié, donc invisible — mais son bouton, lui, est dans
     //  l'en-tête, et une capture qui le montre apprendrait au lecteur
     //  qu'il peut cliquer sur ce qu'il est déjà en train de lire.
+    //
+    //  COUPÉE À 1 400 px : les 110 médailles en font 6 000, et l'aide
+    //  montre une page, elle ne la remplace pas.
+    await section.evaluate((e) => {
+      e.style.maxHeight = "1400px";
+      e.style.overflow = "hidden";
+    });
     await section.screenshot({ path: `${R}img/aide/${nom}.png` });
   }
   await q.close();

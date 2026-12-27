@@ -156,6 +156,7 @@ import type { Brouillon } from "./editeur.ts";
 type Cle =
   | "rien"
   | "chercher"
+  | "breche"
   | "fouiller"
   | "cloture"
   | "attaquer"
@@ -270,6 +271,12 @@ const ICONES: Record<Cle, (doc: Document) => SVGSVGElement> = {
       ["M4 14.3C4 10.2 3.1 7.7 1.6 5.9", "1.6"],
       ["M8 14.3C8 9.2 7.9 5.3 7.6 2.3", "1.6"],
       ["M12 14.3C12 10.2 12.9 7.7 14.4 5.9", "1.6"],
+    ]),
+  //  Une faille : un éclair fendu, comme sur la page de la zone.
+  breche: (d) =>
+    dessin(d, [
+      ["M9.4 1.2 6.2 5.6l1.5 2.6-2 6.4", "1.5"],
+      ["M9.4 1.2l.9 5-1.3 2.2.9 3.2-4.2 3", "1.5"],
     ]),
   //  Une loupe : on retourne la zone.
   fouiller: (d) =>
@@ -660,6 +667,14 @@ export function attenteDuDuel(adverse: string | null): string {
  *  Une seconde liste écrite à la main divergerait à la première
  *  retouche d'un libellé, et c'est justement le libellé que Callista
  *  reprend le plus souvent. */
+/** « Entrer dans la brèche » : n'existe que là où elle est ouverte. */
+const entrerDansLaBreche = (region: string): Choix => ({
+  cle: "breche",
+  libelle: "Entrer dans la brèche",
+  annonce: `Quand tu enverras ce message, un Pokémon de la région ${region} sortira de la ` +
+    "brèche. Ça utilise une de tes entrées.",
+});
+
 const NOUVEAU_SUJET: readonly Choix[] = HORS_COMBAT.filter(
   (c) => c.cle !== "cloture",
 );
@@ -715,7 +730,7 @@ export const JEUX: Record<Jeu, readonly Choix[]> = {
  *  décision prise à la place du joueur, et `domaine/action.ts` refuse
  *  déjà un bloc sans argument. Autant ne pas l'écrire. */
 function actionDuChoix(cle: Cle, argument: number | null): Action | null {
-  if (cle === "chercher" || cle === "fouiller") return { type: cle };
+  if (cle === "chercher" || cle === "fouiller" || cle === "breche") return { type: cle };
   //  LES TROIS SANS ARGUMENT. `defier` et `accepter` ne nomment
   //  personne — c'est l'acceptation qui désigne l'adversaire, et il n'y
   //  a qu'un défi ouvert par sujet.
@@ -846,6 +861,8 @@ export class BarreDActions {
    *  même quand la barre n'y bascule pas. Voir `poserLeDefi`. */
   #combatDansLeSujet = false;
   #dresseurs: readonly DresseurADefier[] = [];
+  /** La région de la brèche ouverte ici, ou `null` (0180, V2). */
+  #breche: string | null = null;
   /** Les choix à plusieurs menus : le défi, et le tour d'un 2v2. */
   readonly #composes = new Map<
     Cle,
@@ -915,6 +932,7 @@ export class BarreDActions {
     //  là — c'est la même règle que les trois refus du duel, et elle
     //  vaut aussi pour le combat sauvage d'un autre joueur.
     if (this.#combatDansLeSujet) return base;
+    if (this.#breche !== null) base.splice(2, 0, entrerDansLaBreche(this.#breche));
     if (this.#defi === null) return base;
     //  UN DÉFI OUVERT : on l'accepte s'il est d'un autre, et on ne fait
     //  rien s'il est de soi — on n'accepte pas son propre défi, et la
@@ -947,6 +965,15 @@ export class BarreDActions {
     this.#combatDansLeSujet = combatDansLeSujet;
     this.#action = offerte(actionDe(this.#brouillon.lire()), this.#lesChoix());
     this.#remplirLeGroupe();
+    this.#rafraichir();
+  }
+
+  /** Une brèche est ouverte dans cette zone : on peut y entrer. Coche le
+   *  choix si la personne vient du bouton de la zone. */
+  ouvrirLaBreche(region: string, choisir: boolean): void {
+    this.#breche = region;
+    this.#remplirLeGroupe();
+    if (choisir && this.#lesChoix().some((c) => c.cle === "breche")) this.#poser("breche");
     this.#rafraichir();
   }
 

@@ -6,6 +6,8 @@ import {
 } from "./lire-les-nouveaux-messages.ts";
 import type {
   ActionLue,
+  Breches,
+  CatalogueDesBreches,
   Combats,
   Defis,
   DemandeDEclosionLue,
@@ -13,6 +15,7 @@ import type {
   DepotEnPensionLu,
   Duels,
   EclosionFaite,
+  EntreeDansLaBreche,
   EtatDuJeu,
   EtatDuJoueur,
   Faune,
@@ -187,6 +190,8 @@ function action(messageId: number, a: ActionLue["action"], auteurId = 3): Action
 }
 
 type Decor = {
+  readonly breches?: Breches;
+  readonly catalogueDesBreches?: CatalogueDesBreches;
   faune?: Faune;
   jeu?: EtatDuJeu;
   heures?: HeuresDesJoueurs;
@@ -461,6 +466,8 @@ function monter(lues: readonly ActionLue[], d: Decor = {}): Montage {
     d.demandesDOeuf,
     d.oeufs,
     d.duels,
+    d.breches,
+    d.catalogueDesBreches,
   );
   return { tache, registre, zone: d.zone ?? ZONE };
 }
@@ -1915,4 +1922,88 @@ Deno.test("DANS UNE VILLE ON SE BAT, on n'y fouille pas", async () => {
   ], { duels, refus: new RefusEspion() });
   const bilan = await tache.executerSur(null, 976, 15600, lieu("ville"));
   assertEquals([bilan.erreurs, registre.ecrites.length, duels.vus], [[], 0, ["refuse"]]);
+});
+
+// ── les brèches (0180, pour la V2) ──────────────────────────────────
+
+function lesBreches(
+  actives: boolean,
+  reponse: EntreeDansLaBreche = { entre: true, region: "alola" },
+): { d: Decor; demandes: unknown[]; refus: RefusEspion; combats: CombatsEnMemoire } {
+  const demandes: unknown[] = [];
+  const refus = new RefusEspion();
+  const combats = new CombatsEnMemoire();
+  return {
+    demandes,
+    refus,
+    combats,
+    d: {
+      refus,
+      combats,
+      breches: {
+        tenir: () => Promise.resolve(null),
+        entrer: (q) => {
+          demandes.push(q);
+          return Promise.resolve(reponse);
+        },
+      },
+      catalogueDesBreches: {
+        reglages: () =>
+          Promise.resolve({
+            actives,
+            jours: 7,
+            intervalle: 14,
+            entrees: 3,
+            regions: [
+              { clef: "alola", nom: "Alola", formes: [{ especeId: 10103, stade: 1 }] },
+              { clef: "galar", nom: "Galar", formes: [{ especeId: 10162, stade: 1 }] },
+            ],
+          }),
+      },
+    },
+  };
+}
+
+Deno.test("ÉTEINTES, « ENTRER DANS LA BRÈCHE » NE FAIT RIEN ET NE DIT RIEN", async () => {
+  const b = lesBreches(false);
+  const c = monter([action(15601, { type: "breche" })], b.d);
+  const bilan = await c.tache.executerSur(c.zone, 976, 0);
+  assertEquals([bilan.traitees, bilan.erreurs.length], [0, 0]);
+  assertEquals([b.demandes.length, b.refus.inscrits.length], [0, 0]);
+  //  Et une relève qui ne les connaît pas du tout non plus.
+  const sans = monter([action(15601, { type: "breche" })]);
+  assertEquals((await sans.tache.executerSur(sans.zone, 976, 0)).erreurs, []);
+});
+
+Deno.test("allumées, il en sort une forme de SA région, et le combat s'ouvre", async () => {
+  const b = lesBreches(true);
+  const c = monter([action(15601, { type: "breche" })], b.d);
+  const bilan = await c.tache.executerSur(c.zone, 976, 0);
+  assertEquals(bilan.erreurs, []);
+  assertEquals(b.demandes, [{
+    messageId: 15601,
+    sujetId: 976,
+    joueurId: JOUEUR,
+    zoneId: c.zone.forumId,
+    entrees: 3,
+  }]);
+  const e = c.registre.ecrites[0].evenement;
+  assert(e.type === "croise" && e.especeId === 10103);
+});
+
+Deno.test("une entrée refusée se lit dans le sujet, et n'ouvre rien", async () => {
+  for (
+    const [raison, mot] of [
+      ["PAS_DE_BRECHE", "aucune brèche"],
+      ["PLUS_D_ENTREE", "trois entrées"],
+      ["COMBAT_EN_COURS", "combat en cours"],
+      ["AUTRE", "AUTRE"],
+    ]
+  ) {
+    const b = lesBreches(true, { entre: false, raison });
+    const c = monter([action(15601, { type: "breche" })], b.d);
+    await c.tache.executerSur(c.zone, 976, 0);
+    assertEquals(c.registre.ecrites.length, 0);
+    assert(b.refus.inscrits[0].phrase.includes(mot), b.refus.inscrits[0].phrase);
+  }
 });

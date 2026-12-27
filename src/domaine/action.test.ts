@@ -52,6 +52,7 @@ Deno.test("ce que le bouton écrit, le serveur le relit", () => {
       { type: "defier", contre: 12 },
       { type: "defier", contre: 12, format: 2 },
       { type: "defier", format: 2 },
+      { type: "breche" },
       { type: "refuser" },
       { type: "arreter" },
       {
@@ -77,6 +78,7 @@ Deno.test("ce que le bouton écrit, le serveur le relit", () => {
     "arreter",
     "attaquer",
     "ball",
+    "breche",
     "changer",
     "chercher",
     "confier",

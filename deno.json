@@ -47,6 +47,7 @@
     "groupes": "deno run -A outils/groupes.mjs",
     "boutique": "deno run -A outils/boutique.mjs",
     "zone": "deno run -A outils/zone.mjs",
+    "breches": "deno run -A outils/breches.mjs",
     "sujet": "deno run -A outils/sujet.mjs",
     "carte-a-coller": "deno run -A outils/carte-a-coller.mjs",
     "carte-bouton": "deno run -A outils/carte-bouton.mjs",

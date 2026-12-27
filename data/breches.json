@@ -1,0 +1,14 @@
+{
+  "_": "LES BRÈCHES, ET LEUR SEUL INTERRUPTEUR. « On mettra en place les brèches pour la V2 : tu peux donc les coder mais sans les rendre visibles/accessibles » — 27 décembre 2026.",
+  "_actives": "`false` : la relève n'ouvre rien et n'écoute pas, le forum ne montre rien, le panneau du staff n'en parle pas. Pour les allumer à la V2 : mettre `true`, pousser, puis déployer la relève. La migration 0180 doit être passée avant.",
+  "actives": false,
+  "jours": 7,
+  "intervalle": 14,
+  "entrees": 3,
+  "_formes": "La liste des formes n'est pas ici : elle vient de data/hors-nature.json, où chacune porte `origine: \"breche\"`. `marque` est la fin de leur nom.",
+  "regions": [
+    { "clef": "alola", "nom": "Alola", "marque": "d'Alola" },
+    { "clef": "galar", "nom": "Galar", "marque": "de Galar" },
+    { "clef": "hisui", "nom": "Hisui", "marque": "de Hisui" }
+  ]
+}

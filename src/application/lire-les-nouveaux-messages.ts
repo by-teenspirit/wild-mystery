@@ -63,12 +63,15 @@ import {
   remonterAuStade1,
 } from "../domaine/oeuf.ts";
 import { conditionDeLaZone, estLaNuit, tempsDuJour } from "../domaine/meteo.ts";
-import { tirerUneRencontre } from "../domaine/rencontre.ts";
+import { type EntreeDeTable, tirerUneRencontre } from "../domaine/rencontre.ts";
+import { tableDeLaBreche } from "../domaine/breche.ts";
 import { estUneDemandeDeCombat, type JouerUnTour } from "./jouer-un-tour.ts";
 import type { Defis, TraitsDesEspeces } from "./ports.ts";
 import type { Action } from "../domaine/action.ts";
 import type {
   ActionLue,
+  Breches,
+  CatalogueDesBreches,
   Combats,
   DemandeDEclosionLue,
   DepotEnPensionLu,
@@ -220,6 +223,13 @@ export function formatImpose(lieu: LieuDeJeu | null): 1 | 2 | null {
   return lieu.genre === "arene" ? 1 : 2;
 }
 
+const RAISONS_DE_BRECHE: Readonly<Record<string, string>> = {
+  PAS_DE_BRECHE: "aucune brèche n'est ouverte dans cette zone",
+  PLUS_D_ENTREE: "tu as déjà utilisé tes trois entrées dans cette brèche",
+  COMBAT_EN_COURS: "tu as un combat en cours dans ce sujet. Termine-le avant d'entrer ; " +
+    "ça ne t'a pas coûté d'entrée",
+};
+
 const DE_COMBAT = new Set(["defier", "accepter", "refuser", "arreter"]);
 
 export class LireLesNouveauxMessages {
@@ -320,6 +330,9 @@ export class LireLesNouveauxMessages {
     private readonly oeufs: Oeufs | null = null,
     /** Refuser, arrêter, et le 2v2 (0178). */
     private readonly duels: Duels | null = null,
+    /** Les brèches (0180). Absentes ou éteintes : le verbe ne dit rien. */
+    private readonly breches: Breches | null = null,
+    private readonly catalogueDesBreches: CatalogueDesBreches | null = null,
   ) {}
 
   /*  ── UN REFUS PAR MESSAGE, ET C'EST LE PREMIER QUI COMPTE ─────────
@@ -813,6 +826,12 @@ export class LireLesNouveauxMessages {
 
     if (lue.action.type === "fouiller") {
       return await this.resoudreUneFouille(lue, zone, joueurId, erreurs);
+    }
+
+    if (lue.action.type === "breche") {
+      const sorti = await this.resoudreUneBreche(zone, lue, joueurId, erreurs);
+      await this.direLeRefus(lue, joueurId, erreurs, avant);
+      return { evenements: sorti === null ? [] : [sorti], fouille: null };
     }
 
     //  `lue.action` n'est plus passée : une recherche n'a plus d'argument
@@ -1321,6 +1340,47 @@ export class LireLesNouveauxMessages {
       return null;
     }
 
+    return await this.faireApparaitre(table, lue, joueurId, erreurs);
+  }
+
+  /** Entrer dans la brèche ouverte dans cette zone.
+   *
+   *  LA BASE COMPTE L'ENTRÉE, ICI ON TIRE CE QUI SORT. Et une fois sorti,
+   *  c'est une rencontre comme les autres : le combat ne sait pas d'où
+   *  vient son Pokémon, donc la brèche peut se refermer sans rien
+   *  interrompre. */
+  private async resoudreUneBreche(
+    zone: ZoneSauvage,
+    lue: ActionLue,
+    joueurId: string,
+    erreurs: string[],
+  ): Promise<Evenement | null> {
+    const r = await this.catalogueDesBreches?.reglages() ?? null;
+    //  ÉTEINTES : PAS UN MOT. Un bloc recopié à la main avant la V2 ne
+    //  doit pas apprendre au joueur qu'elles existent.
+    if (r === null || !r.actives || this.breches === null) return null;
+    const e = await this.breches.entrer({
+      messageId: lue.messageId,
+      sujetId: lue.sujetId,
+      joueurId,
+      zoneId: zone.forumId,
+      entrees: r.entrees,
+    });
+    if (!e.entre) {
+      erreurs.push(`message ${lue.messageId} : ${RAISONS_DE_BRECHE[e.raison] ?? e.raison}`);
+      return null;
+    }
+    const formes = r.regions.find((x) => x.clef === e.region)?.formes ?? [];
+    return await this.faireApparaitre(tableDeLaBreche(formes), lue, joueurId, erreurs);
+  }
+
+  /** Tire dans une table, et ouvre le combat. */
+  private async faireApparaitre(
+    table: readonly EntreeDeTable[],
+    lue: ActionLue,
+    joueurId: string,
+    erreurs: string[],
+  ): Promise<Evenement> {
     //  LA GRAINE EST LE NUMÉRO DU MESSAGE, SEUL. Elle portait un suffixe
     //  `|lieu` pour que le lieu et l'espèce ne partagent pas la première
     //  valeur de la suite ; sans second tirage, le suffixe n'a plus

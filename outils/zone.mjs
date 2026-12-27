@@ -1769,6 +1769,17 @@ dire(
 );
 await p10.close();
 
+// ── LES BRÈCHES, au-dessus des sujets d'une zone (0180) ─────────────
+//
+//  Leurs contrôles ont leur propre fichier (deux pages de plus à monter)
+//  et partent d'ici : le CI lance déjà `deno task zone`.
+{
+  const { code } = await new Deno.Command(Deno.execPath(), {
+    args: ["run", "-A", R + "outils/breches.mjs"],
+  }).spawn().status;
+  dire("les brèches : éteintes en vrai, justes une fois allumées", code === 0);
+}
+
 await nav.close();
 if (soucis.length > 0) { for (const s of soucis) console.log("  · " + s); }
 console.log(soucis.length === 0 ? "\nTOUT PASSE." : `\n${soucis.length} DÉFAUT(S).`);

@@ -36,6 +36,7 @@
 //  `[data-wm-staff]` dans la page, jamais un numéro de sujet.
 // ════════════════════════════════════════════════════════════════════
 
+import { type PorteDuStaff, poserLesBrechesDuStaff } from "./module-breche.ts";
 import {
   depuisEnClair,
   type EtatDeLaReleve,
@@ -191,7 +192,14 @@ function lireLeJoueur(brut: unknown): JoueurVu | null {
 const ILLISIBLE = "La base a répondu quelque chose d'illisible.";
 const message = (e: unknown) => e instanceof Error ? e.message : String(e);
 
-export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
+/** Ce qu'il faut pour le bloc des brèches ; absent tant qu'elles sont
+ *  éteintes (`data/breches.json`). */
+export type BrechesDuPanneau = Pick<PorteDuStaff, "reglages" | "zones">;
+
+export function poserLePanneauDuStaff(
+  acces: ConfigSupabase,
+  breches: BrechesDuPanneau | null = null,
+): void {
   const hote = document.querySelector<HTMLElement>("[data-wm-staff]");
   if (hote === null) return;
 
@@ -321,8 +329,10 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
   //  « si le MJ est bien passé » — 24 décembre. LE VERDICT D'ABORD, en
   //  une phrase ; le détail des tâches dessous.
   // ════════════════════════════════════════════════════════════════
-  const releve = panneaux.get("releve")!;
-  releve.classList.add("wm-staff__releve");
+  //  SON PROPRE BLOC : il se vide à chaque lecture, et le panneau porte
+  //  aussi les brèches quand elles sont allumées.
+  const releve = elem("div", "wm-staff__releve");
+  panneaux.get("releve")!.append(releve);
 
   function dessinerLaReleve(etat: EtatDeLaReleve): void {
     const verdict = pointDeLaReleve(etat);
@@ -1351,5 +1361,18 @@ export function poserLePanneauDuStaff(acces: ConfigSupabase): void {
     void chargerLaReleve();
     void chargerLesClos();
     void chargerARepondre();
+    if (breches !== null) {
+      void poserLesBrechesDuStaff({
+        doc: document,
+        hote: panneaux.get("releve")!,
+        ...breches,
+        appeler: async (fonction, p) => {
+          const jeton = await leJeton();
+          if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+          return await appel(acces, jeton, fonction, p);
+        },
+        direLeRefus: message,
+      });
+    }
   })();
 }
