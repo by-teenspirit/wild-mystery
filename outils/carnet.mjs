@@ -5079,6 +5079,37 @@ const RP = [
 }
 
 {
+  //  « MAINTENANT, "MES RPS" » — 27 décembre. L'aide écrite à la main
+  //  dans la page laisse la place au même « ? » que les autres onglets.
+  const { q } = await monter({});
+  await q.click('[data-wm-carnet-onglet="mes-rp"]');
+  await q.waitForTimeout(300);
+  await q.click('[data-wm-carnet-page="mes-rp"] .wm-tuto__bouton');
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => {
+    const a = document.getElementById("wm-aide-mes-rp");
+    return {
+      ouvert: a?.hidden === false,
+      boutons: document.querySelectorAll('[data-wm-carnet-page="mes-rp"] [data-wm-tuto-ouvrir]')
+        .length,
+      ancien: document.getElementById("wm-tuto-rp") !== null,
+      etapes: [...(a?.querySelectorAll(".wm-aide__etape") ?? [])].map((e) => ({
+        image: /img\/aide\/rp-[a-z]+\.png$/.test(e.querySelector("img")?.src ?? ""),
+        points: e.querySelectorAll(".wm-aide__reperes li").length,
+      })),
+      gras: [...(a?.querySelectorAll(".wm-aide__savoir li strong") ?? [])].length,
+    };
+  });
+  dire(
+    "LE « ? » DE MES RP : UN SEUL BOUTON, QUATRE ÉTAPES ILLUSTRÉES, « BON À SAVOIR » EN ENCART",
+    vu.ouvert && vu.boutons === 1 && !vu.ancien && vu.etapes.length === 4 &&
+      vu.etapes.every((e) => e.image && e.points >= 4) && vu.gras === 5,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
   //  LE TIRET N'EST PAS DÉCORATIF (13 novembre : `/t996` rend 404). On
   //  vérifie la RÈGLE sur toutes les adresses de sujet de l'onglet, des
   //  deux vues.

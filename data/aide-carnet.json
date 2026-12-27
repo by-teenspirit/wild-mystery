@@ -17,14 +17,68 @@
     },
     "mes-rp": {
       "titre": "Mes RP",
-      "aQuoi": "Pour ne plus avoir à ouvrir six onglets du forum pour savoir où tu en es, ni à qui c'est d'écrire.",
+      "aQuoi": "Mes RP rassemble tous tes sujets, pour savoir d'un coup d'œil où tu en es et à qui c'est d'écrire, sans ouvrir six onglets du forum.",
       "gestes": [
-        "Le tableau se remplit tout seul depuis le forum : tu n'as rien à y recopier.",
-        "« À toi d'écrire » se calcule sur le dernier message du sujet. Si tu as posté en dernier, c'est à l'autre.",
-        "Ajoute un RP convenu mais pas encore ouvert avec le bouton du haut : il apparaîtra comme « prévu » jusqu'au premier message.",
-        "Change l'état d'un RP quand il s'arrête ou qu'il reprend — c'est la seule chose que le forum ne peut pas deviner."
+        "Tout se remplit tout seul : la relève range chaque sujet où tu écris, avec son lieu, tes partenaires et qui a posté en dernier.",
+        "« Le fil » range tes RP par ce qui t'attend ; « Tableau » les range par état, en colonnes.",
+        "« À répondre », c'est à toi d'écrire ; « À jour », tu as écrit en dernier.",
+        "« + un RP » ajoute un RP convenu, même avant que son sujet existe.",
+        "« Ton jeu », tout en bas, résume tes RP depuis ton arrivée à Rhode."
       ],
-      "capture": "img/aide/mes-rp.png"
+      "etapes": [
+        {
+          "titre": "Le fil",
+          "capture": "img/aide/rp-fil.png",
+          "points": [
+            "Les deux vues : « Le fil » et « Tableau ». Le carnet retient celle que tu as choisie.",
+            "Chercher un RP par son titre, un partenaire ou un lieu ; le trier par nom ou par dernière réponse ; et « + un RP ».",
+            "À toi d'écrire : le dernier message n'est pas le tien. Le plus ancien vient en premier.",
+            "Chez les autres : tu as écrit en dernier, c'est à eux. Tes RP solo ont leur propre partie.",
+            "Le reste : les prévus, en pause, abandonnés et clôturés, repliés. Clique pour les ouvrir."
+          ]
+        },
+        {
+          "titre": "Une carte de RP",
+          "capture": "img/aide/rp-carte.png",
+          "points": [
+            "Le tag : « À répondre » ou « À jour ».",
+            "« Répondre » t'emmène au dernier message du sujet.",
+            "L'état du RP : prévu, en cours, solo, en pause, abandonné ou clôturé. C'est la seule chose que le forum ne devine pas.",
+            "Ses infos en grand : le lieu, tes partenaires, le dernier extrait, les gens que tu attends, et ta description.",
+            "Retirer le RP de ton carnet. Le sujet, lui, reste sur le forum."
+          ]
+        },
+        {
+          "titre": "Le tableau",
+          "capture": "img/aide/rp-tableau.png",
+          "points": [
+            "« Colonnes » choisit celles que tu affiches.",
+            "Une colonne par état, avec son nombre de RP. Clique son nom pour la renommer à ta façon.",
+            "Les colonnes vides se replient pour laisser la place aux autres.",
+            "Attrape une carte et dépose-la dans une autre colonne pour changer son état. ⤢ l'ouvre en grand."
+          ]
+        },
+        {
+          "titre": "Ajouter un RP",
+          "capture": "img/aide/rp-ajout.png",
+          "points": [
+            "Le sujet existe déjà : colle son adresse, le carnet retrouve son titre.",
+            "Il n'existe pas encore : donne-lui un titre de travail.",
+            "Avec qui : tape un pseudo, puis Entrée, pour chaque partenaire.",
+            "Où, si tu le sais : cherche le lieu ou choisis-le parmi les zones.",
+            "Une note pour toi : l'idée, ce que vous vous êtes dit en MP.",
+            "« Ajouter le RP » : il reste « prévu » jusqu'à ton premier message, puis la relève le range toute seule."
+          ]
+        }
+      ],
+      "precisions": [
+        "Rattacher : quand le sujet d'un RP prévu est ouvert, « Rattacher » le relie à ta carte.",
+        "Rien n'est effacé du forum : retirer un RP range seulement ton carnet. Si le sujet vit encore, la relève le remettra.",
+        "Tes réglages restent : la vue, le tri et les noms de colonnes sont retenus pour la prochaine fois.",
+        "Ta fiche de liens : elle montre les colonnes que tu choisis dans « Ma fiche de liens », partie RP.",
+        "Un sujet manque : la relève passe régulièrement. S'il n'apparaît toujours pas, ajoute-le avec son adresse."
+      ],
+      "capture": null
     },
     "ecrire": {
       "titre": "Écrire",
