@@ -747,12 +747,10 @@
 
 /* ── 5 · les badges ───────────────────────────────────────────────── */
 
-/*  HUIT, OBTENUS ET À GAGNER. Montrer seulement les trois obtenus
-    dirait « trois badges » ; montrer les huit dit « trois sur huit »,
-    qui est l'information. C'est aussi ce que fait la maquette.
-
-    Les colosseums ne sont pas là : « Les huit ouvrent la Ligue — les
-    colosseums, eux, ne comptent pas », planche 25. */
+/*  LES ONZE, OBTENUS ET À GAGNER. Montrer seulement les trois obtenus
+    dirait « trois badges » ; montrer les onze dit « trois sur onze »,
+    qui est l'information. Sept arènes et quatre colosseums, qui
+    ouvrent la Ligue ensemble (27 décembre). */
 #modernbb .wm-tcard__badges {
   display: flex;
   flex-wrap: wrap;

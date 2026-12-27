@@ -97,7 +97,7 @@ const FICHE =
   '</span><span class="wm-fdl__chiffre-val">2</span>' +
   '<span class="wm-fdl__chiffre-mot">palier</span></div>' +
   '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--etoile">' +
-  '</span><span class="wm-fdl__chiffre-val">0/8</span>' +
+  '</span><span class="wm-fdl__chiffre-val">0/11</span>' +
   '<span class="wm-fdl__chiffre-mot">badges</span></div>' +
   '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--ball"></span>' +
   '<span class="wm-fdl__chiffre-val">0</span>' +
@@ -246,7 +246,7 @@ const EN_TROIS_ONGLETS =
   '</span><span class="wm-fdl__chiffre-val">2</span>' +
   '<span class="wm-fdl__chiffre-mot">palier</span></div>' +
   '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--etoile">' +
-  '</span><span class="wm-fdl__chiffre-val">0/8</span>' +
+  '</span><span class="wm-fdl__chiffre-val">0/11</span>' +
   '<span class="wm-fdl__chiffre-mot">badges</span></div>' +
   '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--ball"></span>' +
   '<span class="wm-fdl__chiffre-val">0</span>' +
@@ -376,7 +376,7 @@ const SANS_ONGLET = '<div class="wm-fdl wm-fdl--suite wm-fdl--lac" data-wm-ongle
   '</span><span class="wm-fdl__chiffre-val">2</span>' +
   '<span class="wm-fdl__chiffre-mot">palier</span></div>' +
   '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--etoile">' +
-  '</span><span class="wm-fdl__chiffre-val">0/8</span>' +
+  '</span><span class="wm-fdl__chiffre-val">0/11</span>' +
   '<span class="wm-fdl__chiffre-mot">badges</span></div>' +
   '<div class="wm-fdl__chiffre"><span class="wm-fdl__ic wm-fdl__ic--ball"></span>' +
   '<span class="wm-fdl__chiffre-val">0</span>' +

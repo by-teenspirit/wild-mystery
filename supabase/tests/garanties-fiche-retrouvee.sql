@@ -6,7 +6,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-select plan(8);
+select plan(9);
 
 insert into joueur (id, forum_user_id, pseudo, auth_id, courriel, lie_le) values
   ('dddd0147-0000-0000-0000-000000000001', 914701, 'Auteur',
@@ -74,6 +74,16 @@ select is((select valeur from vu where quoi = 'sans_message'), 'SUJET_OU_MESSAGE
   'ni une fiche sans son message');
 select ok(not has_function_privilege('anon', 'fiche_retrouvee(jsonb)', 'execute'),
   'un visiteur ne l''appelle pas');
+
+--  LES BADGES SUR ONZE (0181) : quatre arènes et un colosseum font cinq.
+insert into badge (joueur_id, arene)
+select 'dddd0147-0000-0000-0000-000000000002', a
+  from unnest(array['Arène Eau', 'Arène Feu', 'Arène Plante', 'Arène Roche',
+                    'Colosseum de Targare']) a;
+select ok(
+  position('5/11</span><span class="wm-fdl__chiffre-mot">badges' in
+    fiche_rendue('dddd0147-0000-0000-0000-000000000002', '{}'::jsonb)) > 0,
+  'la fiche compte les badges sur onze, colosseums compris');
 
 select * from finish();
 rollback;

@@ -111,6 +111,52 @@ def questionnaire(d):
     return "\n".join(out)
 
 
+def et_les_paliers():
+    #  « il faudrait renvoyer vers les objectifs de palier pour dire à la
+    #  personne que le choix de groupe conditionne sa montée en palier.
+    #  Il est possible de changer en cours de route si ça ne correspond
+    #  plus au personnage tout en évitant les abus » — 27 décembre.
+    #
+    #  AUCUN CHIFFRE ICI : les objectifs se retravaillent, et l'annexe 08
+    #  est la seule à les écrire.
+    return """        <div class="wm-annexe__carte">
+          <h2 class="wm-annexe__carte-titre">Ton groupe et tes paliers</h2>
+          <p>
+            Ton groupe compte dans ta montée en palier. Chacun a ses propres
+            objectifs et ses propres missions : avant de choisir, regarde ceux
+            qui te donnent envie de jouer.
+          </p>
+          <p>
+            <a href="%s">Voir les objectifs de palier de chaque groupe</a>
+          </p>
+          <div class="wm-encarts">
+            <div class="wm-encart">
+              <span class="wm-encart__etiquette">Changer de groupe</span>
+              <p>
+                C'est possible en cours de route, si ton groupe ne correspond
+                plus à ton personnage. Explique au staff, dans les
+                <a href="/t995-demandes">demandes</a>, ce qui a changé chez lui :
+                c'est le staff qui valide.
+              </p>
+              <p>
+                On change parce que le personnage a évolué, pas pour trouver des
+                objectifs plus faciles ou un avantage plus intéressant.
+              </p>
+            </div>
+          </div>
+        </div>""" % adresse_de("guide-du-dresseur")
+
+
+def adresse_de(slug):
+    #  L'ADRESSE VIENT DU SOMMAIRE, comme partout.
+    d = json.loads((R / "data/annexes.json").read_text(encoding="utf-8"))
+    for section in d["sections"]:
+        for a in section["entrees"]:
+            if a["slug"] == slug:
+                return a["adresse"]
+    raise SystemExit(f"annexe inconnue : {slug}")
+
+
 def corps():
     d = json.loads((R / "data/groupes.json").read_text(encoding="utf-8"))
     out = []
@@ -190,6 +236,8 @@ def corps():
         w('            </li>')
     w('          </ul>')
     w('        </div>')
+    w("")
+    w(et_les_paliers())
     w("")
     w(questionnaire(d))
     w("")

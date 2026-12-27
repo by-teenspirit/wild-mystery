@@ -1024,6 +1024,7 @@ supabase/migrations/0177_le_journal_avec_l_identite.sql
 supabase/migrations/0178_ce_que_dit_l_annexe_du_combat.sql
 supabase/migrations/0179_les_cent_dix_medailles.sql
 supabase/migrations/0180_les_breches.sql
+supabase/migrations/0181_les_badges_de_la_fiche_sur_onze.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
