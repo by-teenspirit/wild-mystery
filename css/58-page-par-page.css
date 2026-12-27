@@ -1704,7 +1704,7 @@
 
 /*  Un nom de deux mots sur une case de 104 px : l'image se serre pour
     que « Morceau de Fossile Plaque » tienne en trois lignes. */
-#modernbb .wm-carnet__case-nom {
+#modernbb .wm-carnet__case-objet .wm-carnet__case-nom {
   height: auto;
   min-height: 2.5em;
   max-width: 100%;

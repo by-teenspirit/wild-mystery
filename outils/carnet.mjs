@@ -11134,6 +11134,69 @@ console.log("\n── mes médailles ──");
   await q.close();
 }
 {
+  //  ── LES CASES DU POKÉDEX RESPIRENT (27 décembre) ────────────────
+  //
+  //  « les pokémons sont trop collés en haut. L'écart entre le numéro et
+  //  le nom est trop élevé », « il manque un espace avec le bloc "la
+  //  région de Rhode" ». Les cases du sac et celles du Pokédex portent le
+  //  même nom de classe : le nom y prenait la hauteur de deux lignes, et
+  //  poussait le sprite hors de sa place.
+  const { q } = await monter();
+  await q.click('[data-wm-carnet-onglet="mon-pokedex"]');
+  await q.click('[data-wm-filtre="croise"]');
+  await q.waitForSelector(".wm-carnet__case:not(.wm-carnet__case--inconnu)");
+  for (const largeur of [1280, 390]) {
+    await q.setViewportSize({ width: largeur, height: 1000 });
+    const vu = await q.evaluate(() => {
+      const cases = [...document.querySelectorAll(".wm-carnet__case")];
+      const nommee = cases.find((c) => c.querySelector(".wm-carnet__case-nom").textContent !== "");
+      const b = (e) => e.getBoundingClientRect();
+      const texte = (e) => {
+        const r = document.createRange();
+        r.selectNodeContents(e);
+        return r.getBoundingClientRect();
+      };
+      const dex = document.querySelector(".wm-carnet__dex");
+      return {
+        haut: Math.round(b(nommee.querySelector(".wm-carnet__case-sprite")).top - b(nommee).top),
+        bas: Math.round(b(nommee).bottom - texte(nommee.querySelector(".wm-carnet__case-nom")).bottom),
+        entre: Math.round(
+          texte(nommee.querySelector(".wm-carnet__case-nom")).top -
+            texte(nommee.querySelector(".wm-carnet__case-no")).bottom,
+        ),
+        depasse: cases.filter((c) => {
+          const nom = c.querySelector(".wm-carnet__case-nom");
+          return c.scrollHeight > c.clientHeight + 1 || nom.scrollHeight > nom.clientHeight + 1;
+        }).length,
+        rhode: Math.round(b(dex.nextElementSibling).top - b(dex).bottom),
+      };
+    });
+    dire(
+      `POKÉDEX À ${largeur} px : le sprite est décollé, le nom suit le numéro, Rhode est à part`,
+      vu.haut >= 8 && vu.bas >= 8 && vu.entre >= 0 && vu.entre <= 5 && vu.depasse === 0 &&
+        vu.rhode >= 16,
+      JSON.stringify(vu),
+    );
+    if (process.env.PHOTO_DEX) {
+      await q.evaluate(() => {
+        for (const i of document.querySelectorAll(".wm-carnet__case img")) {
+          const c = document.createElement("canvas");
+          c.width = c.height = 96;
+          const x = c.getContext("2d");
+          x.fillStyle = "#4a8";
+          x.arc(48, 52, 30, 0, 7);
+          x.fill();
+          i.src = c.toDataURL();
+        }
+      });
+      await q.waitForTimeout(200);
+      await q.locator('[data-wm-carnet-page="mon-pokedex"]')
+        .screenshot({ path: `/tmp/dex-${process.env.PHOTO_DEX}-${largeur}.png` });
+    }
+  }
+  await q.close();
+}
+{
   //  ── CE QU'IL RESTE AVANT LE PALIER SUIVANT (0185) ───────────────
   const { q } = await monter();
   await q.waitForSelector("[data-wm-dash-objectif]");

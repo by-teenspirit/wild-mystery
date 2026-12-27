@@ -681,7 +681,9 @@
   object-fit: scale-down;
 }
 
-#modernbb .wm-carnet__case-nom {
+/*  POUR LES CASES DU SAC SEULEMENT : celles du Pokédex portent la même
+    classe, et y prenaient deux lignes de haut pour un nom d'une ligne. */
+#modernbb .wm-carnet__case-objet .wm-carnet__case-nom {
   display: flex;
   height: 2.5em;
   align-items: center;
@@ -1084,6 +1086,7 @@
 
 #modernbb .wm-carnet__dex {
   display: flex;
+  margin-bottom: var(--wm-espace-20, 20px);
   align-items: flex-start;
   gap: var(--wm-espace-20, 20px);
 }
@@ -1107,12 +1110,12 @@
   display: flex;
   box-sizing: border-box;
   width: 100%;
-  height: 108px;
+  height: 118px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--wm-espace-4, 4px);
-  padding: var(--wm-espace-6, 6px) var(--wm-espace-4, 4px);
+  gap: 2px;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-4, 4px);
   border: 1px solid var(--wm-bord-fin, #eadacd);
   border-radius: var(--wm-rayon-lg, 10px);
   background: var(--wm-fond-surface-haute, #fcf4ec);
@@ -1151,16 +1154,22 @@
   color: var(--wm-accent-terre, #8b4725);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1.3;
 }
 
-#modernbb .wm-carnet__case-nom {
+/*  Une ligne d'ordinaire, deux pour « Tauros de Paldea ». */
+#modernbb .wm-carnet__case .wm-carnet__case-nom {
   overflow: hidden;
+  flex: none;
   max-width: 100%;
-  min-height: 1.3em;
+  min-height: 1.2em;
+  max-height: 2.4em;
   font-size: var(--wm-taille-petit, 11.5px);
   font-weight: var(--wm-graisse-gras, 700);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  text-align: center;
 }
 
 /*  LA POKÉ BALL dit « attrapée » sans compter sur la couleur du sprite :
@@ -1841,7 +1850,7 @@
     mordait sur « Première fois » de sept pixels. En bloc à part, il
     prend sa place. */
 #modernbb .wm-carnet__fiche > a.wm-carnet__ailleurs {
-  display: inline-block;
+  display: inline-flex;
   margin-top: var(--wm-espace-14, 14px);
 }
 
