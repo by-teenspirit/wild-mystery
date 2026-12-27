@@ -309,20 +309,69 @@
     },
     "gestion-des-liens": {
       "titre": "Gestion des liens",
-      "aQuoi": "Ici, tu gères tes propres liens : les personnes qui comptent pour ton personnage, leurs catégories, et comment ils s'affichent dans ta fiche.",
+      "aQuoi": "Ici, tu gères les liens de ton personnage : les personnes qui comptent pour lui, leurs catégories, et la façon dont ils s'affichent dans ta fiche.",
       "gestes": [
         "Trouve la personne par quelques lettres de son pseudo.",
-        "Écris en quelques mots ce qu'elle est pour ton personnage : c'est le sous-titre. Ajoute une description plus longue si tu veux.",
-        "Choisis son image : son avatar, ou une autre image. Leur forme est la même pour tous tes liens.",
-        "Range-la dans une catégorie, puis range les catégories dans l'ordre que tu veux.",
-        "Ouvre un lien avec « Modifier » pour le réécrire, le ranger avec les flèches ou le retirer.",
-        "Dans « L'affichage de mes liens », choisis cartes ou liste, par catégorie ou non, combien par ligne, et la forme des images, la même pour tous."
+        "Écris en quelques mots ce qu'elle est pour ton personnage, puis ajoute le lien.",
+        "Range tes liens dans des catégories, et les catégories dans l'ordre que tu veux.",
+        "« Modifier » rouvre un lien pour le réécrire, le déplacer ou le retirer.",
+        "Chaque changement part dans l'aperçu de ta fiche, à droite."
+      ],
+      "etapes": [
+        {
+          "titre": "Trouver la personne",
+          "capture": "img/aide/gestion-trouver.png",
+          "points": [
+            "Tape deux lettres de son pseudo.",
+            "Choisis-la dans la liste : son pseudo, son numéro et son avatar sont repris d'un coup.",
+            "« Je ne la trouve pas » : écris son pseudo et son numéro de membre à la main. Le numéro est dans l'adresse de son profil, /u77."
+          ]
+        },
+        {
+          "titre": "Écrire le lien",
+          "capture": "img/aide/gestion-ecrire.png",
+          "points": [
+            "En quelques mots, ce qu'elle est pour ton personnage : c'est le sous-titre de la carte.",
+            "Une description plus longue, si tu veux, sur ce qu'il y a entre eux.",
+            "Sa catégorie, parmi les tiennes.",
+            "Son image : son avatar, ou une autre image avec son adresse et son crédit.",
+            "Le bouton ajoute tout d'un coup, avec son nom dessus pour ne pas te tromper de personne."
+          ]
+        },
+        {
+          "titre": "Mes catégories",
+          "capture": "img/aide/gestion-categories.png",
+          "points": [
+            "Tes catégories, dans l'ordre de ta fiche, avec le nombre de liens de chacune. Les flèches les déplacent. La croix la retire en deux clics, et ses liens passent sans catégorie.",
+            "Écris une nouvelle catégorie, puis « Ajouter »."
+          ]
+        },
+        {
+          "titre": "Mes liens",
+          "capture": "img/aide/gestion-liens.png",
+          "points": [
+            "Tes liens, rangés sous leur catégorie.",
+            "Chaque carte : l'image, le nom, le sous-titre et la description, comme dans ta fiche.",
+            "« Modifier » ouvre la carte : réécris-la, change sa catégorie ou son image, range-la avec les flèches, ou retire-la."
+          ]
+        },
+        {
+          "titre": "L'affichage de mes liens",
+          "capture": "img/aide/gestion-affichage.png",
+          "points": [
+            "En cartes ou en liste.",
+            "Par catégorie, ou tous ensemble sans catégorie.",
+            "Combien de liens par ligne : un, deux ou trois.",
+            "La forme des images, la même pour tous tes liens : portrait, ronde, carrée ou gif."
+          ]
+        }
       ],
       "precisions": [
-        "La recherche ne trouve que les membres qui ont déjà ouvert leur carnet. Sinon, « Je ne la trouve pas » : son pseudo et son numéro de membre (/u77 dans l'adresse de son profil).",
-        "Un lien n'apparaît que dans ta fiche. Pour que l'autre personne te lie aussi, elle l'ajoute dans son carnet.",
-        "Si ta fiche est réglée « sans catégorie », tes liens se suivent dans un seul bloc.",
-        "Si tu prends une autre image que son avatar, indique qui l'a faite dans « Crédit »."
+        "La recherche : elle ne trouve que les membres qui ont déjà ouvert leur carnet. Pour les autres, « Je ne la trouve pas ».",
+        "Un lien va dans un seul sens : il n'apparaît que dans ta fiche. Pour que l'autre personne te lie aussi, elle l'ajoute dans son carnet.",
+        "Le crédit : si tu prends une autre image que son avatar, indique qui l'a faite.",
+        "Les adresses d'images : elles commencent par https://, sinon elles ne sont pas gardées.",
+        "Pour que ta fiche publiée suive : après tes changements, clique « Mettre à jour ma fiche » dans le bandeau du haut."
       ],
       "capture": null
     }

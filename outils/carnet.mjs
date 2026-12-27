@@ -5050,6 +5050,35 @@ const RP = [
 }
 
 {
+  //  Le « ? » de « Gestion des liens » — 27 décembre, même modèle.
+  const { q } = await monter({});
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(300);
+  await q.click('[data-wm-sous="gestion"]');
+  await q.waitForTimeout(200);
+  await q.click('[data-wm-aide-page="gestion-des-liens"] .wm-tuto__bouton');
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => {
+    const a = document.getElementById("wm-aide-gestion-des-liens");
+    return {
+      ouvert: a?.hidden === false,
+      etapes: [...(a?.querySelectorAll(".wm-aide__etape") ?? [])].map((e) => ({
+        image: /img\/aide\/gestion-[a-z]+\.png$/.test(e.querySelector("img")?.src ?? ""),
+        points: e.querySelectorAll(".wm-aide__reperes li").length,
+      })),
+      gras: [...(a?.querySelectorAll(".wm-aide__savoir li strong") ?? [])].length,
+    };
+  });
+  dire(
+    "LE « ? » DE GESTION DES LIENS : CINQ ÉTAPES ILLUSTRÉES ET NUMÉROTÉES, PUIS « BON À SAVOIR » EN ENCART",
+    vu.ouvert && vu.etapes.length === 5 && vu.etapes.every((e) => e.image && e.points >= 2) &&
+      vu.gras === 5,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
   //  LE TIRET N'EST PAS DÉCORATIF (13 novembre : `/t996` rend 404). On
   //  vérifie la RÈGLE sur toutes les adresses de sujet de l'onglet, des
   //  deux vues.
