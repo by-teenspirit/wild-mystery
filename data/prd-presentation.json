@@ -161,8 +161,15 @@
       "Dreamzz",
       "EndlessNightmare",
       "meeko",
-      "CaptnBebop"
+      "CaptnBebop",
+      "Speedie"
     ]
+  },
+  "discord": {
+    "lien": "https://discord.gg/ng6VPFxXW",
+    "titre": "Le Discord",
+    "appel": "Rejoindre le serveur",
+    "image": ""
   },
   "credits": {
     "design": "teenspirit",
@@ -172,5 +179,5 @@
     ]
   },
   "_clans": "Les six clans du message d'origine ne sont plus ceux du forum : la section affiche les six natures de data/groupes.json (correction du 22 décembre). Gardé ici pour mémoire, pas affiché.",
-  "_corrections": "22 décembre, validées par Callista : « quinze ans » ; le laboratoire repris du moment « Juin 2026 » de la chronologie (data/contexte.json) ; « ses attaques » retiré (le jeu ne les affiche pas) ; « sept onglets » et « ta fiche de liens » ; pastilles « Œufs en cours » (07) et « À venir » (09) ; nouveaux pourcentages, maquettes retirées, deux lignes ajoutées. Puis : « un couple de rangers » ; « Groupe Ombre » partout ; la ligne Groupe Ombre / Pokémon Obscurs coupée en deux, un lien chacune ; « Le graphisme »."
+  "_corrections": "22 décembre, validées par Callista : « quinze ans » ; le laboratoire repris du moment « Juin 2026 » de la chronologie (data/contexte.json) ; « ses attaques » retiré (le jeu ne les affiche pas) ; « sept onglets » et « ta fiche de liens » ; pastilles « Œufs en cours » (07) et « À venir » (09) ; nouveaux pourcentages, maquettes retirées, deux lignes ajoutées. Puis : « un couple de rangers » ; « Groupe Ombre » partout ; la ligne Groupe Ombre / Pokémon Obscurs coupée en deux, un lien chacune ; « Le graphisme ». 27 décembre : « Speedie » ajouté aux prévenus ; le lien du Discord ; les liens « page 2 » en vert, pour ne plus se confondre avec le bleu des prévenus et des barres."
 }

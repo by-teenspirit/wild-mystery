@@ -204,7 +204,10 @@ def annexes(d) -> str:
     liste = d["annexes"]["liste"]
     for i, a in enumerate(liste):
         if a["lien"]:
-            etat = b("a", f"display:inline-block;padding:3px 12px;border-radius:14px;background:{BLEU};"
+            #  EN VERT (27 décembre) : « les liens vers la page 2, tu peux les
+            #  faire d'une autre couleur ? » — le bleu est celui des barres en
+            #  cours et des prévenus ; le vert dit « c'est sorti ».
+            etat = b("a", f"display:inline-block;padding:3px 12px;border-radius:14px;background:{VERT};"
                           "color:#FFFBF7;font-size:11.5px;font-weight:700;text-decoration:none",
                      e(a["etat"]) + " →", f' href="{e(a["lien"])}"')
         else:
@@ -307,6 +310,29 @@ def prevenus(d) -> str:
     ]))
 
 
+def discord(d) -> str:
+    """Le lien du Discord (27 décembre). Avec une image dans le JSON,
+    l'image est le lien ; sans, une carte cliquable aux couleurs du sujet."""
+    x = d["discord"]
+    lien = f' href="{e(x["lien"])}" target="_blank" rel="noopener"'
+    if x.get("image"):
+        return b("a", "display:block;margin:0 0 22px;text-decoration:none",
+                 f'<img src="{e(x["image"])}" alt="{e(x["titre"])}" style="display:block;'
+                 'max-width:100%;height:auto;margin:0 auto;border-radius:14px">', lien)
+    return b("a", f"box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;"
+                  f"flex-wrap:wrap;gap:12px;background:{NUIT};border-radius:14px;padding:20px 26px;"
+                  "margin:0 0 22px;color:#FFFBF7;text-decoration:none", "".join([
+        b("span", "", "".join([
+            b("span", "display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;"
+                      "font-weight:700;opacity:.8", e(x["titre"])),
+            b("span", f"display:block;font-family:{TITRE};font-size:19px;font-weight:600;"
+                      "line-height:1.3;color:#FFFBF7", "discord.gg/" + e(x["lien"].rsplit("/", 1)[-1])),
+        ])),
+        b("span", f"display:inline-block;padding:6px 16px;border-radius:16px;background:{OR};"
+                  f"color:{ENCRE};font-size:12px;font-weight:700", e(x["appel"]) + " →"),
+    ]), lien)
+
+
 def credits(d) -> str:
     c = d["credits"]
     fort = f"color:{DOUX}"
@@ -324,7 +350,7 @@ def construire() -> str:
         banniere(d),
         b("div", "padding:28px 30px 32px", "".join([
             intro(d), contexte(d), apports(d), natures(d), avancement(d), annexes(d),
-            reservations(), recherches(d), prevenus(d), credits(d),
+            reservations(), recherches(d), prevenus(d), discord(d), credits(d),
         ])),
     ]))
 

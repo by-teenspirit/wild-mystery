@@ -86,6 +86,12 @@ const m = await p.evaluate(() => {
       )
     ),
     liens: [...racine.querySelectorAll("a")].map((a) => a.getAttribute("href")),
+    pages2: [...racine.querySelectorAll("a")].filter((a) => /page 2/.test(a.textContent))
+      .map((a) => getComputedStyle(a).backgroundColor),
+    bleuDesPrevenus: (() => {
+      const p = [...racine.querySelectorAll("p")].find((x) => x.textContent === "Les prévenus");
+      return p ? getComputedStyle(p.parentElement).backgroundColor : null;
+    })(),
     reserves: [...racine.querySelectorAll("span")].filter((s) =>
       s.textContent === "Réservé"
     ).length,
@@ -111,6 +117,8 @@ const tous = [
   ...d.recherches,
   d.prevenus.texte,
   ...d.prevenus.liste,
+  d.discord.titre,
+  d.discord.appel,
   d.credits.design,
   ...d.credits.projet,
 ];
@@ -129,10 +137,17 @@ dire(
   JSON.stringify(m.barres),
 );
 dire(
-  "chaque annexe publiée a son lien, et lui seul",
+  "chaque annexe publiée a son lien, puis le Discord, et rien d'autre",
   JSON.stringify(m.liens) ===
-    JSON.stringify(d.annexes.liste.filter((a) => a.lien).map((a) => a.lien)),
+    JSON.stringify([...d.annexes.liste.filter((a) => a.lien).map((a) => a.lien), d.discord.lien]),
   JSON.stringify(m.liens),
+);
+//  « les liens vers la page 2, tu peux les faire d'une autre couleur ? »
+//  — 27 décembre : plus le bleu des prévenus et des barres en cours.
+dire(
+  "les liens « page 2 » ne sont plus du bleu des prévenus",
+  m.pages2.length === 3 && m.pages2.every((c) => c !== m.bleuDesPrevenus),
+  JSON.stringify({ pages2: m.pages2, prevenus: m.bleuDesPrevenus }),
 );
 dire(
   "les points pas encore en ligne portent leur pastille",
