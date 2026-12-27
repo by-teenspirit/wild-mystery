@@ -502,16 +502,78 @@
       "titre": "Mes médailles",
       "aQuoi": "Pour suivre tes médailles : celles que tu as, celles qui approchent, et ce que chacune rapporte.",
       "gestes": [
+        "Tu n'as rien à réclamer : une médaille tombe toute seule, avec sa récompense.",
         "« Presque obtenues » montre les trois plus proches.",
-        "Touche une médaille pour lire ce qu'elle demande et ce qu'elle rapporte.",
+        "Clique une médaille pour lire ce qu'elle demande et ce qu'elle rapporte.",
         "Les filtres trient par famille, ou ne gardent que les obtenues ou celles en cours."
       ],
       "precisions": [
-        "Tu n'as rien à réclamer : la médaille tombe toute seule, et sa récompense arrive dans ton sac.",
-        "Six médailles sont données par le staff. Elles portent la mention « staff ».",
+        "Ta récompense : les pokédollars vont dans ton solde, les objets dans ton sac.",
+        "Six médailles sont données par le staff : ce sont celles que le jeu ne sait pas vérifier. Leur fiche ou leur ligne le dit.",
         "Les messages, les bienvenues et l'aide aux nouveaux se comptent une fois par heure."
       ],
-      "capture": "img/aide/mes-medailles.png"
+      "etapes": [
+        {
+          "titre": "L'écran en un coup d'œil",
+          "capture": "img/aide/medailles-ecran.png",
+          "points": [
+            "Ton bandeau : combien tu en as, et les trois plus proches.",
+            "Les filtres, pour n'en voir qu'une partie.",
+            "Tes médailles, rangées par suites : compléter le Pokédex, entraîner son équipe, écrire…",
+            "« Mes dernières » : les cinq dernières que tu as reçues, avec leur date."
+          ]
+        },
+        {
+          "titre": "« Presque obtenues »",
+          "capture": "img/aide/medailles-bandeau.png",
+          "points": [
+            "Ton total, sur les 110 médailles.",
+            "Une médaille que tu as commencée. Les trois affichées sont les plus avancées.",
+            "Où tu en es : ici, 8 RP sur les 10 demandés.",
+            "« À gagner » : la récompense qui t'attend."
+          ]
+        },
+        {
+          "titre": "Trier les médailles",
+          "capture": "img/aide/medailles-filtres.png",
+          "points": [
+            "« Toutes » remet la page entière. Le nombre dit combien il y en a derrière chaque bouton.",
+            "« Obtenues » : celles que tu as, la plus récente en premier.",
+            "« En cours » : celles que tu as commencées, la plus avancée en premier.",
+            "Les familles : Capture, Progression, RP, Forum, Entraide et Spéciales."
+          ]
+        },
+        {
+          "titre": "Lire une suite",
+          "capture": "img/aide/medailles-suite.png",
+          "points": [
+            "Une coche : tu as cette médaille.",
+            "Un rond bleu : c'est la prochaine. Le nombre est ce qu'elle demande, ici 25 espèces attrapées.",
+            "Un rond en pointillés : elle viendra plus tard.",
+            "La barre et sa phrase : ce qu'il te manque pour la prochaine.",
+            "Combien tu en as dans cette suite."
+          ]
+        },
+        {
+          "titre": "La fiche d'une médaille",
+          "capture": "img/aide/medailles-fiche.png",
+          "points": [
+            "Clique une médaille d'une suite pour ouvrir sa fiche : son nom et ce qu'elle demande. Elle s'ouvre à droite sur un ordinateur, sous la suite sur un téléphone.",
+            "Où tu en es, ou le jour où tu l'as reçue.",
+            "Ce qu'elle rapporte."
+          ]
+        },
+        {
+          "titre": "« Parcourir Rhode »",
+          "capture": "img/aide/medailles-voyage.png",
+          "points": [
+            "Une médaille par sorte de lieu : les zones faciles, moyennes et sauvages, puis les villes. Sa récompense est écrite à côté.",
+            "Combien de lieux tu as visités.",
+            "Un lieu coché : tu y as écrit un RP.",
+            "Un lieu en pointillés : il te reste à y écrire."
+          ]
+        }
+      ]
     }
   },
   "_precisions": "Ce qui n'est pas un geste mais qu'il faut savoir, et qui vivait avant en bloc sur la page. « La partie \"ce que le compteur compte\", mets dans le \"?\" sinon. Enlève-le de la page. » — 1er décembre. Facultatif : une page sans précision n'en montre pas."
