@@ -436,6 +436,17 @@ body,
   background: var(--wm-fond-surface, #fffbf7);
 }
 
+/*  LE SURVOL DE MODERNBB, ÉTEINT. Sa feuille porte
+    `li.row:hover { background-color: #f5faff }`. Les lignes de sujets
+    n'en montraient rien, nos deux règles au-dessus sont plus fortes ;
+    mais une ligne de FORUM, sur l'index, est un `li.row` tout court :
+    elle virait au blanc bleuté sous la souris, et de nuit son texte
+    clair devenait illisible. Relevé par Callista le 27 décembre.
+    La ligne garde donc la surface de sa carte, survolée ou non. */
+#modernbb li.row:not(.row1, .row2):hover {
+  background: none;
+}
+
 /*  Un filet entre deux lignes, et pas sur la dernière : sans lui les
     lignes se touchent, et le bloc devient un pavé. */
 #modernbb ul.topiclist li.row + li.row {

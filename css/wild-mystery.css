@@ -623,6 +623,10 @@ body,
   background: var(--wm-fond-surface, #fffbf7);
 }
 
+#modernbb li.row:not(.row1, .row2):hover {
+  background: none;
+}
+
 #modernbb ul.topiclist li.row + li.row {
   border-top: 1px solid var(--wm-bord-fin, #eadacd);
 }

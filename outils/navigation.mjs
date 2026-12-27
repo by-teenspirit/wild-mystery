@@ -410,6 +410,23 @@ dire(
   JSON.stringify(colle),
 );
 
+//  ET UN REDIMENSIONNEMENT NE LA DÉCOLLE PAS. Un téléphone en envoie un
+//  dès que sa barre d'adresse se replie : la toolbar, déjà chez nous,
+//  était remesurée et la barre descendait de 40 px. Signalé le 27
+//  décembre.
+const apresResize = await p.evaluate(() => {
+  globalThis.dispatchEvent(new Event("resize"));
+  return {
+    toolbar: Math.round(document.querySelector("#fa_toolbar").getBoundingClientRect().height),
+    barre: document.querySelector("nav.wm-nav").getBoundingClientRect().y,
+  };
+});
+dire(
+  "un redimensionnement ne décolle pas la barre du haut",
+  apresResize.toolbar > 0 && apresResize.barre === 0,
+  JSON.stringify(apresResize),
+);
+
 //  SON ÉPINGLE EST RETIRÉE. `.fa_fix` porte un `!important` : la barre
 //  se peignait en haut de l'écran tout en étant déménagée chez nous, et
 //  les notifications partaient avec elle. C'est le défaut signalé le

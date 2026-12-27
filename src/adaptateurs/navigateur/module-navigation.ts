@@ -671,10 +671,17 @@ export function poserLeLienDEvitement(doc: Document): boolean {
  *  dessous, et le CSS additionne.
  *
  *  Déconnectée, la toolbar ne porte que deux liens et peut faire zéro de
- *  haut : le jeton vaut alors zéro et la barre colle bien au bord. */
+ *  haut : le jeton vaut alors zéro et la barre colle bien au bord.
+ *
+ *  ET RANGÉE CHEZ NOUS, ELLE NE SURPLOMBE PLUS RIEN. Cette mesure est
+ *  rejouée à chaque `resize` ; sans ce cas, elle relisait les 40 px de la
+ *  toolbar déjà déménagée et descendait notre barre d'autant. Un téléphone
+ *  envoie un `resize` dès que sa barre d'adresse se replie : relevé par
+ *  Callista le 27 décembre, mesuré sur le forum (0 px, puis 40). */
 function mesurerLaToolbar(doc: Document): void {
   const tb = doc.querySelector<HTMLElement>("#fa_toolbar");
-  const h = tb === null ? 0 : Math.round(tb.getBoundingClientRect().height);
+  const chezNous = tb?.classList.contains("wm-toolbar-chez-nous") === true;
+  const h = tb === null || chezNous ? 0 : Math.round(tb.getBoundingClientRect().height);
   //  Borné : une toolbar mesurée à 400 px (une image qui charge, un
   //  thème tiers) pousserait la barre hors de l'écran. Au-delà, on
   //  préfère ne pas décaler du tout.

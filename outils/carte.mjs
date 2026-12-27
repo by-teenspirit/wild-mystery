@@ -78,6 +78,8 @@ const VILLES = [
 ];
 
 const index = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<style>/* ModernBB, relevé sur le forum le 27 décembre */
+li.row:hover{background-color:#f5faff}</style>
 <style>${readFileSync(R + "panneau-admin/jetons.css", "utf8")}</style>
 <style>${readFileSync(R + "css/wild-mystery.css", "utf8")}</style>
 <style>body{margin:0;font-size:10px;background:var(--wm-fond-page)}#page-body{padding:24px}</style>
@@ -1531,6 +1533,32 @@ if (Deno.args.includes("--photo")) {
     }
     await p.evaluate(() => document.body.classList.remove("wm-sombre"));
   }
+}
+
+//  ── UNE LIGNE DE FORUM SURVOLÉE GARDE LA SURFACE DE SA CARTE ───────
+//  ModernBB la peint en blanc bleuté ; de nuit, le texte clair posé
+//  dessus ne se lit plus. Signalé le 27 décembre.
+{
+  const survol = {};
+  for (const theme of ["clair", "sombre"]) {
+    await p.evaluate(
+      (t) => document.body.classList.toggle("wm-sombre", t === "sombre"),
+      theme,
+    );
+    const l = p.locator("ul.topiclist.forums li.row:visible").first();
+    await l.scrollIntoViewIfNeeded();
+    await l.hover();
+    survol[theme] = await l.evaluate((n) => ({
+      survolee: n.matches(":hover"),
+      fond: getComputedStyle(n).backgroundColor,
+    }));
+  }
+  await p.evaluate(() => document.body.classList.remove("wm-sombre"));
+  dire(
+    "une ligne de forum survolée ne vire pas au blanc bleuté",
+    Object.values(survol).every((x) => x.survolee && x.fond === "rgba(0, 0, 0, 0)"),
+    JSON.stringify(survol),
+  );
 }
 
 await nav.close();
