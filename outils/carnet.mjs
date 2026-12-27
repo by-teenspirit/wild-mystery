@@ -5022,6 +5022,34 @@ const RP = [
 }
 
 {
+  //  « TU PEUX PRÉPARER LE TUTO POUR LA PAGE DE LA FICHE DE LIENS ? »
+  //  — 27 décembre. Le « ? » du sous-onglet « La fiche ».
+  const { q } = await monter({});
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(300);
+  await q.click('[data-wm-aide-page="mes-liens"] .wm-tuto__bouton');
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => {
+    const a = document.getElementById("wm-aide-mes-liens");
+    return {
+      ouvert: a?.hidden === false,
+      etapes: [...(a?.querySelectorAll(".wm-aide__etape") ?? [])].map((e) => ({
+        image: /img\/aide\/fiche-[a-z-]+\.png$/.test(e.querySelector("img")?.src ?? ""),
+        points: e.querySelectorAll(".wm-aide__reperes li").length,
+      })),
+      gras: [...(a?.querySelectorAll(".wm-aide__savoir li strong") ?? [])].length,
+    };
+  });
+  dire(
+    "LE « ? » DE LA FICHE DE LIENS : SIX ÉTAPES ILLUSTRÉES ET NUMÉROTÉES, PUIS « BON À SAVOIR » EN ENCART",
+    vu.ouvert && vu.etapes.length === 6 && vu.etapes.every((e) => e.image && e.points >= 3) &&
+      vu.gras === 5,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
   //  LE TIRET N'EST PAS DÉCORATIF (13 novembre : `/t996` rend 404). On
   //  vérifie la RÈGLE sur toutes les adresses de sujet de l'onglet, des
   //  deux vues.

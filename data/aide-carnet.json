@@ -45,19 +45,83 @@
     },
     "mes-liens": {
       "titre": "Ma fiche de liens : la fiche",
-      "aQuoi": "Pour fabriquer d'ici le sujet que les autres lisent : qui est ton personnage, et la mise en page de sa fiche. Tes liens et leur affichage se gèrent dans « Gestion des liens ».",
+      "aQuoi": "C'est ici que tu fabriques le sujet que les autres lisent : qui est ton personnage, son histoire, ses RP, et l'allure de sa fiche. Tes liens se gèrent dans l'autre onglet, « Gestion des liens ».",
       "gestes": [
-        "Remplis ce que tu veux. Rien n'est obligatoire : l'aperçu à droite montre la fiche telle qu'elle sortira.",
-        "Chaque champ et chaque partie porte un interrupteur « affiché » : allumé, il part dans la fiche ; éteint, il ne sort jamais du carnet.",
-        "Dans « Mes onglets », mets chaque partie en onglet ou toujours visible en haut, renomme-la et range-la avec les flèches.",
-        "« Publier ma fiche » ouvre l'éditeur du forum avec le texte dedans. C'est toi qui envoies : le carnet ne poste pas à ta place."
+        "Rien n'est obligatoire : remplis ce que tu veux. Tout s'enregistre au fil de l'eau.",
+        "L'aperçu à droite montre la fiche telle qu'elle sortira, sur ordinateur ou sur téléphone.",
+        "Chaque champ et chaque partie a un interrupteur : allumé, il part dans la fiche ; éteint, il reste dans ton carnet.",
+        "« Publier ma fiche » copie le texte et ouvre le forum. C'est toi qui envoies.",
+        "Après un changement, le bandeau du haut le dit : « Mettre à jour ma fiche » rouvre ton message avec la fiche à jour."
+      ],
+      "etapes": [
+        {
+          "titre": "L'écran en un coup d'œil",
+          "capture": "img/aide/fiche-ecran.png",
+          "points": [
+            "Le bandeau de publication : où en est ta fiche, et le bouton pour la publier ou la mettre à jour.",
+            "Les deux onglets : « La fiche » (ici) et « Gestion des liens ».",
+            "Les parties de ta fiche, de haut en bas, dans l'ordre où elles paraissent.",
+            "« Ce que les autres verront » : l'aperçu, à voir sur ordinateur ou sur téléphone. « Réduire » le replie."
+          ]
+        },
+        {
+          "titre": "Mes onglets",
+          "capture": "img/aide/fiche-onglets.png",
+          "points": [
+            "Chaque partie : en onglet, ou toujours visible en haut de la fiche. Donne-lui un autre nom si tu veux (vide, elle garde le sien), et range-la avec les flèches. Le journal peut aussi se lire avec l'identité.",
+            "L'onglet ouvert quand on arrive sur ta fiche.",
+            "Trois raccourcis pour tout régler d'un coup : l'identité puis des onglets, tout en onglets, ou sans onglet."
+          ]
+        },
+        {
+          "titre": "En haut de la fiche",
+          "capture": "img/aide/fiche-haut.png",
+          "points": [
+            "Le titre (vide, c'est ton pseudo) et une citation, avec son interrupteur.",
+            "Le bandeau : ton avatar, deux gifs, un gif ou une icône. Pour l'avatar, le tien ou un autre.",
+            "Le fond : l'image floue, l'image nette ou une teinte unie, et une image de fond si tu en veux une autre.",
+            "La teinte de ta fiche, parmi six."
+          ]
+        },
+        {
+          "titre": "Identité",
+          "capture": "img/aide/fiche-identite.png",
+          "points": [
+            "« Reprendre ma présentation » remplit ce qui est vide avec ta présentation validée. Rien de ce que tu as déjà écrit ne change.",
+            "Les trigger warnings et le faceclaim, chacun avec son interrupteur.",
+            "Les champs de ta présentation : affiche ceux que tu veux, retire ceux qui ne te servent pas, ajoute les tiens en bas.",
+            "Ce que l'identité montre en plus : les chiffres du dresseur, et les portes vers ta carte dresseur et ta présentation."
+          ]
+        },
+        {
+          "titre": "Histoire",
+          "capture": "img/aide/fiche-histoire.png",
+          "points": [
+            "Ce que l'histoire montre : le texte, la chronologie, ou les deux.",
+            "Le texte, et ses images : un bandeau, un ou deux gifs, des images rondes ou carrées.",
+            "La chronologie : « + un moment » en ajoute un, avec son texte, une époque en mots et une image. Les moments à point plein viennent du jeu : tu peux les masquer et les ranger, pas les réécrire.",
+            "Le journal : des pages écrites par ton personnage, la plus récente en haut. Relié ou ligné, avec ses images."
+          ]
+        },
+        {
+          "titre": "Liens et RP",
+          "capture": "img/aide/fiche-liens-rp.png",
+          "points": [
+            "Tes liens se règlent dans « Gestion des liens ». Ici, seulement l'interrupteur du bloc.",
+            "Une description facultative, au-dessus de tes RP : ce que tu cherches, ce que tu écris en ce moment.",
+            "Les états de RP que ta fiche montre. Ta liste se remplit toute seule depuis « Mes RP ».",
+            "En lignes ou en cartes."
+          ]
+        }
       ],
       "precisions": [
+        "Rien n'est perdu : ce qui est masqué reste dans ton carnet, lisible par toi seule, même sur un autre navigateur.",
         "Une seule partie en onglet : la fiche n'affiche pas de barre, la partie se lit avec son titre.",
-        "Ce qui est caché reste lisible par toi seule, même sur un autre navigateur.",
-        "Le sujet t'appartient : tu peux le retoucher à la main, et le carnet ne l'écrasera pas sans que tu cliques."
+        "Le sujet t'appartient : tu peux le retoucher à la main, et le carnet ne l'écrase pas tant que tu ne cliques pas « Mettre à jour ».",
+        "Les adresses d'images : elles commencent par https://, sinon elles ne sont pas gardées.",
+        "Pas de « il y a deux jours » dans le sujet : une fiche publiée est figée au moment où tu l'envoies. Mets-la à jour quand tu veux qu'elle suive."
       ],
-      "capture": "img/aide/mes-liens.png"
+      "capture": null
     },
     "mes-boites": {
       "titre": "Mes boîtes",
