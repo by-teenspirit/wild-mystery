@@ -5887,7 +5887,33 @@ ${demande}`;
 
   // src/adaptateurs/navigateur/module-recherche-annexes.ts
   var TITRES2 = "h1, h2, h3, h4";
-  var MUETS = "script, style, svg, template, nav, noscript, button, [hidden], .wm-suivante, .wm-annexe__surtitre";
+  var MUETS = "script, style, svg, template, nav, noscript, button, [hidden], .wm-suivante, .wm-annexe__surtitre, .wm-rech-barre";
+  var EXEMPLES = [
+    "Pok\xE9 Ball",
+    "palier 2",
+    "pension",
+    "chromatique"
+  ];
+  function loupe(doc, taille) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg2 = doc.createElementNS(ns, "svg");
+    svg2.setAttribute("viewBox", "0 0 24 24");
+    svg2.setAttribute("width", String(taille));
+    svg2.setAttribute("height", String(taille));
+    svg2.setAttribute("aria-hidden", "true");
+    svg2.setAttribute("fill", "none");
+    svg2.setAttribute("stroke", "currentColor");
+    svg2.setAttribute("stroke-width", "2.4");
+    svg2.setAttribute("stroke-linecap", "round");
+    const rond = doc.createElementNS(ns, "circle");
+    rond.setAttribute("cx", "11");
+    rond.setAttribute("cy", "11");
+    rond.setAttribute("r", "7");
+    const manche = doc.createElementNS(ns, "path");
+    manche.setAttribute("d", "m20 20-3.5-3.5");
+    svg2.append(rond, manche);
+    return svg2;
+  }
   var EN_LIGNE = /* @__PURE__ */ new Set([
     "A",
     "EM",
@@ -6103,15 +6129,54 @@ ${demande}`;
     const entete = doc.querySelector("[data-wm-sommaire] .wm-annexe__entete");
     if (entete === null || doc.querySelector(".wm-rech-ouvrir") !== null) return false;
     const sommaire = sommaireDepuis(donnees);
-    const bouton4 = element4(doc, "button", "wm-rech-ouvrir", "Rechercher dans les annexes");
+    let ouvrirLaFenetre = null;
+    const ouvrir = (texte6) => {
+      ouvrirLaFenetre ??= construire(doc, sommaire, lire4);
+      ouvrirLaFenetre(texte6);
+    };
+    const bouton4 = element4(doc, "button", "wm-rech-ouvrir");
     bouton4.type = "button";
     bouton4.setAttribute("aria-haspopup", "dialog");
-    let ouvrir = null;
-    bouton4.addEventListener("click", () => {
-      ouvrir ??= construire(doc, sommaire, lire4);
+    bouton4.setAttribute("aria-label", "Rechercher dans les annexes");
+    const touche = element4(doc, "kbd", "wm-rech-ouvrir__touche", "/");
+    touche.setAttribute("aria-hidden", "true");
+    bouton4.append(loupe(doc, 16), element4(doc, "span", "wm-rech-ouvrir__texte", "Rechercher\u2026"), touche);
+    bouton4.addEventListener("click", () => ouvrir());
+    entete.after(bouton4);
+    const ancre = doc.querySelector(".wm-annexe__corps .wm-annexe__chapo") ?? doc.querySelector(".wm-annexe__corps .wm-annexe__titre");
+    if (ancre !== null) {
+      const bloc2 = element4(doc, "div", "wm-rech-barre");
+      const barre = element4(doc, "button", "wm-rech-barre__champ");
+      barre.type = "button";
+      barre.setAttribute("aria-haspopup", "dialog");
+      barre.setAttribute("aria-label", "Rechercher dans les annexes");
+      const invite = element4(doc, "span", "wm-rech-barre__invite", "Une r\xE8gle, un objet, un lieu, un pok\xE9mon\u2026");
+      invite.setAttribute("aria-hidden", "true");
+      const go = element4(doc, "span", "wm-rech-barre__go", "Rechercher");
+      go.setAttribute("aria-hidden", "true");
+      barre.append(loupe(doc, 20), invite, go);
+      barre.addEventListener("click", () => ouvrir());
+      const exemples = element4(doc, "div", "wm-rech-barre__exemples");
+      exemples.setAttribute("role", "group");
+      exemples.setAttribute("aria-label", "Exemples de recherche");
+      exemples.appendChild(element4(doc, "span", "wm-rech-barre__essaie", "Essaie :"));
+      for (const mot5 of EXEMPLES) {
+        const puce = element4(doc, "button", "wm-rech-barre__exemple", mot5);
+        puce.type = "button";
+        puce.addEventListener("click", () => ouvrir(mot5));
+        exemples.appendChild(puce);
+      }
+      bloc2.append(barre, exemples);
+      ancre.after(bloc2);
+    }
+    doc.addEventListener("keydown", (e) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+      const cible2 = e.target;
+      if (cible2 !== null && (cible2.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(cible2.tagName))) return;
+      if (doc.querySelector("dialog[open]") !== null) return;
+      e.preventDefault();
       ouvrir();
     });
-    entete.after(bouton4);
     return true;
   }
   function construire(doc, sommaire, lire4) {
@@ -6249,7 +6314,8 @@ ${demande}`;
       allerAuPassage(doc, lien3.hash);
       doc.defaultView?.history.replaceState(null, "", lien3.hash);
     });
-    return () => {
+    return (texte6) => {
+      if (texte6 !== void 0) mots.value = texte6;
       if (lecture === null || lecture.manquantes > 0) lancer();
       montrer();
       fenetre.showModal();

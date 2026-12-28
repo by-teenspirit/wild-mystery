@@ -6,7 +6,16 @@
 //  COUVERT PAR : outils/sommaire.mjs — la recherche ouverte, filtrée, et suivie jusqu'au paragraphe.
 //
 //  La recherche dans les annexes : un bouton en tête du sommaire, une
-//  fenêtre, et l'arrivée au bon paragraphe.
+//  grande barre sous l'introduction, la touche « / », une fenêtre, et
+//  l'arrivée au bon paragraphe.
+//
+//  ── ON NE LA VOYAIT PAS ─────────────────────────────────────────────
+//
+//  « Rend la recherche plus visible dans les annexes », 28 décembre.
+//  Le bouton du sommaire se lisait comme une entrée de plus, et au
+//  téléphone il dormait dans le tiroir. La barre sous le chapô se voit
+//  en arrivant, sur tous les écrans ; le bouton du sommaire a pris la
+//  forme d'un champ.
 //
 //  ── ELLE LIT LE FORUM, PAS LE DÉPÔT ─────────────────────────────────
 //
@@ -38,7 +47,34 @@ import { ouvrirLesReplisAutour } from "./module-telephone.ts";
 
 const TITRES = "h1, h2, h3, h4";
 const MUETS =
-  "script, style, svg, template, nav, noscript, button, [hidden], .wm-suivante, .wm-annexe__surtitre";
+  "script, style, svg, template, nav, noscript, button, [hidden], .wm-suivante, .wm-annexe__surtitre, .wm-rech-barre";
+
+/** Les exemples sous la barre : chacun trouve quelque chose, le banc
+ *  (`outils/sommaire.mjs`) le vérifie. */
+export const EXEMPLES: readonly string[] = ["Poké Ball", "palier 2", "pension", "chromatique"];
+
+/** La loupe, dessinée : une police d'icônes n'est pas chargée sur
+ *  les pages d'annexes. */
+function loupe(doc: Document, taille: number): SVGSVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = doc.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", String(taille));
+  svg.setAttribute("height", String(taille));
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2.4");
+  svg.setAttribute("stroke-linecap", "round");
+  const rond = doc.createElementNS(ns, "circle");
+  rond.setAttribute("cx", "11");
+  rond.setAttribute("cy", "11");
+  rond.setAttribute("r", "7");
+  const manche = doc.createElementNS(ns, "path");
+  manche.setAttribute("d", "m20 20-3.5-3.5");
+  svg.append(rond, manche);
+  return svg;
+}
 const EN_LIGNE = new Set(["A", "EM", "STRONG", "B", "I", "U", "S", "SUP", "SUB", "SMALL"]);
 
 function element(doc: Document, balise: string, classe: string, texte?: string): HTMLElement {
@@ -273,27 +309,88 @@ export type Dependances = {
   readonly lire: (adresse: string) => Promise<string>;
 };
 
-/** Pose le bouton dans le sommaire. La fenêtre se construit au premier
- *  clic. */
+/** Pose le bouton dans le sommaire, la barre sous le chapô et la
+ *  touche « / ». La fenêtre se construit à la première ouverture. */
 export function poserLaRechercheDesAnnexes({ doc, donnees, lire }: Dependances): boolean {
   const entete = doc.querySelector("[data-wm-sommaire] .wm-annexe__entete");
   if (entete === null || doc.querySelector(".wm-rech-ouvrir") !== null) return false;
   const sommaire = sommaireDepuis(donnees);
 
-  const bouton = element(
-    doc,
-    "button",
-    "wm-rech-ouvrir",
-    "Rechercher dans les annexes",
-  ) as HTMLButtonElement;
+  let ouvrirLaFenetre: ((texte?: string) => void) | null = null;
+  const ouvrir = (texte?: string): void => {
+    ouvrirLaFenetre ??= construire(doc, sommaire, lire);
+    ouvrirLaFenetre(texte);
+  };
+
+  //  ── 1 · LE BOUTON DU SOMMAIRE, en forme de champ ──────────────────
+  const bouton = element(doc, "button", "wm-rech-ouvrir") as HTMLButtonElement;
   bouton.type = "button";
   bouton.setAttribute("aria-haspopup", "dialog");
-  let ouvrir: (() => void) | null = null;
-  bouton.addEventListener("click", () => {
-    ouvrir ??= construire(doc, sommaire, lire);
+  bouton.setAttribute("aria-label", "Rechercher dans les annexes");
+  const touche = element(doc, "kbd", "wm-rech-ouvrir__touche", "/");
+  touche.setAttribute("aria-hidden", "true");
+  bouton.append(
+    loupe(doc, 16),
+    element(doc, "span", "wm-rech-ouvrir__texte", "Rechercher…"),
+    touche,
+  );
+  bouton.addEventListener("click", () => ouvrir());
+  entete.after(bouton);
+
+  //  ── 2 · LA BARRE SOUS L'INTRODUCTION ──────────────────────────────
+  //
+  //  APRÈS LE CHAPÔ, ou après le titre quand l'annexe n'en a pas (deux
+  //  sur vingt-trois). C'est l'endroit où l'œil arrive, et le seul qui
+  //  existe aussi au téléphone sans ouvrir le tiroir.
+  const ancre = doc.querySelector(".wm-annexe__corps .wm-annexe__chapo") ??
+    doc.querySelector(".wm-annexe__corps .wm-annexe__titre");
+  if (ancre !== null) {
+    const bloc = element(doc, "div", "wm-rech-barre");
+    const barre = element(doc, "button", "wm-rech-barre__champ") as HTMLButtonElement;
+    barre.type = "button";
+    barre.setAttribute("aria-haspopup", "dialog");
+    barre.setAttribute("aria-label", "Rechercher dans les annexes");
+    const invite = element(
+      doc,
+      "span",
+      "wm-rech-barre__invite",
+      "Une règle, un objet, un lieu, un pokémon…",
+    );
+    invite.setAttribute("aria-hidden", "true");
+    const go = element(doc, "span", "wm-rech-barre__go", "Rechercher");
+    go.setAttribute("aria-hidden", "true");
+    barre.append(loupe(doc, 20), invite, go);
+    barre.addEventListener("click", () => ouvrir());
+
+    const exemples = element(doc, "div", "wm-rech-barre__exemples");
+    exemples.setAttribute("role", "group");
+    exemples.setAttribute("aria-label", "Exemples de recherche");
+    exemples.appendChild(element(doc, "span", "wm-rech-barre__essaie", "Essaie :"));
+    for (const mot of EXEMPLES) {
+      const puce = element(doc, "button", "wm-rech-barre__exemple", mot) as HTMLButtonElement;
+      puce.type = "button";
+      puce.addEventListener("click", () => ouvrir(mot));
+      exemples.appendChild(puce);
+    }
+    bloc.append(barre, exemples);
+    ancre.after(bloc);
+  }
+
+  //  ── 3 · LA TOUCHE « / » ───────────────────────────────────────────
+  //
+  //  JAMAIS PENDANT QU'ON ÉCRIT : un « / » tapé dans un champ reste un
+  //  « / ». Ni avec Ctrl, Alt ou Cmd, qui sont à quelqu'un d'autre.
+  doc.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    const cible = e.target as HTMLElement | null;
+    if (
+      cible !== null &&
+      (cible.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(cible.tagName))
+    ) return;
+    if (doc.querySelector("dialog[open]") !== null) return;
+    e.preventDefault();
     ouvrir();
   });
-  entete.after(bouton);
   return true;
 }
 
@@ -301,7 +398,7 @@ function construire(
   doc: Document,
   sommaire: Sommaire,
   lire: (adresse: string) => Promise<string>,
-): () => void {
+): (texte?: string) => void {
   const fenetre = element(doc, "dialog", "wm-rech") as HTMLDialogElement;
   fenetre.setAttribute("aria-labelledby", "wm-rech-titre");
 
@@ -438,7 +535,9 @@ function construire(
     doc.defaultView?.history.replaceState(null, "", lien.hash);
   });
 
-  return () => {
+  return (texte?: string) => {
+    //  UN EXEMPLE CLIQUÉ arrive déjà tapé.
+    if (texte !== undefined) mots.value = texte;
     //  UNE LECTURE RATÉE SE RETENTE à l'ouverture suivante.
     if (lecture === null || lecture.manquantes > 0) lancer();
     montrer();

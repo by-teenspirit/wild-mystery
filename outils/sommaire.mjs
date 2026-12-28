@@ -412,11 +412,15 @@ for (const theme of ["clair", "sombre"]) {
     };
     const lum = (t) => t.map((v) => v / 255).map((v) => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
     const sortie = [];
-    for (const e of document.querySelectorAll(".wm-rech *, .wm-rech-ouvrir")) {
+    for (const e of document.querySelectorAll(".wm-rech *, .wm-rech-ouvrir *, .wm-rech-barre *")) {
       if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== "") || e.tagName === "OPTION") continue;
       const fonds = [];
-      for (let n = e; n !== null; n = n.parentElement) fonds.unshift(getComputedStyle(n).backgroundColor);
-      if (e.classList.contains("wm-rech-ouvrir")) fonds.push(getComputedStyle(document.querySelector(".wm-retour")).backgroundColor);
+      for (let n = e; n !== null; n = n.parentElement) {
+        fonds.unshift(getComputedStyle(n).backgroundColor);
+        //  LA NUIT DU SOMMAIRE est peinte par `.wm-retour`, qui n'est pas
+        //  un parent : on la glisse SOUS le bouton, pas par-dessus.
+        if (n.classList?.contains("wm-rech-ouvrir")) fonds.unshift(getComputedStyle(document.querySelector(".wm-retour")).backgroundColor);
+      }
       const [a, b] = [lum(peindre(fonds)), lum(peindre([...fonds, getComputedStyle(e).color]))];
       const r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
       if (r < 4.5) sortie.push(`${e.className} ${r.toFixed(2)}`);
@@ -428,6 +432,49 @@ for (const theme of ["clair", "sombre"]) {
 }
 await p.keyboard.press("Escape");
 dire("ÉCHAP LA FERME", await p.evaluate(() => !document.querySelector(".wm-rech").open));
+await p.close();
+
+//  ── LA RECHERCHE SE VOIT (28 décembre) ─────────────────────────────
+//  La barre sous le chapô, ou sous le titre quand l'annexe n'en a pas ;
+//  les exemples qui trouvent tous ; la touche « / », jamais dans un champ.
+for (const slug of DONNEES.sections.flatMap((s) => s.entrees.map((e) => e.slug))) {
+  p = await monterLaRecherche(slug);
+  const ou = await p.evaluate(() => {
+    const b = document.querySelector(".wm-rech-barre");
+    const avant = b?.previousElementSibling;
+    return { une: document.querySelectorAll(".wm-rech-barre").length, avant: avant?.className ?? null };
+  });
+  dire(`${slug} : la barre est sous l'introduction`, ou.une === 1 && /wm-annexe__(chapo|titre)/.test(ou.avant ?? ""), JSON.stringify(ou));
+  await p.close();
+}
+
+p = await monterLaRecherche("reglement");
+await p.click(".wm-rech-barre__champ");
+dire("LA BARRE OUVRE LA RECHERCHE, le curseur dans le champ", await p.evaluate(() => document.querySelector(".wm-rech").open && document.activeElement?.classList.contains("wm-rech__mots")));
+await p.keyboard.press("Escape");
+for (const mot of await p.evaluate(() => [...document.querySelectorAll(".wm-rech-barre__exemple")].map((e) => e.textContent))) {
+  await p.evaluate((m) => [...document.querySelectorAll(".wm-rech-barre__exemple")].find((e) => e.textContent === m).click(), mot);
+  await p.waitForFunction(() => document.querySelector(".wm-rech__titre") !== null || /Aucun/.test(document.querySelector(".wm-rech__etat").textContent));
+  const vu = await p.evaluate(() => ({ champ: document.querySelector(".wm-rech__mots").value, trouves: document.querySelectorAll(".wm-rech__titre").length }));
+  dire(`L'EXEMPLE « ${mot} » ARRIVE TAPÉ ET TROUVE`, vu.champ === mot && vu.trouves > 0, JSON.stringify(vu));
+  await p.keyboard.press("Escape");
+}
+await p.keyboard.press("/");
+dire("LA TOUCHE « / » OUVRE LA RECHERCHE", await p.evaluate(() => document.querySelector(".wm-rech").open));
+await p.keyboard.type("a/b");
+dire("ET UN « / » TAPÉ DANS LE CHAMP RESTE UN « / »", await p.evaluate(() => document.querySelector(".wm-rech__mots").value === "a/b"));
+await p.keyboard.press("Escape");
+await p.close();
+
+p = await monterLaRecherche("reglement", { largeur: 390, hauteur: 844 });
+await p.evaluate(() => globalThis.wmPoserLeTelephone("annexe"));
+await p.waitForTimeout(200);
+const telBarre = await p.evaluate(() => {
+  const r = document.querySelector(".wm-rech-barre__champ").getBoundingClientRect();
+  const d = document.querySelector(".wm-rech-barre");
+  return { haut: Math.round(r.top + scrollY), hauteur: Math.round(r.height), large: Math.round(r.right) <= innerWidth, deborde: d.scrollWidth - d.clientWidth };
+});
+dire("AU TÉLÉPHONE, LA BARRE SE VOIT SANS OUVRIR LE TIROIR", telBarre.haut < 844 && telBarre.hauteur >= 44 && telBarre.large && telBarre.deborde <= 0, JSON.stringify(telBarre));
 await p.close();
 
 //  SUIVRE UN RÉSULTAT jusqu'à un onglet caché d'une autre annexe.
