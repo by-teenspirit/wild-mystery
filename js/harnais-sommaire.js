@@ -80,6 +80,12 @@
       premierOuvert: true
     },
     {
+      bloc: ".wm-maitrise",
+      titre: ".wm-maitrise__tete",
+      des: 3,
+      premierOuvert: false
+    },
+    {
       bloc: ".wm-paliers__branche",
       titre: ".wm-paliers__nom",
       des: 2,
@@ -5994,6 +6000,7 @@ ${demande}`;
         portee.setStart(n, debut);
         portee.setEnd(n, fin);
         portees.push(portee);
+        ouvrirLesReplisAutour(n.parentElement);
       }
     }
     if (portees.length > 0) fenetre.CSS.highlights.set(NOM, new fenetre.Highlight(...portees));

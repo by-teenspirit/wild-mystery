@@ -86,6 +86,7 @@ export const REPLIS: readonly Repli[] = [
   },
   { bloc: ".wm-zonerp", titre: ".wm-zonerp__tete", des: 2, premierOuvert: true },
   { bloc: ".wm-annexe__carte", titre: ".wm-annexe__carte-titre", des: 3, premierOuvert: true },
+  { bloc: ".wm-maitrise", titre: ".wm-maitrise__tete", des: 3, premierOuvert: false },
   {
     bloc: ".wm-paliers__branche",
     titre: ".wm-paliers__nom",

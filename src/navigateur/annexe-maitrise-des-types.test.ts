@@ -26,7 +26,7 @@ Deno.test("la maîtrise des types a sa partie dans l'annexe 10", () => {
 
 Deno.test("UNE CARTE PAR TYPE, les dix-huit, chacune une fois", () => {
   const vus = [...section.matchAll(
-    /<li class="wm-maitrise">\s*<span class="wm-type wm-type--([a-z]+)"/g,
+    /<li class="wm-maitrise">\s*<div class="wm-maitrise__tete"><span class="wm-type wm-type--([a-z]+)"/g,
   )].map((m) => m[1]);
   assertEquals([...vus].sort(), [...TYPES].sort());
 });

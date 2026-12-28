@@ -148,6 +148,9 @@ function surligner(doc: Document, titre: Element, a: Arrivee): void {
       portee.setStart(n, debut);
       portee.setEnd(n, fin);
       portees.push(portee);
+      //  Le mot peut être dans un bloc replié plus bas que son titre :
+      //  un type de « La maîtrise des types », au téléphone.
+      ouvrirLesReplisAutour(n.parentElement);
     }
   }
   if (portees.length > 0) fenetre.CSS.highlights.set(NOM, new fenetre.Highlight(...portees));

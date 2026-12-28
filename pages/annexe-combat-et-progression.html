@@ -46,7 +46,8 @@
         <nav class="wm-cbt__sauts" aria-label="Dans cette page">
           <a class="wm-cbt__saut" href="#experience"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/items/rare-candy.png" alt="" width="30" height="30" />L'expérience</a>
           <a class="wm-cbt__saut" href="#combats"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/items/poke-ball.png" alt="" width="30" height="30" />Les combats 1v1 et 2v2</a>
-          <a class="wm-cbt__saut" href="#types"><img src="https://by-teenspirit.github.io/wild-mystery/img/types/feu.png" alt="" width="22" height="22" />Les types</a>
+          <a class="wm-cbt__saut" href="#types"><img src="https://by-teenspirit.github.io/wild-mystery/img/types/feu.png" alt="" width="22" height="22" />La table des types</a>
+          <a class="wm-cbt__saut" href="#maitrise"><img src="https://by-teenspirit.github.io/wild-mystery/img/types/combat.png" alt="" width="22" height="22" />La maîtrise des types</a>
         </nav>
 
         <div class="wm-cbt__section" id="experience">
@@ -167,11 +168,10 @@
           <div class="wm-paras">
             <p>C'est simple, vous pouvez lancer un combat Pokémon n'importe où dans les zones de jeu : les villes, les zones sauvages et même dans la section « Faire le tour du monde ».</p>
           </div>
-          <ol class="wm-cbt__etapes">
-          <li class="wm-cbt__etape">
-            <span class="wm-cbt__numero" aria-hidden="true">1</span>
+          <div class="wm-cbt__etapes wm-sous-onglets" data-wm-sous-onglets>
+          <section class="wm-cbt__etape" data-wm-sous-onglet="lancer-le-defi">
+            <h3 class="wm-cbt__etape-titre">1. Vous lancez le défi</h3>
             <div class="wm-cbt__etape-corps">
-              <h3 class="wm-cbt__etape-titre">Vous lancez le défi</h3>
               <p>En créant un sujet ou en répondant, vous aurez le bouton <span class="wm-source__bouton">Défier un dresseur</span>. Sélectionnez le joueur en question et choisissez si vous souhaitez un combat en 1v1 ou en 2v2, puis envoyez votre message.</p>
               <figure class="wm-cbt__capture">
               <picture class="wm-cbt__vue wm-cbt__vue--clair"><source media="(max-width: 700px)" srcset="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/defier-tel-clair.png" width="352" height="555" /><img src="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/defier-clair.png" alt="La barre « Ton tour », avec « Défier un dresseur » choisi, le menu du dresseur et celui du 1v1 ou 2v2" width="762" height="367" loading="lazy" /></picture>
@@ -179,11 +179,10 @@
               <figcaption>La barre « Ton tour » se trouve sous votre message.</figcaption>
             </figure>
             </div>
-          </li>
-          <li class="wm-cbt__etape">
-            <span class="wm-cbt__numero" aria-hidden="true">2</span>
+          </section>
+          <section class="wm-cbt__etape" data-wm-sous-onglet="l-autre-repond">
+            <h3 class="wm-cbt__etape-titre">2. L'autre dresseur répond</h3>
             <div class="wm-cbt__etape-corps">
-              <h3 class="wm-cbt__etape-titre">L'autre dresseur répond</h3>
               <p>Le Maître du Jeu le prévient. La personne vous répond et peut cliquer sur le bouton <span class="wm-source__bouton">Accepter le combat</span>. Il est aussi possible de <span class="wm-source__bouton">Refuser le combat</span>.</p>
               <figure class="wm-cbt__capture">
               <picture class="wm-cbt__vue wm-cbt__vue--clair"><source media="(max-width: 700px)" srcset="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/accepter-tel-clair.png" width="352" height="477" /><img src="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/accepter-clair.png" alt="La même barre chez l’autre dresseur, avec « Accepter le combat » et « Refuser le combat »" width="762" height="302" loading="lazy" /></picture>
@@ -191,11 +190,10 @@
               <figcaption>Ce que voit l'autre dresseur.</figcaption>
             </figure>
             </div>
-          </li>
-          <li class="wm-cbt__etape">
-            <span class="wm-cbt__numero" aria-hidden="true">3</span>
+          </section>
+          <section class="wm-cbt__etape" data-wm-sous-onglet="le-combat-s-ouvre">
+            <h3 class="wm-cbt__etape-titre">3. Le Maître du Jeu ouvre le combat</h3>
             <div class="wm-cbt__etape-corps">
-              <h3 class="wm-cbt__etape-titre">Le Maître du Jeu ouvre le combat</h3>
               <p>Votre Pokémon et le sien apparaissent face à face dans la réponse du Maître du Jeu. C'est à vous que revient la première attaque, dans votre réponse suivante.</p>
               <figure class="wm-cbt__capture">
               <picture class="wm-cbt__vue wm-cbt__vue--clair"><source media="(max-width: 700px)" srcset="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/carte-tel-clair.png" width="390" height="536" /><img src="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/carte-clair.png" alt="Le message du Maître du Jeu : Carapuce contre Bulbizarre, niveau 12 tous les deux" width="760" height="412" loading="lazy" /></picture>
@@ -203,11 +201,10 @@
               <figcaption>C'est le premier Pokémon de chaque équipe qui est envoyé au combat.</figcaption>
             </figure>
             </div>
-          </li>
-          <li class="wm-cbt__etape">
-            <span class="wm-cbt__numero" aria-hidden="true">4</span>
+          </section>
+          <section class="wm-cbt__etape" data-wm-sous-onglet="chacun-son-tour">
+            <h3 class="wm-cbt__etape-titre">4. Chacun joue à son tour</h3>
             <div class="wm-cbt__etape-corps">
-              <h3 class="wm-cbt__etape-titre">Chacun joue à son tour</h3>
               <p>Les combats se font au tour par tour, comme dans le jeu. À chaque tour, vous pouvez soit :</p>
               <ul class="wm-cbt__actions">
                 <li><b>Attaquer</b>en choisissant l'une des 4 attaques de votre Pokémon</li>
@@ -220,11 +217,10 @@
               <figcaption>Choisissez « Attaquer », puis l'attaque dans la liste.</figcaption>
             </figure>
             </div>
-          </li>
-          <li class="wm-cbt__etape">
-            <span class="wm-cbt__numero" aria-hidden="true">5</span>
+          </section>
+          <section class="wm-cbt__etape" data-wm-sous-onglet="le-resultat">
+            <h3 class="wm-cbt__etape-titre">5. Le Maître du Jeu donne le résultat</h3>
             <div class="wm-cbt__etape-corps">
-              <h3 class="wm-cbt__etape-titre">Le Maître du Jeu donne le résultat</h3>
               <p>Il annonce les dégâts et les PV qui restent, puis c'est à l'autre dresseur de jouer.</p>
               <figure class="wm-cbt__capture">
               <picture class="wm-cbt__vue wm-cbt__vue--clair"><source media="(max-width: 700px)" srcset="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/tour-tel-clair.png" width="390" height="518" /><img src="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/tour-clair.png" alt="Le message d’un tour : Bulbizarre inflige 21 dégâts à Carapuce" width="760" height="373" loading="lazy" /></picture>
@@ -232,11 +228,10 @@
               <figcaption>« C’est super efficace ! » : le type de l’attaque compte.</figcaption>
             </figure>
             </div>
-          </li>
-          <li class="wm-cbt__etape">
-            <span class="wm-cbt__numero" aria-hidden="true">6</span>
+          </section>
+          <section class="wm-cbt__etape" data-wm-sous-onglet="la-fin-du-combat">
+            <h3 class="wm-cbt__etape-titre">6. Le combat se termine</h3>
             <div class="wm-cbt__etape-corps">
-              <h3 class="wm-cbt__etape-titre">Le combat se termine</h3>
               <p>Quand un Pokémon est K.O., le suivant de l'équipe entre tout seul. Le combat s'arrête quand l'un des deux dresseurs n'a plus de Pokémon en état de se battre.</p>
               <figure class="wm-cbt__capture">
               <picture class="wm-cbt__vue wm-cbt__vue--clair"><source media="(max-width: 700px)" srcset="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/fin-tel-clair.png" width="390" height="603" /><img src="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/fin-clair.png" alt="Le dernier message : Carapuce est K.O., Jake remporte le duel et gagne 48 pokédollars" width="760" height="394" loading="lazy" /></picture>
@@ -244,8 +239,8 @@
               <figcaption>Le vainqueur et ses gains sont annoncés.</figcaption>
             </figure>
             </div>
-          </li>
-          </ol>
+          </section>
+          </div>
         </div>
 
         <div class="wm-annexe__carte">
@@ -274,6 +269,11 @@
           </div>
         </div>
 
+        <div class="wm-cbt__lieux">
+          <a class="wm-cbt__lieu" href="/h13-arenes-colosseums-ligue" style="background-image:url('https://by-teenspirit.github.io/wild-mystery/img/arenes/feu.jpg')"><span><b>1v1</b>Les Arènes</span></a>
+          <a class="wm-cbt__lieu" href="/h13-arenes-colosseums-ligue" style="background-image:url('https://by-teenspirit.github.io/wild-mystery/img/arenes/dragon.jpg')"><span><b>2v2</b>Les Colosseums</span></a>
+        </div>
+
         <div class="wm-annexe__carte">
           <h3 class="wm-annexe__carte-titre">Le combat en 2v2</h3>
           <div class="wm-cbt__schema" role="img" aria-label="Schéma d'un combat en 2v2 : deux Pokémon de chaque côté">
@@ -293,11 +293,6 @@
               <picture class="wm-cbt__vue wm-cbt__vue--sombre"><source media="(max-width: 700px)" srcset="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/tour-double-tel-sombre.png" width="390" height="820" /><img src="https://by-teenspirit.github.io/wild-mystery/assets/annexes/combat/tour-double-sombre.png" alt="Le message d’un tour en 2v2, avec les quatre Pokémon et leurs PV" width="760" height="540" loading="lazy" /></picture>
               <figcaption>La réponse du Maître du Jeu.</figcaption>
             </figure>
-        </div>
-
-        <div class="wm-cbt__lieux">
-          <a class="wm-cbt__lieu" href="/h13-arenes-colosseums-ligue" style="background-image:url('https://by-teenspirit.github.io/wild-mystery/img/arenes/feu.jpg')"><span><b>1v1</b>Les Arènes</span></a>
-          <a class="wm-cbt__lieu" href="/h13-arenes-colosseums-ligue" style="background-image:url('https://by-teenspirit.github.io/wild-mystery/img/arenes/dragon.jpg')"><span><b>2v2</b>Les Colosseums</span></a>
         </div>
 
         <div class="wm-cbt__section" id="types">
@@ -332,92 +327,92 @@
           </div>
           <ul class="wm-maitrises">
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--normal" data-wm-type="normal">Normal</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--normal" data-wm-type="normal">Normal</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Empathie animale</b> : comprend instinctivement les comportements et les signaux des Pokémon.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Hypersensibilité</b> : ressent fortement l'agitation et la détresse des Pokémon environnants.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--feu" data-wm-type="feu">Feu</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--feu" data-wm-type="feu">Feu</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Résistance thermique</b> : supporte les fortes chaleurs et perçoit les variations de température.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Sensibilité au froid</b> : supporte difficilement les basses températures.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--eau" data-wm-type="eau">Eau</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--eau" data-wm-type="eau">Eau</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Instinct aquatique</b> : perçoit les courants, les variations de pression et s'oriente facilement dans l'eau.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Déshydratation</b> : supporte difficilement les environnements très secs.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--electrik" data-wm-type="electrik">Électrik</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--electrik" data-wm-type="electrik">Électrik</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Perception électrique</b> : détecte les champs électromagnétiques et les sources d'électricité proches.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Surcharge sensorielle</b> : les fortes perturbations électriques provoquent migraines et désorientation.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--plante" data-wm-type="plante">Plante</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--plante" data-wm-type="plante">Plante</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Sensibilité végétale</b> : perçoit l'état de santé des végétaux et certaines altérations.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Sensibilité chimique</b> : réagit fortement aux pesticides, herbicides et substances nocives.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--glace" data-wm-type="glace">Glace</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--glace" data-wm-type="glace">Glace</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Résistance au froid</b> : supporte les températures extrêmes et conserve sa mobilité dans le froid.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Sensibilité à la chaleur</b> : se fatigue et se déshydrate rapidement par fortes températures.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--combat" data-wm-type="combat">Combat</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--combat" data-wm-type="combat">Combat</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Réflexes exceptionnels</b> : possède une excellente coordination, une grande endurance et anticipe les mouvements.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Hypervigilance</b> : éprouve des difficultés à relâcher sa vigilance et à se détendre.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--poison" data-wm-type="poison">Poison</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--poison" data-wm-type="poison">Poison</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Détection des toxines</b> : reconnaît certaines substances toxiques ou contaminantes.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Hypersensibilité toxique</b> : réagit plus violemment à certaines substances nocives.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--sol" data-wm-type="sol">Sol</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--sol" data-wm-type="sol">Sol</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Sensibilité tellurique</b> : perçoit les vibrations du sol et détecte les déplacements à proximité.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Désorientation</b> : perd ses repères sur les surfaces instables ou lorsqu'il n'est pas en contact avec le sol.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--vol" data-wm-type="vol">Vol</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--vol" data-wm-type="vol">Vol</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Sensibilité aérienne</b> : perçoit les courants d'air, les variations de pression et les changements météorologiques.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Espaces confinés</b> : supporte difficilement les lieux fermés, étroits ou mal ventilés.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--psy" data-wm-type="psy">Psy</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--psy" data-wm-type="psy">Psy</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Perception émotionnelle</b> : ressent les émotions et les variations d'état mental des êtres environnants.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Surcharge mentale</b> : les environnements très fréquentés ou chargés émotionnellement deviennent éprouvants.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--insecte" data-wm-type="insecte">Insecte</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--insecte" data-wm-type="insecte">Insecte</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Perception vibratoire</b> : détecte les mouvements infimes et les vibrations imperceptibles pour la plupart des gens.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Hypersensibilité auditive</b> : les bruits répétitifs et les vibrations perturbent sa concentration.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--roche" data-wm-type="roche">Roche</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--roche" data-wm-type="roche">Roche</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Constitution robuste</b> : possède une résistance physique et une endurance supérieures à la moyenne.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Manque de souplesse</b> : possède une mobilité moins fluide et récupère difficilement après un effort prolongé.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--spectre" data-wm-type="spectre">Spectre</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--spectre" data-wm-type="spectre">Spectre</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Perception extrasensorielle</b> : ressent les présences invisibles et certaines traces émotionnelles laissées dans les lieux.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Sensibilité paranormale</b> : les lieux chargés émotionnellement ou spirituellement provoquent angoisses et troubles du sommeil.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--dragon" data-wm-type="dragon">Dragon</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--dragon" data-wm-type="dragon">Dragon</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Constitution draconique</b> : résistance physique et endurance supérieures à la moyenne.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Thermorégulation difficile</b> : supporte particulièrement mal les températures extrêmes, notamment le froid qui provoque raideurs et douleurs musculaires.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--tenebres" data-wm-type="tenebres">Ténèbres</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--tenebres" data-wm-type="tenebres">Ténèbres</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Vision nocturne</b> : distingue facilement les formes et les mouvements dans l'obscurité.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Photosensibilité</b> : supporte difficilement les lumières vives et les changements brutaux de luminosité.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--acier" data-wm-type="acier">Acier</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--acier" data-wm-type="acier">Acier</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Sensibilité magnétique</b> : détecte certains métaux et les variations des champs magnétiques.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Perturbations magnétiques</b> : les champs puissants peuvent provoquer vertiges et troubles de la perception.</p>
             </li>
             <li class="wm-maitrise">
-              <span class="wm-type wm-type--fee" data-wm-type="fee">Fée</span>
+              <div class="wm-maitrise__tete"><span class="wm-type wm-type--fee" data-wm-type="fee">Fée</span></div>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--faculte"><span class="wm-maitrise__mot">Faculté</span><b>Empathie émotionnelle</b> : apaise plus facilement les Pokémon anxieux et ressent les déséquilibres émotionnels.</p>
               <p class="wm-maitrise__ligne wm-maitrise__ligne--desavantage"><span class="wm-maitrise__mot">Désavantage</span><b>Contagion émotionnelle</b> : absorbe involontairement les émotions des autres, au risque de confondre leurs ressentis avec les siens.</p>
             </li>
