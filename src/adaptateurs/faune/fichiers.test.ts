@@ -574,16 +574,20 @@ Deno.test("CHAQUE FORME ÉVOLUE DANS SA LIGNÉE (28 décembre), sur le vrai fich
   assertEquals([...vers(10229)], [10230]);
   assertEquals([...vers(52)], [53]);
   assertEquals([...vers(10161)], [863]);
-  //  Pas de Pikachu d'Alola ni de Feurisson de Hisui : le choix reste.
+  //  Pas de Pikachu d'Alola : le choix reste. Mais « si on a un
+  //  Feurisson, il reste Feurisson ».
   assertEquals([...vers(25)].sort(), [10100, 26]);
-  assertEquals([...vers(156)].sort(), [10233, 157]);
-  //  AUCUNE FORME DE HISUI N'EST COINCÉE : toutes ont une suite, sauf
-  //  celles qui sont au bout de leur lignée.
-  const arrivees = new Set(Object.values(evolutions).flat().map((e) => e.vers));
-  const bloquees = Object.keys(especeDeLaForme).map(Number).filter((id) =>
-    id >= 10229 && !arrivees.has(id) && vers(id).size === 0
+  assertEquals([...vers(156)], [157]);
+  //  UNE FORME DE HISUI NE VIENT QUE D'UNE FORME DE HISUI.
+  const deHisui = (id: number) => id >= 10229 && especeDeLaForme[id] !== undefined;
+  const fautives = Object.keys(evolutions).map(Number).filter((de) =>
+    !deHisui(de) && [...vers(de)].some(deHisui)
   );
-  assertEquals(bloquees, []);
+  assertEquals(fautives, []);
+  //  Les six qui ont une suite dans les jeux l'ont ici.
+  for (const de of [10229, 10231, 10234, 10235, 10238, 10241]) {
+    assertEquals(vers(de).size, 1, `la forme ${de}`);
+  }
 });
 
 Deno.test("UN ŒUF NE DONNE PAS DE FORME RÉGIONALE : Berserkatt remonte à Miaouss", async () => {

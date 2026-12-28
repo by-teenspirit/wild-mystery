@@ -7,7 +7,8 @@
 --  Un Caninos ordinaire pouvait devenir l'Arcanin de Hisui, et le
 --  Caninos de Hisui n'évoluait pas du tout. Pareil pour Alola et Galar.
 --  Une forme part maintenant de la forme de sa région. Quand l'espèce de
---  départ n'en a pas (Pikachu, Feurisson), le choix reste au joueur.
+--  départ n'en a pas (Pikachu), le choix reste au joueur, sauf pour
+--  Hisui : « si on a un Feurisson, il reste Feurisson ».
 --
 --  SEULES LES LIGNES CHANGENT : la table et les règles sont celles de la
 --  0189. Elles sont écrites par `outils/evolutions-sql.py` depuis
@@ -134,7 +135,6 @@ values
   (155, 156, 'niveau', 14, null, null, null, null),
   (155, 156, 'niveau', 17, null, null, null, null),
   (156, 157, 'niveau', 36, null, null, null, null),
-  (156, 10233, 'niveau', 36, null, null, null, null),
   (158, 159, 'niveau', 18, null, null, null, null),
   (159, 160, 'niveau', 30, null, null, null, null),
   (161, 162, 'niveau', 15, null, null, null, null),
@@ -300,7 +300,6 @@ values
   (499, 500, 'niveau', 36, null, null, null, null),
   (501, 502, 'niveau', 17, null, null, null, null),
   (502, 503, 'niveau', 36, null, null, null, null),
-  (502, 10236, 'niveau', 36, null, null, null, null),
   (504, 505, 'niveau', 20, null, null, null, null),
   (506, 507, 'niveau', 16, null, null, null, null),
   (507, 508, 'niveau', 32, null, null, null, null),
@@ -326,7 +325,6 @@ values
   (544, 545, 'niveau', 30, null, null, null, null),
   (546, 547, 'objet', null, 990086, null, null, null),
   (548, 549, 'objet', null, 990086, null, null, null),
-  (548, 10237, 'objet', null, 990086, null, null, null),
   (550, 902, 'special', null, null, null, null, null),
   (551, 552, 'niveau', 29, null, null, null, null),
   (552, 553, 'niveau', 40, null, null, null, null),
@@ -368,7 +366,6 @@ values
   (624, 625, 'niveau', 52, null, null, null, null),
   (625, 983, 'special', null, null, null, null, null),
   (627, 628, 'niveau', 54, null, null, null, null),
-  (627, 10240, 'niveau', 54, null, null, null, null),
   (629, 630, 'niveau', 54, null, null, null, null),
   (633, 634, 'niveau', 50, null, null, null, null),
   (634, 635, 'niveau', 64, null, null, null, null),
@@ -402,17 +399,13 @@ values
   (696, 697, 'niveau', 39, null, null, null, 'jour'),
   (698, 699, 'niveau', 39, null, null, null, 'nuit'),
   (704, 705, 'niveau', 40, null, null, null, null),
-  (704, 10241, 'niveau', 40, null, null, null, null),
   (705, 706, 'special', null, null, null, null, null),
   (708, 709, 'echange', null, null, null, null, null),
   (710, 711, 'echange', null, null, null, null, null),
   (712, 713, 'niveau', 37, null, null, null, null),
-  (712, 10243, 'niveau', 37, null, null, null, null),
   (714, 715, 'niveau', 48, null, null, null, null),
   (722, 723, 'niveau', 17, null, null, null, null),
   (723, 724, 'niveau', 34, null, null, null, null),
-  (723, 10244, 'niveau', 36, null, null, null, null),
-  (723, 10244, 'niveau', 34, null, null, null, null),
   (725, 726, 'niveau', 17, null, null, null, null),
   (726, 727, 'niveau', 34, null, null, null, null),
   (728, 729, 'niveau', 17, null, null, null, null),

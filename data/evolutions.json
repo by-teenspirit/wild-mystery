@@ -1,5 +1,5 @@
 {
- "lisezMoi": "Qui évolue vers qui, et à quelle condition. DÉRIVÉ des tables de PokéAPI par outils/evolutions.py, avec les écarts de l'annexe « Faire évoluer son pokémon » appliqués ici — l'échange se fait au marché des dresseurs (contre une espèce précise : niveau 40), le bonheur réduit à cinq étoiles, chaque forme régionale dans sa lignée, au choix quand l'espèce de départ n'a pas de forme. NE PAS MODIFIER À LA MAIN.",
+ "lisezMoi": "Qui évolue vers qui, et à quelle condition. DÉRIVÉ des tables de PokéAPI par outils/evolutions.py, avec les écarts de l'annexe « Faire évoluer son pokémon » appliqués ici — l'échange se fait au marché des dresseurs (contre une espèce précise : niveau 40), le bonheur réduit à cinq étoiles, chaque forme régionale dans sa lignée, au choix quand l'espèce de départ n'a pas de forme, sauf pour Hisui. NE PAS MODIFIER À LA MAIN.",
  "source": "https://github.com/PokeAPI/pokeapi — data/v2/csv",
  "comment": "python3 outils/evolutions.py",
  "par": {
@@ -42,7 +42,7 @@
  ],
  "compte": {
   "especes": 470,
-  "chemins": 537,
+  "chemins": 529,
   "speciales": 27,
   "objetsManquants": 28
  },
@@ -990,12 +990,6 @@
    {
     "vers": 157,
     "nom": "Typhlosion",
-    "par": "niveau",
-    "niveau": 36
-   },
-   {
-    "vers": 10233,
-    "nom": "Typhlosion de Hisui",
     "par": "niveau",
     "niveau": 36
    }
@@ -2308,12 +2302,6 @@
     "nom": "Clamiral",
     "par": "niveau",
     "niveau": 36
-   },
-   {
-    "vers": 10236,
-    "nom": "Clamiral de Hisui",
-    "par": "niveau",
-    "niveau": 36
    }
   ],
   "504": [
@@ -2513,13 +2501,6 @@
    {
     "vers": 549,
     "nom": "Fragilady",
-    "par": "objet",
-    "objet": "Pierre Soleil",
-    "objetId": 990086
-   },
-   {
-    "vers": 10237,
-    "nom": "Fragilady de Hisui",
     "par": "objet",
     "objet": "Pierre Soleil",
     "objetId": 990086
@@ -2855,12 +2836,6 @@
     "nom": "Gueriaigle",
     "par": "niveau",
     "niveau": 54
-   },
-   {
-    "vers": 10240,
-    "nom": "Gueriaigle de Hisui",
-    "par": "niveau",
-    "niveau": 54
    }
   ],
   "629": [
@@ -3132,12 +3107,6 @@
     "nom": "Colimucus",
     "par": "niveau",
     "niveau": 40
-   },
-   {
-    "vers": 10241,
-    "nom": "Colimucus de Hisui",
-    "par": "niveau",
-    "niveau": 40
    }
   ],
   "705": [
@@ -3168,12 +3137,6 @@
     "nom": "Séracrawl",
     "par": "niveau",
     "niveau": 37
-   },
-   {
-    "vers": 10243,
-    "nom": "Séracrawl de Hisui",
-    "par": "niveau",
-    "niveau": 37
    }
   ],
   "714": [
@@ -3196,18 +3159,6 @@
    {
     "vers": 724,
     "nom": "Archéduc",
-    "par": "niveau",
-    "niveau": 34
-   },
-   {
-    "vers": 10244,
-    "nom": "Archéduc de Hisui",
-    "par": "niveau",
-    "niveau": 36
-   },
-   {
-    "vers": 10244,
-    "nom": "Archéduc de Hisui",
     "par": "niveau",
     "niveau": 34
    }

@@ -252,7 +252,7 @@ select is((select array_agg(distinct vers_espece) from evolution_possible where 
 select is((select array_agg(distinct vers_espece) from evolution_possible where de_espece = 10229),
           array[10230], 'un Caninos de Hisui évolue');
 select is((select array_agg(distinct vers_espece order by vers_espece) from evolution_possible where de_espece = 156),
-          array[157, 10233], 'Feurisson garde le choix');
+          array[157], 'Feurisson ne donne pas une forme de Hisui');
 
 select * from finish();
 rollback;

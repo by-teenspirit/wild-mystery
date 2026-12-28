@@ -51,8 +51,11 @@ dans chaque lecteur :
 · **ET LE CHOIX RESTE QUAND L'ESPÈCE DE DÉPART N'A PAS DE FORME.**
   « Pikachu : vous pouvez choisir de le faire évoluer en Raichu ou Raichu
   d'Alola avec une pierre foudre. » Il n'y a pas de Pikachu d'Alola,
-  donc Raichu d'Alola reste une cible de plus, à la même condition. Même
-  chose pour Feurisson et Typhlosion de Hisui.
+  donc Raichu d'Alola reste une cible de plus, à la même condition.
+· **SAUF POUR HISUI.** « Si on a un Feurisson, il reste Feurisson, il
+  faut un Caninos de Hisui pour un Arcanin d'Hisui » (28 décembre). Une
+  forme de Hisui ne vient que d'une forme de Hisui : Feurisson ne donne
+  que Typhlosion.
 · **LA MÉTÉO, NON.** « La météo, on fait pas » — 23 novembre. Une
   évolution qui demandait la pluie ou un lieu tombe donc en `special` :
   elle existe, elle est nommée, et c'est le staff qui tranche.
@@ -365,6 +368,11 @@ def construire():
                     k: v for k, v in ligne.items() if k not in ("vers", "nom")
                 })
 
+    #  ── UNE FORME DE HISUI NE VIENT QUE D'UNE FORME DE HISUI ──────────
+    for source, lignes in sortie.items():
+        if region_de.get(source) != "hisui":
+            sortie[source] = [x for x in lignes if region_de.get(x["vers"]) != "hisui"]
+
     #  ── ET LES EXCEPTIONS DE L'ANNEXE, EN DERNIER ─────────────────────
     for source, lignes in EXCEPTIONS.items():
         if source in connues:
@@ -431,7 +439,7 @@ def construire():
             "PokéAPI par outils/evolutions.py, avec les écarts de l'annexe "
             "« Faire évoluer son pokémon » appliqués ici — l'échange se fait au "
             "marché des dresseurs (contre une espèce précise : niveau 40), le bonheur réduit à cinq étoiles, chaque "
-            "forme régionale dans sa lignée, au choix quand l'espèce de départ n'a pas de forme. NE PAS MODIFIER À LA MAIN."
+            "forme régionale dans sa lignée, au choix quand l'espèce de départ n'a pas de forme, sauf pour Hisui. NE PAS MODIFIER À LA MAIN."
         ),
         "source": "https://github.com/PokeAPI/pokeapi — data/v2/csv",
         "comment": "python3 outils/evolutions.py",
