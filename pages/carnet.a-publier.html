@@ -739,12 +739,20 @@
               </div>
 
               </div>
-              <aside class="wm-ecrire__rail" aria-label="Le sprint et les objectifs">
+              <aside class="wm-ecrire__rail" aria-label="Le sprint, les objectifs et le chat">
               <div class="wm-carnet__bloc wm-ecrire__session" data-wm-ecrire-session>
                 <div class="wm-carnet__bloc-tete">
                   <h2 class="wm-carnet__bloc-titre">Un sprint</h2>
                 </div>
                 <p class="wm-carnet__bloc-dit">Le temps file, tu écris, rien d'autre. Le temps restant s'affiche au-dessus de ton texte, aussi en mode focus.</p>
+
+                <div class="wm-ecrire__avec" data-wm-ecrire-avec role="group"
+                  aria-label="Seule ou avec les autres">
+                  <button type="button" class="wm-ecrire__duree" data-wm-ecrire-qui="seule"
+                    aria-pressed="true">Seule</button>
+                  <button type="button" class="wm-ecrire__duree" data-wm-ecrire-qui="ensemble"
+                    aria-pressed="false">Avec les autres</button>
+                </div>
 
                 <div class="wm-ecrire__departs" data-wm-ecrire-departs role="group"
                   aria-label="Quand la session commence">
@@ -788,6 +796,8 @@
           </p>
                 <ul class="wm-ecrire__jauges" data-wm-ecrire-jauges></ul>
               </div>
+
+              <div class="wm-carnet__bloc wm-ecrire__chat" data-wm-ecrire-chat></div>
               </aside>
               </div>
             </div>

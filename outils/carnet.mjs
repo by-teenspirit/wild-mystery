@@ -608,6 +608,17 @@ async function monter(
   let formeVue = laForme === null ? null : { ...laForme };
   let momentsLiesVus = lesMomentsLies.map((m) => ({ ...m }));
   let modelesVus = lesModeles.map((m) => ({ ...m }));
+  const ilYA = (min) => new Date(Date.now() - min * 60000).toISOString();
+  const atelier = {
+    mots: [
+      { id: 1, auteur: "j-noor", pseudo: "Noor", genre: "mot", texte: "Qui sprinte ce soir ?", sprintId: null, mots: null, le: ilYA(50) },
+      { id: 2, auteur: "j-noor", pseudo: "Noor", genre: "mot", texte: "Je lance dans 10 min.", sprintId: null, mots: null, le: ilYA(49) },
+      { id: 3, auteur: "j-noor", pseudo: "Noor", genre: "sprint", texte: "Noor lance un sprint de 30 min, tout de suite.", sprintId: 9, mots: null, le: ilYA(40) },
+      { id: 4, auteur: "j-erin", pseudo: "Erin", genre: "sprint", texte: "", sprintId: 9, mots: 312, le: ilYA(10) },
+      { id: 5, auteur: "j-noor", pseudo: "Noor", genre: "sprint", texte: "", sprintId: 9, mots: 486, le: ilYA(9) },
+    ],
+    sprints: [{ id: 12, lancePar: "j-noor", pseudo: "Noor", debut: new Date(Date.now() + 5 * 60000).toISOString(), fin: new Date(Date.now() + 20 * 60000).toISOString(), minutes: 15, sprinteurs: [{ joueurId: "j-noor", pseudo: "Noor", mots: null }] }],
+  };
   let ecritureVue = {
     mots: { ...(monEcriture.mots ?? {}) },
     rp: { ...(monEcriture.rp ?? {}) },
@@ -1598,6 +1609,43 @@ async function monter(
         }),
       });
     }
+    //  ── LE CHAT ET LES SPRINTS COMMUNS (0192) ───────────────────────
+    //
+    //  Un petit état : les messages du salon, un sprint de Noor à
+    //  rejoindre. Le sprint rejoint finit TROIS SECONDES plus tard, pour
+    //  voir la fin sans attendre un quart d'heure.
+    if (u.pathname.includes("/rest/v1/rpc/") && /l_atelier|dire_a_l_atelier|lancer_un_sprint|rejoindre_le_sprint|finir_mon_sprint/.test(u.pathname)) {
+      const nom = u.pathname.split("/").pop();
+      const p = JSON.parse(route.request().postData() ?? "{}").p ?? {};
+      appels.push({ ou: `chat:${nom}`, corps: p });
+      const json = (v) => route.fulfill({ contentType: "application/json", body: JSON.stringify(v) });
+      if (nom === "dire_a_l_atelier") {
+        atelier.mots.push({ id: atelier.mots.length + 100, auteur: p.joueurId, pseudo: "Jake Dalziel", genre: "mot", texte: p.texte, sprintId: null, mots: null, le: new Date().toISOString() });
+        return json({ id: atelier.mots.length + 99 });
+      }
+      if (nom === "lancer_un_sprint") {
+        const debut = Date.now() + (p.dans ?? 0) * 60000;
+        return json({ id: 50, debut: new Date(debut).toISOString(), fin: new Date(debut + p.minutes * 60000).toISOString() });
+      }
+      if (nom === "rejoindre_le_sprint") {
+        const s = atelier.sprints.find((x) => x.id === p.sprintId);
+        s.debut = new Date(Date.now()).toISOString();
+        s.fin = new Date(Date.now() + 3000).toISOString();
+        s.sprinteurs.push({ joueurId: p.joueurId, pseudo: "Jake Dalziel", mots: null });
+        return json({ id: s.id, debut: s.debut, fin: s.fin });
+      }
+      if (nom === "finir_mon_sprint") {
+        atelier.mots.push({ id: atelier.mots.length + 100, auteur: p.joueurId, pseudo: "Jake Dalziel", genre: "sprint", texte: "", sprintId: p.sprintId, mots: p.mots, le: new Date().toISOString() });
+        return json({ mots: p.mots });
+      }
+      return json({
+        salon: p.salon ?? "general",
+        mots: (p.salon ?? "general") === "general" ? atelier.mots : [],
+        sprints: atelier.sprints,
+        salons: [{ salon: "a:x:y", avec: "j-noor", pseudo: "Noor" }],
+        trouves: (p.cherche ?? "").length >= 2 ? [{ joueurId: "j-erin", pseudo: "Erin", salon: "a:y:z" }] : [],
+      });
+    }
     if (u.pathname.endsWith("/rest/v1/sprint_fait")) {
       appels.push({ ou: "sprint-fait", corps: JSON.parse(route.request().postData() ?? "{}") });
       return route.fulfill({ status: 201, body: "" });
@@ -2511,9 +2559,12 @@ const TROIS = [
   //  « Répondre à un RP » (0093). Chacune a sa raison, et aucune ne
   //  revient quand on retourne sur l'onglet. Les forums, eux, sont des
   //  fichiers statiques : ils ne passent pas par la base.
+  //  PLUS UNE (0192) : le chat lit le salon quand il apparaît. Il relit
+  //  ensuite toutes les six secondes tant qu'on le voit — c'est un chat —,
+  //  mais jamais en revenant sur l'onglet.
   dire(
-    "LE CARNET, MON COIN ET L'AVANCEMENT AU CHARGEMENT, TROIS À L'OUVERTURE D'ÉCRIRE, ET PLUS RIEN",
-    auChargement === 3 && apresEcrire === 6 && appels.length === 6,
+    "LE CARNET, MON COIN ET L'AVANCEMENT AU CHARGEMENT, TROIS À L'OUVERTURE D'ÉCRIRE ET LE SALON, ET PLUS RIEN",
+    auChargement === 3 && apresEcrire === 7 && appels.length === 7,
     JSON.stringify({ auChargement, apresEcrire, total: appels.length }),
   );
   await q.close();
@@ -2827,6 +2878,95 @@ const TROIS = [
     "   et l'objectif de réponses par semaine part en base",
     pose?.corps?.portee === "reponses_semaine" && pose?.corps?.mots === 3,
     JSON.stringify(pose ?? null),
+  );
+  await q.close();
+}
+
+{
+  //  ── LE CHAT : LE SALON, LE CLASSEMENT, UN SPRINT REJOINT ─────────
+  //
+  //  « Compter le nombre de mots écrits à la fin de la session.
+  //  L'afficher auto dans le chat. Voir celui des autres. Comme le
+  //  sprinto bot sur Discord » (27 décembre).
+  const { q, appels } = await monter({ brouillons: TROIS });
+  const auChargement = appels.filter((a) => a.ou.startsWith("chat:")).length;
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(400);
+  const vu = await q.evaluate(() => ({
+    messages: document.querySelectorAll(".wm-chat__ligne--mot").length,
+    suites: document.querySelectorAll(".wm-chat__ligne--mot[data-wm-suite]").length,
+    classement: [...document.querySelectorAll("[data-wm-chat-classement] .wm-chat__rang")].map((x) => x.textContent),
+    rejoindre: document.querySelectorAll("[data-wm-chat-rejoindre]").length,
+    salons: [...document.querySelectorAll("[data-wm-chat-salon]")].map((x) => x.textContent),
+  }));
+  dire(
+    "LE CHAT NE LIT RIEN AU CHARGEMENT, PUIS MONTRE LE SALON, LE CLASSEMENT DU SPRINT ET UN SPRINT À REJOINDRE",
+    auChargement === 0 && vu.messages === 2 && vu.suites === 1 && vu.classement.length === 2 &&
+      /Noor.*486/.test(vu.classement[0]) && /Erin.*312/.test(vu.classement[1]) && vu.rejoindre === 1 &&
+      vu.salons.join("|") === "Le salon|Noor",
+    JSON.stringify(vu),
+  );
+  await q.fill("[data-wm-chat-champ]", "Je viens !");
+  await q.click("[data-wm-chat-envoyer]");
+  await q.waitForTimeout(300);
+  const dit = appels.filter((a) => a.ou === "chat:dire_a_l_atelier").pop();
+  const affiche = await q.evaluate(() => [...document.querySelectorAll(".wm-chat__texte")].map((x) => x.textContent));
+  dire(
+    "   un message part au salon et s'affiche",
+    dit?.corps?.salon === "general" && dit?.corps?.texte === "Je viens !" && affiche.includes("Je viens !"),
+    JSON.stringify({ dit, affiche }),
+  );
+  await q.click("[data-wm-chat-plus]");
+  await q.fill("[data-wm-chat-cherche]", "Er");
+  await q.waitForTimeout(600);
+  const trouve = await q.evaluate(() => [...document.querySelectorAll("[data-wm-chat-trouve]")].map((x) => x.textContent));
+  dire("   « + un joueur » trouve un joueur validé", trouve.join() === "Erin", JSON.stringify(trouve));
+  await q.click('[data-wm-chat-salon="general"]');
+  await q.waitForTimeout(200);
+
+  await q.evaluate(() => {
+    document.querySelector("[data-wm-ecrire-corps]").value = "un deux trois";
+    document.querySelector("[data-wm-ecrire-corps]").dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await q.click("[data-wm-chat-rejoindre]");
+  await q.waitForTimeout(400);
+  const pendant = await q.evaluate(() => ({
+    chrono: !document.querySelector("[data-wm-ecrire-chrono]").hidden,
+    tu: document.querySelector("[data-wm-ecrire-chat]").hasAttribute("data-wm-chat-tu"),
+    liste: document.querySelector("[data-wm-chat-liste]").hidden,
+    silence: document.querySelector("[data-wm-chat-silence]").textContent,
+  }));
+  dire(
+    "   rejoindre lance le chrono, et le chat se tait",
+    pendant.chrono && pendant.tu && pendant.liste && /se tait/.test(pendant.silence),
+    JSON.stringify(pendant),
+  );
+  await q.evaluate(() => {
+    document.querySelector("[data-wm-ecrire-corps]").value = "un deux trois quatre cinq six sept";
+    document.querySelector("[data-wm-ecrire-corps]").dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await q.waitForTimeout(4200);
+  const fini = appels.filter((a) => a.ou === "chat:finir_mon_sprint").pop();
+  const seul = appels.filter((a) => a.ou === "sprint-fait").length;
+  const apres = await q.evaluate(() => ({
+    tu: document.querySelector("[data-wm-ecrire-chat]").hasAttribute("data-wm-chat-tu"),
+    rangs: [...document.querySelectorAll('[data-wm-chat-classement="12"] .wm-chat__rang')].map((x) => x.textContent),
+  }));
+  dire(
+    "   à la fin, les mots du sprint partent au chat (pas en solo) et le chat reparle",
+    fini?.corps?.sprintId === 12 && fini?.corps?.mots === 4 && seul === 0 && !apres.tu &&
+      apres.rangs.length === 1 && /Toi.*4 mots/.test(apres.rangs[0]),
+    JSON.stringify({ fini, seul, apres }),
+  );
+
+  await q.click('[data-wm-ecrire-qui="ensemble"]');
+  await q.click('[data-wm-ecrire-durees] [data-minutes="15"]');
+  await q.waitForTimeout(300);
+  const lance = appels.filter((a) => a.ou === "chat:lancer_un_sprint").pop();
+  dire(
+    "   « Avec les autres » annonce le sprint au chat",
+    lance?.corps?.minutes === 15 && lance?.corps?.dans === 0,
+    JSON.stringify(lance ?? null),
   );
   await q.close();
 }
@@ -6304,7 +6444,11 @@ const { q: p, appels } = await monter();
     //  bouton « Mon brouillon ». Deux lectures, à la première ouverture.
     //  VINGT-NEUF (0174) : « Gestion des liens » lit l'ordre de ses
     //  catégories avec ses liens. Une lecture, à la première ouverture.
-    apresLePremierTour === avant + 30 && appels.length === apresLePremierTour &&
+    //  TRENTE ET UN (0192) : le chat d'Écrire lit le salon quand on le
+    //  voit pour la première fois. Ensuite il relit toutes les six
+    //  secondes, SEULEMENT tant qu'il est à l'écran — ce tour ne reste
+    //  pas assez longtemps sur Écrire pour qu'une relecture parte.
+    apresLePremierTour === avant + 31 && appels.length === apresLePremierTour &&
       vu.visibles.length === 1 && vu.visibles[0] === "mon-jeu" &&
       vu.adresse === "#mon-jeu",
     JSON.stringify({ ...vu, appelsEnPlus: appels.length - avant }),
@@ -7344,6 +7488,8 @@ for (
           ? "liaison"
           : f.hasAttribute("data-wm-carnet-avatar-forme")
           ? "avatar"
+          : f.hasAttribute("data-wm-chat-forme")
+          ? "chat"
           : "AUTRE"
       ),
     //  ET IL EST CACHÉ quand le carnet est ouvert : la liaison ne se
@@ -7351,8 +7497,9 @@ for (
     liaisonCachee: document.querySelector("[data-wm-carnet-lier]")?.hidden === true,
   }));
   dire(
-    "AUCUN TABLEAU, ET DEUX FORMULAIRES NOMMÉS : LA LIAISON (CACHÉE) ET L'AVATAR",
-    vu.tableaux === 0 && vu.formulaires.length === 2 &&
+    //  TROIS DEPUIS LE 28 DÉCEMBRE (0192) : la ligne du chat d'Écrire.
+    "AUCUN TABLEAU, ET TROIS FORMULAIRES NOMMÉS : LA LIAISON (CACHÉE), L'AVATAR ET LE CHAT",
+    vu.tableaux === 0 && vu.formulaires.length === 3 && vu.formulaires.includes("chat") &&
       vu.formulaires.includes("liaison") && vu.formulaires.includes("avatar") &&
       vu.liaisonCachee,
     JSON.stringify(vu),

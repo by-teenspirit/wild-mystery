@@ -1067,12 +1067,25 @@
 
               <!-- ── la session, qui ne sort pas du navigateur ──────────── -->
               </div>
-              <aside class="wm-ecrire__rail" aria-label="Le sprint et les objectifs">
+              <aside class="wm-ecrire__rail" aria-label="Le sprint, les objectifs et le chat">
               <div class="wm-carnet__bloc wm-ecrire__session" data-wm-ecrire-session>
                 <div class="wm-carnet__bloc-tete">
                   <h2 class="wm-carnet__bloc-titre">Un sprint</h2>
                 </div>
                 <p class="wm-carnet__bloc-dit">Le temps file, tu écris, rien d'autre. Le temps restant s'affiche au-dessus de ton texte, aussi en mode focus.</p>
+                <!--  ── SEULE OU AVEC LES AUTRES ──────────────────────────
+                      « Parfois, on aime lancer ces "sprints" d'écriture en
+                      même temps. ça nous aide. » — 27 décembre. Avec les
+                      autres, le sprint s'annonce au chat ; ceux qui le
+                      rejoignent partent à la même seconde, et les mots de
+                      chacun s'y affichent à la fin.  -->
+                <div class="wm-ecrire__avec" data-wm-ecrire-avec role="group"
+                  aria-label="Seule ou avec les autres">
+                  <button type="button" class="wm-ecrire__duree" data-wm-ecrire-qui="seule"
+                    aria-pressed="true">Seule</button>
+                  <button type="button" class="wm-ecrire__duree" data-wm-ecrire-qui="ensemble"
+                    aria-pressed="false">Avec les autres</button>
+                </div>
                 <!--  ── QUAND ELLE COMMENCE ──────────────────────────────
 
                       « Ce serait bien de pouvoir programmer une session dans
@@ -1134,6 +1147,16 @@
           </p>
                 <ul class="wm-ecrire__jauges" data-wm-ecrire-jauges></ul>
               </div>
+
+              <!-- ══ LE CHAT ═════════════════════════════════════════════
+
+                   « tu crois que ce serait possible d'ajouter un chat avec
+                   tous les joueurs validés ou avec un seul joueur dans cet
+                   onglet ? » Le salon, les conversations à deux, les
+                   sprints à rejoindre. Les messages s'effacent après 24 h.
+                   Écrit par le script (0192) ; muet pendant un sprint.
+                   ══════════════════════════════════════════════════════════ -->
+              <div class="wm-carnet__bloc wm-ecrire__chat" data-wm-ecrire-chat></div>
               </aside>
               </div>
             </div>

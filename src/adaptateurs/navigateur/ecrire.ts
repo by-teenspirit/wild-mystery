@@ -33,6 +33,7 @@ import type { ConfigSupabase } from "./registre.ts";
 import { atelierDe, poserLAtelier } from "./atelier.ts";
 import { poserLaMiseEnPage, type VoletDeMiseEnPage } from "./mise-en-page.ts";
 import { noterUnSprint, poserLesStats } from "./stats-d-ecriture.ts";
+import { type Chat, poserLeChat, type SprintRejoint } from "./atelier-chat.ts";
 import { habiller, lireUneMiseEnPage, type MiseEnPage } from "../../navigateur/mise-en-page.ts";
 import {
   adresseDuSujet,
@@ -727,6 +728,18 @@ export function poserEcrire(r: Reglages): boolean {
   //  est le bon comportement avant que l'onglet soit branché.
   let montrerLeVolet: (lequel: string) => void = () => {};
   let tictac: ReturnType<typeof setInterval> | undefined;
+  //  LE SPRINT COMMUN EN COURS (0192), s'il y en a un : à la fin, ses
+  //  mots partent au chat au lieu d'être notés en solo.
+  let sprintCommun: number | null = null;
+  let ensemble = false;
+  let chat: Chat | null = null;
+  /** Le chat se tait pendant un sprint qui court et en focus. */
+  const taireLeChat = () => {
+    chat?.taire(
+      p.section.hasAttribute("data-wm-focus") ||
+        (session !== null && etatDeLaSession(session, horloge()) === "en-cours"),
+    );
+  };
 
   const courant = (): Brouillon => {
     const t = brouillons.find((b) => b.place === ouverte);
@@ -1340,6 +1353,7 @@ export function poserEcrire(r: Reglages): boolean {
       //  sans lui : c'est la classe qui fait le travail.
       void r.doc.documentElement.requestFullscreen?.().catch(() => {});
       void chargerLeTiroir();
+      taireLeChat();
       return;
     }
     p.section.removeAttribute("data-wm-focus");
@@ -1348,6 +1362,7 @@ export function poserEcrire(r: Reglages): boolean {
     p.relire.hidden = true;
     p.tiroir.hidden = true;
     if (r.doc.fullscreenElement !== null) void r.doc.exitFullscreen?.().catch(() => {});
+    taireLeChat();
   };
 
   p.focus.addEventListener("click", () => {
@@ -1531,6 +1546,10 @@ export function poserEcrire(r: Reglages): boolean {
   };
 
   const direLaSession = () => {
+    direLaSessionSeule();
+    taireLeChat();
+  };
+  const direLaSessionSeule = () => {
     if (session === null) {
       p.enCours.hidden = true;
       p.chrono.hidden = true;
@@ -1576,13 +1595,20 @@ export function poserEcrire(r: Reglages): boolean {
     const faits = motsDeLaSession(session, compterLesMots(p.corps.value));
     //  LE SPRINT MENÉ AU BOUT EST NOTÉ (0187) : sa durée et ses mots,
     //  pour les stats. Un sprint arrêté avant la fin ne l'est pas.
-    void noterUnSprint(
-      r.acces,
-      r.jeton,
-      r.joueurId,
-      Math.round((session.finLe - session.debutLe) / 60000),
-      faits,
-    );
+    //  UN SPRINT COMMUN dit ses mots au chat, qui les note lui-même
+    //  (`finir_mon_sprint` écrit aussi `sprint_fait`).
+    if (sprintCommun !== null && chat !== null) {
+      void chat.finir(sprintCommun, faits);
+    } else {
+      void noterUnSprint(
+        r.acces,
+        r.jeton,
+        r.joueurId,
+        Math.round((session.finLe - session.debutLe) / 60000),
+        faits,
+      );
+    }
+    sprintCommun = null;
     p.enCours.textContent = `Session terminée. ${faits} mots écrits pendant la session.`;
     p.chrono.hidden = false;
     p.chrono.dataset.wmFini = "oui";
@@ -1619,6 +1645,19 @@ export function poserEcrire(r: Reglages): boolean {
       : depart === "heure-ronde"
       ? jusquALHeureRonde(horloge())
       : Math.round(Number(p.dans.value));
+    if (ensemble && chat !== null) {
+      const ch = chat;
+      p.enCours.hidden = false;
+      p.enCours.textContent = "Le sprint s'annonce au chat…";
+      void ch.lancer(minutes, attente).then((rep) => {
+        if (typeof rep === "string") {
+          p.enCours.textContent = rep;
+          return;
+        }
+        commencerEnsemble(rep, minutes);
+      });
+      return;
+    }
     const s = programmerUneSession(
       minutes,
       attente,
@@ -1633,6 +1672,23 @@ export function poserEcrire(r: Reglages): boolean {
         : "Cette durée n'est pas tenable. Entre entre 1 et 240 minutes.";
       return;
     }
+    sprintCommun = null;
+    commencer(s, minutes);
+  };
+
+  /** Un sprint commun, lancé ici ou rejoint au chat : le chrono part
+   *  sur les heures du serveur, pour que tout le monde finisse ensemble. */
+  const commencerEnsemble = (rep: SprintRejoint, minutes: number) => {
+    const n = horloge();
+    sprintCommun = rep.id;
+    commencer({
+      debutLe: rep.debutLe,
+      finLe: rep.finLe,
+      motsAuDebut: rep.debutLe <= n ? compterLesMots(p.corps.value) : null,
+    }, minutes);
+  };
+
+  const commencer = (s: Session, minutes: number) => {
     session = s;
     dejaDemarree = etatDeLaSession(s, horloge()) !== "attente";
     if (dejaDemarree) sonner("La session commence", "Bonne écriture.");
@@ -1650,6 +1706,7 @@ export function poserEcrire(r: Reglages): boolean {
 
   p.arreter.addEventListener("click", () => {
     session = null;
+    sprintCommun = null;
     dejaDemarree = false;
     if (tictac !== undefined) clearInterval(tictac);
     delete p.chrono.dataset.wmFini;
@@ -1698,6 +1755,39 @@ export function poserEcrire(r: Reglages): boolean {
     lancer(Number(dit));
   });
   p.durees.append(libre);
+
+  // ── seule ou avec les autres, et le chat (0192) ──────────────────
+
+  const avec = r.doc.querySelector<HTMLElement>("[data-wm-ecrire-avec]");
+  for (const b of avec?.querySelectorAll<HTMLButtonElement>("[data-wm-ecrire-qui]") ?? []) {
+    b.addEventListener("click", () => {
+      ensemble = b.dataset.wmEcrireQui === "ensemble";
+      for (const o of avec?.querySelectorAll("[data-wm-ecrire-qui]") ?? []) {
+        o.setAttribute("aria-pressed", String(o === b));
+      }
+    });
+  }
+  const hoteDuChat = r.doc.querySelector<HTMLElement>("[data-wm-ecrire-chat]");
+  if (hoteDuChat !== null) {
+    chat = poserLeChat({
+      doc: r.doc,
+      hote: hoteDuChat,
+      acces: r.acces,
+      jeton: r.jeton,
+      joueurId: r.joueurId,
+      maintenant: horloge,
+      sprintEnCours: () => sprintCommun,
+      rejoindre: (s) => {
+        if (session !== null && sprintCommun === null) {
+          //  UN SPRINT SEULE EN COURS cède la place : on ne court pas
+          //  deux chronos à la fois.
+          session = null;
+          dejaDemarree = false;
+        }
+        commencerEnsemble(s, Math.round((s.finLe - s.debutLe) / 60000));
+      },
+    });
+  } else if (avec !== null) avec.hidden = true;
 
   // ── et on charge ─────────────────────────────────────────────────
 

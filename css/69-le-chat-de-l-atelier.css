@@ -1,0 +1,262 @@
+/* ════════════════════════════════════════════════════════════════════
+   css/69-le-chat-de-l-atelier.css
+
+   Le chat de l'onglet Écrire et ses sprints communs (0192) : le salon,
+   les conversations à deux, le sprint à rejoindre, le classement de fin
+   « comme le Sprinto bot ». Écrit par atelier-chat.ts.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-ecrire__rail .wm-ecrire__avec {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-ecrire__rail .wm-ecrire__avec .wm-ecrire__duree {
+  flex: 1 1 0;
+}
+
+#modernbb .wm-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#modernbb .wm-chat__tete {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#modernbb .wm-chat__efface {
+  font-size: var(--wm-taille-legende, 10.5px);
+  color: var(--wm-texte-doux);
+}
+
+/* ── le sprint à rejoindre ─────────────────────────────────────────── */
+
+#modernbb .wm-chat__sprints {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#modernbb .wm-chat__sprint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 12px;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-douce);
+  border-left: 3px solid var(--wm-accent-primaire);
+}
+
+#modernbb .wm-chat__sprint-mot,
+#modernbb .wm-chat__sprint-dit {
+  margin: 0;
+  flex: 1 1 100%;
+}
+
+#modernbb .wm-chat__sprint-mot {
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-titre);
+}
+
+#modernbb .wm-chat__sprint-dit {
+  font-size: var(--wm-taille-legende, 10.5px);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-chat__sprint-dedans {
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-accent-primaire);
+}
+
+/* ── les conversations ─────────────────────────────────────────────── */
+
+#modernbb .wm-chat__salons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+#modernbb .wm-chat__salon {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  color: var(--wm-texte-doux);
+  background: var(--wm-fond-surface-haute);
+  cursor: pointer;
+}
+
+#modernbb .wm-chat__salon[aria-selected="true"] {
+  color: var(--wm-texte-inverse);
+  background: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-chat__salon--plus {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--wm-fond-douce);
+}
+
+#modernbb .wm-chat__recherche {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#modernbb .wm-chat__recherche[hidden] {
+  display: none;
+}
+
+#modernbb .wm-chat__trouves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* ── les messages ──────────────────────────────────────────────────── */
+
+#modernbb .wm-chat__liste {
+  list-style: none;
+  margin: 0;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 18em;
+  overflow-y: auto;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute);
+}
+
+#modernbb .wm-chat__liste[hidden],
+#modernbb .wm-chat__silence[hidden] {
+  display: none;
+}
+
+#modernbb .wm-chat__ligne {
+  margin: 0;
+}
+
+#modernbb .wm-chat__ligne--mot:not([data-wm-suite]) {
+  margin-top: 8px;
+}
+
+#modernbb .wm-chat__ligne:first-child {
+  margin-top: 0;
+}
+
+#modernbb .wm-chat__qui {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+}
+
+#modernbb .wm-chat__nom {
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-texte-titre);
+}
+
+#modernbb .wm-chat__heure {
+  font-size: var(--wm-taille-legende, 10.5px);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-chat__texte {
+  margin: 0;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-corps);
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-chat__annonce {
+  margin: 8px 0 2px;
+  font-size: var(--wm-taille-legende, 10.5px);
+  font-weight: var(--wm-graisse-demi, 600);
+  color: var(--wm-accent-terre);
+}
+
+#modernbb .wm-chat__classement {
+  list-style: none;
+  margin: 0;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface);
+}
+
+#modernbb .wm-chat__rang {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+#modernbb .wm-chat__place {
+  flex: none;
+  width: 1.4em;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-chat__rang .wm-chat__nom {
+  flex: 1 1 auto;
+}
+
+#modernbb .wm-chat__compte {
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-variant-numeric: tabular-nums;
+  color: var(--wm-texte-corps);
+}
+
+#modernbb .wm-chat__vide,
+#modernbb .wm-chat__silence {
+  margin: 0;
+  padding: 10px;
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-chat__silence {
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-douce);
+}
+
+/* ── écrire ────────────────────────────────────────────────────────── */
+
+#modernbb .wm-chat__forme {
+  display: flex;
+  gap: 6px;
+}
+
+#modernbb .wm-chat__champ {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#modernbb .wm-chat__dit {
+  margin: 0;
+  font-size: var(--wm-taille-legende, 10.5px);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-chat__dit:empty {
+  display: none;
+}
+
+/* LE CHAT SE TAIT : en focus, on ne le voit même plus. */
+#modernbb .wm-ecrire[data-wm-focus] .wm-ecrire__chat,
+#modernbb [data-wm-focus] .wm-ecrire__chat {
+  display: none;
+}
