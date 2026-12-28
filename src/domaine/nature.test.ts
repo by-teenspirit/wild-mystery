@@ -298,6 +298,10 @@ const TOUR_KO = {
 Deno.test("BRAVE : le K.O. devient un dernier PV, et le combat continue", () => {
   const t = tenirBon(TOUR_KO, "joueur", 5)!;
   assertEquals([t.pvJoueur, t.fin, t.frappes[0].pvRestants], [1, null, 1]);
+  //  Seul le dernier coup change, les autres restent ce qu'ils étaient.
+  const avant = { ...TOUR_KO.frappes[0], pvRestants: 7 };
+  const deux = tenirBon({ ...TOUR_KO, frappes: [avant, ...TOUR_KO.frappes] }, "joueur", 5)!;
+  assertEquals(deux.frappes.map((f) => f.pvRestants), [7, 1]);
   assertEquals(tenirBon(TOUR_KO, "sauvage", null), null);
   assertEquals(tenirBon({ ...TOUR_KO, frappes: [] }, "joueur", 5), null);
   //  Au cinquième tour, un sauvage s'en va quand même.

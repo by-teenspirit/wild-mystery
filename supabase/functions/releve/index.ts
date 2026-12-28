@@ -177,7 +177,7 @@ const VERSION = "2026-12-28-des-oeufs-dans-les-breches";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "4515450bbc9a0fef";
+const EMPREINTE = "7a896563c8c16be2";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 

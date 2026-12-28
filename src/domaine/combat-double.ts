@@ -111,11 +111,12 @@ export function resoudreUnTourDouble(d: {
   const tous = new Map([...d.miens, ...d.siens].map((e) => [e.pokemonId, e]));
   const pv = new Map([...tous.values()].map((e) => [e.pokemonId, e.pv]));
   const debout = (id: string | null): id is string => id !== null && (pv.get(id) ?? 0) > 0;
-  const de = (id: string): Engage => {
-    const e = tous.get(id);
-    if (e === undefined) throw new GesteRefuse("un Pokémon de ce combat est introuvable");
-    return { ...e, pv: pv.get(id) ?? 0 };
-  };
+  //  APPELÉ SUR DES POKÉMON DEBOUT, donc connus : `debout` rend faux pour
+  //  un identifiant qu'on n'a pas.
+  const de = (id: string): Engage => ({
+    ...(tous.get(id) as Engage),
+    pv: pv.get(id) as number,
+  });
 
   const miennes: [string | null, string | null] = [...d.miennes];
   const leurs: [string | null, string | null] = [...d.leurs];
@@ -145,7 +146,7 @@ export function resoudreUnTourDouble(d: {
       if (cible === null) continue;
       const touche = precision * 100 < capacite.precision;
       const degats = touche ? degatsDe(moi, de(cible), capacite, d.table, alea) : null;
-      let reste = Math.max(0, (pv.get(cible) ?? 0) - (degats?.points ?? 0));
+      let reste = Math.max(0, (pv.get(cible) as number) - (degats?.points ?? 0));
       if (reste === 0 && d.enFaceTient === true && tenu === null) {
         tenu = cible;
         reste = 1;

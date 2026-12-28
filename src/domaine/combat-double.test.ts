@@ -107,3 +107,31 @@ Deno.test("EN FACE D'UN BRAVE : le premier tombé tient à un PV, un seul", () =
   assertEquals(t.faits.map((f) => f.quoi === "attaque" && f.ko), [false, true]);
   assertEquals(jouer({ siens }).tenu, null);
 });
+
+Deno.test("plus personne à frapper : le second geste ne fait rien", () => {
+  const t = jouer({
+    siens: [bete("x", 1, 1)],
+    leurs: ["x", null],
+    gestes: [attaque(1), attaque(2)],
+  });
+  assertEquals(t.faits.length, 1);
+  assert(t.gagne);
+});
+
+Deno.test("une attaque qui rate se dit, et n'enlève rien", () => {
+  const maladroit = bete("a", 1, 40, { capacites: [{ ...CHARGE, precision: 0 }] });
+  const t = jouer({ miens: [maladroit, bete("b", 2)] });
+  const rate = t.faits[0];
+  assert(rate.quoi === "attaque" && !rate.touche && rate.degats === null);
+  assertEquals(t.pv.get("x"), 40);
+});
+
+Deno.test("une Poké Ball ne se lance pas ici, et une place inconnue ne joue pas", () => {
+  const ball = { objetId: 4, quantite: 1, slug: "poke-ball", nom: "Poké Ball" };
+  assertThrows(
+    () => jouer({ sac: [ball], gestes: [{ quoi: "objet", objetId: 4 }, attaque(1)] }),
+    GesteRefuse,
+    "ne s'utilise pas en combat",
+  );
+  assertEquals(jouer({ miennes: ["a", "fantome"] }).faits.length, 1);
+});

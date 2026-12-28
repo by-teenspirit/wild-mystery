@@ -393,8 +393,9 @@ export function actionDe(texte: string): Action | null {
     if (verbe === "defier") {
       //  UN BLOC NU EST UN DÉFI À QUI VEUT : c'est la forme d'avant le
       //  26 décembre, et elle se lit encore.
-      if (!argument && !second) return { type: "defier" };
-      if (!/^[0-9]+$/.test(argument ?? "") || !/^[12]$/.test(second ?? "")) continue;
+      //  PAS DE SECOND SANS PREMIER : la forme du bloc l'interdit.
+      if (argument === undefined) return { type: "defier" };
+      if (!/^[0-9]+$/.test(argument) || !/^[12]$/.test(second ?? "")) continue;
       return {
         type: "defier",
         ...(Number(argument) > 0 ? { contre: Number(argument) } : {}),
