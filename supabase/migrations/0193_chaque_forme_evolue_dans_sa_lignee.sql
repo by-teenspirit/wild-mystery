@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════
---  0192 · Chaque forme évolue dans sa lignée
+--  0193 · Chaque forme évolue dans sa lignée
 --
 --  Callista, 28 décembre 2026 : « OK pour tout. Permets juste
 --  l'évolution des formes d'Hisui ».

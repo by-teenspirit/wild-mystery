@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════
---  0193 · Des œufs de forme régionale dans les brèches (pour la V2)
+--  0194 · Des œufs de forme régionale dans les brèches (pour la V2)
 --
 --  « Prépare la fouille dans les brèches pour y trouver des œufs de
 --  forme régionale » — 28 décembre 2026.
@@ -19,7 +19,7 @@ alter table oeuf add column if not exists region text
   check (region is null or region in ('alola', 'galar', 'hisui'));
 
 comment on column oeuf.region is
-  'La région, pour un œuf trouvé en fouillant une brèche (0193). Nulle sinon.';
+  'La région, pour un œuf trouvé en fouillant une brèche (0194). Nulle sinon.';
 
 create or replace function region_de_l_oeuf() returns trigger as $$
 begin
@@ -109,7 +109,7 @@ returns jsonb as $$
         --  LE PSEUDO POUR LA MENTION, comme les deux autres files.
         'mentionne', j.pseudo,
         'zone',      z.nom,
-        --  LA BRÈCHE, quand c'est elle qu'on a fouillée (0193).
+        --  LA BRÈCHE, quand c'est elle qu'on a fouillée (0194).
         'region',    b.region,
         'issue',     f.issue,
         'montant',   f.montant,

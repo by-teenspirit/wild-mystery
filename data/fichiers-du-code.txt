@@ -68,6 +68,8 @@ css/65-les-avantages.css
 css/66-le-palier.css
 css/67-la-recherche-des-annexes.css
 css/68-la-fiche-du-membre.css
+css/69-le-chat-de-l-atelier.css
+css/70-les-pnj.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -206,12 +208,14 @@ outils/navigation.mjs
 outils/objets.py
 outils/ordre-du-dex.py
 outils/panneau-staff.mjs
+outils/parler-en-pnj.py
 outils/passation.mjs
 outils/pension.mjs
 outils/permissions-des-taches.py
 outils/personnages.mjs
 outils/petites-pieces.mjs
 outils/pliable.mjs
+outils/pnj.mjs
 outils/pokedex-carnet.py
 outils/pokedex-de-rhode.py
 outils/pokedex-ids.py
@@ -312,6 +316,7 @@ src/adaptateurs/forumactif/publication.test.ts
 src/adaptateurs/forumactif/publication.ts
 src/adaptateurs/forumactif/recherche.test.ts
 src/adaptateurs/forumactif/recherche.ts
+src/adaptateurs/navigateur/atelier-chat.ts
 src/adaptateurs/navigateur/atelier.ts
 src/adaptateurs/navigateur/auth-supabase.ts
 src/adaptateurs/navigateur/barre-d-actions.ts
@@ -399,6 +404,7 @@ src/adaptateurs/navigateur/module-pagination.ts
 src/adaptateurs/navigateur/module-panneau-staff.ts
 src/adaptateurs/navigateur/module-pension.ts
 src/adaptateurs/navigateur/module-personnages.ts
+src/adaptateurs/navigateur/module-pnj.ts
 src/adaptateurs/navigateur/module-pre-lien.ts
 src/adaptateurs/navigateur/module-profil-equipe.ts
 src/adaptateurs/navigateur/module-profil-jeu.ts
@@ -699,6 +705,8 @@ src/navigateur/annexes.test.ts
 src/navigateur/annexes.ts
 src/navigateur/arbre.test.ts
 src/navigateur/arbre.ts
+src/navigateur/atelier-chat.test.ts
+src/navigateur/atelier-chat.ts
 src/navigateur/attente-de-releve.test.ts
 src/navigateur/attente-de-releve.ts
 src/navigateur/balises.test.ts
@@ -809,6 +817,8 @@ src/navigateur/pension.test.ts
 src/navigateur/pension.ts
 src/navigateur/personnages.test.ts
 src/navigateur/personnages.ts
+src/navigateur/pnj.test.ts
+src/navigateur/pnj.ts
 src/navigateur/points-du-forum.test.ts
 src/navigateur/points-du-forum.ts
 src/navigateur/pokedex-du-carnet.test.ts
@@ -1073,8 +1083,9 @@ supabase/migrations/0188_les_felicitations_et_les_gestes_du_staff.sql
 supabase/migrations/0189_les_evolutions_dans_mes_boites.sql
 supabase/migrations/0190_le_kit_complet_et_le_prix_de_la_defaite.sql
 supabase/migrations/0191_la_fiche_du_membre.sql
-supabase/migrations/0192_chaque_forme_evolue_dans_sa_lignee.sql
-supabase/migrations/0193_des_oeufs_dans_les_breches.sql
+supabase/migrations/0192_le_chat_et_les_sprints_communs.sql
+supabase/migrations/0193_chaque_forme_evolue_dans_sa_lignee.sql
+supabase/migrations/0194_des_oeufs_dans_les_breches.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1102,6 +1113,7 @@ supabase/tests/garanties-fiche-du-membre.sql
 supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-gestes-et-evolutions.sql
 supabase/tests/garanties-hors-rp.sql
+supabase/tests/garanties-le-chat.sql
 supabase/tests/garanties-marche.sql
 supabase/tests/garanties-medailles.sql
 supabase/tests/garanties-miracle.sql

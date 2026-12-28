@@ -1328,7 +1328,7 @@ export class LireLesNouveauxMessages {
           IL PORTE SA ZONE. La fouille sait où elle a eu lieu ; l'œuf,
           dans six semaines, ne le saura plus — et c'est la zone qui
           décide de ce qui en sortira. TROUVÉ DANS UNE BRÈCHE, la base
-          y ajoute sa région, qu'elle lit dans l'entrée (0193).  */
+          y ajoute sa région, qu'elle lit dans l'entrée (0194).  */
       case "oeuf":
         return {
           evenements: [{ type: "oeuf_trouve", zoneId: zone.forumId }],

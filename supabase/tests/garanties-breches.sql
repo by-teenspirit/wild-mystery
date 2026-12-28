@@ -75,7 +75,7 @@ select is((pg_temp.entrer(7, 2, s => 504)->>'entre')::boolean, true,
 select is((select etat from combat where message_id = 1), 'ouvert',
   'ET LE COMBAT COMMENCÉ CONTINUE, BRÈCHE FERMÉE');
 
--- ── l'œuf trouvé en fouillant la brèche (0193) ──────────────────────
+-- ── l'œuf trouvé en fouillant la brèche (0194) ──────────────────────
 select fouille_inscrire('{"messageId":3,"sujetId":501,"joueurId":"18000000-0000-0000-0000-000000000001","zoneId":33,"issue":"oeuf"}');
 select fouille_inscrire('{"messageId":900,"sujetId":501,"joueurId":"18000000-0000-0000-0000-000000000001","zoneId":33,"issue":"oeuf"}');
 select is((select jsonb_object_agg(f->>'messageId', f->'region') from jsonb_array_elements(fouilles_a_poster()) f

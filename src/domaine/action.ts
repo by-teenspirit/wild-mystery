@@ -63,7 +63,7 @@ export type Action =
    *  qui dit laquelle, et le serveur tire ce qui en sort (0180, V2). */
   | { readonly type: "breche" }
   /** « Je fouille la brèche. » Elle coûte une entrée, comme la
-   *  rencontre, et peut rendre un œuf de forme régionale (0193, V2). */
+   *  rencontre, et peut rendre un œuf de forme régionale (0194, V2). */
   | { readonly type: "sonder" }
   /** Sans argument : fouiller vaut pour la zone entière, et le butin suit
    *  son palier (`fouille.ts`). */

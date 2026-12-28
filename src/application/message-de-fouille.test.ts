@@ -311,7 +311,7 @@ Deno.test("SANS PIÈCE, LES POKÉDOLLARS GARDENT LA PHRASE D'AVANT", () => {
   assertStringIncludes(sous, "Tu fouilles Steppes Arides et trouves 60 ₽.");
 });
 
-Deno.test("LA BRÈCHE SE NOMME, et son œuf dit d'où il vient (0193)", () => {
+Deno.test("LA BRÈCHE SE NOMME, et son œuf dit d'où il vient (0194)", () => {
   const oeuf = redigerLaFouille({ ...BASE, issue: "oeuf", region: "hisui" });
   assertStringIncludes(oeuf, "Tu fouilles la brèche vers Hisui.");
   assertStringIncludes(oeuf, "un Pokémon de la région Hisui");

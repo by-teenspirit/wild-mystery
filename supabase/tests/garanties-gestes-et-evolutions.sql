@@ -246,7 +246,7 @@ select is((select count(*)::int from defaite_payee where combat_id = '18618618-c
 select ok((select prosrc from pg_proc where proname = 'valider_le_personnage') like '%(v_id, 990001, 10), (v_id, 990020, 10)%',
           'LE KIT D''ARRIVÉE EST DE DIX POKÉ BALLS ET DIX POTIONS');
 
--- ── CHAQUE FORME DANS SA LIGNÉE (0192) ──────────────────────────────
+-- ── CHAQUE FORME DANS SA LIGNÉE (0193) ──────────────────────────────
 select is((select array_agg(distinct vers_espece) from evolution_possible where de_espece = 58),
           array[59], 'un Caninos ordinaire ne devient plus un Arcanin de Hisui');
 select is((select array_agg(distinct vers_espece) from evolution_possible where de_espece = 10229),

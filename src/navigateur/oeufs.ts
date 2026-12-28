@@ -16,7 +16,7 @@ export type OeufDuJoueur = {
   /** L'espèce de la mère, pour un œuf d'élevage. */
   readonly mereEspeceId: number | null;
   readonly trouveLe: string | null;
-  /** La région, pour un œuf trouvé dans une brèche (0193). */
+  /** La région, pour un œuf trouvé dans une brèche (0194). */
   readonly region?: RegionDeBreche;
 };
 

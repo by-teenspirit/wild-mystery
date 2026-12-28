@@ -1055,7 +1055,7 @@ export type FouilleEnAttente = {
   readonly essais: number;
   /** Le nom de la zone, pour la phrase. */
   readonly zone: string;
-  /** La région, quand c'est une brèche qu'on a fouillée (0193). */
+  /** La région, quand c'est une brèche qu'on a fouillée (0194). */
   readonly region?: RegionDeBreche | null;
   readonly issue: "bredouille" | "pokedollars" | "objet" | "morceau" | "fossile" | "oeuf";
   /** Pour `pokedollars`, et pour elle seule. */
@@ -1443,7 +1443,7 @@ export type OeufEnAttente = {
    *  œuf d'élevage ou de mystère, dont l'espèce vient d'ailleurs. */
   readonly zoneId: number | null;
   readonly origine: "sauvage" | "elevage" | "mystere";
-  /** La région d'un œuf trouvé dans une brèche (0193) : c'est elle qui
+  /** La région d'un œuf trouvé dans une brèche (0194) : c'est elle qui
    *  décide de ce qui en sort, pas la zone. */
   readonly region?: RegionDeBreche | null;
   /** L'espèce de la mère, pour un œuf d'élevage : « il sera identique à
