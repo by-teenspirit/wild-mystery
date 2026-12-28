@@ -67,6 +67,7 @@ css/65-la-mise-en-page-des-rp.css
 css/65-les-avantages.css
 css/66-le-palier.css
 css/67-la-recherche-des-annexes.css
+css/68-la-fiche-du-membre.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -378,6 +379,7 @@ src/adaptateurs/navigateur/module-equipe.ts
 src/adaptateurs/navigateur/module-faits-de-ct.ts
 src/adaptateurs/navigateur/module-faune.ts
 src/adaptateurs/navigateur/module-fiche-a-coller.ts
+src/adaptateurs/navigateur/module-fiche-staff.ts
 src/adaptateurs/navigateur/module-fiche.test.ts
 src/adaptateurs/navigateur/module-fiche.ts
 src/adaptateurs/navigateur/module-forum.ts
@@ -757,6 +759,8 @@ src/navigateur/faune.test.ts
 src/navigateur/faune.ts
 src/navigateur/fiche-de-liens.test.ts
 src/navigateur/fiche-de-liens.ts
+src/navigateur/fiche-du-membre.test.ts
+src/navigateur/fiche-du-membre.ts
 src/navigateur/fiche-en-onglets.test.ts
 src/navigateur/fiche-en-onglets.ts
 src/navigateur/fiche.test.ts
@@ -1068,6 +1072,7 @@ supabase/migrations/0187_les_stats_d_ecriture.sql
 supabase/migrations/0188_les_felicitations_et_les_gestes_du_staff.sql
 supabase/migrations/0189_les_evolutions_dans_mes_boites.sql
 supabase/migrations/0190_le_kit_complet_et_le_prix_de_la_defaite.sql
+supabase/migrations/0191_la_fiche_du_membre.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1091,6 +1096,7 @@ supabase/tests/garanties-demandes-de-rp.sql
 supabase/tests/garanties-droits.sql
 supabase/tests/garanties-duel-en-face.sql
 supabase/tests/garanties-duel-toute-l-equipe.sql
+supabase/tests/garanties-fiche-du-membre.sql
 supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-gestes-et-evolutions.sql
 supabase/tests/garanties-hors-rp.sql

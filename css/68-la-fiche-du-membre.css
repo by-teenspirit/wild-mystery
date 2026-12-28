@@ -1,0 +1,340 @@
+/* ════════════════════════════════════════════════════════════════════
+   Wild Mystery · 68 · La fiche d'un membre, dans le panneau du staff
+
+   « Améliore le panneau staff encore, surtout la partie du joueur » —
+   28 décembre. D'abord ce qu'il a, puis un volet à la fois. La suite de
+   `35-panneau-staff.css`, qui porte les boutons et les champs.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-staff__recents button.wm-staff__puce {
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+/* ── 1 · qui c'est ────────────────────────────────────────────────── */
+
+#modernbb .wm-staff__tete {
+  align-items: flex-start;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+#modernbb .wm-staff__tete .wm-staff__initiale--grande {
+  width: 72px;
+  height: 72px;
+  font-size: 25px;
+}
+
+#modernbb .wm-staff__identite {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+  margin-top: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-staff__identite-puces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-staff__joueuse {
+  margin: 0;
+}
+
+#modernbb button.wm-staff__autre {
+  display: inline;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-accent-primaire, #275e7a);
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb button.wm-staff__autre:hover {
+  background: none;
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-staff__groupe--hardi {
+  background: var(--wm-groupe-hardi-fond, #d4e4ed);
+  color: var(--wm-groupe-hardi-texte, #21658c);
+}
+
+#modernbb .wm-staff__groupe--serieux {
+  background: var(--wm-groupe-serieux-fond, #ede6d4);
+  color: var(--wm-groupe-serieux-texte, #7c611d);
+}
+
+#modernbb .wm-staff__groupe--malin {
+  background: var(--wm-groupe-malin-fond, #e1d4ed);
+  color: var(--wm-groupe-malin-texte, #5a218c);
+}
+
+#modernbb .wm-staff__groupe--doux {
+  background: var(--wm-groupe-doux-fond, #d4edd4);
+  color: var(--wm-groupe-doux-texte, #1b741b);
+}
+
+#modernbb .wm-staff__groupe--brave {
+  background: var(--wm-groupe-brave-fond, #edd4e0);
+  color: var(--wm-groupe-brave-texte, #8c2157);
+}
+
+#modernbb .wm-staff__groupe--jovial {
+  background: var(--wm-groupe-jovial-fond, #d4ede8);
+  color: var(--wm-groupe-jovial-texte, #1a705e);
+}
+
+/* ── 2 · ce qu'il a ───────────────────────────────────────────────── */
+
+#modernbb .wm-staff__resume {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-12, 12px);
+}
+
+/*  LE FILET EST L'ESPACE ENTRE LES CASES : le fond du bloc se voit
+    dans l'écart d'un pixel, quel que soit le nombre de colonnes. */
+#modernbb .wm-staff__chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  margin: 0;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  overflow: hidden;
+  background: var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-staff__chiffre {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-staff__chiffre-nom {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-normale, 400);
+}
+
+#modernbb .wm-staff__chiffre-valeur {
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-section, 19px);
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: var(--wm-interligne-section, 1.2);
+}
+
+#modernbb .wm-staff__equipe {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--wm-espace-8, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-staff__pokemon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-4, 4px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  text-align: center;
+}
+
+#modernbb .wm-staff__sprite {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+#modernbb .wm-staff__pokemon-nom {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── 3 · les volets ───────────────────────────────────────────────── */
+
+#modernbb .wm-staff__volets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-4, 4px);
+  padding: var(--wm-espace-4, 4px);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb button.wm-staff__volet-bouton {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 var(--wm-espace-10, 10px);
+  border: 0;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: transparent;
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb button.wm-staff__volet-bouton:hover {
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb button.wm-staff__volet-bouton[aria-selected="true"] {
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb button.wm-staff__volet-bouton:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: -2px;
+}
+
+#modernbb .wm-staff__volet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-24, 24px);
+}
+
+/*  « Offrir » est seul dans son volet : plus rien à séparer. */
+#modernbb .wm-staff__volet .wm-staff__offrir {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+#modernbb .wm-staff__offrir + .wm-staff__donner-pokemon {
+  margin-top: calc(-1 * var(--wm-espace-12, 12px));
+}
+
+#modernbb .wm-staff__solde,
+#modernbb .wm-staff__deja-au-sac {
+  min-height: 17px;
+  margin: 0;
+}
+
+#modernbb .wm-staff__sac-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── 4 · les objectifs du palier ──────────────────────────────────── */
+
+#modernbb .wm-staff__objectifs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wm-espace-12, 12px) var(--wm-espace-24, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-staff__objectifs:empty {
+  display: none;
+}
+
+#modernbb .wm-staff__objectif {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: end;
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+}
+
+#modernbb .wm-staff__objectif-compte {
+  align-self: end;
+  color: var(--wm-texte-doux, #6e5749);
+  font-variant-numeric: tabular-nums;
+}
+
+#modernbb .wm-staff__objectif--fait .wm-staff__objectif-compte {
+  color: var(--wm-danger-paisible, #4f7a52);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-staff__objectif-trait {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-staff__objectif-plein {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-staff__objectif--fait .wm-staff__objectif-plein {
+  background: var(--wm-danger-paisible, #4f7a52);
+}
+
+/*  UN CHAMP DE DATE fait 160 px : sa colonne aussi, sinon il sort du
+    cadre. Et le bouton du palier se pose au pied du menu. */
+#modernbb .wm-staff__badges .wm-staff__colonne--etroite {
+  flex-basis: 160px;
+}
+
+#modernbb .wm-staff__badges .wm-staff__champ-ligne--deux {
+  align-items: flex-end;
+}
+
+/*  AU TÉLÉPHONE, les deux boutons des missions prenaient toute la ligne
+    et le texte tombait à une lettre par rang : ils passent dessous. */
+#modernbb .wm-staff__palier .wm-staff__ligne {
+  flex-wrap: wrap;
+}
+
+#modernbb .wm-staff__palier .wm-staff__ligne-texte {
+  flex: 1 1 160px;
+}
+
+/* ── 5 · l'historique ─────────────────────────────────────────────── */
+
+#modernbb .wm-staff__geste--retrait .wm-staff__nom {
+  color: var(--wm-danger-interdite, #a64430);
+}
+
+/* ── 6 · au téléphone ─────────────────────────────────────────────── */
+
+@media (max-width: 560px) {
+  #modernbb .wm-staff__chiffres {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-staff__equipe {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #modernbb .wm-staff__objectifs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

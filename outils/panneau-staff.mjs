@@ -128,6 +128,47 @@ const USAGE = {
   ],
 };
 
+//  LA RÉPONSE DE `fiche_du_membre` (0191).
+const FICHE = {
+  forumUserId: 7,
+  groupe: "serieux",
+  palier: 1,
+  pokedollars: 1600,
+  carte: null,
+  joueuse: "Mina",
+  autres: [{ forumUserId: 4, pseudo: "Jake Dalziel" }],
+  badges: 2,
+  medailles: 12,
+  medaillesEnTout: 110,
+  attrapes: 14,
+  enBoite: 5,
+  rpEnCours: 3,
+  equipe: [
+    { especeId: 25, nom: "Pikachu", surnom: "Étincelle", niveau: 12, chromatique: false },
+    { especeId: 133, nom: "Évoli", surnom: null, niveau: 9, chromatique: true },
+  ],
+  sac: [
+    { slug: "poke-ball", nom: "Poké Ball", quantite: 8 },
+    { slug: "super-bonbon", nom: "Super Bonbon", quantite: 3 },
+  ],
+  historique: [
+    {
+      le: "2026-12-27T10:00:00+00:00",
+      par: "staff:teenspirit",
+      quoi: "retrait",
+      motif: "versé deux fois",
+      detail: { pokedollars: 200 },
+    },
+    {
+      le: "2026-12-24T10:00:00+00:00",
+      par: "staff:Ekko",
+      quoi: "pokemon",
+      motif: "son ancienne équipe",
+      detail: { nom: "Évoli", niveau: 9, chromatique: true },
+    },
+  ],
+};
+
 const OBJETS = [
   { slug: "poke-ball", nom: "Poké Ball" },
   { slug: "super-bonbon", nom: "Super Bonbon" },
@@ -188,6 +229,7 @@ const LECTURES = new Set([
   "membres_pour_le_staff",
   "carnet_usage_lire",
   "evenements_du_membre",
+  "fiche_du_membre",
 ]);
 
 /** Monte le panneau dans un navigateur, avec une base simulée.
@@ -212,6 +254,7 @@ async function monter(
     releve_etat: { taches: [] },
     carnet_usage_lire: USAGE,
     evenements_du_membre: [],
+    fiche_du_membre: FICHE,
     membres_pour_le_staff: MEMBRES,
     ...donnees,
   };
@@ -363,6 +406,12 @@ const chercher = async (p, saisi, { entree = false } = {}) => {
   if (entree) await p.press(".wm-staff__champ", "Enter");
   else await p.click(".wm-staff__suggestion");
   await p.waitForTimeout(220);
+};
+
+/** Ouvre un volet de la fiche du membre. */
+const volet = async (p, cle) => {
+  await p.click(`[data-wm-volet="${cle}"]`);
+  await p.waitForTimeout(60);
 };
 
 const refusVisible = (p) =>
@@ -1012,8 +1061,8 @@ console.log("\n── membres : chercher par le début du nom ──");
   );
   ok("avec un lien vers son profil", tete.profil === "/u7", tete);
   ok(
-    "OFFRIR VIENT EN PREMIER, puis donner un Pokémon, les badges, le palier, les médailles et les événements",
-    JSON.stringify(tete.ordre) === '["Offrir quelque chose","Donner un Pokémon","Ses badges et son palier","Son palier et ses missions","Médailles à décerner toi-même","Les événements du forum"]',
+    "OFFRIR VIENT EN PREMIER, puis le palier, les badges, les médailles et les événements",
+    JSON.stringify(tete.ordre) === '["Offrir quelque chose","Son palier et ses missions","Ses badges et son palier","Médailles à décerner toi-même","Les événements du forum"]',
     tete.ordre,
   );
   ok("« A-t-elle écrit… » n'est plus là", !tete.ecrit, tete);
@@ -1143,7 +1192,7 @@ console.log("\n── membres : chercher par le début du nom ──");
     jake.src === "http://wild-mystery.test/avatars/jake.png" && jake.charge,
     jake,
   );
-  ok("et l'avatar remplit la bulle", Math.round(jake.largeur) === 44, jake);
+  ok("et l'avatar remplit la bulle", Math.round(jake.largeur) === 72, jake);
   ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
   await p.close();
 }
@@ -1403,7 +1452,8 @@ console.log("\n── retirer une médaille décernée à la main (0165) ──"
     },
   });
   await chercher(p, "win");
-  await p.click(".wm-staff__deja-bloc summary");
+  await volet(p, "medailles");
+  await p.click(".wm-staff__medailles .wm-staff__deja-bloc summary");
   const lignes = await p.evaluate(() =>
     [...document.querySelectorAll(".wm-staff__deja")].map((l) => ({
       slug: l.dataset.wmMedaille,
@@ -1452,7 +1502,7 @@ console.log("\n── retirer une médaille décernée à la main (0165) ──"
     alerte: document.querySelector(".wm-staff__retrait-mot")?.classList.contains(
       "wm-staff__mot--refus",
     ),
-    ouvert: document.querySelector(".wm-staff__deja-bloc")?.open,
+    ouvert: document.querySelector(".wm-staff__medailles .wm-staff__deja-bloc")?.open,
     restent: document.querySelectorAll(".wm-staff__deja").length,
     score: document.querySelector(".wm-staff__score")?.textContent,
   }));
@@ -1500,8 +1550,9 @@ console.log("\n── les médailles à décerner à la main ──");
     },
   });
   await chercher(p, "win");
+  await volet(p, "medailles");
   const lu = await p.evaluate(() => ({
-    lignes: [...document.querySelectorAll(".wm-staff__ligne")].map((l) =>
+    lignes: [...document.querySelectorAll(".wm-staff__medailles .wm-staff__ligne")].map((l) =>
       l.querySelector(".wm-staff__nom")?.textContent
     ),
     puces: [...document.querySelectorAll(".wm-staff__medailles .wm-staff__puce")].map((b) =>
@@ -1522,7 +1573,7 @@ console.log("\n── les médailles à décerner à la main ──");
 
   await p.click(".wm-staff__medailles .wm-staff__puce:has-text('Écriture')");
   const visibles = await p.evaluate(() =>
-    [...document.querySelectorAll(".wm-staff__ligne")].filter((l) => !l.hidden).map((l) =>
+    [...document.querySelectorAll(".wm-staff__medailles .wm-staff__ligne")].filter((l) => !l.hidden).map((l) =>
       l.querySelector(".wm-staff__nom")?.textContent
     )
   );
@@ -1653,21 +1704,37 @@ const contraste = (p, sel) =>
     sujets: { [DEMANDES]: { auteurs: [7] } },
   });
   await chercher(p, "win");
-  await p.click(".wm-staff__deja-bloc summary");
+  await volet(p, "medailles");
+  await p.click(".wm-staff__medailles .wm-staff__deja-bloc summary");
   for (
-    const sel of [
-      ".wm-staff__offrir-bouton",
-      ".wm-staff__donner-medaille",
-      '[data-wm-onglet="membres"]',
-      ".wm-staff__compte a",
-      ".wm-staff__retirer",
-      ".wm-staff__puce--retrait",
+    const [ou, sel] of [
+      ["donner", ".wm-staff__offrir-bouton"],
+      ["donner", ".wm-staff__puce--retrait"],
+      ["donner", ".wm-staff__solde"],
+      ["donner", '[data-wm-onglet="membres"]'],
+      ["donner", ".wm-staff__compte a"],
+      ["donner", ".wm-staff__autre"],
+      ["donner", ".wm-staff__chiffre-nom"],
+      ["donner", ".wm-staff__groupe--serieux"],
+      ["donner", '[data-wm-volet="donner"]'],
+      ["donner", '[data-wm-volet="historique"]'],
+      ["medailles", ".wm-staff__donner-medaille"],
+      ["medailles", ".wm-staff__medailles .wm-staff__retirer"],
+      ["historique", ".wm-staff__geste--retrait .wm-staff__nom"],
+      ["historique", ".wm-staff__historique .wm-staff__date"],
     ]
   ) {
+    await volet(p, ou);
     const c = await contraste(p, sel);
     ok(`${sel} au repos : contraste ${c}`, c >= 4.5, c);
   }
-  for (const sel of [".wm-staff__offrir-bouton", ".wm-staff__donner-medaille"]) {
+  for (
+    const [ou, sel] of [
+      ["donner", ".wm-staff__offrir-bouton"],
+      ["medailles", ".wm-staff__donner-medaille"],
+    ]
+  ) {
+    await volet(p, ou);
     await p.hover(sel);
     await p.waitForTimeout(80);
     const c = await contraste(p, sel);
@@ -1676,14 +1743,22 @@ const contraste = (p, sel) =>
   await p.mouse.move(2, 2);
 
   const petits = [];
-  for (const cle of ["releve", "ranger", "repondre", "membres", "carnet"]) {
+  const VOLETS = ["donner", "progres", "medailles", "evenements", "historique"];
+  const ECRANS = [
+    ...["releve", "ranger", "repondre", "carnet"].map((o) => [o, null]),
+    ...VOLETS.map((v) => ["membres", v]),
+  ];
+  for (const [cle, v] of ECRANS) {
     await onglet(p, cle);
+    if (v !== null) await volet(p, v);
     petits.push(
       ...(await p.evaluate(() =>
         [...document.querySelectorAll(
           ".wm-staff button, .wm-staff a.wm-staff__plein, .wm-staff__champ",
         )]
-          .filter((e) => e.offsetParent !== null)
+          //  `__autre` est un lien au milieu d'une phrase, comme « voir le
+          //  profil » : il a la hauteur de sa ligne.
+          .filter((e) => e.offsetParent !== null && !e.matches(".wm-staff__autre, input[type=checkbox]"))
           .map((e) => [e.className, Math.round(e.getBoundingClientRect().height)])
           .filter(([, h]) => h < 44)
       )),
@@ -1704,8 +1779,9 @@ const contraste = (p, sel) =>
 
   for (const largeur of [1000, 740, 390]) {
     await p.setViewportSize({ width: largeur, height: 1200 });
-    for (const cle of ["releve", "ranger", "repondre", "membres", "carnet"]) {
+    for (const [cle, v] of ECRANS) {
       await onglet(p, cle);
+      if (v !== null) await volet(p, v);
       const trop = await p.evaluate(() =>
         [...document.querySelectorAll(".wm-staff, .wm-staff *")]
           .filter((e) =>
@@ -1714,7 +1790,7 @@ const contraste = (p, sel) =>
           .map((e) => e.className)
           .slice(0, 3)
       );
-      ok(`rien ne déborde à ${largeur} dans « ${cle} »`, trop.length === 0, trop);
+      ok(`rien ne déborde à ${largeur} dans « ${v ?? cle} »`, trop.length === 0, trop);
     }
   }
   await p.close();
@@ -1751,10 +1827,21 @@ const contraste = (p, sel) =>
     },
   });
   await chercher(p, "win");
+  await volet(p, "progres");
   await p.waitForSelector(".wm-staff__mission");
+  const suivis = await p.$$eval(".wm-staff__objectif", (l) => l.map((x) => x.querySelector(".wm-staff__objectif-compte").textContent));
+  ok(
+    "SES HUIT OBJECTIFS se lisent un par un, faits ou pas",
+    suivis.length === 8 && suivis.filter((x) => x === "fait").length === 5,
+    suivis,
+  );
   const mot = () => p.textContent(".wm-staff__palier .wm-staff__mot");
   const compte = () => p.textContent(".wm-staff__missions-compte");
   const avant = await mot();
+  ok(
+    "AU TÉLÉPHONE, « Missions du palier » garde sa largeur à côté des boutons",
+    await p.$eval(".wm-staff__palier .wm-staff__ligne-texte", (e) => e.getBoundingClientRect().width) >= 140,
+  );
   const boutonsAvant = await p.$$eval(".wm-staff__palier button", (bs) => bs.map((b) => b.textContent));
   await p.click(".wm-staff__mission");
   await p.waitForTimeout(150);
@@ -1820,6 +1907,7 @@ const contraste = (p, sel) =>
     },
   });
   await chercher(p, "win");
+  await volet(p, "progres");
   await p.waitForSelector(".wm-staff__badge");
   const lignes = await p.$$eval(".wm-staff__badge", (bs) => bs.map((b) => b.textContent));
   ok(
@@ -1857,6 +1945,7 @@ const contraste = (p, sel) =>
       (await p.textContent(".wm-staff__badges .wm-staff__mot")).startsWith("Palier 2"),
     envois.filter((e) => e.fonction === "accorder_un_palier"),
   );
+  await volet(p, "medailles");
   await p.click(".wm-staff__forcer summary");
   await p.fill(".wm-staff__forcer-motif", "la relève l'a ratée");
   await p.click(".wm-staff__forcer-bouton");
@@ -1887,6 +1976,7 @@ const contraste = (p, sel) =>
     },
   });
   await chercher(p, "win");
+  await volet(p, "evenements");
   await p.waitForSelector(".wm-staff__evenement");
   await p.click(".wm-staff__evenement");
   await p.waitForTimeout(150);
@@ -1910,6 +2000,204 @@ const contraste = (p, sel) =>
   );
   ok("et le bloc tient au téléphone", !deborde);
   await p.close();
+}
+
+// ── LA FICHE D'UN MEMBRE (0191) ─────────────────────────────────────
+console.log("\n── la fiche d'un membre (0191) ──");
+{
+  let solde = 1600;
+  const { p, envois, erreurs } = await monter(nav, {
+    reponses: {
+      medailles_a_decerner: () => vuDeBase(),
+      fiche_du_membre: () => ({ ...FICHE, pokedollars: solde }),
+      badges_du_membre: () => ({
+        palier: 1,
+        badges: [{ arene: "Arène Eau", obtenuLe: "2026-12-01T10:00:00+00:00" }, {
+          arene: "Arène Feu",
+          obtenuLe: null,
+        }],
+      }),
+      retirer_un_badge: () => ({ palier: 1, badges: [{ arene: "Arène Eau", obtenuLe: null }] }),
+      donner_un_pokemon: () => ({
+        donne: true,
+        pseudo: "Winifred Sainclair",
+        espece: "Pikachu",
+        niveau: 5,
+        attaques: 2,
+        ou: { equipe: true, position: 3, boite: null },
+      }),
+      offrir: () => {
+        solde = 2100;
+        return { offert: true, pseudo: "Winifred Sainclair", pokedollars: 500, solde };
+      },
+    },
+  });
+  await chercher(p, "win");
+  await p.waitForSelector(".wm-staff__chiffre");
+  const vu = () =>
+    p.evaluate(() => ({
+      chiffres: Object.fromEntries(
+        [...document.querySelectorAll(".wm-staff__chiffre")].map((c) => [
+          c.querySelector("dt").textContent,
+          c.querySelector("dd").textContent.replace(/\s/g, " "),
+        ]),
+      ),
+      groupe: document.querySelector(".wm-staff__groupe--serieux")?.textContent,
+      equipe: [...document.querySelectorAll(".wm-staff__pokemon")].map((k) =>
+        [...k.querySelectorAll("span")].map((x) => x.textContent).join(" ")
+      ),
+      sprites: document.querySelectorAll(".wm-staff__pokemon img").length,
+      volets: [...document.querySelectorAll('.wm-staff__vue [role="tabpanel"]')].filter((v) =>
+        v.offsetParent !== null
+      ).length,
+      sac: document.querySelector(".wm-staff__sac-titre")?.textContent,
+      solde: document.querySelector(".wm-staff__solde")?.textContent.replace(/\s/g, " "),
+    }));
+  const avant = await vu();
+  ok(
+    "CE QU'IL A SE LIT D'ABORD : solde, badges, médailles, équipe, sac",
+    avant.chiffres["Pokédollars"] === "1 600" && avant.chiffres["Badges"] === "2 / 11" &&
+      avant.groupe === "Sérieux" && avant.equipe[0] === "Étincelle niv. 12" &&
+      avant.equipe[1] === "Évoli niv. 9 chromatique" && avant.sprites === 2 &&
+      avant.sac === "Voir son sac · 11 objets" && /1 600/.test(avant.solde),
+    avant,
+  );
+  ok("UN SEUL VOLET À LA FOIS", avant.volets === 1, avant.volets);
+
+  await p.click(".wm-staff__puce:has-text('Un objet')");
+  await p.waitForTimeout(150);
+  await p.fill(".wm-staff__objet", "Poké Ball");
+  ok(
+    "on voit ce qu'il a déjà avant d'offrir",
+    (await p.textContent(".wm-staff__deja-au-sac")) === "Déjà 8 dans son sac.",
+    await p.textContent(".wm-staff__deja-au-sac"),
+  );
+
+  //  LE DÉFILEMENT NE SAUTE PAS, et le solde se met à jour après un don.
+  await p.click(".wm-staff__puce:has-text('Des Pokédollars')");
+  await p.fill(".wm-staff__montant", "500");
+  await p.fill(".wm-staff__motif", "lot de Noël");
+  await p.click(".wm-staff__offrir-bouton");
+  await p.waitForTimeout(250);
+  const apres = await vu();
+  ok(
+    "APRÈS UN DON, le résumé se met à jour, et le mot de réussite reste",
+    apres.chiffres["Pokédollars"] === "2 100" && /2 100/.test(apres.solde) &&
+      /porte-monnaie/.test(await p.textContent(".wm-staff__offrir-mot")),
+    apres,
+  );
+  ok(
+    "le motif se repropose au suivant",
+    (await p.$$eval("#wm-staff-motifs option", (l) => l.map((o) => o.value))).includes(
+      "lot de Noël",
+    ),
+  );
+
+  await p.click(".wm-staff__puce--pokemon");
+  await p.waitForTimeout(300);
+  const formulaire = await p.evaluate(() => ({
+    pokemon: document.querySelector(".wm-staff__don-espece")?.offsetParent !== null,
+    argent: document.querySelector(".wm-staff__montant")?.offsetParent !== null,
+    boutons: [...document.querySelectorAll(".wm-staff__vue .wm-staff__donner")].filter((b) =>
+      b.offsetParent !== null
+    ).length,
+  }));
+  ok(
+    "« UN POKÉMON » MONTRE SON FORMULAIRE, et lui seul",
+    formulaire.pokemon && !formulaire.argent && formulaire.boutons === 1,
+    formulaire,
+  );
+  await p.fill(".wm-staff__don-espece", "Pikachu");
+  await p.fill(".wm-staff__don-niveau", "5");
+  await p.fill(".wm-staff__don-motif", "son ancienne équipe");
+  await p.click(".wm-staff__don-bouton");
+  await p.waitForTimeout(200);
+  const don = envois.find((e) => e.fonction === "donner_un_pokemon")?.p;
+  ok("et le Pokémon part", don?.especeId === 25 && don?.niveau === 5, don);
+
+  await volet(p, "progres");
+  await p.fill(".wm-staff__badge-motif", "accordé par erreur");
+  await p.click(".wm-staff__badges .wm-staff__retirer");
+  const rien = !envois.some((e) => e.fonction === "retirer_un_badge");
+  await p.click(".wm-staff__badges .wm-staff__retirer");
+  await p.waitForTimeout(150);
+  ok(
+    "RETIRER UN BADGE SE FAIT EN DEUX CLICS",
+    rien && envois.some((e) => e.fonction === "retirer_un_badge"),
+  );
+
+  await volet(p, "historique");
+  const gestes = await p.$$eval(
+    ".wm-staff__geste",
+    (l) => l.map((g) => [...g.querySelectorAll(".wm-staff__ligne-texte > *")].map((x) => x.textContent)),
+  );
+  ok(
+    "L'HISTORIQUE DIT QUOI, QUAND, QUI ET POURQUOI",
+    JSON.stringify(gestes) === JSON.stringify([
+      ["200 Pokédollars retirés", "27/12/2026 · par teenspirit · versé deux fois"],
+      ["Évoli niveau 9, chromatique", "24/12/2026 · par Ekko · son ancienne équipe"],
+    ]),
+    gestes,
+  );
+
+  //  PASSER À UN AUTRE garde le volet ouvert, et les récents ramènent.
+  await p.click(".wm-staff__autre");
+  await p.waitForTimeout(250);
+  const autre = envois.filter((l) => l.fonction === "medailles_a_decerner").at(-1)?.p;
+  const etat = await p.evaluate(() => ({
+    volet: document.querySelector('.wm-staff__volet-bouton[aria-selected="true"]')?.dataset.wmVolet,
+    recents: document.querySelectorAll(".wm-staff__recent").length,
+  }));
+  ok(
+    "SON AUTRE PERSONNAGE S'OUVRE d'un clic, sur le même volet",
+    autre?.forumUserId === 4 && etat.volet === "historique" && etat.recents >= 1,
+    { autre, etat },
+  );
+  ok("aucune erreur n'est levée", erreurs.length === 0, erreurs);
+  await p.close();
+}
+{
+  //  LA MIGRATION PAS ENCORE PASSÉE : le résumé manque, les gestes non.
+  const { p, erreurs } = await monter(nav, {
+    reponses: { medailles_a_decerner: vuDeBase(), fiche_du_membre: undefined },
+  });
+  await chercher(p, "win");
+  await p.waitForTimeout(150);
+  ok(
+    "SANS LE RÉSUMÉ, on peut toujours donner",
+    /n'a pas répondu/.test(await p.textContent(".wm-staff__resume")) &&
+      await p.isVisible(".wm-staff__offrir-bouton") && erreurs.length === 0,
+    erreurs,
+  );
+  await p.close();
+}
+if (Deno.args.includes("--photo-fiche")) {
+  const suivi = {
+    palier: 1, vers: 2, auPlusTot: "2027-02-14T10:00:00+00:00", coupDePouce: "2027-08-14T10:00:00+00:00",
+    objectifs: [
+      ["Fouiller 4 fois", 4, 4], ["Attraper 6 espèces", 3, 6], ["Écrire 15 réponses", 12, 15],
+      ["Croiser 5 espèces dans une même zone", 5, 5], ["Gagner 3 combats", 1, 3], ["Avoir 3 types différents en équipe", 2, 3],
+      ["Finir 3 RP", 1, 3], ["Monter un Pokémon au niveau 20", 12, 20],
+    ].map(([titre, vaut, seuil], i) => ({ clef: `o${i}`, titre, genre: "commun", vaut, seuil, fait: vaut >= seuil }))
+      .concat([1, 2].map((n) => ({ clef: `m${n}`, titre: "M", genre: "mission", vaut: null, seuil: null, fait: n === 1 }))),
+  };
+  for (const [largeur, sombre] of [[700, false], [700, true], [390, false]]) {
+    const { p } = await monter(nav, {
+      largeur,
+      reponses: {
+        medailles_a_decerner: vuDeBase(),
+        missions_du_membre: suivi,
+        badges_du_membre: { palier: 1, badges: [{ arene: "Arène Eau", obtenuLe: "2026-12-01T10:00:00+00:00" }, { arene: "Arène Feu", obtenuLe: null }] },
+      },
+    });
+    if (sombre) await p.evaluate(() => document.body.classList.add("wm-sombre"));
+    await chercher(p, "win");
+    for (const v of ["donner", "progres", "historique"]) {
+      await volet(p, v);
+      await p.locator(".wm-staff").screenshot({ path: `/tmp/fiche-${v}-${largeur}${sombre ? "-sombre" : ""}.png` });
+    }
+    await p.close();
+  }
 }
 
 await nav.close();

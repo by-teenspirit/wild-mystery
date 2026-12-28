@@ -350,8 +350,11 @@ export class FauneEnFichiers implements Faune, LieuxDeJeu {
   /** Les villes, le reste du monde, les arènes et les colosseums : on
    *  s'y bat entre dresseurs, sans rencontre sauvage (0178). */
   async lieuxDeJeu(): Promise<readonly LieuDeJeu[]> {
-    const chemin = `${this.racine}lieux-de-jeu.json`;
-    const brut = objet(analyse(chemin, await this.lire(chemin)));
+    //  DEPUIS LA RACINE DU DÉPÔT, comme tous les autres : sans « data/ »,
+    //  la relève demandait `…/wild-mystery/lieux-de-jeu.json` et
+    //  recevait 404 (28 décembre).
+    const chemin = "data/lieux-de-jeu.json";
+    const brut = objet(analyse(chemin, await this.lire(this.racine + chemin)));
     exige(brut !== null && Array.isArray(brut.lieux), chemin, "« lieux » manque");
     return (brut.lieux as unknown[]).map((x) => {
       const o = objet(x);
