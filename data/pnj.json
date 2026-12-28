@@ -1,0 +1,79 @@
+{
+  "_": "LES PNJ DE RHODE — ceux que le staff fait parler depuis le compte du Maître du Jeu. Demandé le 28 décembre 2026 : « Ce serait cool d'avoir l'impression d'être dans le jeu et d'avoir un affichage spécial. » Maquette validée le même jour : le profil devient le PNJ, l'annonce officielle, l'apparition d'un Pokémon Obscur et le gardien d'arène. « C'est le Professeur Syrus qui va donner les missions (sauf pour les missions de la Team Ombre). »",
+  "_comptes": "SEULS LES COMPTES DU STAFF PARLENT EN PNJ : /u1 Arceus et /u3 Maître du Jeu, les deux numéros de `COMPTES_QUI_PARLENT_EN_PNJ` (src/navigateur/pnj.ts). Le même code posté par un joueur reste du texte : personne ne se fait passer pour Michael.",
+  "_gardiens": "LES GARDIENS D'ARÈNE ET DE COLOSSEUM NE SONT PAS ÉCRITS ICI. Il y en a un par lieu de `data/arenes.json`, et son équipe est celle de `data/equipes-de-champions.json` : les recopier ferait deux listes à tenir d'accord. Leur clé est `gardien-<slug>`, par exemple `gardien-feu`. Le Conseil 4 suit la même règle : `conseil-psy`, `conseil-combat`, `conseil-poison`, `conseil-glace`, d'après `equipes.ligue.conseil4`.",
+  "_portrait": "`portrait` : l'adresse d'une image, à remplir quand le PNJ en a une. Tant qu'il vaut null, la fiche montre `emblemes` — le ou les Pokémon du PNJ, en illustration officielle, réduite, jamais agrandie.",
+  "_aRemplir": "À DONNER PAR CALLISTA : les portraits, le Pokémon emblème de Syrus (Évoli tient la place), et le nom de qui tient le refuge — « Le refuge de Rhode » parle en attendant.",
+  "pnj": [
+    {
+      "cle": "boss",
+      "nom": "Le Boss",
+      "titre": "Team Ombre",
+      "lieu": "Laboratoire secret · Île Ténèbra",
+      "theme": "ombre",
+      "emblemes": [
+        249
+      ],
+      "portrait": null,
+      "decor": "ile-tenebra",
+      "signature": "Le Boss",
+      "mission": "Ordre de mission"
+    },
+    {
+      "cle": "michael",
+      "nom": "Michael",
+      "titre": "Champion et président de Rhode",
+      "lieu": "Présidence de Rhode",
+      "theme": "ligue",
+      "emblemes": [
+        196,
+        197
+      ],
+      "portrait": null,
+      "decor": "mont-bataille",
+      "signature": "Michael, Champion et président de Rhode"
+    },
+    {
+      "cle": "syrus",
+      "nom": "Prof. Syrus",
+      "titre": "Professeur de Rhode",
+      "lieu": "Laboratoire de Samaragd",
+      "theme": "labo",
+      "emblemes": [
+        133
+      ],
+      "portrait": null,
+      "decor": "samaragd",
+      "signature": "Prof. Syrus",
+      "mission": "Mission du laboratoire"
+    },
+    {
+      "cle": "aulne",
+      "nom": "Mr. Aulne",
+      "titre": "Gérant de pension",
+      "lieu": "Pension d'Aulne",
+      "theme": "pension",
+      "emblemes": [
+        113
+      ],
+      "portrait": null,
+      "decor": null,
+      "signature": "Mr. Aulne"
+    },
+    {
+      "cle": "refuge",
+      "nom": "Le refuge de Rhode",
+      "titre": "Refuge",
+      "lieu": "Le refuge de Rhode",
+      "theme": "refuge",
+      "emblemes": [
+        242
+      ],
+      "portrait": null,
+      "decor": "samaragd",
+      "signature": "Le refuge de Rhode"
+    }
+  ],
+  "_equipe": "UNE ÉQUIPE NE S'AFFICHE QUE POUR QUI COMBAT EN PNJ : les gardiens et le Conseil 4. Michael n'en montre pas dans ses annonces ; `equipe` (une clé de `equipes-de-champions.json`) peut lui être rendue le jour où il prend un défi de la Ligue.",
+  "_decor": "`decor` : la photo de zone (nom d'un fichier de `assets/zones/`) qui passe, très voilée, derrière le texte des bulles du PNJ — « j'ai besoin d'être vraiment plongée dans l'univers » (28 décembre). Le lieu d'Aulne n'est pas connu : pas de décor tant qu'on ne le sait pas. Un gardien prend la photo de la ville de son arène, le Conseil 4 celle du Mont Bataille."
+}

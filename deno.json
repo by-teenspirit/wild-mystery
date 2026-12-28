@@ -53,6 +53,7 @@
     "carte-bouton": "deno run -A outils/carte-bouton.mjs",
     "poster": "deno run -A outils/poster.mjs",
     "fiche": "deno run -A outils/fiche.mjs",
+    "pnj": "deno run -A outils/pnj.mjs",
     "fiche-partenaire": "python3 outils/fiche-partenaire.py && deno run -A outils/fiche-partenaire.mjs",
     "etat": "bash outils/etat.sh",
     "apercu": "deno run -A outils/sujet.mjs --apercu",

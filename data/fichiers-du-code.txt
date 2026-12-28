@@ -69,6 +69,7 @@ css/66-le-palier.css
 css/67-la-recherche-des-annexes.css
 css/68-la-fiche-du-membre.css
 css/69-le-chat-de-l-atelier.css
+css/70-les-pnj.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -207,12 +208,14 @@ outils/navigation.mjs
 outils/objets.py
 outils/ordre-du-dex.py
 outils/panneau-staff.mjs
+outils/parler-en-pnj.py
 outils/passation.mjs
 outils/pension.mjs
 outils/permissions-des-taches.py
 outils/personnages.mjs
 outils/petites-pieces.mjs
 outils/pliable.mjs
+outils/pnj.mjs
 outils/pokedex-carnet.py
 outils/pokedex-de-rhode.py
 outils/pokedex-ids.py
@@ -401,6 +404,7 @@ src/adaptateurs/navigateur/module-pagination.ts
 src/adaptateurs/navigateur/module-panneau-staff.ts
 src/adaptateurs/navigateur/module-pension.ts
 src/adaptateurs/navigateur/module-personnages.ts
+src/adaptateurs/navigateur/module-pnj.ts
 src/adaptateurs/navigateur/module-pre-lien.ts
 src/adaptateurs/navigateur/module-profil-equipe.ts
 src/adaptateurs/navigateur/module-profil-jeu.ts
@@ -813,6 +817,8 @@ src/navigateur/pension.test.ts
 src/navigateur/pension.ts
 src/navigateur/personnages.test.ts
 src/navigateur/personnages.ts
+src/navigateur/pnj.test.ts
+src/navigateur/pnj.ts
 src/navigateur/points-du-forum.test.ts
 src/navigateur/points-du-forum.ts
 src/navigateur/pokedex-du-carnet.test.ts

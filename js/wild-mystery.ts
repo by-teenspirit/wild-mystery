@@ -253,6 +253,8 @@ import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
 import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
+import { poserLesPnj } from "../src/adaptateurs/navigateur/module-pnj.ts";
+import { lesPnj } from "../src/navigateur/pnj.ts";
 import {
   direQuiPosteLesCartes,
   ecrire,
@@ -2278,6 +2280,35 @@ async function poserLesEquipesDesMessages(): Promise<void> {
   );
 }
 
+/** LES PNJ DANS LES MESSAGES DU STAFF (28 décembre) : le profil devient
+ *  le PNJ, l'annonce officielle, l'apparition d'un Obscur, la mission.
+ *
+ *  RIEN N'EST CHARGÉ SUR UNE PAGE SANS PNJ : on regarde d'abord si un
+ *  message en porte un. Les quatre fichiers sont au dépôt ; s'il en
+ *  manque un, les PNJ qu'il décrivait ne sont pas rendus, les autres
+ *  le sont. Le nom des espèces ne sert qu'à l'apparition. */
+async function poserLesPnjDesMessages(): Promise<void> {
+  if (RACINE === null) return;
+  const marques = "[data-wm-pnj], [data-wm-annonce], [data-wm-obscur], [data-wm-mission]";
+  if (document.querySelector(`.postbody ${marques}`) === null) return;
+  const fichier = (nom: string): Promise<unknown> =>
+    fetch(`${RACINE}${nom}`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null);
+  const obscur = document.querySelector(".postbody [data-wm-obscur]") !== null;
+  const [pnj, arenes, equipes, especes] = await Promise.all([
+    fichier("pnj.json"),
+    fichier("arenes.json"),
+    fichier("equipes-de-champions.json"),
+    obscur ? fichier("especes.json") : Promise.resolve(null),
+  ]);
+  poserLesPnj(document, {
+    pnj: lesPnj(pnj, arenes, equipes),
+    especes: nomsDEspeces(especes),
+    assets: DEPOT === null ? null : `${DEPOT}assets/`,
+  });
+}
+
 /** Le bouton qui écrit sa fiche de liens, sur `/f78`.
  *
  *  « Qu'on poste ici : f78 quand on a cliqué sur "poster ma fiche de
@@ -2675,6 +2706,7 @@ desQueLeCorpsEstLa(() => {
   //  nous, et une panne ne les vide pas, elle les laisse vieilles.
   poserLaCarteDresseur().catch(() => {});
   poserLesEquipesDesMessages().catch(() => {});
+  poserLesPnjDesMessages().catch(() => {});
   direQuiPosteLesCartes(document);
   poserLaFicheAEcrire();
   poserLaFichePubliee();

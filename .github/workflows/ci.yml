@@ -610,6 +610,10 @@ jobs:
       - name: Le mini tuto des fiches de liens (t125)
         run: deno task tuto-fiche-de-liens
 
+      #  Ajouté le 28 décembre : les PNJ dans les messages du staff.
+      - name: Les PNJ dans les messages
+        run: deno task pnj
+
       - name: Les demandes de RP (t311)
         run: deno task demandes-de-rp
 

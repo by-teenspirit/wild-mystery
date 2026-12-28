@@ -1,0 +1,800 @@
+/* ════════════════════════════════════════════════════════════════════
+   70 · LES PNJ DANS LES MESSAGES — src/adaptateurs/navigateur/module-pnj.ts
+
+   « J'adore l'idée que le profil devienne le PNJ […] J'adore l'annonce
+   officielle, la D, la E. » — 28 décembre 2026, sur la maquette.
+
+   UNE COULEUR PAR PNJ, PRISE AUX JETONS DE TYPE : le laboratoire est
+   Eau, la pension Plante, le refuge Fée, la Ligue Électrik, et un
+   gardien porte le type de son arène. La Team Ombre seule a sa teinte,
+   celle des Pokémon Obscurs. Les jetons existent en clair et en
+   sombre : rien à redéclarer.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-pnj-post {
+  --pnj-fond: var(--wm-fond-douce, #f3e1d2);
+  --pnj-encre: var(--wm-texte-corps, #4e3b30);
+  --pnj-profil-fond: var(--pnj-fond);
+  --pnj-profil-texte: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-pnj--ligue {
+  --pnj-fond: var(--wm-type-electrik-fond);
+  --pnj-encre: var(--wm-type-electrik-texte);
+}
+
+#modernbb .wm-pnj--labo {
+  --pnj-fond: var(--wm-type-eau-fond);
+  --pnj-encre: var(--wm-type-eau-texte);
+}
+
+#modernbb .wm-pnj--pension {
+  --pnj-fond: var(--wm-type-plante-fond);
+  --pnj-encre: var(--wm-type-plante-texte);
+}
+
+#modernbb .wm-pnj--refuge {
+  --pnj-fond: var(--wm-type-fee-fond);
+  --pnj-encre: var(--wm-type-fee-texte);
+}
+
+#modernbb .wm-pnj--type-normal {
+  --pnj-fond: var(--wm-type-normal-fond);
+  --pnj-encre: var(--wm-type-normal-texte);
+}
+
+#modernbb .wm-pnj--type-combat {
+  --pnj-fond: var(--wm-type-combat-fond);
+  --pnj-encre: var(--wm-type-combat-texte);
+}
+
+#modernbb .wm-pnj--type-vol {
+  --pnj-fond: var(--wm-type-vol-fond);
+  --pnj-encre: var(--wm-type-vol-texte);
+}
+
+#modernbb .wm-pnj--type-poison {
+  --pnj-fond: var(--wm-type-poison-fond);
+  --pnj-encre: var(--wm-type-poison-texte);
+}
+
+#modernbb .wm-pnj--type-sol {
+  --pnj-fond: var(--wm-type-sol-fond);
+  --pnj-encre: var(--wm-type-sol-texte);
+}
+
+#modernbb .wm-pnj--type-roche {
+  --pnj-fond: var(--wm-type-roche-fond);
+  --pnj-encre: var(--wm-type-roche-texte);
+}
+
+#modernbb .wm-pnj--type-insecte {
+  --pnj-fond: var(--wm-type-insecte-fond);
+  --pnj-encre: var(--wm-type-insecte-texte);
+}
+
+#modernbb .wm-pnj--type-spectre {
+  --pnj-fond: var(--wm-type-spectre-fond);
+  --pnj-encre: var(--wm-type-spectre-texte);
+}
+
+#modernbb .wm-pnj--type-acier {
+  --pnj-fond: var(--wm-type-acier-fond);
+  --pnj-encre: var(--wm-type-acier-texte);
+}
+
+#modernbb .wm-pnj--type-feu {
+  --pnj-fond: var(--wm-type-feu-fond);
+  --pnj-encre: var(--wm-type-feu-texte);
+}
+
+#modernbb .wm-pnj--type-eau {
+  --pnj-fond: var(--wm-type-eau-fond);
+  --pnj-encre: var(--wm-type-eau-texte);
+}
+
+#modernbb .wm-pnj--type-plante {
+  --pnj-fond: var(--wm-type-plante-fond);
+  --pnj-encre: var(--wm-type-plante-texte);
+}
+
+#modernbb .wm-pnj--type-electrik {
+  --pnj-fond: var(--wm-type-electrik-fond);
+  --pnj-encre: var(--wm-type-electrik-texte);
+}
+
+#modernbb .wm-pnj--type-psy {
+  --pnj-fond: var(--wm-type-psy-fond);
+  --pnj-encre: var(--wm-type-psy-texte);
+}
+
+#modernbb .wm-pnj--type-glace {
+  --pnj-fond: var(--wm-type-glace-fond);
+  --pnj-encre: var(--wm-type-glace-texte);
+}
+
+#modernbb .wm-pnj--type-dragon {
+  --pnj-fond: var(--wm-type-dragon-fond);
+  --pnj-encre: var(--wm-type-dragon-texte);
+}
+
+#modernbb .wm-pnj--type-tenebres {
+  --pnj-fond: var(--wm-type-tenebres-fond);
+  --pnj-encre: var(--wm-type-tenebres-texte);
+}
+
+#modernbb .wm-pnj--type-fee {
+  --pnj-fond: var(--wm-type-fee-fond);
+  --pnj-encre: var(--wm-type-fee-texte);
+}
+
+/*  LA TEAM OMBRE, aux couleurs des Pokémon Obscurs. */
+#modernbb .wm-pnj--ombre {
+  --pnj-fond: var(--wm-type-spectre-fond);
+  --pnj-encre: var(--wm-type-spectre-texte);
+  --pnj-profil-fond: var(--wm-pokemon-obscur-fond, #4a3a63);
+  --pnj-profil-texte: var(--wm-pokemon-obscur-texte, #fffbf7);
+}
+
+/* ── 1 · LE PROFIL DEVIENT LE PNJ ──────────────────────────────────
+
+   La colonne garde sa place et sa largeur ; ce qu'elle contenait se
+   cache, la carte du PNJ prend la place. Le compte qui a posté ne se
+   voit plus : c'est le PNJ qui parle. */
+#modernbb .post.wm-pnj-post .postprofile.wm-pnj-profil {
+  background: var(--pnj-profil-fond);
+  color: var(--pnj-profil-texte);
+}
+
+/*  `:not(#_)` PARCE QUE `58-page-par-page.css` en met un : sur un
+    téléphone, il remet la fiche en grille avec un poids de (2,2,1), et
+    le pseudo du Maître du Jeu reparaissait à côté de la carte. */
+#modernbb .post.wm-pnj-post .postprofile.wm-pnj-profil:not(#_) > :not(.wm-pnj-carte) {
+  display: none;
+}
+
+#modernbb .wm-pnj-carte {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-18, 18px) var(--wm-espace-12, 12px);
+  text-align: center;
+}
+
+#modernbb .wm-pnj-carte__portrait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 132px;
+  height: 132px;
+  overflow: hidden;
+  border: 3px solid var(--pnj-encre);
+  border-radius: 50%;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-pnj-carte__portrait-image {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+}
+
+#modernbb .wm-pnj-carte__portrait--duo .wm-pnj-carte__portrait-image {
+  width: 60px;
+  height: 60px;
+}
+
+#modernbb .wm-pnj-carte__portrait--photo .wm-pnj-carte__portrait-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#modernbb .wm-pnj-carte__nom {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+}
+
+#modernbb .wm-pnj-carte__pastille {
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  border: 1px solid currentcolor;
+  border-radius: var(--wm-rayon-lg, 10px);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-pnj-carte__lieu {
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  L'ÉQUIPE D'UN GARDIEN : le premier se montre, les autres se taisent. */
+#modernbb .wm-pnj-carte__equipe {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb .post .postprofile .wm-pnj-carte__membre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-doux, #6e5749);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-pnj-carte__sprite {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+/* ── 0 · ON VOIT TOUT DE SUITE QU'UN PNJ PARLE ─────────────────────
+
+   « Améliore encore quand un PNJ parle, qu'on s'en rende vraiment
+   compte » — 28 décembre. Le message entier est cerclé de la couleur
+   du PNJ, et chaque bulle porte son visage. Le fond coloré n'est QUE
+   dans la bulle : « Fond seulement sur le dialogue ». Le bandeau de scène essayé
+   le même jour est retiré : « Non, pas le bandeau. Plutôt à
+   l'intérieur. Mettre un fond avec le texte et peut-être une typo
+   différente. » C'est la bulle qui porte la différence. */
+#modernbb .post.wm-pnj-post {
+  outline: 2px solid var(--pnj-encre);
+  outline-offset: -2px;
+  box-shadow: 0 0 0 5px var(--pnj-fond);
+}
+
+/* ── 1 bis · LA RÉPLIQUE : LE PNJ ET SA BULLE ──────────────────────
+
+   « Une bulle de message pour que ça ressemble un peu au jeu », puis
+   « j'ai besoin d'être vraiment plongée dans l'univers » — 28 décembre.
+   Le PNJ se tient à gauche, dans un médaillon blanc ; sa bulle est à
+   droite, la pointe tournée vers lui. Derrière le texte, très voilé,
+   le lieu d'où il parle. Le nom est sur une plaque, avec une petite
+   Poké Ball. */
+#modernbb .wm-pnj-replique {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wm-espace-18, 18px);
+  margin: var(--wm-espace-24, 24px) 0 var(--wm-espace-16, 16px);
+  animation: wm-pnj-entree 0.45s ease-out both;
+}
+
+#modernbb .wm-pnj-replique__visage {
+  position: sticky;
+  top: var(--wm-espace-16, 16px);
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  overflow: hidden;
+  border: 3px solid var(--pnj-encre, var(--wm-bord-net, #d9c3b1));
+  border-radius: 50%;
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 0 0 5px var(--pnj-fond, var(--wm-fond-douce, #f3e1d2));
+}
+
+#modernbb .wm-pnj-replique__visage-image {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
+
+#modernbb .wm-pnj-replique__visage--duo .wm-pnj-replique__visage-image {
+  width: 46px;
+  height: 46px;
+}
+
+#modernbb .wm-pnj-replique__visage--photo .wm-pnj-replique__visage-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#modernbb .wm-pnj-bulle {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 auto;
+  margin-top: var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-24, 24px) var(--wm-espace-24, 24px) var(--wm-espace-20, 20px);
+  border: 3px solid var(--pnj-encre, var(--wm-bord-net, #d9c3b1));
+  border-radius: var(--wm-rayon-lg, 10px);
+  /*  LE FOND DE LA BULLE : la couleur du PNJ, rayée de lignes fines
+      comme une boîte de texte de jeu. */
+  background:
+    repeating-linear-gradient(180deg, transparent 0 3px, rgb(255 255 255 / 0.22) 3px 4px),
+    var(--pnj-fond, var(--wm-fond-douce, #f3e1d2));
+  box-shadow: inset 0 0 0 3px var(--wm-fond-surface, #fffbf7);
+}
+
+/*  LE LIEU, DERRIÈRE LES MOTS : la photo de la zone sous un voile de la
+    couleur du PNJ, assez épais pour que le texte se lise comme sur un
+    fond uni. */
+#modernbb .wm-pnj-bulle--decor {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 3px, rgb(255 255 255 / 0.22) 3px 4px),
+    linear-gradient(
+    color-mix(in srgb, var(--pnj-fond, #f3e1d2) 88%, transparent),
+    color-mix(in srgb, var(--pnj-fond, #f3e1d2) 88%, transparent)
+  ),
+    var(--pnj-decor) center / cover,
+    var(--pnj-fond, var(--wm-fond-douce, #f3e1d2));
+}
+
+/*  LA POINTE, tournée vers le PNJ : deux triangles, le cadre puis le
+    fond, posés à cheval sur le bord gauche. */
+#modernbb .wm-pnj-bulle::before,
+#modernbb .wm-pnj-bulle::after {
+  content: "";
+  position: absolute;
+  top: 34px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+
+#modernbb .wm-pnj-bulle::before {
+  left: -16px;
+  border-width: 12px 16px 12px 0;
+  border-color: transparent var(--pnj-encre, var(--wm-bord-net, #d9c3b1)) transparent
+    transparent;
+}
+
+#modernbb .wm-pnj-bulle::after {
+  left: -10px;
+  top: 37px;
+  border-width: 9px 12px 9px 0;
+  border-color: transparent var(--wm-fond-surface, #fffbf7) transparent transparent;
+}
+
+/*  LA PLAQUE DU NOM, avec sa Poké Ball dessinée en dégradés. */
+#modernbb .post .postbody .wm-pnj-bulle__nom {
+  position: absolute;
+  top: -15px;
+  left: var(--wm-espace-18, 18px);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-12, 12px) var(--wm-espace-2, 2px)
+    var(--wm-espace-6, 6px);
+  border: 2px solid var(--wm-fond-surface, #fffbf7);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--pnj-encre, var(--wm-texte-corps, #4e3b30));
+  color: var(--wm-texte-inverse, #fffbf7);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  line-height: 1.8;
+  text-transform: uppercase;
+}
+
+#modernbb .post .postbody .wm-pnj-bulle__nom::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentcolor;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, currentcolor 0 1.5px, transparent 2px),
+    linear-gradient(180deg, transparent 0 45%, currentcolor 45% 55%, transparent 55%);
+}
+
+/*  LA VOIX DU PNJ a sa police : on lit qu'un personnage du jeu parle,
+    pas un joueur. */
+#modernbb .post .postbody .wm-pnj-bulle__texte {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+#modernbb .wm-pnj-bulle__texte > :last-child {
+  margin-bottom: 0;
+}
+
+#modernbb .post .postbody .wm-pnj-bulle__suite {
+  position: absolute;
+  right: var(--wm-espace-14, 14px);
+  bottom: var(--wm-espace-6, 6px);
+  color: var(--pnj-encre, currentcolor);
+  font-size: 12px;
+  line-height: 1;
+  animation: wm-pnj-suite 1s steps(2, jump-none) infinite;
+}
+
+@keyframes wm-pnj-suite {
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes wm-pnj-entree {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .wm-pnj-replique,
+  #modernbb .post .postbody .wm-pnj-bulle__suite {
+    animation: none;
+  }
+}
+
+/* ── 2 · L'ANNONCE OFFICIELLE ──────────────────────────────────── */
+#modernbb .wm-pnj-annonce {
+  overflow: hidden;
+  margin: var(--wm-espace-12, 12px) 0;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-pnj-annonce__bandeau {
+  display: flex;
+  align-items: flex-end;
+  min-height: 96px;
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-20, 20px);
+  background: var(--pnj-fond, var(--wm-fond-douce, #f3e1d2));
+}
+
+/*  LA PHOTO EST UNE ZONE DU DÉPÔT, assombrie en bas pour que le titre
+    se lise dessus. */
+#modernbb .post .postbody .wm-pnj-annonce__bandeau--photo {
+  min-height: 150px;
+  background:
+    linear-gradient(180deg, transparent 30%, rgb(26 18 16 / 0.78)),
+    var(--pnj-photo) center / cover;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+}
+
+#modernbb .wm-pnj-annonce__surtitre {
+  margin: 0;
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-pnj-annonce__grand {
+  margin: var(--wm-espace-4, 4px) 0 0;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 24px;
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .wm-pnj-annonce__corps {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wm-espace-18, 18px);
+  padding: var(--wm-espace-18, 18px) var(--wm-espace-20, 20px);
+}
+
+#modernbb .wm-pnj-annonce__sceau {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  overflow: hidden;
+  border: 2px solid var(--pnj-encre, currentcolor);
+  border-radius: 50%;
+  background: var(--pnj-fond, var(--wm-fond-douce, #f3e1d2));
+}
+
+#modernbb .wm-pnj-annonce__sceau-image {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+#modernbb .wm-pnj-annonce__sceau--duo .wm-pnj-annonce__sceau-image {
+  width: 38px;
+  height: 38px;
+}
+
+#modernbb .wm-pnj-annonce__sceau--photo .wm-pnj-annonce__sceau-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+#modernbb .wm-pnj-annonce__texte {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .post .postbody .wm-pnj-annonce__signature {
+  align-self: flex-end;
+  margin: 0;
+  color: var(--pnj-encre, currentcolor);
+  font-family: var(--wm-police-chapo, "Cormorant Garamond", Garamond, Georgia, serif);
+  font-size: 20px;
+  font-style: italic;
+}
+
+/*  L'ANNONCE AVEC DES PAROLES : le texte d'intro garde l'allure d'une
+    annonce, et les paroles du PNJ y prennent la forme d'une réplique,
+    sur toute la largeur. */
+#modernbb .wm-pnj-annonce--paroles .wm-pnj-annonce__corps {
+  display: block;
+}
+
+#modernbb .wm-pnj-annonce--paroles .wm-pnj-replique {
+  margin: var(--wm-espace-24, 24px) 0 var(--wm-espace-16, 16px);
+}
+
+/* ── 3 · UN POKÉMON OBSCUR APPARAÎT ────────────────────────────────
+
+   LE FOND RESTE SOMBRE DANS LES DEUX THÈMES : c'est une ombre qui
+   surgit. L'aura pulse doucement, et s'arrête pour qui a demandé moins
+   de mouvement. */
+#modernbb .post .postbody .wm-pnj-obscur {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+  margin: var(--wm-espace-12, 12px) 0;
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-pokemon-obscur-fond, #4a3a63);
+  color: var(--wm-pokemon-obscur-texte, #fffbf7);
+}
+
+/*  ── POURQUOI CES SÉLECTEURS SONT PLUS LONGS ──────────────────────
+    `05-sujet.css` remet `color: inherit` sur chaque p, div, span et h3
+    d'un message, avec un sélecteur qui pèse (1,2,1). Un bloc qui pose
+    SA couleur doit donc peser plus : `.post .postbody` devant, (1,3,0).
+    Ses enfants héritent ensuite d'elle, ce qui est ce qu'on veut. */
+
+#modernbb .wm-pnj-obscur__bete {
+  display: flex;
+  flex: 0 1 260px;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-pnj-obscur__image {
+  width: 200px;
+  max-width: 100%;
+  filter: brightness(0.4) sepia(1) hue-rotate(230deg) saturate(3)
+    drop-shadow(0 0 22px rgb(162 78 230 / 0.9));
+  animation: wm-pnj-aura 2.4s ease-in-out infinite;
+}
+
+@keyframes wm-pnj-aura {
+  50% {
+    filter: brightness(0.5) sepia(1) hue-rotate(230deg) saturate(3)
+      drop-shadow(0 0 34px rgb(199 123 255 / 0.95));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #modernbb .wm-pnj-obscur__image {
+    animation: none;
+  }
+}
+
+#modernbb .wm-pnj-obscur__info {
+  display: flex;
+  min-width: 240px;
+  flex: 1 1 300px;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-20, 20px) var(--wm-espace-24, 24px);
+}
+
+#modernbb .wm-pnj-obscur__surtitre {
+  margin: 0;
+  opacity: 0.8;
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-pnj-obscur__titre {
+  margin: 0;
+  color: inherit;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 24px;
+  line-height: var(--wm-interligne-titre, 1.1);
+}
+
+#modernbb .wm-pnj-obscur__etoiles {
+  display: flex;
+  gap: var(--wm-espace-4, 4px);
+  font-size: 20px;
+}
+
+#modernbb .wm-pnj-obscur__etoile--vide {
+  opacity: 0.3;
+}
+
+#modernbb .wm-pnj-obscur__faits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-pnj-obscur__faits > span {
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
+  border: 1px solid currentcolor;
+  border-radius: var(--wm-rayon-lg, 10px);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/* ── 4 · LA MISSION ────────────────────────────────────────────── */
+#modernbb .wm-pnj-mission {
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+  margin: var(--wm-espace-12, 12px) 0;
+  border: 1px solid var(--pnj-encre, var(--wm-bord-net, #d9c3b1));
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .post .postbody .wm-pnj-mission__tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px);
+  background: var(--pnj-profil-fond, var(--wm-fond-douce, #f3e1d2));
+  color: var(--pnj-profil-texte, var(--wm-texte-corps, #4e3b30));
+}
+
+#modernbb .wm-pnj-mission__titre {
+  margin: 0;
+  color: inherit;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 17px;
+}
+
+#modernbb .wm-pnj-mission__numero {
+  font-size: var(--wm-taille-petit, 11.5px);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+}
+
+#modernbb .wm-pnj-mission__corps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px);
+}
+
+#modernbb .wm-pnj-mission__lignes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-pnj-mission__ligne {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--pnj-fond, var(--wm-fond-douce, #f3e1d2));
+}
+
+#modernbb .post .postbody .wm-pnj-mission__mot {
+  color: var(--pnj-encre, var(--wm-texte-doux, #6e5749));
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+/*  SUR UN TÉLÉPHONE, la carte du PNJ se couche, comme la fiche d'un
+    joueur : le portrait à gauche, le reste à côté. */
+@media (max-width: 740px) {
+  #modernbb .post.wm-pnj-post .postprofile.wm-pnj-profil:not(#_) {
+    display: block;
+  }
+
+  #modernbb .wm-pnj-carte {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: var(--wm-espace-4, 4px);
+    text-align: left;
+  }
+
+  #modernbb .wm-pnj-carte__portrait {
+    width: 72px;
+    height: 72px;
+    flex: 0 0 auto;
+  }
+
+  #modernbb .wm-pnj-carte__portrait-image {
+    width: 60px;
+    height: 60px;
+  }
+
+  #modernbb .wm-pnj-carte__portrait--duo .wm-pnj-carte__portrait-image {
+    width: 32px;
+    height: 32px;
+  }
+
+  #modernbb .wm-pnj-carte__nom {
+    flex: 1 1 auto;
+  }
+}
+
+/*  SUR UN TÉLÉPHONE, le PNJ passe au-dessus de sa bulle, plus petit,
+    et la pointe se tourne vers le haut. */
+@media (max-width: 560px) {
+  #modernbb .wm-pnj-replique {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  #modernbb .wm-pnj-replique__visage {
+    position: relative;
+    z-index: 1;
+    top: 0;
+    width: 64px;
+    height: 64px;
+    margin-left: var(--wm-espace-8, 8px);
+    box-shadow: 0 0 0 4px var(--pnj-fond, var(--wm-fond-douce, #f3e1d2));
+  }
+
+  #modernbb .wm-pnj-replique__visage-image {
+    width: 54px;
+    height: 54px;
+  }
+
+  #modernbb .wm-pnj-replique__visage--duo .wm-pnj-replique__visage-image {
+    width: 28px;
+    height: 28px;
+  }
+
+  #modernbb .wm-pnj-bulle {
+    width: 100%;
+    margin-top: var(--wm-espace-8, 8px);
+    box-sizing: border-box;
+    padding: var(--wm-espace-24, 24px) var(--wm-espace-16, 16px) var(--wm-espace-20, 20px);
+  }
+
+  #modernbb .wm-pnj-bulle::before {
+    top: -16px;
+    left: 26px;
+    border-width: 0 12px 16px;
+    border-color: transparent transparent var(--pnj-encre, var(--wm-bord-net, #d9c3b1));
+  }
+
+  #modernbb .wm-pnj-bulle::after {
+    display: none;
+  }
+
+  #modernbb .post .postbody .wm-pnj-bulle__nom {
+    left: auto;
+    right: var(--wm-espace-12, 12px);
+  }
+}
+
+/*  SUR UN TÉLÉPHONE, le sceau passe au-dessus du texte. */
+@media (max-width: 560px) {
+  #modernbb .wm-pnj-annonce__corps {
+    flex-direction: column;
+    align-items: center;
+  }
+}
