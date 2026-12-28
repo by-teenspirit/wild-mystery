@@ -766,6 +766,11 @@ async function poserLaNav(messages: number): Promise<void> {
     avatar: avatarDuCompte(),
     pseudo: pseudoDuCompte(),
     messages,
+    //  LE COIN DU STAFF dans le menu du compte, pour les administrateurs
+    //  seulement. Les quatre membres du staff le sont.
+    staff: Number(
+      (globalThis as unknown as { _userdata?: Record<string, unknown> })._userdata?.user_level,
+    ) === 1,
     //  Le bloc flottant ne sert QUE de secours : si Forumactif a sa
     //  cloche, c'est elle qui montre les notifications, et deux endroits
     //  pour la même chose en font un de trop. Le module le décide

@@ -307,3 +307,21 @@ Deno.test("et elle n'invente rien du reste", () => {
     assertEquals(compteDeNotifications(brut), null, JSON.stringify(brut));
   }
 });
+
+Deno.test("UNE ENTRÉE DU STAFF SE DIT, et rien d'autre ne la fabrique", () => {
+  const n = navigationDepuis({
+    compte: [
+      { titre: "Le coin du staff", modele: "/h19-le-coin-du-staff", staff: true },
+      { titre: "Voir mon profil", modele: "/u{id}", staff: "oui" },
+    ],
+  });
+  assertEquals(n.compte.map((c) => c.staff === true), [true, false]);
+});
+
+Deno.test("le fichier du dépôt mène au coin du staff", async () => {
+  const n = navigationDepuis(JSON.parse(await Deno.readTextFile("data/navigation.json")));
+  assertEquals(
+    n.compte.filter((c) => c.staff === true).map((c) => c.modele),
+    ["/h19-le-coin-du-staff"],
+  );
+});

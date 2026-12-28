@@ -838,6 +838,12 @@ if (menu !== null) {
     String(menu.avatar),
   );
   dire("les six entrées de la maquette", menu.entrees.length === 6, menu.entrees.join(" / "));
+  //  CE COMPTE N'EST PAS ADMINISTRATEUR : le coin du staff ne s'y montre pas.
+  dire(
+    "LE COIN DU STAFF N'APPARAÎT PAS À UN MEMBRE",
+    !menu.entrees.some((e) => /coin du staff/i.test(e)),
+    menu.entrees.join(" / "),
+  );
   dire("chacune a son rond d'icône", menu.pastilles === 6, String(menu.pastilles));
   dire(
     "LA DÉCONNEXION GARDE SON JETON",

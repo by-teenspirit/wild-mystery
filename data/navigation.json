@@ -78,7 +78,7 @@
       "adresse": "/t1032-liste-des-zones-rp"
     }
   ],
-  "_compte": "Le menu qui s'ouvre sur le nom du compte. DÉCONNEXION n'est pas ici : son adresse porte un jeton de session, et on reprend le lien que la page contient déjà plutôt que d'en fabriquer un qui serait faux.",
+  "_compte": "Le menu qui s'ouvre sur le nom du compte. DÉCONNEXION n'est pas ici : son adresse porte un jeton de session, et on reprend le lien que la page contient déjà plutôt que d'en fabriquer un qui serait faux. `staff: true` : l'entrée n'apparaît qu'aux administrateurs (le coin du staff, 28 décembre 2026).",
   "compte": [
     {
       "icone": "visibility",
@@ -104,6 +104,12 @@
       "icone": "mail",
       "titre": "Mes messages",
       "modele": "/privmsg?folder=inbox"
+    },
+    {
+      "icone": "shield_person",
+      "titre": "Le coin du staff",
+      "modele": "/h19-le-coin-du-staff",
+      "staff": true
     }
   ],
   "_messagerie": "⚠ `?folder=inbox` N'EST PAS DÉCORATIF. `/privmsg` tout nu répond « Le dossier n'existe pas » — relevé le 13 novembre sur le forum, connectée : la page attend le dossier en paramètre et n'en suppose aucun. Le lien de la barre et celui du menu du compte y menaient tous les deux, donc la messagerie était inatteignable depuis le thème.",

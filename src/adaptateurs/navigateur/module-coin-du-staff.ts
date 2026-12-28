@@ -1288,6 +1288,7 @@ export function poserLeCalendrierDuStaff(hote: HTMLElement, o: OutilsDuCoin): ()
     const ajouter = bouton(doc, "button1", "+ Ajouter un évent");
     ajouter.addEventListener("click", () => editer({ du: isoDuJour(m.annee, m.mois, 1) }));
     barre.append(
+      lien(doc, "La page des membres", "/h20-les-evenements-de-rhode"),
       avant,
       elt(doc, "span", "wm-cds__mois", `${MOIS[m.mois]} ${m.annee}`),
       apres,

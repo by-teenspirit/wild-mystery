@@ -1387,6 +1387,9 @@ export type Dependances = {
   readonly avatar?: string | null;
   /** Le pseudo du compte connecté, lu dans `_userdata`. */
   readonly pseudo?: string | null;
+  /** Vrai pour un administrateur (`_userdata.user_level` à 1) : le menu
+   *  du compte montre alors ses entrées réservées au staff. */
+  readonly staff?: boolean;
   /** Le nombre de messages non lus, relevé AVANT la réécriture de la
    *  barre — c'est Forumactif qui l'écrit dans le lien « Messagerie ». */
   readonly messages?: number;
@@ -1407,10 +1410,12 @@ export function poserLaNavigation(
     avatar = null,
     pseudo = null,
     messages = 0,
+    staff = false,
     secoursNotifications,
   }: Dependances,
 ): boolean {
-  const nav = navigationDepuis(donnees);
+  const lue = navigationDepuis(donnees);
+  const nav = staff ? lue : { ...lue, compte: lue.compte.filter((e) => e.staff !== true) };
   //  LE PIED NE DÉPEND PAS DE LA BARRE : il est servi par Forumactif sur
   //  toutes les pages, et la ligne y a sa place même si notre barre ne
   //  se pose pas.

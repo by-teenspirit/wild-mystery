@@ -48,6 +48,9 @@ export type EntreeDeCompte = {
   readonly titre: string;
   /** `{id}` y est remplacé par l'identifiant du compte. `null` = pas de page. */
   readonly modele: string | null;
+  /** Réservée au staff : le coin du staff (28 décembre 2026). Les autres
+   *  ne la voient pas — ce qui protège reste `est_staff()`, côté base. */
+  readonly staff?: true;
 };
 
 /** Le renvoi vers « FAQ & suggestions » (24 décembre) : la ligne du
@@ -140,6 +143,7 @@ export function navigationDepuis(donnees: unknown): Navigation {
         //  qu'on n'a pas l'identifiant, donc il ne passe pas par
         //  `adresse()`, qui le refuserait sur le `{`.
         modele: /^\/(?!\/)\S*$/.test(m) ? m : null,
+        ...(c.staff === true ? { staff: true as const } : {}),
       });
     }
   }
