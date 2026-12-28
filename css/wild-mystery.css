@@ -46288,6 +46288,69 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
   }
 }
 
+#modernbb .wm-maitrises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-12, 12px);
+  margin: var(--wm-espace-16, 16px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-maitrise {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wm-espace-8, 8px);
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-annexe__carte .wm-maitrise__ligne {
+  display: block;
+  margin: 0;
+  text-align: left;
+  hyphens: manual;
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.55;
+}
+
+#modernbb .wm-maitrise__mot {
+  display: block;
+  margin-bottom: var(--wm-espace-2, 2px);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-maitrise__ligne--faculte .wm-maitrise__mot {
+  color: var(--wm-rarete-commun-texte, #316f44);
+}
+
+#modernbb .wm-maitrise__ligne--desavantage .wm-maitrise__mot {
+  color: var(--wm-type-feu-texte);
+}
+
+#modernbb .wm-maitrise-aura {
+  background: var(--wm-type-combat-fond);
+}
+
+#modernbb .wm-maitrise--aura {
+  margin-top: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-maitrise-recap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  margin: 0;
+  padding-left: var(--wm-espace-18, 18px);
+}
+
 
 #modernbb [data-wm-carnet-page="mon-jeu"],
 #modernbb [data-wm-carnet-page="mes-medailles"] {

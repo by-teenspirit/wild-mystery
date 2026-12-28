@@ -706,6 +706,7 @@ src/domaine/soin.test.ts
 src/domaine/soin.ts
 src/navigateur/accueil.test.ts
 src/navigateur/accueil.ts
+src/navigateur/annexe-maitrise-des-types.test.ts
 src/navigateur/annexes.test.ts
 src/navigateur/annexes.ts
 src/navigateur/arbre.test.ts
