@@ -247,6 +247,7 @@ async function monter(
     sujets = {},
     onglet = null,
     largeur = 1000,
+    html = null,
   } = {},
 ) {
   const reponses = {
@@ -341,6 +342,11 @@ async function monter(
     if (u.pathname.startsWith("/t")) {
       const sujet = sujets[u.pathname];
       if (sujet === undefined) return r.fulfill({ status: 404, body: "" });
+      //  UNE PAGE ÉCRITE À LA MAIN, dans la forme que `lecture.ts` lit
+      //  (le coin du staff : t50 et les présentations).
+      if (typeof sujet.html === "string") {
+        return r.fulfill({ contentType: "text/html; charset=utf-8", body: sujet.html });
+      }
       const debut = Number(u.searchParams.get("start") ?? 0);
       const tranche = (sujet.auteurs ?? []).slice(debut, debut + 15);
       return r.fulfill({
@@ -369,7 +375,7 @@ async function monter(
         return r.fulfill({ status: 404, body: "{}" });
       }
     }
-    return r.fulfill({ contentType: "text/html; charset=utf-8", body: page(hote) });
+    return r.fulfill({ contentType: "text/html; charset=utf-8", body: html ?? page(hote) });
   });
 
   await p.goto("http://wild-mystery.test/f106-gestion");
@@ -461,9 +467,10 @@ console.log("\n── le panneau se pose, et seulement où il doit ──");
     ),
   }));
   ok(
-    "CINQ ONGLETS, dans l'ordre",
+    "NEUF ONGLETS, dans l'ordre de la maquette du coin (28 décembre)",
     JSON.stringify(vu.onglets) ===
-      '["La relève","À ranger","À répondre","Membres","Le carnet"]',
+      '["La relève","À ranger","À répondre","Valider et lier","Membres","Missions",' +
+        '"Le calendrier","Le salon","Le carnet"]',
     vu.onglets,
   );
   ok("la relève est ouverte d'abord", vu.choisi === "releve", vu);
@@ -2171,6 +2178,299 @@ console.log("\n── la fiche d'un membre (0191) ──");
   );
   await p.close();
 }
+
+// ════════════════════════════════════════════════════════════════════
+//  LE COIN DU STAFF (0196) — la page, et ses quatre outils.
+// ════════════════════════════════════════════════════════════════════
+
+/** Un message dans la forme exacte que `lecture.ts` lit. */
+const messageLu = (id, auteur, nom, corps) =>
+  `<div id="p${id}" class="post post--${id}">
+  <div class="postprofile"><div class="postprofile-avatar" data-id="${auteur}"></div>
+  <div class="postprofile-name"><a href="/u${auteur}"><span>${nom}</span></a></div></div>
+  <div class="postbody"><div class="content">${corps}</div></div>
+</div>`;
+const pageDeSujet = (...messages) =>
+  `<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body id="modernbb">${
+    messages.join("")
+  }</body></html>`;
+
+const SIGNALEMENTS = pageDeSujet(
+  messageLu(501, 4, "Jake Dalziel", "Déjà validé. <wmf-v-prenom>Jake</wmf-v-prenom>"),
+  messageLu(
+    502,
+    12,
+    "Erin Kavanagh",
+    `<wmf-v-presentation><a href="/t1017-erin-kavanagh">lien</a></wmf-v-presentation>
+     <wmf-v-prenom>Erin</wmf-v-prenom><wmf-v-famille>Kavanagh</wmf-v-famille>
+     <wmf-v-origine>Alola</wmf-v-origine><wmf-v-metier>Chercheuse</wmf-v-metier>
+     <wmf-v-outravaille>Port-Amarée, le laboratoire</wmf-v-outravaille>
+     <wmf-v-groupe>Doux</wmf-v-groupe><wmf-v-comptes>Ozias</wmf-v-comptes>`,
+  ),
+);
+const PRESENTATION_D_ERIN = pageDeSujet(messageLu(
+  1017,
+  12,
+  "Erin Kavanagh",
+  `<wmf-nom>Erin Kavanagh</wmf-nom><wmf-naissance>38 ans</wmf-naissance>
+   <wmf-h-ville>Port-Amarée</wmf-h-ville><wmf-h-type>Appartement</wmf-h-type>
+   <wmf-h-numero>1007</wmf-h-numero><wmf-h-appart>7</wmf-h-appart>
+   <wmf-j-avatar>Lily Collins</wmf-j-avatar>`,
+));
+
+//  LE HAUT ET LE BAS DU FORUM, relevés comme dans `navigation.mjs` : la
+//  page HTML est posée « avec le header et le footer du forum ».
+const SQUELETTE_AVANT = `<div id="page-header"><div class="headerbar"><div id="headerbar-top" class="responsive-headerbar w-toolbar"><div class="wrap"><a id="logo"></a><ul id="modernbb-nav-menu"><li><a href="/">Accueil</a></li></ul></div></div></div></div>
+<div id="page-body">`;
+const SQUELETTE_APRES = `</div>
+<div id="page-footer"><div class="wrap"><ul class="footerbar-system"><li class="footer-home"><a href="/">Accueil</a></li></ul></div></div>`;
+
+const pageDuCoin = (largeur = 1000) =>
+  `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<title>Le coin du staff</title>
+<style>${lire("panneau-admin/jetons.css")}</style>
+<style>${lire("css/wild-mystery.css")}</style>
+<style>html,body{margin:0}body{background:var(--wm-fond-page)}</style>
+<script>window._userdata = { user_id: 4, username: "Jake Dalziel", session_logged_in: 1 };</script>
+</head><body id="modernbb" data-largeur="${largeur}">${SQUELETTE_AVANT}${
+    lire("pages/coin-du-staff.html")
+  }${SQUELETTE_APRES}</body></html>`;
+
+const REPONSES_DU_COIN = {
+  repertoire: [{ forumUserId: 4, nom: "Jake Dalziel" }, { forumUserId: 7, nom: "Ozias" }],
+  staff_avant_validation: {
+    deja: null,
+    comptes: [{ forumUserId: 7, pseudo: "Ozias", avatar: "", aUneAdresse: true }],
+    adresses: 1,
+    occupants: ["Ozias"],
+  },
+  valider_depuis_le_staff: {
+    cle: "396aabcdc4fe",
+    peutSeLier: true,
+    courrielRepris: true,
+  },
+  missions_du_staff: {
+    missions: [{
+      id: 14,
+      pour: 12,
+      pseudo: "Erin Kavanagh",
+      pnj: "syrus",
+      titre: "Le phare",
+      zone: "Port-Amarée",
+      sujet: "/t1234-mission-le-phare",
+      etat: "postee",
+    }],
+    comptes: [{ forumUserId: 12, pseudo: "Erin Kavanagh", finies: 3, enCours: 1 }],
+  },
+  mission_finie: true,
+  mission_enregistrer: { id: 15 },
+  les_evenements: [{
+    id: 1,
+    titre: "Concours",
+    du: new Date().toISOString().slice(0, 8) + "12",
+    au: new Date().toISOString().slice(0, 8) + "14",
+    sorte: "concours",
+    sujet: "/t99-concours",
+    visible: true,
+  }],
+  evenement_enregistrer: { id: 2 },
+  salons_pour_le_staff: [
+    { id: 1, nom: "Papoter", description: "De tout", staffSeul: false, archive: false },
+    { id: 2, nom: "Entraide", description: "", staffSeul: false, archive: false },
+  ],
+  salon_enregistrer: { id: 1 },
+  salon_annoncer: { id: 9 },
+};
+
+console.log("\n── le coin du staff : la page, et le sommaire à gauche ──");
+{
+  const { p, erreurs, envois } = await monter(nav, {
+    html: pageDuCoin(),
+    reponses: REPONSES_DU_COIN,
+    onglet: "valider",
+    sujets: {
+      "/t50-": { html: SIGNALEMENTS },
+      "/t1017-erin-kavanagh": { html: PRESENTATION_D_ERIN },
+      "/t1234-mission-le-phare": { auteurs: [1, 12] },
+    },
+  });
+  await p.waitForTimeout(400);
+  const cote = await p.evaluate(() => ({
+    onglets: document.querySelectorAll(".wm-staff__cote [data-wm-onglet]").length,
+    guide: document.querySelector(".wm-staff__cote [data-wm-coin-guide]") !== null,
+    aGauche: (() => {
+      const a = document.querySelector(".wm-staff__cote")?.getBoundingClientRect();
+      const b = document.querySelector(".wm-staff__droite")?.getBoundingClientRect();
+      return a !== undefined && b !== undefined && a.right <= b.left;
+    })(),
+  }));
+  ok("les neuf outils sont dans le sommaire, à gauche, et le guide dessous", cote.onglets === 9 &&
+    cote.guide && cote.aGauche, cote);
+
+  // ── valider et lier ──────────────────────────────────────────────
+  if (Deno.args.includes("--photo-coin")) {
+    await p.screenshot({ path: "/tmp/coin-depart.png", fullPage: true });
+  }
+  const liste = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-cds__signale")].map((b) => b.textContent)
+  );
+  ok("la liste montre qui n'est pas validé, pas les autres", liste.length === 1 &&
+    liste[0].includes("Erin Kavanagh") && liste[0].includes("u12"), liste);
+  await p.click(".wm-cds__signale");
+  await p.waitForTimeout(700);
+  const rempli = await p.evaluate(() => {
+    const champs = Object.fromEntries(
+      [...document.querySelectorAll(".wm-cds-valider__fiche .wm-cds__champ")].map((l) => [
+        l.querySelector(".wm-cds__etiquette")?.firstChild?.textContent?.trim(),
+        l.querySelector("input,select")?.value ?? "",
+      ]),
+    );
+    return {
+      champs,
+      courriel: document.querySelector('.wm-cds-valider__fiche input[type="email"]') !== null,
+      alerte: document.querySelector(".wm-cds__alerte")?.textContent ?? "",
+      bloque: document.querySelector(".wm-cds__principal")?.disabled,
+      bulles: [...document.querySelectorAll(".wm-cds__bulle")].map((b) => b.textContent),
+    };
+  });
+  ok(
+    "le formulaire se remplit depuis le signalement et la fiche",
+    rempli.champs["Pseudo"] === "Erin Kavanagh" && rempli.champs["Groupe"] === "doux" &&
+      rempli.champs["Région d'origine"] === "Alola" && rempli.champs["Ville"] === "Port-Amarée" &&
+      rempli.champs["N° de l'immeuble"] === "1007" && rempli.champs["Appartement n°"] === "7" &&
+      rempli.champs["Ville du métier"] === "Port-Amarée",
+    rempli.champs,
+  );
+  ok("UN NUMÉRO PRIS BLOQUE LA VALIDATION, et dit par qui", rempli.alerte.includes("Ozias") &&
+    rempli.bloque === true, rempli);
+  ok("L'ADRESSE DES AUTRES COMPTES EST REPRISE : aucune case à taper", !rempli.courriel &&
+    rempli.bulles.some((b) => b.includes("Ozias")), rempli);
+  await p.check(".wm-cds__alerte input[type=checkbox]");
+  await p.waitForTimeout(80);
+  await p.click(".wm-cds__principal");
+  await p.waitForTimeout(400);
+  const parti = envois.find((e) => e.fonction === "valider_depuis_le_staff")?.p ?? null;
+  ok(
+    "ce qui part : le compte, les autres comptes, « ils vivent ensemble », sans adresse",
+    parti !== null && parti.forumUserId === 12 && JSON.stringify(parti.autresComptes) === "[7]" &&
+      parti.viventEnsemble === true && parti.appartement === "7" && !("courriel" in parti),
+    parti,
+  );
+  const fini = await p.evaluate(() => document.querySelector(".wm-cds__resultat")?.textContent ?? "");
+  ok("la clé se montre à copier, avec le profil", fini.includes("396a") && fini.includes("Copier la clé") &&
+    fini.includes("Ouvrir son profil"), fini);
+
+  // ── les missions ────────────────────────────────────────────────
+  await onglet(p, "missions");
+  await p.waitForTimeout(700);
+  const suivi = await p.evaluate(() => ({
+    pastille: document.querySelector(".wm-cds__ligne .wm-cds__pastille")?.textContent,
+    aNous: [...document.querySelectorAll(".wm-cds__chiffre")].map((c) => c.textContent),
+    combien: document.querySelector(".wm-cds__compte")?.textContent ?? "",
+  }));
+  ok("LE DERNIER MESSAGE EST DU JOUEUR : c'est à nous", suivi.pastille === "À nous" &&
+    suivi.aNous.some((t) => t.includes("À nous de répondre") && t.endsWith("1")), suivi);
+  ok("qui en a fait combien", suivi.combien.includes("3 finies"), suivi.combien);
+  await p.click(".wm-cds__ligne button.button2");
+  await p.waitForTimeout(300);
+  ok("« Confirmer finie » part avec le numéro", envois.some((e) =>
+    e.fonction === "mission_finie" && e.p?.id === 14 && e.p?.finie === true));
+  await p.selectOption(".wm-staff__panneau--missions select >> nth=0", "12");
+  await p.fill('.wm-staff__panneau--missions input[placeholder^="Le titre"]', "La grotte");
+  await p.click('.wm-staff__panneau--missions button:has-text("Copier le code à poster")');
+  await p.waitForTimeout(300);
+  const mission = envois.find((e) => e.fonction === "mission_enregistrer")?.p ?? null;
+  ok("une mission préparée part en brouillon, pour le bon joueur", mission?.pour === 12 &&
+    mission?.titre === "La grotte", mission);
+  const titre = await p.evaluate(() =>
+    document.querySelector(".wm-staff__panneau--missions .wm-cds__dit")?.textContent ?? ""
+  );
+  ok("on dit le titre à donner au sujet", titre.includes("[Mission] La grotte"), titre);
+
+  // ── le calendrier ───────────────────────────────────────────────
+  await onglet(p, "calendrier");
+  await p.waitForTimeout(400);
+  const puces = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__panneau--calendrier .wm-calendrier__puce")]
+      .map((x) => x.textContent)
+  );
+  ok("l'évent tient trois jours dans la grille", puces.length === 3 && puces[0] === "Concours", puces);
+  await p.click('.wm-staff__panneau--calendrier button.wm-calendrier__date >> nth=10');
+  await p.waitForTimeout(80);
+  await p.fill(".wm-staff__panneau--calendrier .wm-cds__champ input >> nth=0", "Évent du port");
+  await p.click('.wm-staff__panneau--calendrier button:has-text("Enregistrer")');
+  await p.waitForTimeout(300);
+  const ev = envois.find((e) => e.fonction === "evenement_enregistrer")?.p ?? null;
+  ok("un jour cliqué devient la date de l'évent", ev?.titre === "Évent du port" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(ev?.du ?? "") && ev?.du === ev?.au, ev);
+
+  // ── le salon ────────────────────────────────────────────────────
+  await onglet(p, "salon");
+  await p.waitForTimeout(300);
+  await p.click('.wm-staff__panneau--salon button:has-text("Modifier") >> nth=0');
+  await p.fill(".wm-staff__panneau--salon .wm-cds__champ input >> nth=0", "Bavarder");
+  await p.click('.wm-staff__panneau--salon button:has-text("Enregistrer")');
+  await p.waitForTimeout(300);
+  const salon = envois.find((e) => e.fonction === "salon_enregistrer")?.p ?? null;
+  ok("un salon se renomme", salon?.id === 1 && salon?.nom === "Bavarder", salon);
+  await p.fill(".wm-staff__panneau--salon textarea", "Le concours commence !");
+  await p.click('.wm-staff__panneau--salon button:has-text("Publier")');
+  await p.waitForTimeout(300);
+  const annonce = envois.find((e) => e.fonction === "salon_annoncer")?.p ?? null;
+  ok("l'annonce part au nom du compte connecté", annonce?.forumUserId === 4 &&
+    annonce?.texte === "Le concours commence !", annonce);
+  ok("aucune erreur dans la page", erreurs.length === 0, erreurs);
+  if (Deno.args.includes("--photo-coin")) {
+    for (const cle of ["valider", "missions", "calendrier", "salon"]) {
+      await onglet(p, cle);
+      await p.waitForTimeout(300);
+      await p.screenshot({ path: `/tmp/coin-${cle}.png`, fullPage: true });
+    }
+  }
+  await p.close();
+}
+
+console.log("\n── le coin au téléphone ──");
+{
+  const { p, erreurs } = await monter(nav, {
+    html: pageDuCoin(390),
+    largeur: 390,
+    reponses: REPONSES_DU_COIN,
+    onglet: "calendrier",
+    sujets: { "/t50-": { html: SIGNALEMENTS } },
+  });
+  await p.waitForTimeout(500);
+  const deborde = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  ok("rien ne déborde à 390 px", deborde <= 0, deborde);
+  ok("aucune erreur au téléphone", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
+console.log("\n── les évents de Rhode, pour les membres ──");
+{
+  const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<style>${lire("panneau-admin/jetons.css")}</style><style>${lire("css/wild-mystery.css")}</style>
+</head><body id="modernbb">${SQUELETTE_AVANT}${
+    lire("pages/evenements-de-rhode.html")
+  }${SQUELETTE_APRES}</body></html>`;
+  const { p, erreurs, envois } = await monter(nav, {
+    html,
+    laissez: false,
+    reponses: REPONSES_DU_COIN,
+  });
+  await p.waitForTimeout(500);
+  const vu = await p.evaluate(() => ({
+    lien: document.querySelector(".wm-evenements__mois a.wm-calendrier__puce")?.getAttribute("href"),
+    carte: document.querySelector(".wm-evenements__carte")?.textContent ?? "",
+  }));
+  ok("un évent du calendrier ouvre son sujet", vu.lien === "/t99-concours", vu);
+  ok("SANS COMPTE, LE CALENDRIER SE LIT : aucun jeton envoyé", envois.filter((e) =>
+    e.fonction === "les_evenements").every((e) => !(e.auth ?? "").includes("jeton-du-staff")) &&
+    envois.some((e) => e.fonction === "les_evenements"), envois);
+  ok("aucune erreur sur la page des évents", erreurs.length === 0, erreurs);
+  await p.close();
+}
+
 if (Deno.args.includes("--photo-fiche")) {
   const suivi = {
     palier: 1, vers: 2, auPlusTot: "2027-02-14T10:00:00+00:00", coupDePouce: "2027-08-14T10:00:00+00:00",

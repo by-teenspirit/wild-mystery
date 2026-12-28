@@ -53,6 +53,13 @@ import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { laissezUtilisable } from "./laissez-utilisable.ts";
 import { poserLUsageDuStaff } from "./module-usage-staff.ts";
 import {
+  type OutilsDuCoin,
+  poserLeCalendrierDuStaff,
+  poserLeSalonDuStaff,
+  poserLesMissions,
+  poserValiderEtLier,
+} from "./module-coin-du-staff.ts";
+import {
   adresseDuScript,
   especesDepuis,
   racineDesDonnees,
@@ -137,11 +144,17 @@ const CATEGORIES: Record<string, string> = {
   speciale: "Spéciales",
 };
 
+//  LE COIN DU STAFF, 28 décembre : quatre outils de plus, dans l'ordre
+//  de la maquette (planche 5). Ils vivent dans `module-coin-du-staff.ts`.
 const ONGLETS = [
   { cle: "releve", nom: "La relève" },
   { cle: "ranger", nom: "À ranger" },
   { cle: "repondre", nom: "À répondre" },
+  { cle: "valider", nom: "Valider et lier" },
   { cle: "membres", nom: "Membres" },
+  { cle: "missions", nom: "Missions" },
+  { cle: "calendrier", nom: "Le calendrier" },
+  { cle: "salon", nom: "Le salon" },
   { cle: "carnet", nom: "Le carnet" },
 ] as const;
 type CleDOnglet = typeof ONGLETS[number]["cle"];
@@ -262,9 +275,18 @@ const message = (e: unknown) => e instanceof Error ? e.message : String(e);
  *  éteintes (`data/breches.json`). */
 export type BrechesDuPanneau = Pick<PorteDuStaff, "reglages" | "zones">;
 
+/** Ce que les outils du coin demandent en plus. */
+export type CoinDuPanneau = {
+  /** Le compte qui agit (`_userdata.user_id`), 0 s'il est inconnu. */
+  readonly forumUserId: number;
+  /** Un fichier de `data/`, ou `null`. */
+  readonly fichier: (nom: string) => Promise<unknown>;
+};
+
 export function poserLePanneauDuStaff(
   acces: ConfigSupabase,
   breches: BrechesDuPanneau | null = null,
+  coin: CoinDuPanneau = { forumUserId: 0, fichier: () => Promise.resolve(null) },
 ): void {
   const hote = document.querySelector<HTMLElement>("[data-wm-staff]");
   if (hote === null) return;
@@ -343,6 +365,7 @@ export function poserLePanneauDuStaff(
       localStorage.setItem(MEMOIRE, cle);
     } catch { /* stockage refusé : on rouvrira sur la relève */ }
     if (cle === "carnet") chargerLUsage();
+    outilsDuCoin.get(cle)?.();
   }
 
   function compter(cle: CleDOnglet, n: number | null): void {
@@ -2176,13 +2199,61 @@ export function poserLePanneauDuStaff(
     return await appel(acces, jeton, "carnet_usage_lire", p);
   });
 
+  // ── LES OUTILS DU COIN (0196) ─────────────────────────────────────
+  const outils: OutilsDuCoin = {
+    doc: document,
+    appeler: async (fonction, p) => {
+      const jeton = await leJeton();
+      if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+      return await appel(acces, jeton, fonction, p);
+    },
+    direLeRefus: message,
+    lirePage: async (chemin) => {
+      const r = await fetch(chemin, { credentials: "same-origin" });
+      if (!r.ok) throw new Error(`HTTP_${r.status}`);
+      return await r.text();
+    },
+    dernierAuteur: async (chemin) =>
+      (await dernierMessage({ clef: "mission", nom: "", chemin }))?.auteur ?? null,
+    fichier: coin.fichier,
+    forumUserId: coin.forumUserId,
+  };
+  const outilsDuCoin = new Map<CleDOnglet, () => void>([
+    ["valider", poserValiderEtLier(panneaux.get("valider")!, outils)],
+    ["missions", poserLesMissions(panneaux.get("missions")!, outils)],
+    ["calendrier", poserLeCalendrierDuStaff(panneaux.get("calendrier")!, outils)],
+    ["salon", poserLeSalonDuStaff(panneaux.get("salon")!, outils)],
+  ]);
+
   // ── MONTAGE ────────────────────────────────────────────────────────
   montrerLesRecents();
   direDans(releve, "on regarde…");
   direDans(clos, "on regarde…");
   direDans(repondre, "on regarde…");
   const corps = elem("div", "wm-staff__corps");
-  corps.append(barreDOnglets, ...panneaux.values(), motDErreur);
+  //  DANS LE COIN DU STAFF, les onglets deviennent un sommaire à gauche,
+  //  et le guide de la page vient se ranger dessous (planche 5).
+  if (hote.hasAttribute("data-wm-coin")) {
+    corps.classList.add("wm-staff__corps--coin");
+    const cote = elem("nav", "wm-staff__cote");
+    cote.setAttribute("aria-label", "Le coin du staff");
+    cote.append(elem("p", "wm-staff__cote-titre", "Les outils"), barreDOnglets);
+    const guide = document.querySelector<HTMLElement>("[data-wm-coin-guide]");
+    if (guide !== null) cote.append(guide);
+    const droite = elem("div", "wm-staff__droite");
+    droite.append(...panneaux.values(), motDErreur);
+    barreDOnglets.setAttribute("aria-orientation", "vertical");
+    corps.append(cote, droite);
+    //  « Ouvrir Valider et lier », depuis le guide plus bas.
+    document.addEventListener("click", (ev) => {
+      const a = (ev.target as Element | null)?.closest?.("[data-wm-ouvrir]");
+      const cle = a?.getAttribute("data-wm-ouvrir") ?? "";
+      if (!ONGLETS.some((o) => o.cle === cle)) return;
+      ev.preventDefault();
+      ouvrir(cle as CleDOnglet);
+      boutons.get(cle as CleDOnglet)?.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+  } else corps.append(barreDOnglets, ...panneaux.values(), motDErreur);
   hote.replaceChildren(corps);
 
   let depart: CleDOnglet = "releve";

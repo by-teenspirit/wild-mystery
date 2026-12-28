@@ -8,6 +8,7 @@ import {
   bottinDesVisages,
   chercherPartout,
   cleDuNom,
+  immeubleDe,
   jourEnClair,
   logementsDepuis,
   motDeLEtat,
@@ -18,9 +19,11 @@ import {
   SANS_LOGEMENTS,
   type Savoir,
   toutesLesLignes,
+  typesDeLaVille,
   verdictDeLAdresse,
   verdictDuVisage,
   villesDepuis,
+  villesHabitables,
 } from "./bottins.ts";
 import { type PersonnageDuRepertoire, personnagesDepuis } from "./repertoire.ts";
 
@@ -336,16 +339,18 @@ Deno.test("SON PROPRE VISAGE N'EST PAS « PRIS » quand on rouvre sa fiche", () 
   assertEquals(verdictDuVisage("Casey Deidrick", "", v)?.libre, false);
 });
 
-Deno.test("l'adresse dit avec qui on vivrait", () => {
+Deno.test("UN NUMÉRO PRIS EST REFUSÉ, et l'adresse dit qui y vit", () => {
   const dit = (ville: string, type: string, numero: string, moi = "Ana") =>
     verdictDeLAdresse({ ville, type, numero }, moi, GENS)?.mot ?? null;
   assertEquals(
     dit("Port-Amarée", "Maison", "7"),
-    "Nora Vasseur et Élio Vasseur habitent déjà ici. Garde ce numéro si vous vivez ensemble.",
+    "Nora Vasseur et Élio Vasseur habitent déjà ici. " +
+      "Choisis un autre numéro, ou dis au staff que vous vivez ensemble.",
   );
   assertEquals(
     dit("Port-Amarée", "Maison", "7", "Nora Vasseur"),
-    "Élio Vasseur habite déjà ici. Garde ce numéro si vous vivez ensemble.",
+    "Élio Vasseur habite déjà ici. " +
+      "Choisis un autre numéro, ou dis au staff que vous vivez ensemble.",
   );
   assertEquals(
     dit("Port-Amarée", "Maison", "2"),
@@ -356,4 +361,45 @@ Deno.test("l'adresse dit avec qui on vivrait", () => {
     null,
     null,
   ]);
+  assertEquals(
+    verdictDeLAdresse(
+      { ville: "Port-Amarée", type: "Maison", numero: "7" },
+      "Ana",
+      GENS,
+    )?.libre,
+    false,
+  );
+});
+
+Deno.test("DANS UN IMMEUBLE, c'est la porte qui compte, pas le type", async () => {
+  const l = logementsDepuis(await lire("data/logements.json"));
+  const voisin = {
+    ...GENS[0],
+    nom: "Zed",
+    lieuDeVie: "Port-Amarée",
+    typeDeLogement: "Loft",
+    numeroDeLogement: 1007,
+    appartementDeLogement: 7,
+  };
+  const dit = (type: string, numero: string, appartement: string) =>
+    verdictDeLAdresse({ ville: "Port-Amarée", type, numero, appartement }, "Ana", [voisin], l);
+  assertEquals(dit("Appartement", "1007", "7")?.libre, false);
+  assertEquals(dit("Appartement", "1007", "8")?.libre, true);
+  //  SANS PORTE, ON NE JUGE PAS ENCORE.
+  assertEquals(dit("Appartement", "1007", ""), null);
+  //  UNE MAISON 1007 N'EST PAS DANS L'IMMEUBLE 1007.
+  assertEquals(dit("Villa", "1007", "")?.libre, true);
+});
+
+Deno.test("CHAQUE VILLE PERMET SES TYPES, et Ténèbra aucun", async () => {
+  const l = logementsDepuis(await lire("data/logements.json"));
+  const noms = (v: string) => typesDeLaVille(l, v).map((t) => t.nom);
+  assertEquals(noms("Samaragd"), ["Maison", "Chalet", "Ferme", "Logement de fonction"]);
+  assertEquals(noms("Île Ténèbra"), []);
+  assertEquals(noms("Ailleurs").length, l.types.length);
+  assertEquals(immeubleDe(l, "Chambre d'hôtel")?.porte, "Chambre");
+  assertEquals(immeubleDe(l, "Maison"), null);
+  const habitables = villesHabitables([{ nom: "Pyrite", lieux: [] }], l);
+  assertEquals(habitables.includes("Station Service"), true);
+  assertEquals(habitables.includes("Île Ténèbra"), false);
 });

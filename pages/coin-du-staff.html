@@ -1,0 +1,72 @@
+<!-- ═══════════════════════════════════════════════════════════════════
+     Le coin du staff — à coller dans une page HTML.
+
+     « Est-ce que le panneau on peut en faire une annexe ? Avec toutes les
+     infos utiles dédiée au staff. Et qui utilise le haut et le bas du
+     forum, c'est possible ? » — 28 décembre 2026. Planche 5 de « Le salon
+     — maquettes ».
+
+     ── CRÉER LA PAGE SUR LE FORUM ─────────────────────────────────
+
+     Modules > HTML & JAVASCRIPT > Gestion des pages HTML > Créer, en
+     MODE AVANCÉ, et « Utiliser le header et le footer du forum » = OUI :
+     le haut et le bas du forum l'entourent, et le script du forum (qui
+     dessine les outils) y tourne comme partout.
+
+     ── CE QUI PROTÈGE ─────────────────────────────────────────────
+
+     Pas la page : un invité qui l'ouvre ne voit qu'un message. Ce qui
+     protège est `est_staff()`, côté base — chaque outil le demande.
+
+     Les textes entre crochets sont à écrire par le staff.
+     ═══════════════════════════════════════════════════════════════════ -->
+
+<div class="wm-cds">
+
+  <header class="wm-cds__entete">
+    <p class="wm-cds__surtitre">Réservé au staff</p>
+    <h1 class="wm-cds__grand-titre">Le coin du staff</h1>
+    <p class="wm-cds__chapo">[Ton chapô.]</p>
+  </header>
+
+  <nav class="wm-cds__guide-liens" data-wm-coin-guide aria-label="Le guide">
+    <p class="wm-staff__cote-titre">Le guide</p>
+    <a href="#guide-valider">Valider un membre et lier son compte</a>
+    <a href="#guide-niveau">Le niveau du pokémon de départ</a>
+    <a href="#guide-roles">Les rôles de l'administration</a>
+    <a href="#guide-codes">Les codes des fiches</a>
+    <a href="#guide-pnj">Les PNJ et leurs codes <span class="wm-cds__bientot">bientôt</span></a>
+  </nav>
+
+  <div class="wm-staff" data-wm-staff data-wm-coin>
+    <p class="wm-cds__mot">Les outils se chargent. Ils demandent ton carnet de bord ouvert sur ce navigateur.</p>
+  </div>
+
+  <section class="wm-cds__guide" id="guide" aria-labelledby="guide-titre">
+    <h2 class="wm-cds__guide-titre" id="guide-titre">Le guide</h2>
+    <div class="wm-cds__cartes">
+      <article class="wm-cds__carte" id="guide-valider">
+        <h3>Valider un membre et lier son compte</h3>
+        <p>[Tes étapes.]</p>
+        <p><a href="#wm-staff-onglet-valider" data-wm-ouvrir="valider">Ouvrir « Valider et lier »</a></p>
+      </article>
+      <article class="wm-cds__carte" id="guide-niveau">
+        <h3>Le niveau du pokémon de départ</h3>
+        <p>[Ta grille : selon l'âge, le métier et le passé du personnage.]</p>
+      </article>
+      <article class="wm-cds__carte" id="guide-roles">
+        <h3>Les rôles de l'administration</h3>
+        <p>[Qui fait quoi, qui contacter pour quoi.]</p>
+      </article>
+      <article class="wm-cds__carte" id="guide-codes">
+        <h3>Les codes des fiches</h3>
+        <p>[Présentation, liens, partenaires : les codes à copier.]</p>
+      </article>
+      <article class="wm-cds__carte wm-cds__carte--attente" id="guide-pnj">
+        <h3>Les PNJ et leurs codes</h3>
+        <p>En préparation. Sa place est prête.</p>
+      </article>
+    </div>
+  </section>
+
+</div>

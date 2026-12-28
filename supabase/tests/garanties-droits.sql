@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(312);
+select plan(326);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -113,6 +113,14 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'engagements_de_la_session' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler evenement_enregistrer')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'evenement_enregistrer' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler evenement_supprimer')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'evenement_supprimer' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler evenements_du_membre')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'evenements_du_membre' limit 1;
@@ -173,6 +181,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'le_salon' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler les_evenements')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'les_evenements' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler ma_pension')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'ma_pension' limit 1;
@@ -205,9 +217,25 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'mes_stats_d_ecriture' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler mission_enregistrer')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'mission_enregistrer' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler mission_finie')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'mission_finie' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler mission_supprimer')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'mission_supprimer' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler missions_du_membre')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'missions_du_membre' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler missions_du_staff')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'missions_du_staff' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler mon_avancement')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -317,9 +345,21 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'rp_demandes_du_sujet' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler salon_annoncer')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'salon_annoncer' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler salon_deplacer')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'salon_deplacer' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler salon_dire')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'salon_dire' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler salon_enregistrer')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'salon_enregistrer' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler salon_nouvelles')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -337,6 +377,18 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'salon_vu' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler salons_pour_le_staff')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'salons_pour_le_staff' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler staff_avant_validation')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'staff_avant_validation' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler staff_membres_valides')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'staff_membres_valides' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler sujets_clos_a_ranger')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'sujets_clos_a_ranger' limit 1;
@@ -348,6 +400,10 @@ select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler utiliser_une_ct')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'utiliser_une_ct' limit 1;
+select ok(has_function_privilege('authenticated', p.oid, 'execute'),
+          'un joueur connecté peut appeler valider_depuis_le_staff')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'valider_depuis_le_staff' limit 1;
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
           'un joueur connecté peut appeler vie_de_rhode')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

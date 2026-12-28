@@ -283,6 +283,9 @@ export type PersonnageDuRepertoire = {
   readonly typeDeLogement: string;
   /** 0 : pas de numéro. */
   readonly numeroDeLogement: number;
+  /** La porte dans l'immeuble (0196), 0 hors immeuble. Facultatif : un
+   *  personnage écrit avant n'en a pas. */
+  readonly appartementDeLogement?: number;
 };
 
 /** Un numéro de rue, ou 0. */
@@ -293,10 +296,16 @@ function numeroDeLogement(brut: unknown): number {
 /** « Maison 7, Port-Amarée ». Ce qui manque ne laisse pas de trou :
  *  un personnage validé avant la 0139 n'a que sa ville. */
 export function adresseDe(
-  p: Pick<PersonnageDuRepertoire, "lieuDeVie" | "typeDeLogement" | "numeroDeLogement">,
+  p: Pick<
+    PersonnageDuRepertoire,
+    "lieuDeVie" | "typeDeLogement" | "numeroDeLogement" | "appartementDeLogement"
+  >,
 ): string {
-  const chezLui = [p.typeDeLogement, p.numeroDeLogement > 0 ? String(p.numeroDeLogement) : ""]
-    .filter((x) => x !== "").join(" ");
+  const porte = p.appartementDeLogement ?? 0;
+  const numero = p.numeroDeLogement > 0
+    ? (porte > 0 ? `${p.numeroDeLogement}, n° ${porte}` : String(p.numeroDeLogement))
+    : "";
+  const chezLui = [p.typeDeLogement, numero].filter((x) => x !== "").join(" ");
   return [chezLui, p.lieuDeVie].filter((x) => x !== "").join(", ");
 }
 
@@ -339,6 +348,9 @@ export function personnagesDepuis(brut: unknown): PersonnageDuRepertoire[] {
       pseudoDeLaJoueuse: mot(o.pseudoDeLaJoueuse),
       typeDeLogement: mot(o.typeDeLogement),
       numeroDeLogement: numeroDeLogement(o.numeroDeLogement),
+      ...(numeroDeLogement(o.appartementDeLogement) > 0
+        ? { appartementDeLogement: numeroDeLogement(o.appartementDeLogement) }
+        : {}),
     });
   }
   return sortie;

@@ -182,6 +182,7 @@ import {
   sontAllumees,
 } from "../src/navigateur/breche.ts";
 import { poserLePanneauDuStaff } from "../src/adaptateurs/navigateur/module-panneau-staff.ts";
+import { poserLesEvenementsDeRhode } from "../src/adaptateurs/navigateur/module-coin-du-staff.ts";
 import { poserLeSignalement } from "../src/adaptateurs/navigateur/module-signalement.ts";
 import { poserLaValidation } from "../src/adaptateurs/navigateur/module-validation.ts";
 import { poserQuiEstEnLigne } from "../src/adaptateurs/navigateur/module-enligne.ts";
@@ -2525,7 +2526,26 @@ desQueLeCorpsEstLa(() => {
         const zones = reglages === null || RACINE === null
           ? []
           : (await new CatalogueDistant(RACINE).zones()).filter((z) => z.palier === 1);
-        poserLePanneauDuStaff(c, reglages === null ? null : { reglages, zones });
+        poserLePanneauDuStaff(c, reglages === null ? null : { reglages, zones }, {
+          forumUserId: identifiantDuCompte() ?? 0,
+          fichier: (nom) =>
+            RACINE === null
+              ? Promise.resolve(null)
+              : fetch(`${RACINE}${nom}`, { credentials: "omit" })
+                .then((r) => (r.ok ? r.json() : null))
+                .catch(() => null),
+        });
+      })
+      .catch(() => {});
+  }
+  //  LES ÉVENTS DE RHODE, pour tout le monde (planche 7) : la page porte
+  //  `data-wm-evenements`, et le calendrier se lit sans compte.
+  const evenements = document.querySelector<HTMLElement>("[data-wm-evenements]");
+  if (evenements !== null) {
+    configSupabase()
+      .then((c) => {
+        if (c === null) return;
+        poserLesEvenementsDeRhode(evenements, (p) => appeler(c, "les_evenements", p));
       })
       .catch(() => {});
   }

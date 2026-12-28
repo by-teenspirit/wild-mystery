@@ -43,6 +43,9 @@ import {
   repond,
   type Savoir,
   toutesLesLignes,
+  typesDeLaVille,
+  villeDeLogement,
+  villesHabitables,
 } from "../../navigateur/bottins.ts";
 import {
   adresseDe,
@@ -454,7 +457,12 @@ function pageDesHabitations(
   groupes: ReadonlyMap<string, string>,
   images: string | null,
 ): HTMLElement {
-  const villes = bottinDesHabitations(s.personnages, s.villes, s.logements.types);
+  //  STATION SERVICE N'EST PAS DANS `data/lieux.json`, et s'y habite :
+  //  les villes décrites par `data/logements.json` s'ajoutent.
+  const connues = villesHabitables(s.villes, s.logements).map((nom) =>
+    s.villes.find((v) => v.nom === nom) ?? { nom, lieux: [] }
+  );
+  const villes = bottinDesHabitations(s.personnages, connues, s.logements.types);
   let ville = "";
   let type = "";
   const filtreVille = choix(
@@ -526,19 +534,50 @@ function pageDesHabitations(
           ),
         );
         bloc.append(tete);
+        //  « indiquer les sortes d'habitation possibles dans les villes,
+        //  où on pourrait aussi voir les endroits riches et pauvres » —
+        //  28 décembre 2026. La description est celle du staff, telle
+        //  quelle.
+        const regle = villeDeLogement(s.logements, v.nom);
+        if (regle !== null && q === "" && type === "") {
+          const fiche = elt(doc, "div", "wm-bottin-ville");
+          if (regle.richesse > 0) {
+            const r = elt(doc, "span", "wm-bottin-ville__richesse", "£".repeat(regle.richesse));
+            r.setAttribute("aria-label", `Richesse : ${regle.richesse} sur 4`);
+            fiche.append(r);
+          }
+          if (regle.description !== "") {
+            fiche.append(elt(doc, "p", "wm-bottin-ville__texte", regle.description));
+          }
+          const permis = typesDeLaVille(s.logements, v.nom);
+          if (permis.length > 0) {
+            fiche.append(elt(
+              doc,
+              "p",
+              "wm-bottin-ville__types",
+              `On y habite : ${permis.map((t) => t.nom.toLowerCase()).join(", ")}.`,
+            ));
+          }
+          bloc.append(fiche);
+        }
         for (const t of types) {
           const rue = elt(doc, "div", "wm-bottin-rue");
           const titre = elt(doc, "div", "wm-bottin-rue__tete");
           titre.append(
             elt(doc, "h3", "wm-bottin-rue__type", t.type.pluriel),
-            elt(doc, "span", "wm-bottin-rue__libre", `Premier numéro libre : ${t.libre}`),
+            ...(t.type.immeuble === true ? [] : [
+              elt(doc, "span", "wm-bottin-rue__libre", `Premier numéro libre : ${t.libre}`),
+            ]),
           );
           rue.append(titre);
           for (const l of t.logements) {
             const porte = elt(doc, "div", "wm-bottin-porte");
             const gens = elt(doc, "div", "wm-bottin-porte__gens");
             gens.append(...l.gens.map(habitant));
-            porte.append(elt(doc, "span", "wm-bottin-plaque", String(l.numero)), gens);
+            const plaque = l.appartement > 0
+              ? `${l.numero} · ${t.type.porte ?? "Appartement"} ${l.appartement}`
+              : String(l.numero);
+            porte.append(elt(doc, "span", "wm-bottin-plaque", plaque), gens);
             rue.append(porte);
           }
           bloc.append(rue);

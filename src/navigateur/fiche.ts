@@ -126,6 +126,10 @@ export const IDENTITE: readonly Champ[] = [
   { clef: "h-ville", etiquette: "HABITE À", exemple: "sa ville" },
   { clef: "h-type", etiquette: "LOGEMENT", exemple: "maison, appartement…" },
   { clef: "h-numero", etiquette: "NUMÉRO", exemple: "7" },
+  /*  LA PORTE, DANS UN IMMEUBLE OU UN HÔTEL. « un numéro pour le
+      building (genre 1007), et ensuite appartement #7 » — 28 décembre
+      2026. Le numéro au-dessus devient celui de l'immeuble. */
+  { clef: "h-appart", etiquette: "APPARTEMENT OU CHAMBRE", exemple: "7" },
   { clef: "orientation", etiquette: "ORIENTATION SEXUELLE" },
   { clef: "statut", etiquette: "STATUT CIVIL" },
   { clef: "metier", etiquette: "MÉTIER" },
@@ -425,6 +429,9 @@ function numero(clef: string, valeur: number): string {
   return Number.isInteger(valeur) && valeur > 0 ? `<wmf-${clef}>${valeur}</wmf-${clef}>` : "";
 }
 
+/** Les champs qui ne se publient que remplis — voir `bloc`. */
+const SANS_OBJET_SI_VIDE = new Set(["h-appart"]);
+
 function bloc(
   champs: readonly Champ[],
   valeurs: Readonly<Record<string, string>>,
@@ -465,6 +472,10 @@ function bloc(
   //  s'étirerait sur la hauteur d'un paragraphe et laisserait un trou
   //  en face.
   return champs
+    //  LA PORTE N'EST PAS UN CHAMP VIDE, C'EST UN CHAMP SANS OBJET chez
+    //  qui vit dans une maison : publiée vide, elle n'apprendrait rien.
+    //  L'éditeur, lui, la garde — c'est lui qui la cache selon le type.
+    .filter((c) => ecrire || !SANS_OBJET_SI_VIDE.has(c.clef) || (valeurs[c.clef] ?? "") !== "")
     .map((c) =>
       `<div class="wmf__champ"${c.long === true ? ` data-long="oui"` : ""}>` +
       `<y>${c.etiquette}</y> ${balise(c.clef, valeurs[c.clef] ?? "", ecrire)}` +

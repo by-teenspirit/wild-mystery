@@ -1091,6 +1091,33 @@
   font-weight: var(--wm-graisse-demi, 600);
 }
 
+/* La ville telle que le staff la décrit : sa richesse, ce qu'on y
+   trouve, ce qu'on peut y habiter. */
+#modernbb .wm-bottin-ville {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px) 0;
+}
+
+#modernbb .wm-bottin-ville__richesse {
+  align-self: flex-start;
+  color: var(--wm-accent-terre, #8b4725);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.08em;
+}
+
+#modernbb .wm-annexe .wm-bottin-page p.wm-bottin-ville__texte,
+#modernbb .wm-annexe .wm-bottin-page p.wm-bottin-ville__types {
+  margin: 0;
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.5;
+}
+
+#modernbb .wm-annexe .wm-bottin-page p.wm-bottin-ville__types {
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
 #modernbb .wm-bottin-rue {
   padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px) var(--wm-espace-4, 4px);
 }

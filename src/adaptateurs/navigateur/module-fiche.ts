@@ -119,10 +119,13 @@ import {
 } from "../../navigateur/fiche.ts";
 import {
   bottinDesVisages,
+  immeubleDe,
   type Savoir,
+  typesDeLaVille,
   type Verdict,
   verdictDeLAdresse,
   verdictDuVisage,
+  villesHabitables,
 } from "../../navigateur/bottins.ts";
 import type { Brouillon } from "./editeur.ts";
 
@@ -909,9 +912,15 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
       laFiche.querySelector("wmf-h-numero"),
       "wmf-verdict-adresse",
       verdictDeLAdresse(
-        { ville: i["h-ville"] ?? "", type: i["h-type"] ?? "", numero: i["h-numero"] ?? "" },
+        {
+          ville: i["h-ville"] ?? "",
+          type: i["h-type"] ?? "",
+          numero: i["h-numero"] ?? "",
+          appartement: i["h-appart"] ?? "",
+        },
         vue.nom,
         savoir.personnages,
+        savoir.logements,
       ),
     );
   };
@@ -923,6 +932,9 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
     nomme: string,
     noms: readonly string[],
     ailleurs?: { readonly mot: string; readonly clic: () => void },
+    //  LA VILLE DÉCIDE DES TYPES, LE TYPE DÉCIDE DE LA PORTE : changer
+    //  l'un repeint la fiche pour que l'autre suive.
+    repeindre = false,
   ): void => {
     const zone = laFiche.querySelector<HTMLElement>(`wmf-${clef}`);
     if (zone === null || noms.length === 0) return;
@@ -947,7 +959,8 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
     m.addEventListener("change", () => {
       if (m.selectedOptions[0]?.dataset.wmAilleurs === "oui") return ailleurs?.clic();
       poser(clef, 0, m.value);
-      juger();
+      if (repeindre) peindre();
+      else juger();
       ecrire();
     });
     zone.replaceWith(m);
@@ -956,19 +969,33 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
   const equiperLeBottin = (): void => {
     if (savoir === null) return;
     if (!villeLibre) {
-      menuDe("h-ville", "La ville où il habite", savoir.villes.map((v) => v.nom), {
-        mot: "Ailleurs, je l'écris",
-        clic: () => {
-          villeLibre = true;
-          poser("h-ville", 0, "");
-          peindre();
-          ecrire();
-          laFiche.querySelector<HTMLElement>("wmf-h-ville")?.focus();
+      menuDe(
+        "h-ville",
+        "La ville où il habite",
+        villesHabitables(savoir.villes, savoir.logements),
+        {
+          mot: "Ailleurs, je l'écris",
+          clic: () => {
+            villeLibre = true;
+            poser("h-ville", 0, "");
+            peindre();
+            ecrire();
+            laFiche.querySelector<HTMLElement>("wmf-h-ville")?.focus();
+          },
         },
-      });
+        true,
+      );
     }
-    const { types, demandes } = savoir.logements;
-    menuDe("h-type", "Son type de logement", types.map((t) => t.nom));
+    const { demandes } = savoir.logements;
+    //  « refuser un type qui n'existe pas dans la ville » : chaque ville
+    //  dit ce qu'on y habite (`data/logements.json`, 28 décembre 2026).
+    const ville = vue.identite["h-ville"] ?? "";
+    const types = typesDeLaVille(savoir.logements, ville);
+    menuDe("h-type", "Son type de logement", types.map((t) => t.nom), undefined, true);
+    //  LA PORTE N'EXISTE QUE DANS UN IMMEUBLE OU UN HÔTEL.
+    const immeuble = immeubleDe(savoir.logements, vue.identite["h-type"] ?? "");
+    const porte = laFiche.querySelector("wmf-h-appart")?.closest<HTMLElement>(".wmf__champ");
+    if (porte !== null && porte !== undefined) porte.hidden = immeuble === null;
     const menu = laFiche.querySelector("#wmf-h-type");
     if (menu !== null && demandes !== "") {
       const p = el(doc, "p", "wmf-form__demande", "Ton logement n'est pas dans la liste ? ");

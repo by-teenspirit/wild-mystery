@@ -70,25 +70,103 @@ export function villesDepuis(brut: unknown): VilleConnue[] {
   });
 }
 
-export type TypeDeLogement = { readonly nom: string; readonly pluriel: string };
+export type TypeDeLogement = {
+  readonly nom: string;
+  readonly pluriel: string;
+  /** Dans un immeuble ou un hôtel : deux numéros, celui du bâtiment et
+   *  celui de la porte. « un numéro pour le building (genre 1007), et
+   *  ensuite appartement #7 » — 28 décembre 2026. */
+  readonly immeuble?: true;
+  /** Le mot de la porte, « Appartement » ou « Chambre ». */
+  readonly porte?: string;
+  /** Permis dans toutes les villes habitables. */
+  readonly partout?: true;
+};
+
+/** Ce qu'une ville permet, écrit par le staff le 28 décembre 2026. */
+export type VilleDeLogement = {
+  readonly nom: string;
+  /** De 1 à 4 £, 0 quand on ne le dit pas. */
+  readonly richesse: number;
+  readonly types: readonly string[];
+  readonly description: string;
+  readonly habitable: boolean;
+};
 
 export type Logements = {
   readonly types: readonly TypeDeLogement[];
   /** Le sujet où demander un type qui manque, ou `""`. */
   readonly demandes: string;
+  readonly villes?: readonly VilleDeLogement[];
 };
 
 export const SANS_LOGEMENTS: Logements = { types: [], demandes: "" };
 
 /** Lit `data/logements.json`. */
 export function logementsDepuis(brut: unknown): Logements {
-  const types = objets(champ(brut, "types")).flatMap((t) => {
+  const types = objets(champ(brut, "types")).flatMap((t): TypeDeLogement[] => {
     const nom = mot(t.nom);
-    return nom === "" ? [] : [{ nom, pluriel: mot(t.pluriel) || nom }];
+    if (nom === "") return [];
+    const porte = mot(t.porte);
+    return [{
+      nom,
+      pluriel: mot(t.pluriel) || nom,
+      ...(t.immeuble === true
+        ? { immeuble: true as const, porte: porte || "Appartement" }
+        : {}),
+      ...(t.partout === true ? { partout: true as const } : {}),
+    }];
   });
   const demandes = mot(champ(brut, "demandes"));
+  const villes = objets(champ(brut, "villes")).flatMap((v): VilleDeLogement[] => {
+    const nom = mot(v.nom);
+    if (nom === "") return [];
+    const r = Number(v.richesse);
+    return [{
+      nom,
+      richesse: Number.isInteger(r) && r >= 1 && r <= 4 ? r : 0,
+      types: Array.isArray(v.types) ? v.types.map(mot).filter((x: string) => x !== "") : [],
+      description: mot(v.description),
+      habitable: v.habitable !== false,
+    }];
+  });
   //  UNE ADRESSE DU FORUM, ET RIEN D'AUTRE : elle devient un `href`.
-  return { types, demandes: /^\/t\d+(?:p\d+)?-/.test(demandes) ? demandes : "" };
+  const sortie = { types, demandes: /^\/t\d+(?:p\d+)?-/.test(demandes) ? demandes : "" };
+  return villes.length === 0 ? sortie : { ...sortie, villes };
+}
+
+/** Les villes où l'on peut habiter : celles de `data/lieux.json` et
+ *  celles que `data/logements.json` décrit, sans les inhabitables. */
+export function villesHabitables(
+  connues: readonly VilleConnue[],
+  l: Logements,
+): readonly string[] {
+  const noms = new Map<string, string>();
+  for (const v of connues) noms.set(cleDuNom(v.nom), v.nom);
+  for (const v of l.villes ?? []) noms.set(cleDuNom(v.nom), v.nom);
+  for (const v of l.villes ?? []) if (!v.habitable) noms.delete(cleDuNom(v.nom));
+  return [...noms.values()];
+}
+
+/** Ce que permet cette ville. Une ville que le fichier ne décrit pas
+ *  permet tout : sans règle écrite, on ne refuse rien. */
+export function typesDeLaVille(l: Logements, ville: string): readonly TypeDeLogement[] {
+  const v = (l.villes ?? []).find((x) => cleDuNom(x.nom) === cleDuNom(ville));
+  if (v === undefined) return l.types;
+  if (!v.habitable) return [];
+  const permis = new Set(v.types.map(cleDuNom));
+  return l.types.filter((t) => t.partout === true || permis.has(cleDuNom(t.nom)));
+}
+
+/** Le type, s'il est dans un immeuble ; `null` sinon. */
+export function immeubleDe(l: Logements, type: string): TypeDeLogement | null {
+  const t = l.types.find((x) => cleDuNom(x.nom) === cleDuNom(type));
+  return t?.immeuble === true ? t : null;
+}
+
+/** La ville décrite, ou `null`. */
+export function villeDeLogement(l: Logements, ville: string): VilleDeLogement | null {
+  return (l.villes ?? []).find((x) => cleDuNom(x.nom) === cleDuNom(ville)) ?? null;
 }
 
 export type VisageRetenu = {
@@ -342,6 +420,8 @@ export function bottinDesMetiers(
 
 export type Logement = {
   readonly numero: number;
+  /** La porte dans l'immeuble, 0 ailleurs. */
+  readonly appartement: number;
   readonly gens: readonly PersonnageDuRepertoire[];
 };
 export type LogementsDUnType = {
@@ -398,10 +478,16 @@ export function bottinDesHabitations(
         return [{
           type,
           libre,
-          logements: numeros.map((numero) => ({
-            numero,
-            gens: siens.filter((p) => p.numeroDeLogement === numero),
-          })),
+          logements: numeros.flatMap((numero) => {
+            const la = siens.filter((p) => p.numeroDeLogement === numero);
+            const portes = [...new Set(la.map((p) => p.appartementDeLogement ?? 0))]
+              .sort((a, b) => a - b);
+            return portes.map((appartement) => ({
+              numero,
+              appartement,
+              gens: la.filter((p) => (p.appartementDeLogement ?? 0) === appartement),
+            }));
+          }),
         }];
       }),
       aPreciser: ici.filter((p) => !precis.includes(p)),
@@ -540,22 +626,69 @@ export function verdictDuVisage(
 
 /** Quelqu'un habite-t-il déjà là ? Ce n'est jamais un refus. */
 export function verdictDeLAdresse(
-  a: { readonly ville: string; readonly type: string; readonly numero: string },
+  a: {
+    readonly ville: string;
+    readonly type: string;
+    readonly numero: string;
+    readonly appartement?: string;
+  },
   personnage: string,
   gens: readonly PersonnageDuRepertoire[],
+  logements: Logements = SANS_LOGEMENTS,
 ): Verdict | null {
   const n = Number(/\d+/.exec(a.numero)?.[0] ?? "");
   if (a.ville.trim() === "" || a.type.trim() === "" || !(n > 0)) return null;
+  const immeuble = immeubleDe(logements, a.type) !== null;
+  const porte = immeuble ? Number(/\d+/.exec(a.appartement ?? "")?.[0] ?? "") || 0 : 0;
+  if (immeuble && porte === 0) return null;
   const la = gens.filter((p) =>
-    cleDuNom(p.lieuDeVie) === cleDuNom(a.ville) &&
-    cleDuNom(p.typeDeLogement) === cleDuNom(a.type) &&
-    p.numeroDeLogement === n && cleDuNom(p.nom) !== cleDuNom(personnage)
+    memeAdresse(logements, p, {
+      ville: a.ville,
+      type: a.type,
+      numero: n,
+      appartement: porte,
+    }) &&
+    cleDuNom(p.nom) !== cleDuNom(personnage)
   ).map((p) => p.nom);
   if (la.length === 0) return { libre: true, mot: "Personne n'habite encore à cette adresse." };
   const qui = la.length === 1 ? la[0] : `${la.slice(0, -1).join(", ")} et ${la.at(-1)}`;
+  //  « refuser un numéro s'il est déjà pris dans la ville » — 28
+  //  décembre 2026. La fiche prévient, la validation refuse : seul le
+  //  staff peut dire que deux personnages vivent ensemble.
   return {
-    libre: true,
+    libre: false,
     mot: `${qui} ${la.length === 1 ? "habite" : "habitent"} déjà ici. ` +
-      "Garde ce numéro si vous vivez ensemble.",
+      "Choisis un autre numéro, ou dis au staff que vous vivez ensemble.",
   };
+}
+
+/** Deux adresses sont-elles la même porte ?
+ *
+ *  DANS UN IMMEUBLE, LE TYPE NE COMPTE PAS : le loft 7 et l'appartement 7
+ *  de l'immeuble 1007 sont la même porte. Ailleurs, le numéro est celui
+ *  de la rue, quel que soit le type — la maison 7 et la villa 7 aussi. */
+export function memeAdresse(
+  logements: Logements,
+  p: Pick<
+    PersonnageDuRepertoire,
+    "lieuDeVie" | "typeDeLogement" | "numeroDeLogement" | "appartementDeLogement"
+  >,
+  a: {
+    readonly ville: string;
+    readonly type: string;
+    readonly numero: number;
+    readonly appartement: number;
+  },
+): boolean {
+  if (cleDuNom(p.lieuDeVie) !== cleDuNom(a.ville) || p.numeroDeLogement !== a.numero) {
+    return false;
+  }
+  const lui = immeubleDe(logements, p.typeDeLogement) !== null;
+  const moi = immeubleDe(logements, a.type) !== null;
+  if (lui !== moi) return false;
+  //  SANS FICHIER DE TYPES, on garde l'ancienne règle : même type.
+  if (logements.types.length === 0 && cleDuNom(p.typeDeLogement) !== cleDuNom(a.type)) {
+    return false;
+  }
+  return !moi || (p.appartementDeLogement ?? 0) === a.appartement;
 }

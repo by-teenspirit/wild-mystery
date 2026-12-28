@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0195 ».
+--  ligne, « la base porte les 0001 à 0196 ».
 --
---  557 repères, tirés de 194 migrations.
+--  573 repères, tirés de 195 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -358,6 +358,19 @@ with attendu (migration, genre, nom, detail) as (values
   ('0195', 'fonction', 'salon_retirer_annonce', ''),
   ('0195', 'fonction', 'salon_vu', ''),
   ('0195', 'fonction', 'salons_pour_le_staff', ''),
+  ('0196', 'fonction', 'evenement_annoncer', ''),
+  ('0196', 'fonction', 'evenement_enregistrer', ''),
+  ('0196', 'fonction', 'evenement_supprimer', ''),
+  ('0196', 'fonction', 'les_evenements', ''),
+  ('0196', 'fonction', 'logement_occupants', ''),
+  ('0196', 'fonction', 'mission_enregistrer', ''),
+  ('0196', 'fonction', 'mission_finie', ''),
+  ('0196', 'fonction', 'mission_supprimer', ''),
+  ('0196', 'fonction', 'missions_du_staff', ''),
+  ('0196', 'fonction', 'staff_avant_validation', ''),
+  ('0196', 'fonction', 'staff_membres_valides', ''),
+  ('0196', 'fonction', 'staff_moi', ''),
+  ('0196', 'fonction', 'valider_depuis_le_staff', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -464,6 +477,7 @@ with attendu (migration, genre, nom, detail) as (values
   ('0189', 'colonne', 'pokemon', 'bonheur_au_niveau'),
   ('0189', 'colonne', 'pokemon_capacite', 'apprise_au_niveau'),
   ('0194', 'colonne', 'oeuf', 'region'),
+  ('0196', 'colonne', 'joueur', 'appartement_de_logement'),
   ('0001', 'table', 'analyse_fossile', ''),
   ('0001', 'table', 'cloture', ''),
   ('0001', 'table', 'commande', ''),
@@ -568,7 +582,9 @@ with attendu (migration, genre, nom, detail) as (values
   ('0195', 'table', 'salon_lu', ''),
   ('0195', 'table', 'salon_message', ''),
   ('0195', 'table', 'salon_reaction', ''),
-  ('0195', 'table', 'salon_reglage', '')
+  ('0195', 'table', 'salon_reglage', ''),
+  ('0196', 'table', 'evenement_du_calendrier', ''),
+  ('0196', 'table', 'mission', '')
 ),
 manquant as (
   select * from attendu a
@@ -592,5 +608,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0195 — rien ne manque'
+  'la base porte les 0001 à 0196 — rien ne manque'
 ) as "où en est la base";

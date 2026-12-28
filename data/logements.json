@@ -3,11 +3,138 @@
   "_demandes": "Le sujet où un joueur demande un type qui manque : « permet à la personne de demander d'autres types de logement en le renvoyant vers les demandes » — 23 décembre 2026.",
   "demandes": "/t995-demandes",
   "types": [
-    { "nom": "Maison", "pluriel": "Maisons" },
-    { "nom": "Appartement", "pluriel": "Appartements" },
-    { "nom": "Chambre d'hôtel", "pluriel": "Chambres d'hôtel" },
-    { "nom": "Ferme", "pluriel": "Fermes" },
-    { "nom": "Caravane", "pluriel": "Caravanes" },
-    { "nom": "Logement de fonction", "pluriel": "Logements de fonction" }
+    {
+      "nom": "Maison",
+      "pluriel": "Maisons"
+    },
+    {
+      "nom": "Appartement",
+      "pluriel": "Appartements",
+      "immeuble": true,
+      "porte": "Appartement"
+    },
+    {
+      "nom": "Duplex",
+      "pluriel": "Duplex",
+      "immeuble": true,
+      "porte": "Appartement"
+    },
+    {
+      "nom": "Loft",
+      "pluriel": "Lofts",
+      "immeuble": true,
+      "porte": "Appartement"
+    },
+    {
+      "nom": "Villa",
+      "pluriel": "Villas"
+    },
+    {
+      "nom": "Chalet",
+      "pluriel": "Chalets"
+    },
+    {
+      "nom": "Ferme",
+      "pluriel": "Fermes"
+    },
+    {
+      "nom": "Caravane",
+      "pluriel": "Caravanes"
+    },
+    {
+      "nom": "Chambre d'hôtel",
+      "pluriel": "Chambres d'hôtel",
+      "immeuble": true,
+      "porte": "Chambre"
+    },
+    {
+      "nom": "Logement de fonction",
+      "pluriel": "Logements de fonction",
+      "partout": true
+    }
+  ],
+  "_types": "`immeuble` : le logement est dans un immeuble (ou un hôtel), et il a deux numéros — celui de l'immeuble et celui de la porte. « un numéro pour le building (genre 1007), et ensuite appartement #7 » — 28 décembre 2026. `porte` est le mot de la porte : appartement, chambre.",
+  "_villes": "Les types possibles dans chaque ville, sa richesse (1 à 4 £) et sa description, écrites par le staff le 28 décembre 2026. Un type `partout` est permis dans toutes les villes habitables. Un numéro déjà pris dans une ville est refusé à la validation, sauf si les personnages vivent ensemble.",
+  "villes": [
+    {
+      "nom": "Tour Titanite",
+      "richesse": 4,
+      "types": [
+        "Chambre d'hôtel",
+        "Appartement",
+        "Loft"
+      ],
+      "description": "Immense complexe autour d'une Tour de plusieurs centaines de mètres, contient essentiellement des chambres d'hôtel, des appartements et lofts, mais pas de maisons isolées."
+    },
+    {
+      "nom": "Pyrite",
+      "richesse": 3,
+      "types": [
+        "Maison",
+        "Duplex",
+        "Appartement",
+        "Ferme",
+        "Chambre d'hôtel"
+      ],
+      "description": "Ancien coin désertique et mal famée, c'est désormais une ville moderne qui contient de jolies maisons, des duplexs, des appartements, des fermes et quelques hôtels."
+    },
+    {
+      "nom": "Suerebe",
+      "richesse": 2,
+      "types": [
+        "Appartement",
+        "Loft"
+      ],
+      "description": "Ville souterraine anciennement liée au Groupe Ombre, on y trouve principalement des appartements, des lofts, mais pas de maison isolées."
+    },
+    {
+      "nom": "Samaragd",
+      "richesse": 3,
+      "types": [
+        "Ferme",
+        "Chalet",
+        "Maison"
+      ],
+      "description": "Lieu de retraite connu pour sa tranquilité, on trouvera plutôt à Samaragd des fermes, des chalets, des maisons mais pas d'appartements ou d'immeubles."
+    },
+    {
+      "nom": "Port-Amarée",
+      "richesse": 4,
+      "types": [
+        "Appartement",
+        "Villa",
+        "Duplex"
+      ],
+      "description": "Ville huppée et moderne, Port-Amarée est une ville populaire qui attire de nombreux touristes. On y trouve surtout des immeubles, des appartements, de luxueuses villas, ou encore des duplexs."
+    },
+    {
+      "nom": "Phenacit",
+      "richesse": 4,
+      "types": [
+        "Villa",
+        "Maison",
+        "Chambre d'hôtel",
+        "Appartement"
+      ],
+      "description": "Jolie ville protégée située au milieu du Désert, Phenacit est une citée propre et entretenue, qui contient principalement des villas, des maisons, des hotels luxueux et quelques buildings."
+    },
+    {
+      "nom": "Station Service",
+      "richesse": 1,
+      "types": [
+        "Caravane",
+        "Appartement",
+        "Duplex",
+        "Loft",
+        "Maison"
+      ],
+      "description": "Complexe récent situé à l'ancienne Station Service de Rhode, on y trouve à l'ouest quelques bidonvilles et en son cœur, de jolis appartements, duplexs et lofts, ainsi que quelques maisons."
+    },
+    {
+      "nom": "Île Ténèbra",
+      "habitable": false,
+      "types": [],
+      "description": "Non habitable."
+    }
   ]
 }

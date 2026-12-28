@@ -72,6 +72,7 @@ css/69-le-chat-de-l-atelier.css
 css/70-les-pnj.css
 css/71-le-salon.css
 css/72-le-reste-du-monde.css
+css/73-le-coin-du-staff.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -375,6 +376,7 @@ src/adaptateurs/navigateur/module-carte-a-coller.ts
 src/adaptateurs/navigateur/module-carte.ts
 src/adaptateurs/navigateur/module-categories.test.ts
 src/adaptateurs/navigateur/module-categories.ts
+src/adaptateurs/navigateur/module-coin-du-staff.ts
 src/adaptateurs/navigateur/module-combat.test.ts
 src/adaptateurs/navigateur/module-combat.ts
 src/adaptateurs/navigateur/module-commandes.ts
@@ -743,6 +745,8 @@ src/navigateur/categories-des-liens.test.ts
 src/navigateur/categories-des-liens.ts
 src/navigateur/cle-de-liaison.test.ts
 src/navigateur/cle-de-liaison.ts
+src/navigateur/coin-du-staff.test.ts
+src/navigateur/coin-du-staff.ts
 src/navigateur/commande-affichee.test.ts
 src/navigateur/commande-affichee.ts
 src/navigateur/compte-du-forum.test.ts
@@ -1097,6 +1101,7 @@ supabase/migrations/0192_le_chat_et_les_sprints_communs.sql
 supabase/migrations/0193_chaque_forme_evolue_dans_sa_lignee.sql
 supabase/migrations/0194_des_oeufs_dans_les_breches.sql
 supabase/migrations/0195_le_salon.sql
+supabase/migrations/0196_le_coin_du_staff.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1125,6 +1130,7 @@ supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-gestes-et-evolutions.sql
 supabase/tests/garanties-hors-rp.sql
 supabase/tests/garanties-le-chat.sql
+supabase/tests/garanties-le-coin-du-staff.sql
 supabase/tests/garanties-le-salon.sql
 supabase/tests/garanties-marche.sql
 supabase/tests/garanties-medailles.sql
