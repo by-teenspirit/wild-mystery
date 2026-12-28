@@ -139,6 +139,7 @@ import {
   demandeurDuNavigateur,
   profilQuiRegarde,
 } from "../src/adaptateurs/navigateur/compte-du-forum.ts";
+import { estUnCompteDuJeu, motDuCompteDuJeu } from "../src/navigateur/comptes-du-jeu.ts";
 
 const RACINE = racineDesDonnees(adresseDuScript(document));
 const IMAGES = racineDesImages(adresseDuScript(document));
@@ -599,7 +600,7 @@ function montrerLaLiaison(ouvert: boolean): void {
  * laisse la présentation ouverte : c'est l'état où elle sert le plus,
  * et c'est précisément celui où elle était cachée.
  */
-function montrerLAccueil(quoi: "rien" | "decouverte" | "liaison"): void {
+function montrerLAccueil(quoi: "rien" | "decouverte" | "liaison" | "compte-du-jeu"): void {
   const pose = (nom: string, visible: boolean) => {
     const bloc = document.querySelector<HTMLElement>(nom);
     if (bloc !== null) bloc.hidden = !visible;
@@ -614,6 +615,7 @@ function montrerLAccueil(quoi: "rien" | "decouverte" | "liaison"): void {
   //  adresse » s'affiche à quelqu'un à qui on n'en demande pas.
   pose("[data-wm-carnet-secours]", quoi === "liaison");
   pose("[data-wm-carnet-connexion]", quoi === "decouverte");
+  pose("[data-wm-carnet-compte-du-jeu]", quoi === "compte-du-jeu");
 
   //  LE RETOUR SE POSE ICI, parce que le script est le seul à savoir
   //  d'où l'on vient. Sans lui le lien reste bon — il mène à la
@@ -808,6 +810,20 @@ async function ouvrirLeCarnet(): Promise<void> {
     return;
   }
   const compte = profil.compte;
+
+  //  ── ARCEUS ET LE MAÎTRE DU JEU N'ONT PAS DE CARNET ────────────────
+  //
+  //  « Je voulais relier mon carnet mais forcément, ça fonctionne pas »,
+  //  28 décembre. Connectée sur un compte du jeu, on voyait la liaison
+  //  comme n'importe qui, et elle ne pouvait rien rattacher. On le dit
+  //  AVANT tout appel au serveur de jeu : il n'y a rien à lui demander.
+  if (estUnCompteDuJeu(compte.id)) {
+    poserLEtat(document, "dehors");
+    montrerLAccueil("compte-du-jeu");
+    const dit = document.querySelector("[data-wm-carnet-compte-du-jeu-dit]");
+    if (dit !== null) dit.textContent = motDuCompteDuJeu(compte.pseudo);
+    return;
+  }
 
   const config = configDepuis(await lire("supabase.json"));
   if (config === null) {

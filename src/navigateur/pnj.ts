@@ -17,6 +17,8 @@
 //  poser ce qu'on lui rend. Ce qui se teste sans navigateur l'est ici.
 // ════════════════════════════════════════════════════════════════════
 
+import { COMPTES_DU_JEU } from "./comptes-du-jeu.ts";
+
 /** LES DEUX COMPTES QUI PARLENT EN PNJ : /u1 Arceus et /u3 Maître du
  *  Jeu — les mêmes que `COMPTES_SANS_EQUIPE`, relevés sur la liste des
  *  membres. Le staff poste avec le Maître du Jeu.
@@ -24,7 +26,7 @@
  *  C'EST LA SEULE GARDE, ET ELLE SUFFIT : le même code posté par un
  *  joueur reste du texte. Sans elle, n'importe qui signerait « Michael,
  *  Champion et président de Rhode ». */
-export const COMPTES_QUI_PARLENT_EN_PNJ: readonly number[] = [1, 3];
+export const COMPTES_QUI_PARLENT_EN_PNJ: readonly number[] = COMPTES_DU_JEU;
 
 export const peutParlerEnPnj = (posteur: number | null): boolean =>
   posteur !== null && COMPTES_QUI_PARLENT_EN_PNJ.includes(posteur);

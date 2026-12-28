@@ -448,7 +448,14 @@ const AVANCEMENT = {
       ["hardi-2-q4", "Gagner un combat", "groupe", 0, 1, false],
       ["mission-2-1", "Mission 1, donnée par le staff", "mission", null, null, true],
       ["mission-2-2", "Mission 2, donnée par le staff", "mission", null, null, false],
-    ].map(([clef, titre, genre, vaut, seuil, fait]) => ({ clef, titre, genre, vaut, seuil, fait })),
+    ].map(([clef, titre, genre, vaut, seuil, fait]) => ({
+      clef,
+      titre,
+      genre,
+      vaut,
+      seuil,
+      fait,
+    })),
   },
   stats: {
     rpClotures: 8,
@@ -611,13 +618,66 @@ async function monter(
   const ilYA = (min) => new Date(Date.now() - min * 60000).toISOString();
   const atelier = {
     mots: [
-      { id: 1, auteur: "j-noor", pseudo: "Noor", genre: "mot", texte: "Qui sprinte ce soir ?", sprintId: null, mots: null, le: ilYA(50) },
-      { id: 2, auteur: "j-noor", pseudo: "Noor", genre: "mot", texte: "Je lance dans 10 min.", sprintId: null, mots: null, le: ilYA(49) },
-      { id: 3, auteur: "j-noor", pseudo: "Noor", genre: "sprint", texte: "Noor lance un sprint de 30 min, tout de suite.", sprintId: 9, mots: null, le: ilYA(40) },
-      { id: 4, auteur: "j-erin", pseudo: "Erin", genre: "sprint", texte: "", sprintId: 9, mots: 312, le: ilYA(10) },
-      { id: 5, auteur: "j-noor", pseudo: "Noor", genre: "sprint", texte: "", sprintId: 9, mots: 486, le: ilYA(9) },
+      {
+        id: 1,
+        auteur: "j-noor",
+        pseudo: "Noor",
+        genre: "mot",
+        texte: "Qui sprinte ce soir ?",
+        sprintId: null,
+        mots: null,
+        le: ilYA(50),
+      },
+      {
+        id: 2,
+        auteur: "j-noor",
+        pseudo: "Noor",
+        genre: "mot",
+        texte: "Je lance dans 10 min.",
+        sprintId: null,
+        mots: null,
+        le: ilYA(49),
+      },
+      {
+        id: 3,
+        auteur: "j-noor",
+        pseudo: "Noor",
+        genre: "sprint",
+        texte: "Noor lance un sprint de 30 min, tout de suite.",
+        sprintId: 9,
+        mots: null,
+        le: ilYA(40),
+      },
+      {
+        id: 4,
+        auteur: "j-erin",
+        pseudo: "Erin",
+        genre: "sprint",
+        texte: "",
+        sprintId: 9,
+        mots: 312,
+        le: ilYA(10),
+      },
+      {
+        id: 5,
+        auteur: "j-noor",
+        pseudo: "Noor",
+        genre: "sprint",
+        texte: "",
+        sprintId: 9,
+        mots: 486,
+        le: ilYA(9),
+      },
     ],
-    sprints: [{ id: 12, lancePar: "j-noor", pseudo: "Noor", debut: new Date(Date.now() + 5 * 60000).toISOString(), fin: new Date(Date.now() + 20 * 60000).toISOString(), minutes: 15, sprinteurs: [{ joueurId: "j-noor", pseudo: "Noor", mots: null }] }],
+    sprints: [{
+      id: 12,
+      lancePar: "j-noor",
+      pseudo: "Noor",
+      debut: new Date(Date.now() + 5 * 60000).toISOString(),
+      fin: new Date(Date.now() + 20 * 60000).toISOString(),
+      minutes: 15,
+      sprinteurs: [{ joueurId: "j-noor", pseudo: "Noor", mots: null }],
+    }],
   };
   let ecritureVue = {
     mots: { ...(monEcriture.mots ?? {}) },
@@ -964,7 +1024,13 @@ async function monter(
         body: JSON.stringify({
           empeche: null,
           chemins: [
-            { vers: 208, nom: "Steelix", par: "echange", objet: "Peau Métal", manque: "ECHANGE" },
+            {
+              vers: 208,
+              nom: "Steelix",
+              par: "echange",
+              objet: "Peau Métal",
+              manque: "ECHANGE",
+            },
             { vers: 10500, nom: "Onix d'essai", par: "niveau", niveau: 20, manque: null },
           ],
         }),
@@ -1125,19 +1191,41 @@ async function monter(
         //  répondait 400, la liste restait vide, et le décor laissait
         //  passer. Les colonnes sont celles des migrations de `rp`.
         const COLONNES_RP = new Set([
-          "dernier_auteur", "dernier_le", "dernier_message", "description", "etat", "extrait",
-          "forum_id", "forum_nom", "joueur_id", "lieu_choisi", "ordre", "prevu", "releve_le",
-          "reponses", "sujet_id", "titre",
+          "dernier_auteur",
+          "dernier_le",
+          "dernier_message",
+          "description",
+          "etat",
+          "extrait",
+          "forum_id",
+          "forum_nom",
+          "joueur_id",
+          "lieu_choisi",
+          "ordre",
+          "prevu",
+          "releve_le",
+          "reponses",
+          "sujet_id",
+          "titre",
         ]);
         const demandees = [
-          ...(u.searchParams.get("select") ?? "").split(",").map((c) => c.split("(")[0].split(":")[0]),
+          ...(u.searchParams.get("select") ?? "").split(",").map((c) =>
+            c.split("(")[0].split(":")[0]
+          ),
           ...(u.searchParams.get("order") ?? "").split(",").map((c) => c.split(".")[0]),
         ].map((c) => c.trim()).filter((c) => c !== "" && c !== "*" && !c.includes("!"));
         const inconnue = demandees.find((c) =>
           /^[a-z_]+$/.test(c) && !COLONNES_RP.has(c) && !c.startsWith("rp_")
         );
         if (inconnue !== undefined) {
-          return route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ code: "42703", message: `column rp.${inconnue} does not exist` }) });
+          return route.fulfill({
+            status: 400,
+            contentType: "application/json",
+            body: JSON.stringify({
+              code: "42703",
+              message: `column rp.${inconnue} does not exist`,
+            }),
+          });
         }
         return route.fulfill({
           contentType: "application/json",
@@ -1614,18 +1702,37 @@ async function monter(
     //  Un petit état : les messages du salon, un sprint de Noor à
     //  rejoindre. Le sprint rejoint finit TROIS SECONDES plus tard, pour
     //  voir la fin sans attendre un quart d'heure.
-    if (u.pathname.includes("/rest/v1/rpc/") && /l_atelier|dire_a_l_atelier|lancer_un_sprint|rejoindre_le_sprint|finir_mon_sprint/.test(u.pathname)) {
+    if (
+      u.pathname.includes("/rest/v1/rpc/") &&
+      /l_atelier|dire_a_l_atelier|lancer_un_sprint|rejoindre_le_sprint|finir_mon_sprint/.test(
+        u.pathname,
+      )
+    ) {
       const nom = u.pathname.split("/").pop();
       const p = JSON.parse(route.request().postData() ?? "{}").p ?? {};
       appels.push({ ou: `chat:${nom}`, corps: p });
-      const json = (v) => route.fulfill({ contentType: "application/json", body: JSON.stringify(v) });
+      const json = (v) =>
+        route.fulfill({ contentType: "application/json", body: JSON.stringify(v) });
       if (nom === "dire_a_l_atelier") {
-        atelier.mots.push({ id: atelier.mots.length + 100, auteur: p.joueurId, pseudo: "Jake Dalziel", genre: "mot", texte: p.texte, sprintId: null, mots: null, le: new Date().toISOString() });
+        atelier.mots.push({
+          id: atelier.mots.length + 100,
+          auteur: p.joueurId,
+          pseudo: "Jake Dalziel",
+          genre: "mot",
+          texte: p.texte,
+          sprintId: null,
+          mots: null,
+          le: new Date().toISOString(),
+        });
         return json({ id: atelier.mots.length + 99 });
       }
       if (nom === "lancer_un_sprint") {
         const debut = Date.now() + (p.dans ?? 0) * 60000;
-        return json({ id: 50, debut: new Date(debut).toISOString(), fin: new Date(debut + p.minutes * 60000).toISOString() });
+        return json({
+          id: 50,
+          debut: new Date(debut).toISOString(),
+          fin: new Date(debut + p.minutes * 60000).toISOString(),
+        });
       }
       if (nom === "rejoindre_le_sprint") {
         const s = atelier.sprints.find((x) => x.id === p.sprintId);
@@ -1635,7 +1742,16 @@ async function monter(
         return json({ id: s.id, debut: s.debut, fin: s.fin });
       }
       if (nom === "finir_mon_sprint") {
-        atelier.mots.push({ id: atelier.mots.length + 100, auteur: p.joueurId, pseudo: "Jake Dalziel", genre: "sprint", texte: "", sprintId: p.sprintId, mots: p.mots, le: new Date().toISOString() });
+        atelier.mots.push({
+          id: atelier.mots.length + 100,
+          auteur: p.joueurId,
+          pseudo: "Jake Dalziel",
+          genre: "sprint",
+          texte: "",
+          sprintId: p.sprintId,
+          mots: p.mots,
+          le: new Date().toISOString(),
+        });
         return json({ mots: p.mots });
       }
       return json({
@@ -1643,7 +1759,9 @@ async function monter(
         mots: (p.salon ?? "general") === "general" ? atelier.mots : [],
         sprints: atelier.sprints,
         salons: [{ salon: "a:x:y", avec: "j-noor", pseudo: "Noor" }],
-        trouves: (p.cherche ?? "").length >= 2 ? [{ joueurId: "j-erin", pseudo: "Erin", salon: "a:y:z" }] : [],
+        trouves: (p.cherche ?? "").length >= 2
+          ? [{ joueurId: "j-erin", pseudo: "Erin", salon: "a:y:z" }]
+          : [],
       });
     }
     if (u.pathname.endsWith("/rest/v1/sprint_fait")) {
@@ -2510,10 +2628,14 @@ const TROIS = [
     //  LA BARRE DE L'ATELIER DEPUIS LE 27 DÉCEMBRE : une rangée de mise
     //  en forme (style, typo, taille, B I U S, deux couleurs, lien,
     //  image, alignements, listes…) et une rangée pour le RP.
-    outils: document.querySelectorAll(".wm-ecrire__rangee:not(.wm-ecrire__rangee--rp) .wm-ecrire__outil").length,
+    outils: document.querySelectorAll(
+      ".wm-ecrire__rangee:not(.wm-ecrire__rangee--rp) .wm-ecrire__outil",
+    ).length,
     menus: document.querySelectorAll(".wm-ecrire__outils select.wm-ecrire__choix").length,
     couleur: document.querySelectorAll(".wm-ecrire__outils .wm-ecrire__couleur").length,
-    voix: [...document.querySelectorAll("[data-wm-ecrire-voix]")].map((b) => b.dataset.wmEcrireVoix),
+    voix: [...document.querySelectorAll("[data-wm-ecrire-voix]")].map((b) =>
+      b.dataset.wmEcrireVoix
+    ),
     page: document.querySelector("[data-wm-ecrire-page]")?.textContent ?? "",
     corps: document.querySelector("[data-wm-ecrire-corps]")?.value ?? "",
     mots: document.querySelector("[data-wm-ecrire-mots]")?.textContent ?? "",
@@ -2697,8 +2819,20 @@ const TROIS = [
   const { q } = await monter({
     brouillons: TROIS,
     lesRp: [
-      { sujet_id: 1003, titre: "Un café, deux silences", etat: "en_cours", forum_id: null, dernier_auteur: "Eliott Vanner" },
-      { sujet_id: 1002, titre: "La brume ne lève pas", etat: "en_cours", forum_id: 34, dernier_auteur: "Murphy" },
+      {
+        sujet_id: 1003,
+        titre: "Un café, deux silences",
+        etat: "en_cours",
+        forum_id: null,
+        dernier_auteur: "Eliott Vanner",
+      },
+      {
+        sujet_id: 1002,
+        titre: "La brume ne lève pas",
+        etat: "en_cours",
+        forum_id: 34,
+        dernier_auteur: "Murphy",
+      },
     ],
   });
   await q.click('[data-wm-carnet-onglet="ecrire"]');
@@ -2715,7 +2849,9 @@ const TROIS = [
   });
   await q.click('[data-wm-ecrire-voix="moi"]');
   await q.waitForTimeout(100);
-  const replique = await q.evaluate(() => document.querySelector("[data-wm-ecrire-corps]").value);
+  const replique = await q.evaluate(() =>
+    document.querySelector("[data-wm-ecrire-corps]").value
+  );
   dire(
     "UNE RÉPLIQUE PORTE SA VOIX DANS LE CODE",
     replique === 'Il dit <span data-wm-voix="moi">oui</span>.',
@@ -2728,8 +2864,10 @@ const TROIS = [
   await q.waitForTimeout(100);
   const code = await q.evaluate(() => ({
     enCode: document.querySelector("[data-wm-ecrire-cadre]").hasAttribute("data-wm-code"),
-    pageCachee: getComputedStyle(document.querySelector("[data-wm-ecrire-page]")).display === "none",
-    texteVu: document.querySelector("[data-wm-ecrire-corps]").getBoundingClientRect().height > 100,
+    pageCachee:
+      getComputedStyle(document.querySelector("[data-wm-ecrire-page]")).display === "none",
+    texteVu:
+      document.querySelector("[data-wm-ecrire-corps]").getBoundingClientRect().height > 100,
     dit: document.querySelector(".wm-ecrire__atelier-dit")?.textContent ?? "",
     valeur: document.querySelector("[data-wm-ecrire-corps]").value,
   }));
@@ -2741,7 +2879,8 @@ const TROIS = [
   );
   const puces = await q.evaluate(() => ({
     puces: document.querySelectorAll("[data-wm-ecrire-puce]").length,
-    premiere: document.querySelector("[data-wm-ecrire-puce] .wm-ecrire__puce-dit")?.textContent ?? "",
+    premiere:
+      document.querySelector("[data-wm-ecrire-puce] .wm-ecrire__puce-dit")?.textContent ?? "",
     rien: document.querySelector(".wm-ecrire__puce-rien") !== null,
     gestes: document.querySelectorAll("[data-wm-ecrire-pour-geste]").length,
     rail: document.querySelector(".wm-ecrire__rail [data-wm-ecrire-session]") !== null,
@@ -2786,7 +2925,8 @@ const TROIS = [
   await q.waitForTimeout(150);
   const allume = await q.evaluate(() => ({
     allume: document.querySelector("[data-wm-mep-allume]").getAttribute("aria-checked"),
-    forme: document.querySelector('[data-wm-mep-forme][aria-pressed="true"]')?.dataset.wmMepForme,
+    forme: document.querySelector('[data-wm-mep-forme][aria-pressed="true"]')?.dataset
+      .wmMepForme,
     apercu: document.querySelector("[data-wm-mep-apercu] .wm-rpm")?.className ?? "",
     lieu: document.querySelector("[data-wm-mep-apercu] .wm-rpm__infos")?.textContent ?? "",
     bulle: document.querySelector("[data-wm-mep-apercu] .wm-rpm__bulle") !== null,
@@ -2803,7 +2943,8 @@ const TROIS = [
   const ecrit = appels.filter((a) => a.ou === "ecrire" && a.corps?.mise_en_page).pop();
   dire(
     "   et le brouillon la garde à côté du texte, qui ne change pas",
-    ecrit?.corps?.mise_en_page?.forme === "nuit" && ecrit?.corps?.mise_en_page?.tete?.lieu === "Le refuge" &&
+    ecrit?.corps?.mise_en_page?.forme === "nuit" &&
+      ecrit?.corps?.mise_en_page?.tete?.lieu === "Le refuge" &&
       ecrit?.corps?.corps === 'Elle attend. <span data-wm-voix="moi">« Tu viens ? »</span>',
     JSON.stringify(ecrit?.corps ?? null).slice(0, 300),
   );
@@ -2815,7 +2956,9 @@ const TROIS = [
   await q.waitForTimeout(150);
   const parti = await q.evaluate(() => {
     const brut = localStorage.getItem("wm.carnet.passation") ??
-      Object.keys(localStorage).map((k) => localStorage.getItem(k)).find((v) => v?.includes("wm-rpm")) ?? "";
+      Object.keys(localStorage).map((k) => localStorage.getItem(k)).find((v) =>
+        v?.includes("wm-rpm")
+      ) ?? "";
     return brut;
   });
   dire(
@@ -2833,7 +2976,11 @@ const TROIS = [
   //  des stats » (27 décembre). Rien n'est lu avant que le volet s'ouvre.
   const { q, appels } = await monter({
     brouillons: TROIS,
-    monEcriture: { mots: { jour: 486, semaine: 2140 }, rp: {}, objectifs: { jour: 500, semaine: 3000 } },
+    monEcriture: {
+      mots: { jour: 486, semaine: 2140 },
+      rp: {},
+      objectifs: { jour: 500, semaine: 3000 },
+    },
   });
   await q.click('[data-wm-carnet-onglet="ecrire"]');
   await q.waitForTimeout(300);
@@ -2841,9 +2988,14 @@ const TROIS = [
   await q.click('[data-wm-ecrire-onglet="stats"]');
   await q.waitForTimeout(300);
   const vu = await q.evaluate(() => ({
-    jour: document.querySelector('[data-wm-stats-carte="jour"] .wm-stats__chiffre')?.textContent ?? "",
-    reste: document.querySelector('[data-wm-stats-carte="jour"] .wm-stats__dit')?.textContent ?? "",
-    serie: document.querySelector('[data-wm-stats-carte="serie"] .wm-stats__chiffre')?.textContent ?? "",
+    jour:
+      document.querySelector('[data-wm-stats-carte="jour"] .wm-stats__chiffre')?.textContent ??
+        "",
+    reste: document.querySelector('[data-wm-stats-carte="jour"] .wm-stats__dit')?.textContent ??
+      "",
+    serie:
+      document.querySelector('[data-wm-stats-carte="serie"] .wm-stats__chiffre')?.textContent ??
+        "",
     cases: document.querySelectorAll(".wm-stats__case[data-wm-ecrit]").length,
     barres: document.querySelectorAll("[data-wm-stats-barre]").length,
     enCours: document.querySelectorAll("[data-wm-stats-barre][data-wm-en-cours]").length,
@@ -2852,7 +3004,8 @@ const TROIS = [
   }));
   dire(
     "LES STATS SE LISENT À L'OUVERTURE DU VOLET, ET DISENT LE JOUR, LA SÉRIE, TRENTE BARRES",
-    avant === 0 && vu.jour.startsWith("486") && vu.jour.includes("/ 500") && vu.reste === "Encore 14 mots." &&
+    avant === 0 && vu.jour.startsWith("486") && vu.jour.includes("/ 500") &&
+      vu.reste === "Encore 14 mots." &&
       vu.serie.startsWith("2") && vu.cases === 5 && vu.barres === 30 && vu.enCours === 7 &&
       /41\u202f280/.test(vu.total) && /840 en 30 min/.test(vu.total) && vu.objJour === "500",
     JSON.stringify(vu),
@@ -2895,14 +3048,17 @@ const TROIS = [
   const vu = await q.evaluate(() => ({
     messages: document.querySelectorAll(".wm-chat__ligne--mot").length,
     suites: document.querySelectorAll(".wm-chat__ligne--mot[data-wm-suite]").length,
-    classement: [...document.querySelectorAll("[data-wm-chat-classement] .wm-chat__rang")].map((x) => x.textContent),
+    classement: [...document.querySelectorAll("[data-wm-chat-classement] .wm-chat__rang")].map((
+      x,
+    ) => x.textContent),
     rejoindre: document.querySelectorAll("[data-wm-chat-rejoindre]").length,
     salons: [...document.querySelectorAll("[data-wm-chat-salon]")].map((x) => x.textContent),
   }));
   dire(
     "LE CHAT NE LIT RIEN AU CHARGEMENT, PUIS MONTRE LE SALON, LE CLASSEMENT DU SPRINT ET UN SPRINT À REJOINDRE",
     auChargement === 0 && vu.messages === 2 && vu.suites === 1 && vu.classement.length === 2 &&
-      /Noor.*486/.test(vu.classement[0]) && /Erin.*312/.test(vu.classement[1]) && vu.rejoindre === 1 &&
+      /Noor.*486/.test(vu.classement[0]) && /Erin.*312/.test(vu.classement[1]) &&
+      vu.rejoindre === 1 &&
       vu.salons.join("|") === "Le salon|Noor",
     JSON.stringify(vu),
   );
@@ -2910,23 +3066,34 @@ const TROIS = [
   await q.click("[data-wm-chat-envoyer]");
   await q.waitForTimeout(300);
   const dit = appels.filter((a) => a.ou === "chat:dire_a_l_atelier").pop();
-  const affiche = await q.evaluate(() => [...document.querySelectorAll(".wm-chat__texte")].map((x) => x.textContent));
+  const affiche = await q.evaluate(() =>
+    [...document.querySelectorAll(".wm-chat__texte")].map((x) => x.textContent)
+  );
   dire(
     "   un message part au salon et s'affiche",
-    dit?.corps?.salon === "general" && dit?.corps?.texte === "Je viens !" && affiche.includes("Je viens !"),
+    dit?.corps?.salon === "general" && dit?.corps?.texte === "Je viens !" &&
+      affiche.includes("Je viens !"),
     JSON.stringify({ dit, affiche }),
   );
   await q.click("[data-wm-chat-plus]");
   await q.fill("[data-wm-chat-cherche]", "Er");
   await q.waitForTimeout(600);
-  const trouve = await q.evaluate(() => [...document.querySelectorAll("[data-wm-chat-trouve]")].map((x) => x.textContent));
-  dire("   « + un joueur » trouve un joueur validé", trouve.join() === "Erin", JSON.stringify(trouve));
+  const trouve = await q.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-chat-trouve]")].map((x) => x.textContent)
+  );
+  dire(
+    "   « + un joueur » trouve un joueur validé",
+    trouve.join() === "Erin",
+    JSON.stringify(trouve),
+  );
   await q.click('[data-wm-chat-salon="general"]');
   await q.waitForTimeout(200);
 
   await q.evaluate(() => {
     document.querySelector("[data-wm-ecrire-corps]").value = "un deux trois";
-    document.querySelector("[data-wm-ecrire-corps]").dispatchEvent(new Event("input", { bubbles: true }));
+    document.querySelector("[data-wm-ecrire-corps]").dispatchEvent(
+      new Event("input", { bubbles: true }),
+    );
   });
   await q.click("[data-wm-chat-rejoindre]");
   await q.waitForTimeout(400);
@@ -2942,15 +3109,20 @@ const TROIS = [
     JSON.stringify(pendant),
   );
   await q.evaluate(() => {
-    document.querySelector("[data-wm-ecrire-corps]").value = "un deux trois quatre cinq six sept";
-    document.querySelector("[data-wm-ecrire-corps]").dispatchEvent(new Event("input", { bubbles: true }));
+    document.querySelector("[data-wm-ecrire-corps]").value =
+      "un deux trois quatre cinq six sept";
+    document.querySelector("[data-wm-ecrire-corps]").dispatchEvent(
+      new Event("input", { bubbles: true }),
+    );
   });
   await q.waitForTimeout(4200);
   const fini = appels.filter((a) => a.ou === "chat:finir_mon_sprint").pop();
   const seul = appels.filter((a) => a.ou === "sprint-fait").length;
   const apres = await q.evaluate(() => ({
     tu: document.querySelector("[data-wm-ecrire-chat]").hasAttribute("data-wm-chat-tu"),
-    rangs: [...document.querySelectorAll('[data-wm-chat-classement="12"] .wm-chat__rang')].map((x) => x.textContent),
+    rangs: [...document.querySelectorAll('[data-wm-chat-classement="12"] .wm-chat__rang')].map((
+      x,
+    ) => x.textContent),
   }));
   dire(
     "   à la fin, les mots du sprint partent au chat (pas en solo) et le chat reparle",
@@ -2991,7 +3163,9 @@ const TROIS = [
   await q.waitForTimeout(200);
   const apres = await q.evaluate(() => ({
     fenetre: document.querySelector("[data-wm-ecrire-confirmer]") !== null,
-    places: [...document.querySelectorAll(".wm-ecrire__place-nom")].map((e) => e.textContent.trim()),
+    places: [...document.querySelectorAll(".wm-ecrire__place-nom")].map((e) =>
+      e.textContent.trim()
+    ),
   }));
   const efface = appels.filter((a) => a.ou === "effacer-brouillon");
   dire(
@@ -5202,10 +5376,14 @@ const PUBLIEE_ET_CHANGEE = {
   await q.click('[data-wm-carnet-onglet="mes-boites"]');
   await q.waitForTimeout(150);
   await q.click(".wm-boites__equipe .wm-boites__place:not(.wm-boites__place--vide) >> nth=0");
-  await q.waitForSelector("[data-wm-boites-evolution] .wm-boites__evolution-forme", { timeout: 3000 })
+  await q.waitForSelector("[data-wm-boites-evolution] .wm-boites__evolution-forme", {
+    timeout: 3000,
+  })
     .catch(() => {});
   const vu = await q.evaluate(() => ({
-    formes: [...document.querySelectorAll(".wm-boites__evolution-nom")].map((n) => n.textContent),
+    formes: [...document.querySelectorAll(".wm-boites__evolution-nom")].map((n) =>
+      n.textContent
+    ),
     manque: document.querySelector(".wm-boites__evolution-manque")?.textContent,
     boutons: document.querySelectorAll("[data-wm-boites-evoluer]").length,
   }));
@@ -6241,6 +6419,28 @@ const RP = [
 }
 
 {
+  //  UN COMPTE DU JEU N'A PAS DE CARNET (28 décembre). Connectée sur le
+  //  Maître du Jeu, on voyait la liaison et rien ne pouvait aboutir.
+  //  Le carnet le dit, nomme le compte, et n'appelle pas le serveur.
+  for (const compte of [{ id: 3, pseudo: "Maître du Jeu" }, { id: 1, pseudo: "Arceus" }]) {
+    const { q, appels } = await monter({ compte });
+    const vu = await q.evaluate(() => ({
+      ouvert: document.querySelector("[data-wm-carnet-compte-du-jeu]")?.hidden === false,
+      dit: document.querySelector("[data-wm-carnet-compte-du-jeu-dit]")?.textContent ?? "",
+      lierCache: document.querySelector("[data-wm-carnet-lier]")?.hidden === true,
+      connexionCachee: document.querySelector("[data-wm-carnet-connexion]")?.hidden === true,
+    }));
+    dire(
+      `LE COMPTE ${compte.pseudo.toUpperCase()} DIT QU'IL N'A PAS DE CARNET, SANS PROPOSER LA LIAISON`,
+      vu.ouvert && vu.dit.includes(`« ${compte.pseudo} »`) && /déconnecte-toi/i.test(vu.dit) &&
+        vu.lierCache && vu.connexionCachee && appels.length === 0,
+      JSON.stringify({ ...vu, dit: vu.dit.slice(0, 60), appels: appels.length }),
+    );
+    await q.close();
+  }
+}
+
+{
   //  LE FORUM MUET NE DOIT PAS DIRE « CONNECTE-TOI » : envoyer se
   //  connecter quelqu'un qui l'est déjà, c'est lui faire chercher une
   //  faute qui n'est pas la sienne.
@@ -6293,7 +6493,8 @@ const { q: p, appels } = await monter();
     "le carnet s'ouvre d'un appel, plus Mon coin et l'avancement, sur le Dashboard",
     vu.etat === "pret" && vu.nom === "Eliott Vanner" && vu.actif === "Dashboard" &&
       vu.barre.includes("1 240") && appels.length === 3 &&
-      appels.slice(1).map((a) => a.ou).sort().join() === "mon_avancement,mon_coin" && appels[0]?.corps?.p?.forumUserId === MEMBRE.id,
+      appels.slice(1).map((a) => a.ou).sort().join() === "mon_avancement,mon_coin" &&
+      appels[0]?.corps?.p?.forumUserId === MEMBRE.id,
     JSON.stringify({ ...vu, appels: appels.length }),
   );
 }
@@ -6602,7 +6803,8 @@ const { q: p, appels } = await monter();
     "LES SPRITES FONT 76 px AU PLUS, jamais agrandis, jamais plus larges que leur case",
     vu.length === 3 &&
       vu.every((x) =>
-        x.vrai[0] > 0 && x.vu[0] <= Math.min(76, x.vrai[0]) && x.vu[1] <= Math.min(76, x.vrai[1]) &&
+        x.vrai[0] > 0 && x.vu[0] <= Math.min(76, x.vrai[0]) &&
+        x.vu[1] <= Math.min(76, x.vrai[1]) &&
         x.vu[0] <= x.place
       ),
     JSON.stringify(vu),
@@ -6700,7 +6902,8 @@ for (
   await q.click("[data-wm-carnet-avatar-ouvrir]");
   dire(
     "le champ attend derrière le crayon, rempli de l'adresse qui est en base",
-    depart.montre === false && await q.isVisible("[data-wm-carnet-avatar-champ]") && (depart.valeur ?? "").endsWith("359.png"),
+    depart.montre === false && await q.isVisible("[data-wm-carnet-avatar-champ]") &&
+      (depart.valeur ?? "").endsWith("359.png"),
     JSON.stringify(depart),
   );
 
@@ -9588,7 +9791,8 @@ const DEUX_MODELES = [
   }));
   dire(
     "CINQ VOLETS, ET LE TEXTE EST CELUI QUI S'OUVRE",
-    volets.onglets.join("|") === "Le texte|Mise en page|Modèles|Brouillons|Objectifs et stats" &&
+    volets.onglets.join("|") ===
+        "Le texte|Mise en page|Modèles|Brouillons|Objectifs et stats" &&
       volets.vus.join("|") === "texte" && volets.pris === "texte",
     JSON.stringify(volets),
   );
@@ -11548,11 +11752,23 @@ console.log("\n── mes médailles ──");
   );
   await filtre("toutes");
   if (Deno.args.includes("--voir")) {
-    for (const [nom, l, sombre] of [["bureau", 1440, 0], ["tel", 390, 0], ["sombre", 1440, 1], ["tel-sombre", 390, 1]]) {
+    for (
+      const [nom, l, sombre] of [["bureau", 1440, 0], ["tel", 390, 0], ["sombre", 1440, 1], [
+        "tel-sombre",
+        390,
+        1,
+      ]]
+    ) {
       await q.setViewportSize({ width: l, height: 1000 });
-      await q.evaluate((o) => document.documentElement.classList.toggle("wm-sombre", !!o), sombre);
+      await q.evaluate(
+        (o) => document.documentElement.classList.toggle("wm-sombre", !!o),
+        sombre,
+      );
       for (const o of ["mon-jeu", "mes-medailles"]) {
-        await q.evaluate((c) => document.querySelector(`[data-wm-carnet-onglet="${c}"]`).click(), o);
+        await q.evaluate(
+          (c) => document.querySelector(`[data-wm-carnet-onglet="${c}"]`).click(),
+          o,
+        );
         await q.waitForTimeout(250);
         await q.screenshot({ path: `/tmp/voir-${o}-${nom}.png`, fullPage: true });
       }
@@ -11561,8 +11777,10 @@ console.log("\n── mes médailles ──");
   }
   await q.setViewportSize({ width: 390, height: 900 });
   for (const onglet of ["mon-jeu", "mes-medailles"]) {
-    await q.evaluate((c) =>
-      document.querySelector(`[data-wm-carnet-onglet="${c}"]`).click(), onglet);
+    await q.evaluate(
+      (c) => document.querySelector(`[data-wm-carnet-onglet="${c}"]`).click(),
+      onglet,
+    );
     await q.waitForTimeout(150);
     const large = await q.evaluate((c) => {
       const page = document.querySelector(`[data-wm-carnet-page="${c}"]`);
@@ -11572,7 +11790,11 @@ console.log("\n── mes médailles ──");
         e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > bord + 1
       ).map((e) => e.className).slice(0, 5);
     }, onglet);
-    dire(`AU TÉLÉPHONE, « ${onglet} » NE DÉBORDE PAS`, large.length === 0, JSON.stringify(large));
+    dire(
+      `AU TÉLÉPHONE, « ${onglet} » NE DÉBORDE PAS`,
+      large.length === 0,
+      JSON.stringify(large),
+    );
   }
   await q.click('[data-wm-medaille="grand-collectionneur"]');
   dire(
@@ -11636,7 +11858,9 @@ console.log("\n── mes médailles ──");
     await q.setViewportSize({ width: largeur, height: 1000 });
     const vu = await q.evaluate(() => {
       const cases = [...document.querySelectorAll(".wm-carnet__case")];
-      const nommee = cases.find((c) => c.querySelector(".wm-carnet__case-nom").textContent !== "");
+      const nommee = cases.find((c) =>
+        c.querySelector(".wm-carnet__case-nom").textContent !== ""
+      );
       const b = (e) => e.getBoundingClientRect();
       const texte = (e) => {
         const r = document.createRange();
@@ -11645,8 +11869,12 @@ console.log("\n── mes médailles ──");
       };
       const dex = document.querySelector(".wm-carnet__dex");
       return {
-        haut: Math.round(b(nommee.querySelector(".wm-carnet__case-sprite")).top - b(nommee).top),
-        bas: Math.round(b(nommee).bottom - texte(nommee.querySelector(".wm-carnet__case-nom")).bottom),
+        haut: Math.round(
+          b(nommee.querySelector(".wm-carnet__case-sprite")).top - b(nommee).top,
+        ),
+        bas: Math.round(
+          b(nommee).bottom - texte(nommee.querySelector(".wm-carnet__case-nom")).bottom,
+        ),
         entre: Math.round(
           texte(nommee.querySelector(".wm-carnet__case-nom")).top -
             texte(nommee.querySelector(".wm-carnet__case-no")).bottom,

@@ -747,6 +747,8 @@ src/navigateur/commande-affichee.test.ts
 src/navigateur/commande-affichee.ts
 src/navigateur/compte-du-forum.test.ts
 src/navigateur/compte-du-forum.ts
+src/navigateur/comptes-du-jeu.test.ts
+src/navigateur/comptes-du-jeu.ts
 src/navigateur/confort.test.ts
 src/navigateur/confort.ts
 src/navigateur/couture-de-la-fiche.test.ts
