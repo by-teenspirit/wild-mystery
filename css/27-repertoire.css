@@ -979,6 +979,43 @@
   font-weight: var(--wm-graisse-gras, 700);
 }
 
+/*  LES MÉTIERS POSSIBLES D'UN LIEU (les écuries, 28 décembre). Ils
+    portent la pastille verte de « place libre » : c'est la même
+    information — tu peux la prendre. */
+#modernbb .wm-bottin-lieu__metiers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  padding: var(--wm-espace-10, 10px) 0;
+}
+
+#modernbb .wm-bottin-lieu__metiers-titre {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-bottin-lieu__metiers-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-bottin-lieu__metier {
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  color: var(--wm-rarete-commun-texte, #316f44);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
 #modernbb a.wm-bottin-voir {
   align-self: flex-start;
   padding: var(--wm-espace-10, 10px) 0;

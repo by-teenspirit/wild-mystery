@@ -229,8 +229,11 @@ console.log("\n── les villes : tags et infobulles ──");
 {
   const p = await monter(zonesHtml, 760);
   const dits = JSON.parse(lire("data/descriptions-lieux.json"));
-  const combienDeLieux = Object.values(dits.lieux)
-    .reduce((n, x) => n + x.length, 0);
+  //  LES LIEUX SONT CEUX DE `lieux.json` : les quarante-huit des sujets,
+  //  et depuis le 28 décembre les six écuries, qui n'ont pas de
+  //  description — elles sortent en tag, sans bulle.
+  const combienDeLieux = JSON.parse(lire("data/lieux.json")).villes
+    .reduce((n, v) => n + v.lieux.length, 0);
   const vu = await p.evaluate(() => {
     const villes = [...document.querySelectorAll(".wm-zonerp")];
     const r = (e) => e.getBoundingClientRect();
@@ -346,7 +349,8 @@ console.log("\n── les villes : tags et infobulles ──");
   //  et c'est voulu — on n'en écrit pas une à sa place.
   dire(
     "chaque lieu décrit a sa bulle",
-    vu.bulles === 8 + Object.keys(dits.forums).length + combienDeLieux,
+    vu.bulles === 8 + Object.keys(dits.forums).length +
+        Object.values(dits.lieux).reduce((n, x) => n + x.length, 0),
     `${vu.bulles}`,
   );
   dire("les trois niveaux n'ont pas la même taille",

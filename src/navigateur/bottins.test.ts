@@ -123,6 +123,39 @@ Deno.test("UNE FORME ABÎMÉE REND UNE LISTE VIDE, elle ne plante pas", () => {
   }]);
 });
 
+Deno.test("LES ÉCURIES DU GRAND PRIX SONT DES LIEUX, avec leurs métiers possibles", async () => {
+  const villes = villesDepuis(await lire("data/lieux.json"));
+  const region = await lire("data/region.json");
+  const ecuries = region.evenements.blocs[0].disciplines.flatMap(
+    (d: { equipes: { nom: string; ville: string; encadrement: { role: string }[] }[] }) =>
+      d.equipes,
+  );
+  assertEquals(ecuries.length, 6);
+  for (const ec of ecuries) {
+    const lieu = villes.find((v) => v.nom === ec.ville)?.lieux.find((l) => l.nom === ec.nom);
+    assertEquals(
+      lieu?.metiers,
+      ["Pilote", ...ec.encadrement.map((r: { role: string }) => r.role)],
+      `${ec.nom} est un lieu de ${ec.ville}, avec ses métiers`,
+    );
+  }
+  assertEquals(
+    new Set(ecuries.map((e: { ville: string }) => e.ville)).size,
+    6,
+    "une écurie par ville",
+  );
+});
+
+Deno.test("UN LIEU SANS MÉTIERS EN A ZÉRO, et un tableau abîmé ne garde que les mots", () => {
+  const [v] = villesDepuis({
+    villes: [{
+      nom: "Pyrite",
+      lieux: [{ nom: "A" }, { nom: "B", metiers: ["Pilote", 3, ""] }],
+    }],
+  });
+  assertEquals(v.lieux.map((l) => l.metiers), [[], ["Pilote"]]);
+});
+
 Deno.test("l'adresse des demandes ne peut être qu'un sujet du forum", () => {
   assertEquals(logementsDepuis({ demandes: "javascript:alert(1)" }).demandes, "");
 });

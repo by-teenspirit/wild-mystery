@@ -355,11 +355,20 @@ function pageDesMetiers(doc: Document, s: Savoir, images: string | null): HTMLEl
   const { page, refaire } = pageDeBottin(doc, "metiers", [filtre], (q) => {
     const blocs = villes.filter((v) => ville === "" || v.nom === ville).flatMap((v) => {
       const lieux = v.lieux.filter((l) =>
-        repond(q, v.nom, l.nom, l.genre, ...l.gens.map((p) => `${p.nom} ${p.metier}`))
+        repond(
+          q,
+          v.nom,
+          l.nom,
+          l.genre,
+          ...l.metiers,
+          ...l.gens.map((p) => `${p.nom} ${p.metier}`),
+        )
       );
       if (lieux.length === 0) return [];
       const bloc = elt(doc, "section", "wm-bottin-ville");
-      const tenus = lieux.filter((l) => l.gens.length > 0);
+      //  UN LIEU QUI DIT SES MÉTIERS a sa carte même vide : les écuries
+      //  du Grand Prix (28 décembre) montrent ce qu'on peut y faire.
+      const tenus = lieux.filter((l) => l.gens.length > 0 || l.metiers.length > 0);
       const actifs = tenus.reduce((n, l) => n + l.gens.length, 0);
       const bande = elt(doc, "div", "wm-bottin-quartier__tete wm-bottin-tete-ville");
       bande.append(elt(doc, "h2", "wm-bottin-ville__nom", v.nom));
@@ -381,15 +390,15 @@ function pageDesMetiers(doc: Document, s: Savoir, images: string | null): HTMLEl
           const noms = elt(doc, "div", "");
           noms.append(elt(doc, "h3", "wm-bottin-lieu__nom", l.nom));
           if (l.genre !== "") noms.append(elt(doc, "p", "wm-bottin-lieu__genre", l.genre));
-          tete.append(
-            noms,
-            elt(
+          tete.append(noms);
+          if (l.gens.length > 0) {
+            tete.append(elt(
               doc,
               "span",
               "wm-bottin-lieu__combien",
               l.gens.length > 1 ? `${l.gens.length} personnes` : "1 personne",
-            ),
-          );
+            ));
+          }
           const ul = elt(doc, "ul", "wm-bottin-rangs");
           for (const p of l.gens) {
             const li = elt(doc, "li", "wm-bottin-rang");
@@ -399,12 +408,25 @@ function pageDesMetiers(doc: Document, s: Savoir, images: string | null): HTMLEl
             );
             ul.append(li);
           }
-          carte.append(tete, ul);
+          carte.append(tete);
+          if (l.gens.length > 0) carte.append(ul);
+          if (l.metiers.length > 0) {
+            const possibles = elt(doc, "div", "wm-bottin-lieu__metiers");
+            possibles.append(
+              elt(doc, "p", "wm-bottin-lieu__metiers-titre", "Métiers possibles"),
+            );
+            const liste = elt(doc, "ul", "wm-bottin-lieu__metiers-liste");
+            for (const m of l.metiers) {
+              liste.append(elt(doc, "li", "wm-bottin-lieu__metier", m));
+            }
+            possibles.append(liste);
+            carte.append(possibles);
+          }
           grille.append(carte);
         }
         bloc.append(grille);
       }
-      const vides = lieux.filter((l) => l.gens.length === 0);
+      const vides = lieux.filter((l) => l.gens.length === 0 && l.metiers.length === 0);
       if (vides.length > 0) {
         const note = elt(doc, "p", "wm-bottin-vides");
         note.append(

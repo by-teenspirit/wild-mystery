@@ -273,11 +273,11 @@ def corps():
         #  même pastille verte que « poste vacant » chez les champions :
         #  c'est la même information — tu peux la prendre.
         #
-        #  DEUX DISCIPLINES DEPUIS LE 8 NOVEMBRE, monoplace et moto, et
-        #  les mêmes trois écuries des deux côtés : ce sont les écuries
-        #  de Rhode, pas des équipes d'une seule discipline. Le nom de
-        #  la discipline est écrit, sinon six cartouches de plus
-        #  arriveraient sans qu'on sache ce qui les sépare.
+        #  DEUX DISCIPLINES DEPUIS LE 8 NOVEMBRE, monoplace et moto. Le
+        #  28 décembre, la moto prend ses propres écuries — Boréas,
+        #  Fulguris, Démétéros — et la monoplace garde Entei, Raikou et
+        #  Suicune. Le nom de la discipline reste écrit : il dit ce qui
+        #  sépare les deux rangées de cartouches.
         if bloc.get("disciplines"):
             if bloc.get("titreDesEquipes"):
                 w('              <h4 class="wm-region__sous-titre">'
@@ -288,21 +288,68 @@ def corps():
                   f'{e(disc["nom"])}</p>')
                 w('                <ul class="wm-ecuries">')
                 for ec in disc["equipes"]:
-                    w('                  <li class="wm-ecurie">')
-                    w('                    <b class="wm-ecurie__nom">'
+                    #  LA COULEUR DE L'ÉCURIE EST CELLE DU TYPE DE SON
+                    #  POKÉMON (28 décembre, « améliore visuellement ») :
+                    #  les jetons `--wm-type-*` existent déjà, clair et
+                    #  sombre, et un Entei se reconnaît à son feu.
+                    genre = ec.get("type", "")
+                    classe = f" wm-ecurie--{e(genre)}" if genre else ""
+                    w(f'                  <li class="wm-ecurie{classe}">')
+                    #  LE POKÉMON DE L'ÉCURIE, en image. Les légendaires
+                    #  n'ont pas de sprite au style du forum — la
+                    #  couverture ne les porte pas —, c'est donc
+                    #  l'illustration officielle, RÉDUITE, jamais agrandie.
+                    w('                    <span class="wm-ecurie__tete">')
+                    if ec.get("espece"):
+                        w('                      <span class="wm-ecurie__medaillon">'
+                          '<img class="wm-ecurie__embleme" '
+                          f'src="{ARTWORK}/{int(ec["espece"])}.png" alt="" '
+                          'loading="lazy" /></span>')
+                    #  LA VILLE OÙ L'ÉCURIE S'ENTRAÎNE, sous son nom : la
+                    #  même que dans le bottin des métiers.
+                    w('                      <span class="wm-ecurie__nommee">')
+                    w('                        <b class="wm-ecurie__nom">'
                       f'{e(ec["nom"])}</b>')
-                    w('                    <span class="wm-ecurie__pilotes">')
-                    for pil in ec["pilotes"]:
-                        if pil.get("libre"):
-                            w('                      <span class="wm-ecurie__libre">'
-                              "place libre</span>")
-                        elif pil.get("lien"):
-                            w('                      <a class="wm-ecurie__pilote" '
-                              f'href="{e(pil["lien"])}">{e(pil["nom"])}</a>')
-                        else:
-                            w('                      <span class="wm-ecurie__pilote">'
-                              f'{e(pil["nom"])}</span>')
+                    if ec.get("ville"):
+                        w('                        <span class="wm-ecurie__ville">'
+                          f's’entraîne à {e(ec["ville"])}</span>')
+                    w("                      </span>")
                     w("                    </span>")
+
+                    def place_de(p, retrait):
+                        if p.get("libre"):
+                            return (f'{retrait}<span class="wm-ecurie__libre">'
+                                    "place libre</span>")
+                        if p.get("lien"):
+                            return (f'{retrait}<a class="wm-ecurie__pilote" '
+                                    f'href="{e(p["lien"])}">{e(p["nom"])}</a>')
+                        return (f'{retrait}<span class="wm-ecurie__pilote">'
+                                f'{e(p["nom"])}</span>')
+
+                    #  DEUX GROUPES NOMMÉS, les pilotes puis l'équipe :
+                    #  cinq pastilles à la suite ne disaient pas lesquelles
+                    #  étaient des baudriers.
+                    w('                    <span class="wm-ecurie__groupe">')
+                    w('                      <span class="wm-ecurie__etiquette">Pilotes</span>')
+                    w('                      <span class="wm-ecurie__pilotes">')
+                    for pil in ec["pilotes"]:
+                        w(place_de(pil, "                        "))
+                    w("                      </span>")
+                    w("                    </span>")
+                    #  LES TROIS RÔLES : une ligne chacun, le rôle à gauche
+                    #  et sa place à droite, comme une feuille d'équipe.
+                    if ec.get("encadrement"):
+                        w('                    <span class="wm-ecurie__groupe">')
+                        w('                      <span class="wm-ecurie__etiquette">L’équipe</span>')
+                        w('                      <span class="wm-ecurie__encadrement">')
+                        for place in ec["encadrement"]:
+                            w('                        <span class="wm-ecurie__role">')
+                            w('                          <span class="wm-ecurie__role-nom">'
+                              f'{e(place["role"])}</span>')
+                            w(place_de(place, "                          "))
+                            w("                        </span>")
+                        w("                      </span>")
+                        w("                    </span>")
                     w("                  </li>")
                 w("                </ul>")
                 w("              </div>")

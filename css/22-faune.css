@@ -1041,29 +1041,150 @@
   list-style: none;
 }
 
+/*  UNE CARTE D'ÉCURIE, AUX COULEURS DE SON POKÉMON (28 décembre,
+    « améliore visuellement »). La tête est teintée au type — feu pour
+    Entei, eau pour Suicune —, le corps reste la surface des autres
+    cartes. Sans type connu, la tête prend la teinte douce du site. */
 #modernbb .wm-ecurie {
+  --ecurie-fond: var(--wm-fond-douce, #f3e1d2);
+  --ecurie-texte: var(--wm-texte-corps, #4e3b30);
+
   display: flex;
-  flex: 1 1 200px;
+  flex: 1 1 220px;
   flex-direction: column;
-  gap: var(--wm-espace-8, 8px);
-  padding: var(--wm-espace-12, 12px);
+  overflow: hidden;
   border: 1px solid var(--wm-bord-fin, #eadacd);
-  border-radius: var(--wm-rayon-md, 8px);
+  border-radius: var(--wm-rayon-lg, 10px);
   background: var(--wm-fond-surface, #fffbf7);
 }
 
+#modernbb .wm-ecurie--feu {
+  --ecurie-fond: var(--wm-type-feu-fond);
+  --ecurie-texte: var(--wm-type-feu-texte);
+}
+
+#modernbb .wm-ecurie--electrik {
+  --ecurie-fond: var(--wm-type-electrik-fond);
+  --ecurie-texte: var(--wm-type-electrik-texte);
+}
+
+#modernbb .wm-ecurie--eau {
+  --ecurie-fond: var(--wm-type-eau-fond);
+  --ecurie-texte: var(--wm-type-eau-texte);
+}
+
+#modernbb .wm-ecurie--vol {
+  --ecurie-fond: var(--wm-type-vol-fond);
+  --ecurie-texte: var(--wm-type-vol-texte);
+}
+
+#modernbb .wm-ecurie--sol {
+  --ecurie-fond: var(--wm-type-sol-fond);
+  --ecurie-texte: var(--wm-type-sol-texte);
+}
+
+#modernbb .wm-ecurie__tete {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+  background: var(--ecurie-fond);
+}
+
+/*  LE MÉDAILLON : un rond de surface où l'illustration se pose. Elle
+    fait 475 px ; elle est réduite à 52, jamais agrandie. */
+#modernbb .wm-ecurie__medaillon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-ecurie__embleme {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+}
+
+#modernbb .wm-ecurie__nommee {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+}
+
 #modernbb .wm-ecurie__nom {
+  color: var(--ecurie-texte);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-ecurie__ville {
   color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/*  LES DEUX GROUPES, PILOTES PUIS ÉQUIPE, chacun sous son étiquette. */
+#modernbb .wm-ecurie__groupe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-ecurie__groupe + .wm-ecurie__groupe {
+  padding-top: 0;
+}
+
+#modernbb .wm-ecurie__etiquette {
+  color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-etiquette, 10px);
   font-weight: var(--wm-graisse-gras, 700);
   letter-spacing: var(--wm-interlettre-etiquette, 0.012em);
   text-transform: uppercase;
 }
 
+/*  LES DEUX BAUDRIERS CÔTE À CÔTE : ils vont par paire. */
 #modernbb .wm-ecurie__pilotes {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--wm-espace-6, 6px);
+}
+
+/*  UNE LIGNE PAR RÔLE, le rôle à gauche et sa place à droite, comme
+    une feuille d'équipe ; un filet fin entre deux. */
+#modernbb .wm-ecurie__encadrement {
+  display: flex;
+  flex-direction: column;
+}
+
+#modernbb .wm-ecurie__role {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-8, 8px) 0;
+  border-bottom: 1px solid var(--wm-bord-fin, #eadacd);
+}
+
+#modernbb .wm-ecurie__role:last-child {
+  border-bottom: 0;
+}
+
+#modernbb .wm-ecurie__role-nom {
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-ecurie__role .wm-ecurie__libre {
+  flex: 0 0 auto;
+  align-self: center;
 }
 
 #modernbb .wm-ecurie__pilote {
@@ -1372,8 +1493,8 @@
 
 /*  ── LA DISCIPLINE ────────────────────────────────────────────────
 
-    Monoplace et moto alignent les mêmes trois écuries : sans ce mot,
-    on lirait six équipes dont trois en double. */
+    Monoplace et moto ont chacune leurs trois écuries : ce mot dit
+    laquelle on lit. */
 #modernbb .wm-discipline__nom {
   margin: var(--wm-espace-14, 14px) 0 0;
   color: var(--wm-texte-doux, #6e5749);

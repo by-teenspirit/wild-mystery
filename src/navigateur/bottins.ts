@@ -39,9 +39,17 @@ function champ(brut: unknown, clef: string): unknown {
 
 // ── ce que les fichiers et la base rendent ──────────────────────────
 
+export type LieuConnu = {
+  readonly nom: string;
+  readonly genre: string;
+  /** Les métiers POSSIBLES du lieu, quand le fichier les dit — les
+   *  écuries du Grand Prix, depuis le 28 décembre. Absent ou vide
+   *  ailleurs. */
+  readonly metiers?: readonly string[];
+};
 export type VilleConnue = {
   readonly nom: string;
-  readonly lieux: readonly { readonly nom: string; readonly genre: string }[];
+  readonly lieux: readonly LieuConnu[];
 };
 
 /** Lit `data/lieux.json`. Une forme inattendue rend une liste vide. */
@@ -50,7 +58,13 @@ export function villesDepuis(brut: unknown): VilleConnue[] {
     const nom = mot(v.nom);
     if (nom === "") return [];
     const lieux = objets(v.lieux)
-      .map((l) => ({ nom: mot(l.nom), genre: mot(l.genre) }))
+      .map((l) => ({
+        nom: mot(l.nom),
+        genre: mot(l.genre),
+        metiers: Array.isArray(l.metiers)
+          ? l.metiers.map(mot).filter((m: string) => m !== "")
+          : [],
+      }))
       .filter((l) => l.nom !== "");
     return [{ nom, lieux }];
   });
@@ -272,6 +286,7 @@ export function bottinDesVisages(s: Savoir): readonly LigneDeVisage[] {
 export type LieuDuBottin = {
   readonly nom: string;
   readonly genre: string;
+  readonly metiers: readonly string[];
   /** Tous ceux qui y travaillent : un lieu n'a pas de limite. */
   readonly gens: readonly PersonnageDuRepertoire[];
 };
@@ -303,7 +318,7 @@ export function bottinDesMetiers(
         cleDuNom(p.lieuDuMetier) === cleDuNom(l.nom)
       );
       for (const p of siens) places.add(p);
-      return { ...l, gens: siens };
+      return { ...l, metiers: l.metiers ?? [], gens: siens };
     }),
   }));
   const ailleurs = new Map<string, PersonnageDuRepertoire[]>();
@@ -316,7 +331,7 @@ export function bottinDesMetiers(
   if (ailleurs.size > 0) {
     sortie.push({
       nom: "Ailleurs",
-      lieux: [...ailleurs].map(([nom, siens]) => ({ nom, genre: "", gens: siens }))
+      lieux: [...ailleurs].map(([nom, siens]) => ({ nom, genre: "", metiers: [], gens: siens }))
         .sort((a, b) => parOrdre(a.nom, b.nom)),
     });
   }

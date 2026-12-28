@@ -50,24 +50,44 @@
         "_ordre": "Les neuf Grand Prix dans l'ordre imposé du texte source. L'Île Ténèbra termine le championnat et est « connu pour être le circuit le plus difficile ».",
         "titreDeLOrdre": "La ligue des circuits",
         "titreDesEquipes": "Les équipes",
-        "_disciplines": "DEUX DISCIPLINES depuis le 8 novembre 2026 : « j'aimerai qu'on mette en place la monoplace mais aussi la moto […] et faire une équipe de chaque pour la moto ». Les trois noms d'écurie sont les mêmes des deux côtés — Entei, Raikou, Suicune — parce que ce sont les écuries de Rhode, pas des équipes de monoplace. ATTENTION : le texte de Callida du 4 novembre ne parle QUE de monoplaces (« les monoplaces se ressemblent toutes »). La moto n'a pas encore sa phrase, et ce n'est pas à moi de l'écrire — les six sièges moto sont donc libres et sans commentaire.",
+        "_disciplines": "DEUX DISCIPLINES depuis le 8 novembre 2026, monoplace et moto. Le 28 décembre 2026, Callista donne à la moto ses propres écuries, « avec un trio de pokémon différent » : Boréas, Fulguris et Démétéros, quand la monoplace garde Entei, Raikou et Suicune. Le même jour, chaque écurie reçoit trois rôles en plus de ses deux pilotes — moto : préparateur physique, préparateur mental, coach de pilotage / performance ; monoplace : coach de performance / kiné, coach mental, ingénieur de course / simulateur. ATTENTION : le texte de Callista du 4 novembre ne parle QUE de monoplaces ; la moto n'a pas encore sa phrase, et ce n'est pas à moi de l'écrire.",
         "disciplines": [
           {
             "nom": "Monoplace",
             "equipes": [
               {
                 "nom": "Écurie Entei",
+                "espece": 244,
+                "type": "feu",
+                "ville": "Pyrite",
                 "pilotes": [
                   {
                     "libre": true
                   },
                   {
+                    "libre": true
+                  }
+                ],
+                "encadrement": [
+                  {
+                    "role": "Coach de performance / kiné",
+                    "libre": true
+                  },
+                  {
+                    "role": "Coach mental",
+                    "libre": true
+                  },
+                  {
+                    "role": "Ingénieur de course / simulateur",
                     "libre": true
                   }
                 ]
               },
               {
                 "nom": "Écurie Raikou",
+                "espece": 243,
+                "type": "electrik",
+                "ville": "Tour Titanite",
                 "pilotes": [
                   {
                     "libre": true
@@ -75,15 +95,46 @@
                   {
                     "libre": true
                   }
+                ],
+                "encadrement": [
+                  {
+                    "role": "Coach de performance / kiné",
+                    "libre": true
+                  },
+                  {
+                    "role": "Coach mental",
+                    "libre": true
+                  },
+                  {
+                    "role": "Ingénieur de course / simulateur",
+                    "libre": true
+                  }
                 ]
               },
               {
                 "nom": "Écurie Suicune",
+                "espece": 245,
+                "type": "eau",
+                "ville": "Port-Amarée",
                 "pilotes": [
                   {
                     "libre": true
                   },
                   {
+                    "libre": true
+                  }
+                ],
+                "encadrement": [
+                  {
+                    "role": "Coach de performance / kiné",
+                    "libre": true
+                  },
+                  {
+                    "role": "Coach mental",
+                    "libre": true
+                  },
+                  {
+                    "role": "Ingénieur de course / simulateur",
                     "libre": true
                   }
                 ]
@@ -94,7 +145,10 @@
             "nom": "Moto",
             "equipes": [
               {
-                "nom": "Écurie Entei",
+                "nom": "Écurie Boréas",
+                "espece": 641,
+                "type": "vol",
+                "ville": "Phenacit",
                 "pilotes": [
                   {
                     "libre": true
@@ -102,10 +156,27 @@
                   {
                     "libre": true
                   }
+                ],
+                "encadrement": [
+                  {
+                    "role": "Préparateur physique",
+                    "libre": true
+                  },
+                  {
+                    "role": "Préparateur mental",
+                    "libre": true
+                  },
+                  {
+                    "role": "Coach de pilotage / performance",
+                    "libre": true
+                  }
                 ]
               },
               {
-                "nom": "Écurie Raikou",
+                "nom": "Écurie Fulguris",
+                "espece": 642,
+                "type": "electrik",
+                "ville": "Suerebe",
                 "pilotes": [
                   {
                     "libre": true
@@ -113,15 +184,46 @@
                   {
                     "libre": true
                   }
+                ],
+                "encadrement": [
+                  {
+                    "role": "Préparateur physique",
+                    "libre": true
+                  },
+                  {
+                    "role": "Préparateur mental",
+                    "libre": true
+                  },
+                  {
+                    "role": "Coach de pilotage / performance",
+                    "libre": true
+                  }
                 ]
               },
               {
-                "nom": "Écurie Suicune",
+                "nom": "Écurie Démétéros",
+                "espece": 645,
+                "type": "sol",
+                "ville": "Samaragd",
                 "pilotes": [
                   {
                     "libre": true
                   },
                   {
+                    "libre": true
+                  }
+                ],
+                "encadrement": [
+                  {
+                    "role": "Préparateur physique",
+                    "libre": true
+                  },
+                  {
+                    "role": "Préparateur mental",
+                    "libre": true
+                  },
+                  {
+                    "role": "Coach de pilotage / performance",
                     "libre": true
                   }
                 ]
@@ -131,7 +233,8 @@
         ],
         "dit": "L'édition 2021 a une fois encore été remportée par l'écurie Raikou.",
         "ditDeLOrdre": "L'Île Ténèbra termine le Grand Prix : c'est le circuit le plus difficile.",
-        "icone": "drapeau"
+        "icone": "drapeau",
+        "_villes": "LA VILLE OÙ CHAQUE ÉCURIE S'ENTRAÎNE, demandée le 28 décembre 2026 : « attribuent une ville où l'écurie s'entraîne pour chaque écurie ». Une écurie par ville, les six villes de `data/lieux.json`. Choisies par Claude, à confirmer par Callista : Entei à Pyrite (le désert, le Garage des Dunes), Raikou à la Tour Titanite (la Tour Porygon, la Source de Vie), Suicune à Port-Amarée, Boréas à Phenacit (le vent du désert), Fulguris à Suerebe, Démétéros à Samaragd. La même écurie est un lieu de sa ville dans `data/lieux.json`, avec ses métiers : c'est ce que lit le bottin des métiers."
       },
       {
         "nom": "Le Festival du Soleil",

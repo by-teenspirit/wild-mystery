@@ -1675,6 +1675,17 @@ console.log("\n── la région de Rhode est présentée, et sans JavaScript �
         (n.textContent ?? "").trim()
       ),
       libres: sec.querySelectorAll(".wm-ecurie__libre").length,
+      villes: Array.from(sec.querySelectorAll(".wm-ecurie__ville")).map((n) =>
+        (n.textContent ?? "").trim()
+      ),
+      emblemes: Array.from(sec.querySelectorAll(".wm-ecurie__embleme")).map((i) => ({
+        src: i.getAttribute("src") ?? "",
+        l: Math.round(i.getBoundingClientRect().width),
+        n: i.naturalWidth,
+      })),
+      roles: Array.from(sec.querySelectorAll(".wm-ecurie__role-nom")).map((n) =>
+        (n.textContent ?? "").trim()
+      ),
       pilotes: Array.from(sec.querySelectorAll("a.wm-ecurie__pilote")).map((a) => ({
         nom: (a.textContent ?? "").trim(),
         href: a.getAttribute("href"),
@@ -1830,8 +1841,32 @@ console.log("\n── la région de Rhode est présentée, et sans JavaScript �
     //  LE COMPTE DES PLACES LIBRES EST CELUI DU FICHIER. Cinq
     //  aujourd'hui, quatre le jour où quelqu'un prend un baudrier :
     //  une constante écrite ici mentirait dès ce jour-là.
-    const libres = equipes.flatMap((e) => e.pilotes).filter((x) => x.libre).length;
+    //  LES RÔLES DE L'ÉCURIE COMPTENT AUSSI (28 décembre) : chacun a sa
+    //  place, libre ou prise, comme un baudrier.
+    const libres = equipes
+      .flatMap((e) => [...e.pilotes, ...(e.encadrement ?? [])])
+      .filter((x) => x.libre).length;
     ok(`${libres} places libres, comme le fichier`, vu.libres === libres, vu.libres);
+    ok(
+      "chaque écurie dit la ville où elle s'entraîne",
+      vu.villes.join("|") === equipes.map((e) => `s’entraîne à ${e.ville}`).join("|"),
+      vu.villes,
+    );
+    //  L'IMAGE DE L'ÉCURIE EST SON POKÉMON, et elle est RÉDUITE : une
+    //  illustration de 475 px dans 48, jamais l'inverse.
+    ok(
+      "chaque écurie montre son Pokémon, réduit et jamais agrandi",
+      vu.emblemes.length === equipes.length &&
+        equipes.every((e, i) => vu.emblemes[i].src.endsWith(`/${e.espece}.png`)) &&
+        vu.emblemes.every((x) => x.l > 0 && (x.n <= 1 || x.l <= x.n)),
+      vu.emblemes,
+    );
+    const roles = equipes.flatMap((e) => (e.encadrement ?? []).map((r) => r.role));
+    ok(
+      `les ${roles.length} rôles des écuries sont nommés, dans l'ordre du fichier`,
+      vu.roles.join("|") === roles.join("|"),
+      { lu: vu.roles, attendu: roles },
+    );
     const pris = equipes.flatMap((e) => e.pilotes).filter((x) => x.lien);
     ok(
       "le pilote en place mène à son profil",
