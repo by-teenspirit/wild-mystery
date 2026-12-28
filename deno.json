@@ -18,7 +18,7 @@
     "test:tout": "deno test --allow-env --allow-read --allow-net --allow-run src/",
     "css": "bash outils/css.sh",
     "construire": "deno bundle --platform browser --format iife --minify -o js/wild-mystery.js js/wild-mystery.ts && deno bundle --platform browser --format iife --minify -o js/annexes.js js/annexes.ts && deno bundle --platform browser --format iife --minify -o js/carnet.js js/carnet.ts && deno bundle --platform browser --format iife --minify -o js/carte.js js/carte.ts && deno bundle --platform browser --format iife --minify -o js/partenaire.js js/partenaire.ts",
-    "test:navigateur": "deno test --allow-env --allow-read=assets/apercus,data,img/accueil,img/fossiles,supabase/migrations,supabase/seeds/fossiles.sql,templates/boutique-speciale.a-coller.html,templates/carte-dresseur.a-coller.min.html,templates/codes-balises.a-coller.html src/navigateur/",
+    "test:navigateur": "deno test --allow-env --allow-read=assets/apercus,assets/zones,data,img/accueil,img/fossiles,pages/annexe-combat-et-progression.html,supabase/migrations,supabase/seeds/fossiles.sql,templates/boutique-speciale.a-coller.html,templates/carte-dresseur.a-coller.min.html,templates/codes-balises.a-coller.html src/navigateur/",
     "harnais": "deno bundle --platform browser --format iife -o js/harnais-sommaire.js js/harnais-sommaire.ts",
     "chrono": "deno run -A outils/chrono.mjs",
     "annonces": "deno run -A outils/annonces.mjs",

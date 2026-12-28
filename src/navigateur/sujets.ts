@@ -64,12 +64,32 @@ export function etatDuSujet(adresse: string | null | undefined): EtatDeSujet {
 }
 
 /** Au-delà, ce n'est plus une étiquette mais une ligne d'étiquettes, et
- *  le titre ne se lit plus. Trois tiennent dans la largeur de la
- *  maquette (560 px). */
-const MAXIMUM = 3;
+ *  le titre ne se lit plus. */
+//  QUATRE DEPUIS LE 28 DÉCEMBRE : la région s'ajoute à ce qu'on
+//  écrivait déjà, « [PV][-16][TW : deuil][Johto] ».
+const MAXIMUM = 4;
 
 /** Une étiquette plus longue qu'un titre n'est pas une étiquette. */
 const LONGUEUR_MAXIMALE = 16;
+
+/** Les couleurs prises aux jetons de type, en clair et en sombre.
+ *  Absentes exprès : sol, spectre, psy et dragon, déjà portées par
+ *  FLASHBACK, TW, EVENT et FLASHFORWARD. */
+type CouleurDeRegion =
+  | "acier"
+  | "combat"
+  | "eau"
+  | "electrik"
+  | "fee"
+  | "feu"
+  | "glace"
+  | "insecte"
+  | "normal"
+  | "plante"
+  | "poison"
+  | "roche"
+  | "tenebres"
+  | "vol";
 
 export type Pastille = {
   /** Le texte affiché, en capitales. */
@@ -102,9 +122,11 @@ export type Pastille = {
     | "termine"
     | "tw"
     | "flashback"
+    | "flashforward"
     | "mj"
     | "event"
     | "tc"
+    | `region-${CouleurDeRegion}`
     | "neutre";
   /** Ce que le TW annonce, s'il le dit : « deuil, violences » pour
    *  `[TW : deuil, violences]`. La pastille ne montre que « TW » ; la
@@ -144,10 +166,52 @@ const TONS: ReadonlyMap<string, Pastille["ton"]> = new Map<string, Pastille["ton
     .map((m) => [m, "termine"] as const),
   ...["TW", "CW", "TRIGGER WARNING", "TRIGGER WARNINGS"].map((m) => [m, "tw"] as const),
   ...["FLASHBACK", "FLASH-BACK", "FLASH BACK", "FB"].map((m) => [m, "flashback"] as const),
+  ...["FLASHFORWARD", "FLASH-FORWARD", "FLASH FORWARD", "FF"]
+    .map((m) => [m, "flashforward"] as const),
   ...["MJ", "MAÎTRE DU JEU", "MAITRE DU JEU"].map((m) => [m, "mj"] as const),
   ...["EVENT", "ÉVÉNEMENT", "ÉVÈNEMENT", "EVENEMENT"].map((m) => [m, "event"] as const),
   ...["TC", "TOPIC COMMUN", "SUJET COMMUN"].map((m) => [m, "tc"] as const),
 ]);
+
+/** Les régions du reste du monde, et Hisui.
+ *
+ *  « tu peux rajouter un tag par région ? » — 28 décembre. Le nom seul
+ *  suffit : ni accent, ni majuscule, ni article n'est exigé. */
+const REGIONS: ReadonlyMap<string, readonly [string, CouleurDeRegion]> = new Map<
+  string,
+  readonly [string, CouleurDeRegion]
+>([
+  ["KANTO", ["KANTO", "electrik"]],
+  ["ILES SEVII", ["ÎLES SEVII", "vol"]],
+  ["SEVII", ["ÎLES SEVII", "vol"]],
+  ["JOHTO", ["JOHTO", "feu"]],
+  ["HOENN", ["HOENN", "eau"]],
+  ["SINNOH", ["SINNOH", "glace"]],
+  ["HISUI", ["HISUI", "roche"]],
+  ["UNYS", ["UNYS", "acier"]],
+  ["KALOS", ["KALOS", "fee"]],
+  ["ALOLA", ["ALOLA", "plante"]],
+  ["GALAR", ["GALAR", "normal"]],
+  ["PALDEA", ["PALDEA", "poison"]],
+  ["SEPTENTRIA", ["SEPTENTRIA", "insecte"]],
+  ["ARCHIPEL ORANGE", ["ARCHIPEL ORANGE", "feu"]],
+  ["ILES ORANGE", ["ARCHIPEL ORANGE", "feu"]],
+  ["FIORE", ["FIORE", "plante"]],
+  ["ALMIA", ["ALMIA", "glace"]],
+  ["OBLIVIA", ["OBLIVIA", "insecte"]],
+  ["FERRUM", ["FERRUM", "combat"]],
+  ["PASSIO", ["PASSIO", "vol"]],
+  ["LENTIS", ["LENTIS", "tenebres"]],
+]);
+
+/** « L'Archipel Orange », « iles sevii », « Johto » → la pastille, ou
+ *  `null` si ce n'est pas une région. */
+function regionDe(libelle: string): Pastille | null {
+  const cle = libelle.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase()
+    .replace(/^(?:LES |L['’] ?)/, "");
+  const r = REGIONS.get(cle);
+  return r === undefined ? null : { libelle: r[0], ton: `region-${r[1]}` };
+}
 
 /** `TW : deuil, violences`, `TW - deuil`, `CW: sang` : le TW et ce
  *  qu'il annonce. Le séparateur est obligatoire : « TWO » n'en est pas
@@ -177,6 +241,8 @@ export function libelleCanonique(libelle: string, ton: Pastille["ton"]): string 
       return "TW";
     case "flashback":
       return "FLASHBACK";
+    case "flashforward":
+      return "FLASHFORWARD";
     case "mj":
       return "MJ";
     case "event":
@@ -214,6 +280,13 @@ export function titreEtPastilles(brut: string): TitreDeSujet {
     const tw = TW_DETAILLE.exec(libelle);
     if (tw !== null && libelle.length <= LONGUEUR_D_UN_TW) {
       pastilles.push({ libelle: "TW", ton: "tw", detail: tw[2].trim() });
+      reste = reste.slice(trouve[0].length);
+      continue;
+    }
+    //  AVANT LA LONGUEUR : « L'Archipel Orange » a dix-sept signes.
+    const region = regionDe(libelle);
+    if (region !== null) {
+      pastilles.push(region);
       reste = reste.slice(trouve[0].length);
       continue;
     }

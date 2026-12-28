@@ -65,10 +65,10 @@ Deno.test("une étiquette à rallonge reste dans le titre", () => {
   assertEquals(titreEtPastilles(brut).titre, brut);
 });
 
-Deno.test("on ne prend pas plus de trois étiquettes", () => {
-  const { pastilles, titre } = titreEtPastilles("[A][B][C][D] Le titre");
-  assertEquals(pastilles.length, 3);
-  assertEquals(titre, "[D] Le titre");
+Deno.test("on ne prend pas plus de quatre étiquettes", () => {
+  const { pastilles, titre } = titreEtPastilles("[A][B][C][D][E] Le titre");
+  assertEquals(pastilles.length, 4);
+  assertEquals(titre, "[E] Le titre");
 });
 
 Deno.test("les espaces en trop sont repliés, pas conservés", () => {
@@ -188,6 +188,8 @@ Deno.test("LES NOUVEAUX TAGS ONT LEUR TON ET LEUR ORTHOGRAPHE", () => {
     ["[cw] La nuit", "TW", "tw"],
     ["[Flashback] La nuit", "FLASHBACK", "flashback"],
     ["[FB] La nuit", "FLASHBACK", "flashback"],
+    ["[Flashforward] La nuit", "FLASHFORWARD", "flashforward"],
+    ["[ff] La nuit", "FLASHFORWARD", "flashforward"],
     ["[mj] La nuit", "MJ", "mj"],
     ["[Événement] La nuit", "EVENT", "event"],
     ["[event] La nuit", "EVENT", "event"],
@@ -226,4 +228,18 @@ Deno.test("UN TW TROP LONG OU UN MOT QUI COMMENCE PAR TW N'EN EST PAS UN", () =>
   assertEquals(titreEtPastilles(long).pastilles, []);
   assertEquals(titreEtPastilles("[TWO] La nuit").pastilles.map((p) => p.ton), ["neutre"]);
   assertEquals(titreEtPastilles("[TW : deuil]").pastilles, []);
+});
+
+Deno.test("CHAQUE RÉGION A SA PASTILLE, avec ou sans accent et article", async () => {
+  const { grandes, autres } = JSON.parse(
+    await Deno.readTextFile("data/reste-du-monde.json"),
+  ) as Record<string, { nom: string }[]>;
+  for (const { nom } of [...grandes, ...autres, { nom: "Hisui" }]) {
+    const r = titreEtPastilles(`[${nom}] La nuit`);
+    assertEquals(r.titre, "La nuit", nom);
+    assertEquals(r.pastilles[0].ton.startsWith("region-"), true, nom);
+  }
+  assertEquals(libelles("[iles sevii] La nuit"), ["ÎLES SEVII"]);
+  assertEquals(libelles("[L'archipel orange] La nuit"), ["ARCHIPEL ORANGE"]);
+  assertEquals(libelles("[PV][-16][TW : deuil][Johto] La nuit"), ["PV", "-16", "TW", "JOHTO"]);
 });

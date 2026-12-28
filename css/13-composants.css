@@ -448,6 +448,87 @@
   color: var(--wm-rarete-commun-texte, #316f44);
 }
 
+/*  LE FLASHFORWARD EST INDIGO : l'autre côté du sépia. */
+#modernbb .wm-sujet--flashforward {
+  background: var(--wm-type-dragon-fond, #e0e1ef);
+  color: var(--wm-type-dragon-texte, #55628c);
+}
+
+/*  ── LES RÉGIONS, LE 28 DÉCEMBRE ────────────────────────────────────
+
+    « tu peux rajouter un tag par région ? » Chacune a sa couleur dans
+    `sujets.ts`, prise aux types ; les régions moins connues partagent
+    celles des grandes. */
+#modernbb .wm-sujet--region-acier {
+  background: var(--wm-type-acier-fond, #e5e8ef);
+  color: var(--wm-type-acier-texte, #5a6a74);
+}
+
+#modernbb .wm-sujet--region-combat {
+  background: var(--wm-type-combat-fond, #efddde);
+  color: var(--wm-type-combat-texte, #9e4a38);
+}
+
+#modernbb .wm-sujet--region-eau {
+  background: var(--wm-type-eau-fond, #dce6f7);
+  color: var(--wm-type-eau-texte, #38699a);
+}
+
+#modernbb .wm-sujet--region-electrik {
+  background: var(--wm-type-electrik-fond, #f3eddb);
+  color: var(--wm-type-electrik-texte, #7c6a1a);
+}
+
+#modernbb .wm-sujet--region-fee {
+  background: var(--wm-type-fee-fond, #f3e6f4);
+  color: var(--wm-type-fee-texte, #885b7d);
+}
+
+#modernbb .wm-sujet--region-feu {
+  background: var(--wm-type-feu-fond, #f4e1dc);
+  color: var(--wm-type-feu-texte, #9a5128);
+}
+
+#modernbb .wm-sujet--region-glace {
+  background: var(--wm-type-glace-fond, #e1eef5);
+  color: var(--wm-type-glace-texte, #3f7277);
+}
+
+#modernbb .wm-sujet--region-insecte {
+  background: var(--wm-type-insecte-fond, #e6ecdf);
+  color: var(--wm-type-insecte-texte, #59712c);
+}
+
+#modernbb .wm-sujet--region-normal {
+  background: var(--wm-type-normal-fond, #eaeaec);
+  color: var(--wm-type-normal-texte, #666a5f);
+}
+
+#modernbb .wm-sujet--region-plante {
+  background: var(--wm-type-plante-fond, #e1ede1);
+  color: var(--wm-type-plante-texte, #427233);
+}
+
+#modernbb .wm-sujet--region-poison {
+  background: var(--wm-type-poison-fond, #ebdef0);
+  color: var(--wm-type-poison-texte, #894f8b);
+}
+
+#modernbb .wm-sujet--region-roche {
+  background: var(--wm-type-roche-fond, #ebe7e2);
+  color: var(--wm-type-roche-texte, #72663e);
+}
+
+#modernbb .wm-sujet--region-tenebres {
+  background: var(--wm-type-tenebres-fond, #e1dfe6);
+  color: var(--wm-type-tenebres-texte, #686169);
+}
+
+#modernbb .wm-sujet--region-vol {
+  background: var(--wm-type-vol-fond, #e3e8f6);
+  color: var(--wm-type-vol-texte, #506a8e);
+}
+
 /*  ── LE TW QUI DIT CE QU'IL ANNONCE EST UN BOUTON ───────────────────
 
     Il garde l'allure de la pastille : on retire au bouton ce que le

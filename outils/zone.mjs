@@ -1673,6 +1673,10 @@ const NOTRE_LARGEUR = (() => {
 //  annonce est un bouton : la liste se déroule au clic, jamais avant.
 // ════════════════════════════════════════════════════════════════════
 
+const TONS_DES_TAGS = ["--tw", "--flashback", "--flashforward", "--mj", "--event", "--tc",
+  ...["acier", "combat", "eau", "electrik", "fee", "feu", "glace", "insecte", "normal", "plante",
+    "poison", "roche", "tenebres", "vol"].map((t) => `--region-${t}`)];
+
 console.log("\n── les tags du 24 décembre ──");
 {
   const ligne = (titre, icone = "folder.png") => ({
@@ -1692,6 +1696,11 @@ console.log("\n── les tags du 24 décembre ──");
         ligne("[Flashback][TC] L'été de nos dix ans"),
         ligne("[MJ][Event] La foire aux néons"),
         ligne("[Clôturé] test fouille new", "folder_locked.png"),
+        ligne("[PV][-16][TW : deuil][Johto] Sous les érables"),
+        ligne("[Flashforward] Dans dix ans"),
+        ...["Kanto", "Îles Sevii", "Hoenn", "Sinnoh", "Hisui", "Unys", "Kalos", "Alola", "Galar",
+          "Paldea", "Septentria", "Archipel Orange", "Fiore", "Almia", "Oblivia", "Ferrum",
+          "Passio", "Lentis"].map((r) => ligne(`[${r}] Un voyage`)),
       ],
     }),
   });
@@ -1723,6 +1732,14 @@ console.log("\n── les tags du 24 décembre ──");
   dire("LE [Clôturé] DE LA RELÈVE SE LIT « TERMINÉ »",
     vu[4].tags[0]?.[0] === "TERMINÉ" && vu[4].tags[0]?.[1] === "wm-sujet wm-sujet--termine", JSON.stringify(vu[4]));
 
+  dire("LES RÉGIONS (28 décembre) : une pastille chacune, quatre tags au plus par titre",
+    vu[5].tags.map((t) => t[0]).join() === "PV,-16,TW,JOHTO" && vu[5].titre === "Sous les érables" &&
+      vu.slice(7).length === 18 && vu.slice(7).every((l) => l.tags[0]?.[1].includes("wm-sujet--region-")),
+    JSON.stringify(vu.slice(5)));
+  if (Deno.env.get("WM_PHOTO_TAGS")) {
+    await p.screenshot({ path: Deno.env.get("WM_PHOTO_TAGS"), fullPage: true });
+  }
+
   //  LE CLIC DÉROULE, LE SECOND REFERME, ET ÇA N'OUVRE PAS LE SUJET.
   const avant = p.url();
   await p.locator("ul.topics li.row").first().getByRole("button", { name: /TW/ }).click();
@@ -1733,11 +1750,11 @@ console.log("\n── les tags du 24 décembre ──");
   });
   dire("UN CLIC SUR « TW » DÉROULE LA LISTE, et le bouton le dit",
     ouvert.exp === "true" && !ouvert.cachee && ouvert.visible && p.url() === avant, JSON.stringify(ouvert));
-  await p.locator("button.wm-sujet--tw").click();
+  await p.locator("button.wm-sujet--tw").first().click();
   dire("un second clic la referme",
     await p.evaluate(() => document.querySelector("button.wm-sujet--tw").getAttribute("aria-expanded")) === "false");
 
-  for (const ton of ["--tw", "--flashback", "--mj", "--event", "--tc"]) {
+  for (const ton of TONS_DES_TAGS) {
     const r = await p.evaluate(CONTRASTE(`.wm-sujet${ton}`));
     dire(`la pastille « .wm-sujet${ton} » se lit (≥ 4,5)`, r !== null && r >= 4.5, `${r}`);
   }
@@ -1745,7 +1762,7 @@ console.log("\n── les tags du 24 décembre ──");
     document.documentElement.classList.add("wm-sombre");
     document.body.classList.add("wm-sombre");
   });
-  for (const ton of ["--tw", "--flashback", "--mj", "--event", "--tc"]) {
+  for (const ton of TONS_DES_TAGS) {
     const r = await p.evaluate(CONTRASTE(`.wm-sujet${ton}`));
     dire(`en sombre, « .wm-sujet${ton} » se lit (≥ 4,5)`, r !== null && r >= 4.5, `${r}`);
   }
