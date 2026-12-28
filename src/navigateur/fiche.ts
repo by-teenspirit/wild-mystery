@@ -593,7 +593,9 @@ const COMPAGNON_NOTE = "Nous avons conscience que votre personnage a eu une vie 
   "uniques) Vous êtes libre de choisir son talent. Lors de votre validation, " +
   "nous lui attribuerons un niveau en fonction de l'âge de votre personnage, de " +
   "son métier et du passé du personnage et du pokémon. Les formes d'Hisui, de " +
-  "Galar et d'Alola sont possibles à condition de bien justifier la raison.";
+  "Galar et d'Alola sont possibles à condition de bien justifier la raison. " +
+  //  28 décembre 2026, Callista : « le starter est pas chromatique ».
+  "Votre pokémon de départ ne peut pas être chromatique.";
 
 const EQUIPE_NOTE = "Toujours dans un soucis de cohérence, nous avons estimé que " +
   "votre personnage ne débarque pas forcément avec 1 seul pokémon. C'est " +
