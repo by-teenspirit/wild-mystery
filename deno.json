@@ -91,6 +91,7 @@
     "tuto-fiche-de-liens": "deno run -A outils/tuto-fiche-de-liens.mjs",
     "demandes-de-rp": "deno run -A outils/demandes-de-rp.mjs",
     "balises": "python3 outils/balises.py && deno run -A outils/balises.mjs",
+    "reste-du-monde": "python3 outils/reste-du-monde.py --verifier && deno run -A outils/reste-du-monde.mjs",
     "listes": "python3 outils/listes.py && deno run -A outils/listes.mjs",
     "pliable": "deno run -A outils/pliable.mjs",
     "pension": "deno run -A outils/pension.mjs",

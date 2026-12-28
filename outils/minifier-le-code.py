@@ -113,6 +113,7 @@ GABARITS = (
     "annonce-du-staff.*.html",
     "contexte-ailleurs.*.html",
     "valider-un-membre.*.html",
+    "reste-du-monde.*.html",
     "obscurs-deux-infobulles.*.html",
     "informations-sur-les-presentations.*.html",
     "panneau-staff.*.html",

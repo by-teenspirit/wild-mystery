@@ -1,0 +1,176 @@
+{
+  "_": "Les dix-huit régions du sujet « Le reste du monde » (f71). LES TEXTES VIENNENT DU DOCUMENT DE CALLISTA (« Descriptions des écuries et des régions »), tels quels : on les corrige ici, puis on relance outils/reste-du-monde.py.",
+  "_photo": "Photos d'Unsplash, licence libre, servies par Unsplash. Chacune montre le vrai endroit qui a inspiré la région. `cadrage` : le côté que le recadrage garde.",
+  "_pokemon": "L'illustration officielle, à la même adresse que celles des PNJ.",
+  "_jeu": "L'image du jeu : coller son adresse https dans `jeu`, puis relancer l'outil. Vide, la photo prend toute la largeur.",
+  "grandes": [
+    {
+      "nom": "Kanto",
+      "texte": "C’est ici que bien des dresseurs ont commencé leur aventure. Du paisible Bourg Palette aux immeubles de Safrania, en passant par les grands magasins de Céladopole, Kanto mêle petites routes de campagne et villes animées. Sa Ligue, au Plateau Indigo, reste l’une des plus prestigieuses. Peut-être viendrez-vous y retrouver un vieux rival, ou de la famille ?",
+      "photo": "photo-1578271887552-5ac3a72752bc",
+      "par": "maxwbender",
+      "pokemon": 25,
+      "pokemonNom": "Pikachu",
+      "jeu": ""
+    },
+    {
+      "nom": "Les Îles Sevii",
+      "texte": "Au large de Kanto, cet archipel se découvre en bateau, une île après l’autre. Sources chaudes au pied d’un volcan, forêts, grottes et vieilles ruines : chacune a son caractère, et ses habitants vivent à leur rythme. C’est l’endroit rêvé pour des vacances loin de tout, ou pour se faire oublier quelque temps.",
+      "photo": "photo-1645610115316-dc38e31a1e9b",
+      "par": "gronemo",
+      "pokemon": 175,
+      "pokemonNom": "Togepi",
+      "jeu": ""
+    },
+    {
+      "nom": "Johto",
+      "texte": "Voisine de Kanto, Johto est une région attachée à ses traditions. On y visite les tours et les temples de Rosalia, les mystérieuses ruines d’Alpha, ou la très vivante Doublonville quand on préfère le bruit de la ville. Les légendes sur Lugia y sont nombreuses, de quoi intriguer n’importe quel habitant de Rhode.",
+      "photo": "photo-1637679105331-a0cea188b83e",
+      "par": "rithay",
+      "pokemon": 249,
+      "pokemonNom": "Lugia",
+      "jeu": ""
+    },
+    {
+      "nom": "Hoenn",
+      "texte": "Soleil, plages et océan à perte de vue, voilà ce qui vous attend à Hoenn. Entre deux baignades, vous pourrez profiter des sources chaudes de Vermilava, dormir dans les maisons perchées de Cimetronelle ou assister au décollage d’une fusée à Algatia. Les concours pokémons y sont très populaires. Pensez à prendre un parapluie, les averses arrivent vite.",
+      "photo": "photo-1704686508379-8ee92cad45f6",
+      "cadrage": "top",
+      "par": "satsuma9",
+      "pokemon": 278,
+      "pokemonNom": "Goélise",
+      "jeu": ""
+    },
+    {
+      "nom": "Sinnoh",
+      "texte": "Coupée en deux par le Mont Couronné, Sinnoh est une région froide où la neige ne quitte jamais vraiment les hauteurs du nord. Ses habitants aiment raconter la création du monde et parler des trois lacs où dormiraient des pokémons légendaires. Couvrez-vous bien, et prenez le temps d’écouter les anciens.",
+      "photo": "photo-1740873690984-2c9a959505bf",
+      "par": "pen_ash",
+      "pokemon": 481,
+      "pokemonNom": "Créfollet",
+      "jeu": ""
+    },
+    {
+      "nom": "Unys",
+      "texte": "Lointaine et moderne, Unys ne dort jamais. Volucité et ses gratte-ciel, les attractions et les spectacles de Méanville, les ponts immenses qui relient les villes entre elles : on vient ici pour voir grand. C’est aussi de cette région que viennent les légendes de Boréas, Fulguris et Démétéros, qui ont donné leur nom à trois écuries de Rhode.",
+      "photo": "photo-1740679330040-14c08979e6a1",
+      "par": "elanyelo",
+      "pokemon": 641,
+      "pokemonNom": "Boréas",
+      "jeu": ""
+    },
+    {
+      "nom": "Kalos",
+      "texte": "Bienvenue dans la région de l’élégance. À Illumis, on flâne de café en boutique au pied de la Tour Prismatique, et on ne plaisante pas avec la mode. Plus loin, châteaux, vignes et villages de pierre offrent un décor de carte postale. Que ce soit pour un défilé, un dîner ou un rendez-vous romantique, vous ne serez pas déçu.",
+      "photo": "photo-1610046016586-a1620571c6bf",
+      "cadrage": "top",
+      "par": "diofagundes",
+      "pokemon": 676,
+      "pokemonNom": "Couafarel",
+      "jeu": ""
+    },
+    {
+      "nom": "Alola",
+      "texte": "Quatre îles, du sable chaud et des habitants accueillants : Alola est la destination de vacances par excellence. Certains pokémons y ont pris une forme que vous ne verrez nulle part ailleurs, et les jeunes y grandissent au rythme du Tour des Îles. On raconte qu’Émilie s’y serait installée, loin de l’agitation de Rhode.",
+      "photo": "photo-1573325216298-f8d47669eee3",
+      "par": "jasonw",
+      "pokemon": 10100,
+      "pokemonNom": "Raichu d’Alola",
+      "jeu": ""
+    },
+    {
+      "nom": "Galar",
+      "texte": "À Galar, les combats pokémons se vivent dans des stades pleins à craquer, devant des milliers de supporters. Entre les villes industrielles, les campagnes verdoyantes et les vastes Terres Sauvages, la région a de quoi vous occuper. Le temps y est souvent gris, mais l’ambiance d’un soir de match vous le fera vite oublier.",
+      "photo": "photo-1670620800615-4225fe6ecb75",
+      "cadrage": "top",
+      "par": "george_ciobra",
+      "pokemon": 823,
+      "pokemonNom": "Corvaillus",
+      "jeu": ""
+    },
+    {
+      "nom": "Paldea",
+      "texte": "Paldea se parcourt sans se presser, d’un village ensoleillé à l’autre. Au centre de la région, le Grand Cratère garde ses secrets, tandis qu’à Mesaledo, l’académie accueille des élèves de tous les âges. Chaque année, ils partent pour une grande chasse au trésor, chacun cherchant le sien. Et vous, qu’êtes-vous venu trouver ?",
+      "photo": "photo-1763905420045-164f38cea299",
+      "par": "notphotogenic",
+      "pokemon": 906,
+      "pokemonNom": "Poussacha",
+      "jeu": ""
+    },
+    {
+      "nom": "Septentria",
+      "texte": "Ici, pas de grande ville ni de Ligue. Septentria est une terre de rizières, de vergers et de montagnes, où tout le monde se connaît. Il faut y venir pour sa fête des masques, quand les lanternes s’allument et que l’on raconte la légende d’un ogre. Méfiez-vous des histoires trop simples, elles cachent souvent autre chose.",
+      "photo": "photo-1663908428751-1ee8bfc3e39c",
+      "par": "nichiyoshi",
+      "pokemon": 1017,
+      "pokemonNom": "Ogerpon",
+      "jeu": ""
+    }
+  ],
+  "autres": [
+    {
+      "nom": "L’Archipel Orange",
+      "texte": "Des dizaines d’îles tropicales éparpillées au sud de Kanto, où l’on se déplace surtout à dos de pokémon ou en bateau. L’archipel possède sa propre Ligue, avec des épreuves qui ne ressemblent à aucune autre. Certains pokémons y ont même des couleurs étonnantes. Idéal si vous cherchez l’aventure les pieds dans l’eau.",
+      "photo": "photo-1500531279542-fc8490c8ea4d",
+      "par": "nathananderson",
+      "pokemon": 131,
+      "pokemonNom": "Lokhlass",
+      "jeu": ""
+    },
+    {
+      "nom": "Fiore",
+      "texte": "À Fiore, vous ne croiserez pas de dresseurs. Ce sont les Rangers qui veillent sur la région, demandant l’aide des pokémons le temps d’une mission avant de les laisser repartir. Petite et proche de la nature, elle surprend souvent les voyageurs habitués aux arènes. Gardez donc vos Poké Balls à la ceinture et ouvrez les yeux.",
+      "photo": "photo-1787707263496-45a522f84ff7",
+      "par": "tyr123",
+      "pokemon": 312,
+      "pokemonNom": "Négapi",
+      "jeu": ""
+    },
+    {
+      "nom": "Almia",
+      "texte": "Almia est connue pour son école, où les futurs Rangers viennent apprendre le métier. Comme à Fiore, on y protège les pokémons au lieu de les capturer. Les paysages changent vite, de la forêt au désert et du volcan aux terres gelées. Si vous avez un jour rêvé de changer de vie, c’est peut-être ici que tout commence.",
+      "photo": "photo-1580677616212-2fa929e9c2cd",
+      "cadrage": "top",
+      "par": "lanju_fotografie",
+      "pokemon": 417,
+      "pokemonNom": "Pachirisu",
+      "jeu": ""
+    },
+    {
+      "nom": "Oblivia",
+      "texte": "Loin des grandes routes maritimes, l’archipel d’Oblivia est couvert de ruines dont personne ne connaît toute l’histoire. Quelques villages, une jungle épaisse et des eaux claires où dorment de vieux vestiges : le paradis des archéologues et des curieux. Les Rangers y sont peu nombreux, alors ne comptez pas trop sur eux si vous vous perdez.",
+      "photo": "photo-1779764798208-71c901a57a43",
+      "par": "ahmetyuksek",
+      "pokemon": 172,
+      "pokemonNom": "Pichu",
+      "jeu": ""
+    },
+    {
+      "nom": "Ferrum",
+      "texte": "Dans la région de Ferrum, on prend le combat très au sérieux. Dresseurs et pokémons s’y battent en parfaite synergie, dans des arènes où le spectacle compte autant que la victoire. Chaque ville a la sienne, et le public est toujours au rendez-vous. Venez vous mesurer aux meilleurs, ou simplement profiter du spectacle depuis les gradins.",
+      "photo": "photo-1552072092-7f9b8d63efcb",
+      "par": "attentieattentie",
+      "pokemon": 448,
+      "pokemonNom": "Lucario",
+      "jeu": ""
+    },
+    {
+      "nom": "Passio",
+      "texte": "Passio est une île artificielle, construite pour accueillir un immense tournoi où l’on se bat à trois contre trois. Des dresseurs du monde entier s’y retrouvent, champions compris, et il n’est pas rare de croiser une célébrité à la terrasse d’un café. Il n’y a aucun pokémon sauvage sur l’île, mais des adversaires à chaque coin de rue.",
+      "photo": "photo-1496939376851-89342e90adcd",
+      "par": "mikeenerio",
+      "pokemon": 720,
+      "pokemonNom": "Hoopa",
+      "jeu": ""
+    },
+    {
+      "nom": "Lentis",
+      "texte": "Archipel encore sauvage, Lentis attire surtout les scientifiques et les photographes. Plages, jungles, désert et fonds marins abritent des pokémons qui n’ont pas l’habitude de voir du monde. La nuit, certains se mettent à briller, un phénomène que l’on ne trouve nulle part ailleurs. Rangez vos Poké Balls, sortez l’appareil photo et avancez sans faire de bruit.",
+      "photo": "photo-1588191512760-286c06f347d3",
+      "par": "patrickian4",
+      "pokemon": 154,
+      "pokemonNom": "Méganium",
+      "jeu": ""
+    }
+  ]
+}

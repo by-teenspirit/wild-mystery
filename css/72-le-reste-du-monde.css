@@ -1,0 +1,100 @@
+/* ════════════════════════════════════════════════════════════════════
+   72 · LE RESTE DU MONDE — templates/reste-du-monde.a-coller.html
+
+   « Un post […] avec une ou deux images de chaque et une belle mise en
+   page. » — 28 décembre 2026.
+
+   Deux images par région : la photo du vrai endroit qui l'a inspirée,
+   et un Pokémon qui la représente, posé sur le bord. Le banc :
+   outils/reste-du-monde.mjs.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-monde {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-monde__region {
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+/*  UN NOMBRE IMPAIR : la première prend toute la largeur, plutôt que de
+    laisser un trou à la fin. */
+#modernbb .wm-monde__region:first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+
+#modernbb .wm-monde__images {
+  position: relative;
+}
+
+/*  « Ajoute une image réelle et une image du jeu. » La photo à gauche,
+    le jeu à droite. */
+#modernbb .wm-monde__images--duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+#modernbb .wm-monde .wm-monde__photo {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 132px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--wm-fond-douce, #f3e1d2);
+  object-fit: cover;
+}
+
+#modernbb .wm-monde__region:first-child:nth-last-child(odd) .wm-monde__photo {
+  height: 190px;
+}
+
+/*  IL DÉBORDE SUR LE TEXTE, à droite du nom : la photo est le lieu, et
+    lui est devant. */
+#modernbb .wm-monde .wm-monde__pokemon {
+  position: absolute;
+  right: 10px;
+  bottom: -26px;
+  width: 92px;
+  max-width: none;
+  height: 92px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 35%));
+}
+
+#modernbb .wm-monde__nom {
+  margin: 0;
+  padding: var(--wm-espace-12, 12px) 112px 0 var(--wm-espace-16, 16px);
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 18px;
+  font-weight: var(--wm-graisse-demi, 600);
+  line-height: 1.2;
+}
+
+#modernbb .wm-monde__texte {
+  margin: 0;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px) var(--wm-espace-16, 16px);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: var(--wm-interligne-courant, 1.5);
+  text-align: left;
+}
+
+#modernbb .wm-monde__credits {
+  margin: var(--wm-espace-12, 12px) 0 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}

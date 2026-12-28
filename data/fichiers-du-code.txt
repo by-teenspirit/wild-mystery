@@ -70,6 +70,7 @@ css/67-la-recherche-des-annexes.css
 css/68-la-fiche-du-membre.css
 css/69-le-chat-de-l-atelier.css
 css/70-les-pnj.css
+css/72-le-reste-du-monde.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -239,6 +240,8 @@ outils/recoller.py
 outils/refuge.mjs
 outils/repertoire.mjs
 outils/repertoire.py
+outils/reste-du-monde.mjs
+outils/reste-du-monde.py
 outils/retour-du-labo.mjs
 outils/semer.sh
 outils/signalement.mjs
