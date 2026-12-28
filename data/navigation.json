@@ -53,9 +53,9 @@
       "adresse": "/h1-par-ou-commencer"
     },
     {
-      "icone": "map",
-      "titre": "Carte de Rhode",
-      "adresse": "/h4-la-region-et-ses-zones"
+      "icone": "event",
+      "titre": "Les évents de Rhode",
+      "adresse": "/h20-les-evenements-de-rhode"
     },
     {
       "icone": "storefront",

@@ -614,7 +614,10 @@ const ATTENDU = [
   //  jour où la page a été créée en `h14`.
   ["Répertoire des personnages", "/h16-repertoire-et-bottins"],
   ["Annexes", "/h1-par-ou-commencer"],
-  ["Carte de Rhode", "/h4-la-region-et-ses-zones"],
+  //  LES ÉVENTS PRENNENT LA PLACE DE LA CARTE, 28 décembre 2026 :
+  //  « remplace les évents par la carte de rhode ». La carte reste
+  //  l'annexe 4, au sommaire des annexes.
+  ["Les évents de Rhode", "/h20-les-evenements-de-rhode"],
   ["Marché de Rhode", "/f3-le-marche-de-rhode"],
   //  GRISE JUSQU'AU 8 DÉCEMBRE, le jour où t1031 a existé.
   ["Liste des pensions", "/t1031-liste-des-pensions"],
