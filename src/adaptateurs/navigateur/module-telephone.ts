@@ -154,13 +154,16 @@ function unRepli(doc: Document, bloc: Element, titre: Element, ferme: boolean): 
  *  fermé mènerait à un titre. */
 export function ouvrirVersLAncre(doc: Document, ancre: string): void {
   if (ancre.length < 2) return;
-  let n: Element | null = doc.getElementById(decodeURIComponent(ancre.slice(1)));
-  while (n !== null) {
+  ouvrirLesReplisAutour(doc.getElementById(decodeURIComponent(ancre.slice(1))));
+}
+
+/** Ouvre chaque bloc replié qui contient ce nœud. */
+export function ouvrirLesReplisAutour(noeud: Element | null): void {
+  for (let n = noeud; n !== null; n = n.parentElement) {
     if (n.classList.contains("wm-repli--ferme")) {
       n.classList.remove("wm-repli--ferme");
       n.querySelector(".wm-repli__bouton")?.setAttribute("aria-expanded", "true");
     }
-    n = n.parentElement;
   }
 }
 

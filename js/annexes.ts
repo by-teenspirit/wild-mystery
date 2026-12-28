@@ -36,6 +36,10 @@ import {
   poserLeSommaire,
   poserLesSousOnglets,
 } from "../src/adaptateurs/navigateur/module-annexes.ts";
+import {
+  allerAuPassage,
+  poserLaRechercheDesAnnexes,
+} from "../src/adaptateurs/navigateur/module-recherche-annexes.ts";
 import { poserLAccessibilite } from "../src/adaptateurs/navigateur/module-confort.ts";
 import { poserLesInfobulles } from "../src/adaptateurs/navigateur/module-equipe.ts";
 import { poserLesFiltres } from "../src/adaptateurs/navigateur/module-personnages.ts";
@@ -72,6 +76,17 @@ async function poser(): Promise<void> {
   //  n'existait pas ; refait ici, il saute les pages absentes et se
   //  réveille dès qu'une adresse est remplie — sans recoller.
   poserLaSuivante({ doc: document, donnees });
+  //  LA RECHERCHE LIT LES PAGES DU FORUM, à la première ouverture :
+  //  `same-origin` pour qu'un forum fermé aux invités réponde au membre.
+  poserLaRechercheDesAnnexes({
+    doc: document,
+    donnees,
+    lire: async (adresse) => {
+      const r = await fetch(adresse, { credentials: "same-origin" });
+      if (!r.ok) throw new Error(`${adresse} : ${r.status}`);
+      return await r.text();
+    },
+  });
 }
 
 //  LE THÈME NE DÉPEND D'AUCUN FICHIER, donc il est posé tout de suite
@@ -266,3 +281,18 @@ poser().catch(() => {});
 //  replient. Rien de tout ça ne se voit au-dessus de 760 px.
 poserLaBarreDuBas(document, "annexe");
 poserLesReplis(document);
+
+//  ON ARRIVE D'UNE RECHERCHE : le bon paragraphe, APRÈS les onglets et
+//  les replis puisqu'il faut les ouvrir. Une seconde fois quand les
+//  images sont là, elles poussent la page — sauf si on a déjà bougé.
+//  L'ANCRE EST GARDÉE : ouvrir un onglet la remplace par la sienne.
+const ANCRE = location.hash;
+if (allerAuPassage(document, ANCRE)) {
+  let bouge = false;
+  for (const geste of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+    addEventListener(geste, () => (bouge = true), { once: true, passive: true });
+  }
+  addEventListener("load", () => {
+    if (!bouge) allerAuPassage(document, ANCRE);
+  });
+}

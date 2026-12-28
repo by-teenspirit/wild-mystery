@@ -212,13 +212,14 @@
   }
   function ouvrirVersLAncre(doc, ancre) {
     if (ancre.length < 2) return;
-    let n = doc.getElementById(decodeURIComponent(ancre.slice(1)));
-    while (n !== null) {
+    ouvrirLesReplisAutour(doc.getElementById(decodeURIComponent(ancre.slice(1))));
+  }
+  function ouvrirLesReplisAutour(noeud) {
+    for (let n = noeud; n !== null; n = n.parentElement) {
       if (n.classList.contains("wm-repli--ferme")) {
         n.classList.remove("wm-repli--ferme");
         n.querySelector(".wm-repli__bouton")?.setAttribute("aria-expanded", "true");
       }
-      n = n.parentElement;
     }
   }
   function poserLesReplis(doc) {
@@ -261,23 +262,23 @@
       if (articles.length < 12 || liste3.previousElementSibling?.matches(".wm-boutique__cherche")) {
         continue;
       }
-      const champ3 = doc.createElement("input");
-      champ3.type = "search";
-      champ3.className = "wm-boutique__cherche";
-      champ3.placeholder = "Chercher un nom ou un type";
-      champ3.setAttribute("aria-label", "Chercher dans cette liste");
+      const champ4 = doc.createElement("input");
+      champ4.type = "search";
+      champ4.className = "wm-boutique__cherche";
+      champ4.placeholder = "Chercher un nom ou un type";
+      champ4.setAttribute("aria-label", "Chercher dans cette liste");
       const rien = doc.createElement("p");
       rien.className = "wm-boutique__rien";
       rien.setAttribute("role", "status");
-      champ3.addEventListener("input", () => {
+      champ4.addEventListener("input", () => {
         let vus = 0;
         for (const a of articles) {
-          a.hidden = !correspond(champ3.value, a.textContent ?? "");
+          a.hidden = !correspond(champ4.value, a.textContent ?? "");
           if (!a.hidden) vus++;
         }
         rien.textContent = vus === 0 ? "Rien ne correspond." : "";
       });
-      liste3.before(champ3, rien);
+      liste3.before(champ4, rien);
       poses++;
     }
     return poses;
@@ -1651,8 +1652,8 @@ ${ecrireLeGeste(g2)}`;
   function quantifie(quantite, nom) {
     return quantite === 1 ? `1 ${nom}` : `${quantite} ${nom}`;
   }
-  function enumerer(morceaux) {
-    return morceaux.join(" \xB7 ");
+  function enumerer(morceaux2) {
+    return morceaux2.join(" \xB7 ");
   }
   function rubriquesCommunes(l) {
     const sortie = [];
@@ -2138,13 +2139,13 @@ ${ecrireLeGeste(g2)}`;
     }, mien);
   }
   function resumeDesComptes(c, mien) {
-    const morceaux = [
+    const morceaux2 = [
       c.captures > 0 ? pluriel(c.captures, "capture", "captures") : null,
       c.niveaux > 0 ? `+${pluriel(c.niveaux, "niveau", "niveaux")}` : c.xp > 0 ? `+${pokedollars2(c.xp)} XP` : null,
       c.trouvailles > 0 ? pluriel(c.trouvailles, "trouvaille", "trouvailles") : null,
       c.croises > 0 ? pluriel(c.croises, "crois\xE9", "crois\xE9s") : null
     ].filter((m) => m !== null).slice(0, 2);
-    const dit = morceaux.length === 0 ? "rien \xE0 verser" : morceaux.join(" \xB7 ");
+    const dit = morceaux2.length === 0 ? "rien \xE0 verser" : morceaux2.join(" \xB7 ");
     return mien ? `toi \xB7 ${dit}` : dit;
   }
 
@@ -3206,17 +3207,17 @@ ${MOT_DE_CLOTURE}`;
     return bloc2;
   }
   function choisir(d, mien, surChoix) {
-    const choix3 = choixDePokemon({
+    const choix4 = choixDePokemon({
       doc: d.doc,
       spriteDe: d.spriteDe,
       dit: (p) => p.empeche === null ? `niv. ${p.niveau}` : pourquoiPas(p.empeche),
       surClic: (p) => {
         if (p.empeche !== null) return surChoix(null, erreurPour(p));
-        choix3.marquer(p.id);
+        choix4.marquer(p.id);
         surChoix(p, null);
       }
     }, mien.pokemon);
-    return choix3.bloc;
+    return choix4.bloc;
   }
   function faceAFace(d, a) {
     const { doc } = d;
@@ -3391,7 +3392,7 @@ ${MOT_DE_CLOTURE}`;
       });
       return g2;
     };
-    const champ3 = (mot6, entree) => {
+    const champ4 = (mot6, entree) => {
       const l = el3(doc, "label", "wm-marche__etiquette", mot6);
       entree.classList.add("wm-marche__champ");
       entree.addEventListener("input", () => rafraichir());
@@ -3429,9 +3430,9 @@ ${MOT_DE_CLOTURE}`;
     mot5.rows = 2;
     mot5.maxLength = MOT_MAX;
     const blocEspece = el3(doc, "div", "wm-marche__champs");
-    blocEspece.append(champ3("Quel Pok\xE9mon", espece), champ3("Niveau minimum", niveau), especes);
+    blocEspece.append(champ4("Quel Pok\xE9mon", espece), champ4("Niveau minimum", niveau), especes);
     const blocType = el3(doc, "div", "wm-marche__champs");
-    blocType.append(champ3("Quel type", type));
+    blocType.append(champ4("Quel type", type));
     const blocVoeu = el3(doc, "div", "wm-marche__groupe");
     blocVoeu.append(question("En \xE9change de"), groupe([
       [
@@ -3448,7 +3449,7 @@ ${MOT_DE_CLOTURE}`;
       ]
     ], () => veut, (v) => veut = v), blocEspece, blocType);
     const blocPrix = el3(doc, "div", "wm-marche__champs");
-    blocPrix.append(champ3("\xC0 quel prix, en \u20BD", prix));
+    blocPrix.append(champ4("\xC0 quel prix, en \u20BD", prix));
     const apercu = el3(doc, "div", "wm-marche__apercu");
     const ok = bouton2(doc, "Ajouter \xE0 ma r\xE9ponse", () => {
       const g2 = geste();
@@ -3458,7 +3459,7 @@ ${MOT_DE_CLOTURE}`;
       const nom = choisi === null ? "" : nomDe(choisi);
       choisi = null;
       mot5.value = "";
-      choix3.replaceWith(choix3 = nouveauChoix());
+      choix4.replaceWith(choix4 = nouveauChoix());
       rafraichir();
       dire(`${nom} est dans ta r\xE9ponse. Tu peux en ajouter un autre, ou l'envoyer.`, "oui");
     });
@@ -3539,17 +3540,17 @@ ${MOT_DE_CLOTURE}`;
       rafraichir();
       if (erreur !== null) dire(erreur, "non");
     });
-    let choix3 = nouveauChoix();
+    let choix4 = nouveauChoix();
     const pied = el3(doc, "div", "wm-marche__pied");
     pied.append(avis, bouton2(doc, "Fermer", fermer, "creux"), ok);
-    f.append(question("Lequel ?"), choix3, question("Je veux"), groupe([
+    f.append(question("Lequel ?"), choix4, question("Je veux"), groupe([
       "echange",
       "vente",
       "don"
     ].map((s) => [
       s,
       SORTES[s].choix
-    ]), () => sorte, (s) => sorte = s), blocVoeu, blocPrix, champ3("Un mot, si tu veux", mot5), apercu, pied, el3(doc, "p", "wm-marche__mot", "L'annonce tient trente jours. Pendant ce temps, il reste avec toi mais ne peut pas partir en pension."));
+    ]), () => sorte, (s) => sorte = s), blocVoeu, blocPrix, champ4("Un mot, si tu veux", mot5), apercu, pied, el3(doc, "p", "wm-marche__mot", "L'annonce tient trente jours. Pendant ce temps, il reste avec toi mais ne peut pas partir en pension."));
     rafraichir();
     return f;
   }
@@ -4534,7 +4535,7 @@ ${demande}`;
     aller.type = "button";
     aller.hidden = true;
     aller.addEventListener("click", () => amenerALaReponse2(doc));
-    const choix3 = choixDePokemon({
+    const choix4 = choixDePokemon({
       doc,
       spriteDe: d.spriteDe,
       dit: (p) => p.empeche === null ? `niv. ${p.niveau} \xB7 ${p.rang}` : pourquoiPas2(p.empeche),
@@ -4551,14 +4552,14 @@ ${demande}`;
       }
     }, mien.pokemon);
     function montrer() {
-      choix3.marquer(pokemonDeLaReponse(b.lire()));
+      choix4.marquer(pokemonDeLaReponse(b.lire()));
     }
     b.surChangement(montrer);
     montrer();
     const pied = el5(doc, "div", "wm-marche__pied");
     pied.append(dit, aller);
-    choix3.bloc.append(pied);
-    return choix3.bloc;
+    choix4.bloc.append(pied);
+    return choix4.bloc;
   }
   var carteDe = (p) => ({
     especeId: p.especeId,
@@ -5179,6 +5180,22 @@ ${demande}`;
     }));
   }
 
+  // src/navigateur/sous-onglets.ts
+  function slug(titre2) {
+    return titre2.trim().toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function ongletActif(demande, clefs) {
+    if (clefs.length === 0) return null;
+    const propre = demande.replace(/^#/, "").trim().toLowerCase();
+    return clefs.includes(propre) ? propre : clefs[0];
+  }
+  function voisin(clefs, actif, pas) {
+    const i = clefs.indexOf(actif);
+    if (i === -1 || clefs.length === 0) return clefs[0] ?? actif;
+    const n = clefs.length;
+    return clefs[((i + pas) % n + n) % n];
+  }
+
   // src/adaptateurs/navigateur/module-annexes.ts
   function element3(doc, balise2, classe, texte6) {
     const e = doc.createElement(balise2);
@@ -5255,6 +5272,77 @@ ${demande}`;
     if (etiquette !== null) bouton4.appendChild(etiquette);
     bouton4.appendChild(doc.createTextNode(` ${suite.titre} \u2192`));
     return true;
+  }
+  function poserLesSousOnglets(doc) {
+    let poses = 0;
+    for (const groupe of Array.from(doc.querySelectorAll("[data-wm-sous-onglets]"))) {
+      const sections = Array.from(groupe.querySelectorAll("[data-wm-sous-onglet]")).filter((s) => s.closest("[data-wm-sous-onglets]") === groupe);
+      if (sections.length < 2) continue;
+      if (groupe.classList.contains("wm-sous-onglets--posee")) continue;
+      const clefs = [];
+      for (const s of sections) {
+        const titre2 = s.querySelector("h2, h3")?.textContent?.trim() ?? "";
+        const clef = s.dataset.wmSousOnglet || slug(titre2);
+        s.dataset.wmSousOnglet = clef;
+        clefs.push(clef);
+      }
+      const barre = doc.createElement("div");
+      barre.className = "wm-sous-onglets__barre";
+      barre.setAttribute("role", "tablist");
+      const boutons = /* @__PURE__ */ new Map();
+      const montrer = (clef, deplacerLeFocus) => {
+        for (const s of sections) s.hidden = s.dataset.wmSousOnglet !== clef;
+        for (const [k, b] of boutons) {
+          const sien = k === clef;
+          b.classList.toggle("wm-onglet--actif", sien);
+          b.setAttribute("aria-selected", String(sien));
+          b.tabIndex = sien ? 0 : -1;
+          if (sien && deplacerLeFocus) b.focus();
+        }
+      };
+      for (const [i, s] of sections.entries()) {
+        const clef = s.dataset.wmSousOnglet ?? "";
+        const tete = s.querySelector("h2, h3");
+        const titre2 = tete?.textContent?.trim() ?? clef;
+        const bouton4 = doc.createElement("button");
+        bouton4.type = "button";
+        bouton4.className = "wm-onglet";
+        const icone3 = tete?.querySelector(":scope > svg, :scope > img") ?? s.firstElementChild?.querySelector(":scope > svg, :scope > img") ?? null;
+        if (icone3 !== null) {
+          const copie = icone3.cloneNode(true);
+          copie.setAttribute("alt", "");
+          copie.setAttribute("aria-hidden", "true");
+          bouton4.appendChild(copie);
+        }
+        bouton4.appendChild(element3(doc, "span", "wm-onglet__mot", titre2));
+        bouton4.setAttribute("role", "tab");
+        bouton4.id = `wm-onglet-${clef}`;
+        s.setAttribute("role", "tabpanel");
+        s.setAttribute("aria-labelledby", bouton4.id);
+        bouton4.addEventListener("click", () => {
+          montrer(clef, false);
+          try {
+            globalThis.history?.replaceState(null, "", `#${clef}`);
+          } catch {
+          }
+        });
+        bouton4.addEventListener("keydown", (e) => {
+          const k = e.key;
+          const pas = k === "ArrowRight" ? 1 : k === "ArrowLeft" ? -1 : 0;
+          if (pas === 0) return;
+          e.preventDefault();
+          montrer(voisin(clefs, clef, pas), true);
+        });
+        boutons.set(clef, bouton4);
+        barre.appendChild(bouton4);
+        if (i === 0) groupe.insertBefore(barre, s);
+      }
+      const voulu = ongletActif(globalThis.location?.hash ?? "", clefs);
+      if (voulu !== null) montrer(voulu, false);
+      groupe.classList.add("wm-sous-onglets--posee");
+      poses += 1;
+    }
+    return poses;
   }
 
   // src/domaine/depot-en-pension.ts
@@ -5481,11 +5569,11 @@ ${demande}`;
     }
     return null;
   }
-  function instance(champ3) {
+  function instance(champ4) {
     const jq = jQueryDe(globalThis);
     if (jq === null) return null;
     try {
-      const sur2 = jq(champ3);
+      const sur2 = jq(champ4);
       if (typeof sur2?.sceditor !== "function") return null;
       const trouvee = sur2.sceditor("instance");
       return trouvee && typeof trouvee.val === "function" ? trouvee : null;
@@ -5495,14 +5583,14 @@ ${demande}`;
   }
   var BrouillonForumactif = class _BrouillonForumactif {
     #champ;
-    constructor(champ3) {
-      this.#champ = champ3;
+    constructor(champ4) {
+      this.#champ = champ4;
     }
     /** Rend null s'il n'y a pas de formulaire de réponse sur cette page —
      *  ce qui est le cas de la plupart des pages du forum. */
     static surLaPage(doc) {
-      const champ3 = doc.querySelector(CHAMP);
-      return champ3 ? new _BrouillonForumactif(champ3) : null;
+      const champ4 = doc.querySelector(CHAMP);
+      return champ4 ? new _BrouillonForumactif(champ4) : null;
     }
     lire() {
       return instance(this.#champ)?.val() ?? this.#champ.value;
@@ -5554,24 +5642,24 @@ ${demande}`;
     MARQUEUR5.lastIndex = 0;
     if (!MARQUEUR5.test(contenu)) return;
     MARQUEUR5.lastIndex = 0;
-    const morceaux = doc.createDocumentFragment();
+    const morceaux2 = doc.createDocumentFragment();
     let curseur = 0;
     for (const trouve of contenu.matchAll(MARQUEUR5)) {
       const debut = trouve.index ?? 0;
       if (debut > curseur) {
-        morceaux.appendChild(doc.createTextNode(contenu.slice(curseur, debut)));
+        morceaux2.appendChild(doc.createTextNode(contenu.slice(curseur, debut)));
       }
       const cache = doc.createElement("span");
       cache.className = "wm-marqueur";
       cache.hidden = true;
       cache.textContent = trouve[0];
-      morceaux.appendChild(cache);
+      morceaux2.appendChild(cache);
       curseur = debut + trouve[0].length;
     }
     if (curseur < contenu.length) {
-      morceaux.appendChild(doc.createTextNode(contenu.slice(curseur)));
+      morceaux2.appendChild(doc.createTextNode(contenu.slice(curseur)));
     }
-    texte6.replaceWith(morceaux);
+    texte6.replaceWith(morceaux2);
   }
   function masquerLesMarqueurs(doc) {
     let masques = 0;
@@ -5590,21 +5678,576 @@ ${demande}`;
     return masques;
   }
 
+  // src/navigateur/recherche-annexes.ts
+  function plier2(texte6) {
+    let plat = "";
+    const vers = [];
+    for (let i = 0; i < texte6.length; i++) {
+      const c = texte6[i].toLowerCase().replace("\u0153", "oe").replace("\xE6", "ae").normalize("NFD").replace(/\p{M}/gu, "");
+      for (const l of c) {
+        plat += /[a-z0-9]/.test(l) ? l : " ";
+        vers.push(i);
+      }
+    }
+    return {
+      plat,
+      vers
+    };
+  }
+  function clefDuTitre(titre2) {
+    return plier2(titre2).plat.replace(/ /g, "");
+  }
+  var VIDES = new Set("a au aux ce ces d dans de des du elle en est et il je l la le les leur m ma mes mon n ne ou par pas pour qu que qui s sa se ses son sur t ta te tes ton tu un une y".split(" "));
+  function motsDe(texte6) {
+    return [
+      ...new Set(plier2(texte6).plat.split(/ +/).filter((m) => m !== ""))
+    ];
+  }
+  function motsUtiles(texte6) {
+    const tous = motsDe(texte6);
+    const utiles = tous.filter((m) => !VIDES.has(m));
+    return utiles.length > 0 ? utiles : tous;
+  }
+  function motif(mot5) {
+    if (/^\d+$/.test(mot5)) return new RegExp(`(?<![a-z0-9])${mot5}(?![a-z0-9])`, "g");
+    const racine = mot5.length > 3 ? mot5.replace(/[sx]$/, "") : mot5;
+    return new RegExp(`(?<![a-z0-9])${racine}[a-z0-9]*`, "g");
+  }
+  function motifs(mots, mode) {
+    if (mode !== "phrase") return motsUtiles(mots).map(motif);
+    const suite = plier2(mots).plat.trim().split(/ +/).filter((m) => m !== "");
+    return suite.length === 0 ? [] : [
+      new RegExp(`(?<![a-z0-9])${suite.join(" +")}(?![a-z0-9])`, "g")
+    ];
+  }
+  function places(p, ms) {
+    const trouvees = [];
+    for (const m of ms) {
+      for (const t of p.plat.matchAll(m)) {
+        trouvees.push([
+          p.vers[t.index],
+          p.vers[t.index + t[0].length - 1] + 1
+        ]);
+      }
+    }
+    return trouvees.sort((a, b) => a[0] - b[0]);
+  }
+  function placesDans(texte6, mots, mode) {
+    return places(plier2(texte6), motifs(mots, mode));
+  }
+  function decouper(texte6, ou, de = 0, a = texte6.length) {
+    const sortie = [];
+    let ici = de;
+    for (const [debut, fin] of ou) {
+      if (debut < ici || fin > a) continue;
+      if (debut > ici) sortie.push({
+        texte: texte6.slice(ici, debut),
+        trouve: false
+      });
+      sortie.push({
+        texte: texte6.slice(debut, fin),
+        trouve: true
+      });
+      ici = fin;
+    }
+    if (ici < a) sortie.push({
+      texte: texte6.slice(ici, a),
+      trouve: false
+    });
+    return sortie;
+  }
+  var LARGEUR2 = 190;
+  function extraire(texte6, ou) {
+    if (texte6 === "") return [];
+    let de = Math.max(0, (ou[0]?.[0] ?? 0) - 60);
+    if (de > 0) de = texte6.indexOf(" ", de) + 1;
+    let a = Math.min(texte6.length, de + LARGEUR2);
+    if (a < texte6.length) {
+      const espace = texte6.lastIndexOf(" ", a);
+      if (espace > (ou[0]?.[1] ?? de)) a = espace;
+    }
+    const morceaux2 = decouper(texte6, ou, de, a);
+    if (de > 0) morceaux2.unshift({
+      texte: "\u2026 ",
+      trouve: false
+    });
+    if (a < texte6.length) morceaux2.push({
+      texte: " \u2026",
+      trouve: false
+    });
+    return morceaux2;
+  }
+  function chercherDansLeBloc(bloc2, ms, refus, r) {
+    const titre2 = plier2(bloc2.titre);
+    const chemin = plier2(bloc2.chemin.join(" "));
+    const texte6 = plier2(bloc2.texte);
+    const champs = r.titresSeuls ? [
+      titre2
+    ] : [
+      titre2,
+      chemin,
+      texte6
+    ];
+    const dedans = (m, p) => p.plat.search(m) !== -1;
+    const trouves = ms.filter((m) => champs.some((c) => dedans(m, c)));
+    if (trouves.length === 0) return null;
+    if (r.mode !== "un" && trouves.length < ms.length) return null;
+    if (!trouves.some((m) => dedans(m, titre2) || !r.titresSeuls && dedans(m, texte6))) {
+      return null;
+    }
+    if (refus.some((m) => [
+      titre2,
+      chemin,
+      texte6
+    ].some((c) => dedans(m, c)))) return null;
+    const dansLeTitre = places(titre2, ms);
+    const dansLeTexte = r.titresSeuls ? [] : places(texte6, ms);
+    return {
+      bloc: bloc2,
+      titre: decouper(bloc2.titre, dansLeTitre),
+      extrait: extraire(bloc2.texte, dansLeTexte),
+      points: trouves.length * 20 + ms.filter((m) => dedans(m, titre2)).length * 12 + Math.min(dansLeTexte.length, 8)
+    };
+  }
+  function chercher(pages, sommaire, requete) {
+    const ms = motifs(requete.mots, requete.mode);
+    if (ms.length === 0) return [];
+    const refus = motsDe(requete.sans).map(motif);
+    const groupes = [];
+    for (const s of sommaire.sections) {
+      for (const e of s.entrees) {
+        if (e.adresse === null) continue;
+        const voulue = requete.dans === "" || requete.dans === `section:${s.titre}` || requete.dans === `page:${e.slug}`;
+        const page = voulue ? pages.find((p) => p.slug === e.slug) : void 0;
+        if (page === void 0) continue;
+        const resultats = page.blocs.map((b) => chercherDansLeBloc(b, ms, refus, requete)).filter((x) => x !== null).sort((a, b) => b.points - a.points);
+        if (resultats.length === 0) continue;
+        const { slug: slug2, numero, titre: titre2, adresse: adresse2 } = e;
+        const nom = plier2(titre2).plat;
+        const sujet = ms.filter((m) => nom.search(m) !== -1).length;
+        const points = resultats[0].points + sujet * 15;
+        groupes.push({
+          slug: slug2,
+          numero,
+          titre: titre2,
+          adresse: adresse2,
+          resultats,
+          points
+        });
+      }
+    }
+    return groupes.sort((a, b) => b.points - a.points);
+  }
+  function ancreDe(bloc2, r) {
+    const p = new URLSearchParams({
+      trouve: clefDuTitre(bloc2.titre),
+      rang: String(bloc2.rang),
+      mots: r.mots.trim(),
+      mode: r.mode
+    });
+    return `#${p}`;
+  }
+  function arriveeDepuis(ancre) {
+    const p = new URLSearchParams(ancre.replace(/^#/, ""));
+    const clef = p.get("trouve");
+    if (clef === null || clef === "") return null;
+    const rang = Number(p.get("rang"));
+    const mode = p.get("mode");
+    return {
+      clef,
+      rang: Number.isInteger(rang) && rang > 0 ? rang : 0,
+      mots: p.get("mots") ?? "",
+      mode: mode === "un" || mode === "phrase" ? mode : "tous"
+    };
+  }
+
+  // src/adaptateurs/navigateur/module-recherche-annexes.ts
+  var TITRES2 = "h1, h2, h3, h4";
+  var MUETS = "script, style, svg, template, nav, noscript, button, [hidden], .wm-suivante, .wm-annexe__surtitre";
+  var EN_LIGNE = /* @__PURE__ */ new Set([
+    "A",
+    "EM",
+    "STRONG",
+    "B",
+    "I",
+    "U",
+    "S",
+    "SUP",
+    "SUB",
+    "SMALL"
+  ]);
+  function element4(doc, balise2, classe, texte6) {
+    const e = doc.createElement(balise2);
+    e.className = classe;
+    if (texte6 !== void 0) e.textContent = texte6;
+    return e;
+  }
+  function lireLesBlocs(page) {
+    const corps = page.querySelector(".wm-annexe__corps");
+    if (corps === null) return [];
+    const blocs = [];
+    const parents = [];
+    const rangs = /* @__PURE__ */ new Map();
+    const visiter = (n) => {
+      if (n.nodeType === Node.TEXT_NODE) {
+        if (blocs.length > 0) blocs[blocs.length - 1].texte += n.textContent ?? "";
+        return;
+      }
+      if (n.nodeType !== Node.ELEMENT_NODE) return;
+      const e = n;
+      if (e.matches(MUETS)) return;
+      if (e.matches(TITRES2)) {
+        const titre2 = (e.textContent ?? "").replace(/\s+/g, " ").trim();
+        if (titre2 === "") return;
+        const niveau = Number(e.tagName[1]);
+        while (parents.length > 0 && parents[parents.length - 1].niveau >= niveau) parents.pop();
+        const clef = clefDuTitre(titre2);
+        const rang = rangs.get(clef) ?? 0;
+        rangs.set(clef, rang + 1);
+        blocs.push({
+          titre: titre2,
+          //  Le titre de la page est déjà celui du groupe de résultats.
+          chemin: parents.filter((p) => p.niveau > 1).map((p) => p.titre),
+          texte: "",
+          rang
+        });
+        parents.push({
+          niveau,
+          titre: titre2
+        });
+        return;
+      }
+      const bord = EN_LIGNE.has(e.tagName) ? "" : " ";
+      if (blocs.length > 0) blocs[blocs.length - 1].texte += bord;
+      for (const enfant of Array.from(e.childNodes)) visiter(enfant);
+      if (blocs.length > 0) blocs[blocs.length - 1].texte += bord;
+    };
+    for (const enfant of Array.from(corps.childNodes)) visiter(enfant);
+    return blocs.map((b) => ({
+      ...b,
+      texte: b.texte.replace(/\s+/g, " ").replace(/ ([.,)])/g, "$1").trim()
+    }));
+  }
+  async function lireLesAnnexes(sommaire, lire4) {
+    const entrees = sommaire.sections.flatMap((s) => s.entrees);
+    let manquantes = 0;
+    const pages = await Promise.all(entrees.map(async (e) => {
+      if (e.adresse === null) return {
+        slug: e.slug,
+        blocs: []
+      };
+      try {
+        const page = new DOMParser().parseFromString(await lire4(e.adresse), "text/html");
+        const blocs = lireLesBlocs(page);
+        if (blocs.length === 0) manquantes++;
+        return {
+          slug: e.slug,
+          blocs
+        };
+      } catch {
+        manquantes++;
+        return {
+          slug: e.slug,
+          blocs: []
+        };
+      }
+    }));
+    return {
+      pages,
+      manquantes
+    };
+  }
+  var NOM = "wm-trouve";
+  function surligner(doc, titre2, a) {
+    const fenetre = doc.defaultView;
+    if (fenetre?.CSS?.highlights === void 0 || fenetre.Highlight === void 0) return;
+    fenetre.CSS.highlights.delete(NOM);
+    const corps = titre2.closest(".wm-annexe__corps");
+    if (corps === null || a.mots === "") return;
+    const portees = [];
+    let dedans = false;
+    const marche = doc.createTreeWalker(corps, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = marche.nextNode(); n !== null; n = marche.nextNode()) {
+      if (n.nodeType === Node.ELEMENT_NODE) {
+        if (!n.matches(TITRES2)) continue;
+        if (dedans) break;
+        dedans = n === titre2;
+        continue;
+      }
+      if (!dedans || n.parentElement?.closest("script, style, svg, button") !== null) continue;
+      for (const [debut, fin] of placesDans(n.textContent ?? "", a.mots, a.mode)) {
+        const portee = doc.createRange();
+        portee.setStart(n, debut);
+        portee.setEnd(n, fin);
+        portees.push(portee);
+      }
+    }
+    if (portees.length > 0) fenetre.CSS.highlights.set(NOM, new fenetre.Highlight(...portees));
+  }
+  function allerAuPassage(doc, ancre) {
+    const a = arriveeDepuis(ancre);
+    if (a === null) return false;
+    const memes = [
+      ...doc.querySelectorAll(".wm-annexe__corps :is(h1, h2, h3, h4)")
+    ].filter((t) => clefDuTitre(t.textContent ?? "") === a.clef);
+    const titre2 = memes[a.rang] ?? memes[0];
+    if (titre2 === void 0) return false;
+    const onglets = [];
+    for (let n = titre2; n !== null; n = n.parentElement) {
+      if (n.hidden && n.dataset.wmSousOnglet !== void 0) onglets.unshift(n);
+    }
+    for (const o of onglets) {
+      doc.getElementById(o.getAttribute("aria-labelledby") ?? "")?.click();
+    }
+    ouvrirLesReplisAutour(titre2);
+    surligner(doc, titre2, a);
+    const cible2 = titre2.getClientRects().length > 0 ? titre2 : titre2.closest("[data-wm-sous-onglet]") ?? titre2;
+    cible2.classList.add("wm-passage");
+    cible2.tabIndex = -1;
+    cible2.focus({
+      preventScroll: true
+    });
+    cible2.scrollIntoView({
+      block: "start"
+    });
+    return true;
+  }
+  var VUS = 4;
+  function morceaux(doc, hote, ms) {
+    for (const m of ms) {
+      hote.appendChild(m.trouve ? element4(doc, "mark", "wm-rech__mot", m.texte) : doc.createTextNode(m.texte));
+    }
+  }
+  function resultatEnDOM(doc, g2, r, q) {
+    const li = element4(doc, "li", "wm-rech__resultat");
+    const a = element4(doc, "a", "wm-rech__lien");
+    a.href = g2.adresse + ancreDe(r.bloc, q);
+    if (r.bloc.chemin.length > 0) {
+      a.appendChild(element4(doc, "span", "wm-rech__chemin", r.bloc.chemin.join(" \u203A ")));
+    }
+    const titre2 = element4(doc, "span", "wm-rech__titre");
+    morceaux(doc, titre2, r.titre);
+    a.appendChild(titre2);
+    if (r.extrait.length > 0) {
+      const extrait = element4(doc, "span", "wm-rech__extrait");
+      morceaux(doc, extrait, r.extrait);
+      a.appendChild(extrait);
+    }
+    li.appendChild(a);
+    return li;
+  }
+  function groupeEnDOM(doc, g2, q) {
+    const bloc2 = element4(doc, "section", "wm-rech__groupe");
+    const tete = element4(doc, "h3", "wm-rech__annexe", `${g2.numero} \xB7 ${g2.titre}`);
+    tete.appendChild(element4(doc, "span", "wm-rech__nombre", String(g2.resultats.length)));
+    bloc2.appendChild(tete);
+    const liste3 = element4(doc, "ul", "wm-rech__liste");
+    for (const r of g2.resultats.slice(0, VUS)) liste3.appendChild(resultatEnDOM(doc, g2, r, q));
+    bloc2.appendChild(liste3);
+    const reste = g2.resultats.slice(VUS);
+    if (reste.length > 0) {
+      const mot5 = reste.length === 1 ? "Voir l'autre passage" : `Voir les ${reste.length} autres passages`;
+      const plus = element4(doc, "button", "wm-rech__plus", mot5);
+      plus.type = "button";
+      plus.addEventListener("click", () => {
+        const lignes = reste.map((r) => resultatEnDOM(doc, g2, r, q));
+        liste3.append(...lignes);
+        plus.remove();
+        lignes[0].querySelector("a")?.focus();
+      });
+      bloc2.appendChild(plus);
+    }
+    return bloc2;
+  }
+  function choix3(doc, options) {
+    return options.map(([valeur, texte6]) => {
+      const o = doc.createElement("option");
+      o.value = valeur;
+      o.textContent = texte6;
+      return o;
+    });
+  }
+  function champ2(doc, nom, controle) {
+    const l = element4(doc, "label", "wm-rech__champ");
+    l.appendChild(element4(doc, "span", "wm-rech__etiquette", nom));
+    controle.classList.add("wm-rech__controle");
+    l.appendChild(controle);
+    return l;
+  }
+  function poserLaRechercheDesAnnexes({ doc, donnees, lire: lire4 }) {
+    const entete = doc.querySelector("[data-wm-sommaire] .wm-annexe__entete");
+    if (entete === null || doc.querySelector(".wm-rech-ouvrir") !== null) return false;
+    const sommaire = sommaireDepuis(donnees);
+    const bouton4 = element4(doc, "button", "wm-rech-ouvrir", "Rechercher dans les annexes");
+    bouton4.type = "button";
+    bouton4.setAttribute("aria-haspopup", "dialog");
+    let ouvrir = null;
+    bouton4.addEventListener("click", () => {
+      ouvrir ??= construire(doc, sommaire, lire4);
+      ouvrir();
+    });
+    entete.after(bouton4);
+    return true;
+  }
+  function construire(doc, sommaire, lire4) {
+    const fenetre = element4(doc, "dialog", "wm-rech");
+    fenetre.setAttribute("aria-labelledby", "wm-rech-titre");
+    const tete = element4(doc, "div", "wm-rech__tete");
+    const titre2 = element4(doc, "h2", "wm-rech__enseigne", "Rechercher dans les annexes");
+    titre2.id = "wm-rech-titre";
+    const fermer = element4(doc, "button", "wm-rech__fermer", "\u2715");
+    fermer.type = "button";
+    fermer.setAttribute("aria-label", "Fermer la recherche");
+    fermer.addEventListener("click", () => fenetre.close());
+    tete.append(titre2, fermer);
+    const form = element4(doc, "form", "wm-rech__form");
+    const mots = doc.createElement("input");
+    mots.type = "text";
+    mots.enterKeyHint = "search";
+    mots.placeholder = "\u0153uf, pension, palier 2\u2026";
+    mots.autocomplete = "off";
+    mots.setAttribute("aria-label", "Mots \xE0 chercher");
+    mots.className = "wm-rech__controle wm-rech__mots";
+    const mode = doc.createElement("select");
+    mode.append(...choix3(doc, [
+      [
+        "tous",
+        "Tous les mots"
+      ],
+      [
+        "un",
+        "Au moins un mot"
+      ],
+      [
+        "phrase",
+        "L'expression exacte"
+      ]
+    ]));
+    const ou = doc.createElement("select");
+    ou.append(...choix3(doc, [
+      [
+        "",
+        "Titres et textes"
+      ],
+      [
+        "titres",
+        "Titres seulement"
+      ]
+    ]));
+    const dans = doc.createElement("select");
+    dans.append(...choix3(doc, [
+      [
+        "",
+        "Toutes"
+      ]
+    ]));
+    for (const s of sommaire.sections) {
+      const g2 = doc.createElement("optgroup");
+      g2.label = s.titre;
+      g2.append(...choix3(doc, [
+        [
+          `section:${s.titre}`,
+          `Toute la partie \xAB ${s.titre} \xBB`
+        ],
+        ...s.entrees.filter((e) => e.adresse !== null).map((e) => [
+          `page:${e.slug}`,
+          `${e.numero} \xB7 ${e.titre}`
+        ])
+      ]));
+      dans.append(g2);
+    }
+    const sans = doc.createElement("input");
+    sans.type = "text";
+    sans.autocomplete = "off";
+    const filtres = element4(doc, "div", "wm-rech__filtres");
+    filtres.append(champ2(doc, "Trouver", mode), champ2(doc, "Chercher dans", ou), champ2(doc, "Annexe", dans), champ2(doc, "Sans ces mots", sans));
+    form.append(mots, filtres);
+    const etat = element4(doc, "p", "wm-rech__etat");
+    etat.setAttribute("role", "status");
+    const sortie = element4(doc, "div", "wm-rech__resultats");
+    fenetre.append(tete, form, etat, sortie);
+    (doc.querySelector("#modernbb") ?? doc.body).appendChild(fenetre);
+    let lecture = null;
+    let enCours = false;
+    const lancer = () => {
+      if (enCours) return;
+      enCours = true;
+      lireLesAnnexes(sommaire, lire4).then((l) => {
+        lecture = l;
+        enCours = false;
+        montrer();
+      });
+    };
+    const montrer = () => {
+      sortie.textContent = "";
+      const q = {
+        mots: mots.value,
+        mode: mode.value,
+        sans: sans.value,
+        titresSeuls: ou.value === "titres",
+        dans: dans.value
+      };
+      if (q.mots.trim() === "") {
+        etat.textContent = "Tape un ou plusieurs mots. Les accents et les pluriels ne comptent pas.";
+        return;
+      }
+      if (lecture === null) {
+        etat.textContent = "Lecture des annexes\u2026";
+        return;
+      }
+      const groupes = chercher(lecture.pages, sommaire, q);
+      const total = groupes.reduce((n, g2) => n + g2.resultats.length, 0);
+      const manque = lecture.manquantes === 0 ? "" : lecture.manquantes === 1 ? " Une annexe n'a pas pu \xEAtre lue." : ` ${lecture.manquantes} annexes n'ont pas pu \xEAtre lues.`;
+      etat.textContent = (total === 0 ? "Aucun passage trouv\xE9. Essaie avec moins de mots, ou enl\xE8ve un filtre." : `${total} passage${total > 1 ? "s" : ""} dans ${groupes.length} annexe${groupes.length > 1 ? "s" : ""}.`) + manque;
+      for (const g2 of groupes) sortie.appendChild(groupeEnDOM(doc, g2, q));
+      sortie.scrollTop = 0;
+    };
+    form.addEventListener("input", montrer);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      montrer();
+    });
+    fenetre.addEventListener("click", (e) => {
+      if (e.target === fenetre) fenetre.close();
+    });
+    sortie.addEventListener("click", (e) => {
+      const lien3 = e.target.closest("a.wm-rech__lien");
+      const souris = e;
+      if (lien3 === null || souris.ctrlKey || souris.metaKey || souris.shiftKey) return;
+      if (lien3.pathname !== doc.location.pathname) return;
+      e.preventDefault();
+      fenetre.close();
+      const racine = doc.querySelector("#modernbb");
+      if (racine?.classList.contains("wm-tiroir-ouvert")) {
+        doc.querySelector('[data-wm-bas="sommaire"]')?.click();
+      }
+      allerAuPassage(doc, lien3.hash);
+      doc.defaultView?.history.replaceState(null, "", lien3.hash);
+    });
+    return () => {
+      if (lecture === null || lecture.manquantes > 0) lancer();
+      montrer();
+      fenetre.showModal();
+      mots.focus();
+      mots.select();
+    };
+  }
+
   // src/navigateur/theme.ts
   var CHOIX_PAR_DEFAUT = "systeme";
   var CLASSE_SOMBRE = "wm-sombre";
   function estUnChoixDeTheme(valeur) {
     return valeur === "clair" || valeur === "sombre" || valeur === "systeme";
   }
-  function themeApplique(choix3, systemeEstSombre2) {
-    if (choix3 === "systeme") return systemeEstSombre2 ? "sombre" : "clair";
-    return choix3;
+  function themeApplique(choix4, systemeEstSombre2) {
+    if (choix4 === "systeme") return systemeEstSombre2 ? "sombre" : "clair";
+    return choix4;
   }
   function destination(applique) {
     return applique === "clair" ? "sombre" : "clair";
   }
-  function choixApresClic(choix3, systemeEstSombre2) {
-    return destination(themeApplique(choix3, systemeEstSombre2));
+  function choixApresClic(choix4, systemeEstSombre2) {
+    return destination(themeApplique(choix4, systemeEstSombre2));
   }
 
   // src/adaptateurs/navigateur/coin-outils.ts
@@ -5796,7 +6439,7 @@ ${demande}`;
   function sansLeLibelle(texte6) {
     return texte6.replace(/^[^:]*:\s*/, "").trim();
   }
-  function champ2(racine, libelle2) {
+  function champ3(racine, libelle2) {
     for (const dl of Array.from(racine.querySelectorAll("dl"))) {
       const dt = dl.querySelector("dt");
       if (dt === null) continue;
@@ -5900,11 +6543,11 @@ ${demande}`;
     ident.appendChild(tete);
     const chiffres = doc.createElement("ul");
     chiffres.className = "wm-profil-page__chiffres";
-    const messages2 = champ2(gauche, "Messages post\xE9s");
+    const messages2 = champ3(gauche, "Messages post\xE9s");
     if (messages2 !== null) {
       chiffres.appendChild(chiffre(doc, messages2.textContent?.trim() ?? "", "messages"));
     }
-    const inscription = champ2(gauche, "Date d'inscription");
+    const inscription = champ3(gauche, "Date d'inscription");
     if (inscription !== null) {
       chiffres.appendChild(chiffre(doc, inscription.textContent?.trim() ?? "", "inscrit\xB7e le"));
     }
@@ -6484,12 +7127,12 @@ ${demande}`;
     const liste3 = carte2.querySelector("[data-wm-tcard-equipe]");
     if (liste3 === null) return;
     const doc = carte2.ownerDocument;
-    const places = Array(PLACES).fill(null);
+    const places2 = Array(PLACES).fill(null);
     for (const p of donnees.equipe) {
-      const i = p.place !== null && p.place >= 1 && p.place <= PLACES ? p.place - 1 : places.indexOf(null);
-      if (i >= 0 && places[i] === null) places[i] = p;
+      const i = p.place !== null && p.place >= 1 && p.place <= PLACES ? p.place - 1 : places2.indexOf(null);
+      if (i >= 0 && places2[i] === null) places2[i] = p;
     }
-    liste3.replaceChildren(...places.map((p) => caseDEquipe(doc, p, especes, types, decor)));
+    liste3.replaceChildren(...places2.map((p) => caseDEquipe(doc, p, especes, types, decor)));
   }
   function typesDepuis(donnees) {
     const index = /* @__PURE__ */ new Map();
@@ -6972,19 +7615,19 @@ ${demande}`;
     }
     zone.garderLaSelection();
     const boite = el8(doc, "div", "wmf-form__lien");
-    const champ3 = el8(doc, "input", "inputbox");
-    champ3.type = "url";
-    champ3.placeholder = "https://\u2026";
+    const champ4 = el8(doc, "input", "inputbox");
+    champ4.type = "url";
+    champ4.placeholder = "https://\u2026";
     const pourLImage = b.demande === "image";
-    champ3.setAttribute("aria-label", pourLImage ? "L'adresse de l'image" : "L'adresse du lien");
+    champ4.setAttribute("aria-label", pourLImage ? "L'adresse de l'image" : "L'adresse du lien");
     const fermer = () => {
       boite.remove();
       zone.focus();
     };
     const poser = () => {
-      const ou = adresseDeLien(champ3.value);
+      const ou = adresseDeLien(champ4.value);
       if (ou === "") {
-        champ3.focus();
+        champ4.focus();
         return;
       }
       boite.remove();
@@ -6992,7 +7635,7 @@ ${demande}`;
       if (pourLImage) zone.entourer(`<img src="${ou}" />`, "");
       else zone.entourer(`<a href="${ou}">`, "</a>");
     };
-    champ3.addEventListener("keydown", (e) => {
+    champ4.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
         poser();
@@ -7001,9 +7644,9 @@ ${demande}`;
         fermer();
       }
     });
-    boite.append(champ3, petitBouton(doc, pourLImage ? "Poser l'image" : "Poser le lien", poser, "button2 wmf-form__poser"), petitBouton(doc, "Annuler", fermer, "button2 wmf-form__annuler"));
+    boite.append(champ4, petitBouton(doc, pourLImage ? "Poser l'image" : "Poser le lien", poser, "button2 wmf-form__poser"), petitBouton(doc, "Annuler", fermer, "button2 wmf-form__annuler"));
     barre.after(boite);
-    champ3.focus();
+    champ4.focus();
   }
   function poserLaBarreDeBalises(doc, zone) {
     const barre = el8(doc, "div", "wmf-form__balises");
@@ -7274,10 +7917,10 @@ ${demande}`;
         };
       } else if (clef.startsWith("m-")) {
         if (vue.histoire.mode !== "chronologie") return;
-        const champ3 = clef.slice(2);
+        const champ4 = clef.slice(2);
         const moments = vue.histoire.moments.map((m, i) => i === rang ? {
           ...m,
-          [champ3]: valeur
+          [champ4]: valeur
         } : m);
         garde2.moments = moments;
         vue = {
@@ -7292,19 +7935,19 @@ ${demande}`;
         avatarCredit: valeur
       };
       else if (clef.startsWith("p-")) {
-        const champ3 = {
+        const champ4 = {
           "p-image": "image",
           "p-nom": "nom",
           "p-intitule": "intitule",
           "p-description": "description",
           "p-credit": "credit"
         }[clef];
-        if (champ3 === void 0) return;
+        if (champ4 === void 0) return;
         vue = {
           ...vue,
           personnes: vue.personnes.map((x, i) => i === rang ? {
             ...x,
-            [champ3]: valeur
+            [champ4]: valeur
           } : x)
         };
       } else if (IDENTITE.some((c) => c.clef === clef)) {
@@ -7494,11 +8137,11 @@ ${demande}`;
       peindre();
       ecrire();
     };
-    const groupeDeChoix = (nom, choix4) => {
+    const groupeDeChoix = (nom, choix5) => {
       const g2 = el9(doc, "div", "wmp-form__choix");
       g2.setAttribute("role", "group");
       g2.setAttribute("aria-label", nom);
-      for (const [mot5, choisi, quoi] of choix4) g2.append(boutonChoix(doc, mot5, choisi, quoi));
+      for (const [mot5, choisi, quoi] of choix5) g2.append(boutonChoix(doc, mot5, choisi, quoi));
       return g2;
     };
     const poserLEntete = (bloc2, ...reglages) => {
@@ -7579,9 +8222,9 @@ ${demande}`;
     }
     const tete = el9(doc, "div", "wmp-form__tete");
     tete.appendChild(el9(doc, "div", "wmp-form__titre", "Ton pr\xE9-lien"));
-    const choix3 = el9(doc, "div", "wmp-form__onglets");
-    choix3.setAttribute("role", "group");
-    choix3.setAttribute("aria-label", "Le mod\xE8le du pr\xE9-lien");
+    const choix4 = el9(doc, "div", "wmp-form__onglets");
+    choix4.setAttribute("role", "group");
+    choix4.setAttribute("aria-label", "Le mod\xE8le du pr\xE9-lien");
     for (const [m, mot5] of [
       [
         "classique",
@@ -7597,9 +8240,9 @@ ${demande}`;
       b.dataset.wmpModele = m;
       b.addEventListener("click", () => choisirLeModele(m));
       onglets.push(b);
-      choix3.append(b);
+      choix4.append(b);
     }
-    tete.appendChild(choix3);
+    tete.appendChild(choix4);
     const sujetNatif = doc.querySelector('input[name="subject"]');
     let titreSuitLeNom = (sujetNatif?.value ?? "").trim() === "";
     const ligneDuTitre = el9(doc, "div", "wmp-form__sujet");
@@ -7709,8 +8352,8 @@ ${demande}`;
     theme() {
       return this.lire(CLE_THEME, estUnChoixDeTheme, CHOIX_PAR_DEFAUT);
     }
-    poserTheme(choix3) {
-      this.ecrire(CLE_THEME, choix3);
+    poserTheme(choix4) {
+      this.ecrire(CLE_THEME, choix4);
     }
     styleDeSprite() {
       return this.lire(CLE_SPRITES, estUnStyleDeSprite, STYLE_PAR_DEFAUT);
@@ -7951,12 +8594,12 @@ ${demande}`;
     }
     return lus.fossiles.map((fossile) => {
       const entiers = combien.get(fossile.id) ?? 0;
-      const morceaux = combien.get(fossile.morceauId) ?? 0;
-      const avecQuoi = entiers > 0 ? "entier" : morceaux >= lus.morceauxParFossile ? "morceaux" : null;
+      const morceaux2 = combien.get(fossile.morceauId) ?? 0;
+      const avecQuoi = entiers > 0 ? "entier" : morceaux2 >= lus.morceauxParFossile ? "morceaux" : null;
       return {
         fossile,
         entiers,
-        morceaux,
+        morceaux: morceaux2,
         requis: lus.morceauxParFossile,
         avecQuoi
       };
@@ -8823,11 +9466,11 @@ ${demande}`;
       ]);
     });
     const onglets = el11(doc, "div", "wm-pension__onglets");
-    const chercher = doc.createElement("input");
-    chercher.type = "search";
-    chercher.className = "wm-pension__chercher";
-    chercher.placeholder = "Chercher un Pok\xE9mon";
-    chercher.setAttribute("aria-label", "Chercher un Pok\xE9mon \xE0 confier");
+    const chercher2 = doc.createElement("input");
+    chercher2.type = "search";
+    chercher2.className = "wm-pension__chercher";
+    chercher2.placeholder = "Chercher un Pok\xE9mon";
+    chercher2.setAttribute("aria-label", "Chercher un Pok\xE9mon \xE0 confier");
     let ongletOuvert = groupes[0].titre;
     let filtre = "";
     const rangees = [];
@@ -8859,7 +9502,7 @@ ${demande}`;
       b.append(el11(doc, "span", "wm-pension__onglet-compte", String(g2.pokemon.length)));
       b.addEventListener("click", () => {
         ongletOuvert = g2.titre;
-        if (chercher.value !== "") chercher.value = "";
+        if (chercher2.value !== "") chercher2.value = "";
         filtre = "";
         montrer();
       });
@@ -8869,13 +9512,13 @@ ${demande}`;
       });
       onglets.append(b);
     }
-    chercher.addEventListener("input", () => {
-      filtre = chercher.value;
+    chercher2.addEventListener("input", () => {
+      filtre = chercher2.value;
       montrer();
     });
     const tete = el11(doc, "div", "wm-pension__entete");
     if (groupes.length > 1) tete.append(onglets);
-    if (ma.aConfier.length > 12) tete.append(chercher);
+    if (ma.aConfier.length > 12) tete.append(chercher2);
     if (tete.children.length > 0) cible2.append(tete);
     for (const g2 of groupes) {
       const bloc2 = el11(doc, "div", "wm-pension__groupe");
@@ -9055,17 +9698,17 @@ ${demande}`;
     return sortie.sort((a, b) => b.manquera - a.manquera || a.objetId - b.objetId);
   }
   function phraseDuSujet(l, nom) {
-    const morceaux = [
+    const morceaux2 = [
       `${nom} : ${l.ici} ici`
     ];
-    if (l.ailleurs.length > 0) morceaux.push(`${listeDesSujets(l.ailleurs)} ailleurs`);
-    morceaux.push(`${l.enSac} dans ton sac`);
-    const debut = morceaux.join(" \xB7 ");
+    if (l.ailleurs.length > 0) morceaux2.push(`${listeDesSujets(l.ailleurs)} ailleurs`);
+    morceaux2.push(`${l.enSac} dans ton sac`);
+    const debut = morceaux2.join(" \xB7 ");
     return l.manquera > 0 ? `${debut}. Il en manquera ${l.manquera} : la premi\xE8re cl\xF4ture prendra ce qu'il y a, les suivantes attendront un rachat.` : `${debut}.`;
   }
 
   // src/adaptateurs/navigateur/module-engagements.ts
-  function element4(doc, balise2, classe, texte6) {
+  function element5(doc, balise2, classe, texte6) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
     if (texte6 !== void 0) e.textContent = texte6;
@@ -9080,30 +9723,30 @@ ${demande}`;
     if (lignes.length === 0) return null;
     const noms = await x.nomsDObjets(lignes.map((l) => l.objetId)).catch(() => /* @__PURE__ */ new Map());
     x.doc.querySelector(".wm-engagements")?.remove();
-    const encart = element4(x.doc, "aside", "wm-engagements");
-    const titre2 = element4(x.doc, "p", "wm-engagements__titre", "Ton sac et tes autres sujets");
+    const encart = element5(x.doc, "aside", "wm-engagements");
+    const titre2 = element5(x.doc, "p", "wm-engagements__titre", "Ton sac et tes autres sujets");
     titre2.id = "wm-engagements-titre";
     encart.setAttribute("aria-labelledby", titre2.id);
     const manque = lignes.some((l) => l.manquera > 0);
     if (manque) encart.classList.add("wm-engagements--manque");
-    const liste3 = element4(x.doc, "ul", "wm-engagements__liste");
+    const liste3 = element5(x.doc, "ul", "wm-engagements__liste");
     for (const l of lignes) {
       liste3.appendChild(ligne2(x.doc, l, noms.get(l.objetId) ?? `objet n\xB0 ${l.objetId}`));
     }
-    const regle = element4(x.doc, "p", "wm-engagements__regle", "Rien n'est r\xE9serv\xE9 : un objet reste dans ton sac jusqu'\xE0 la cl\xF4ture du sujet qui l'utilise.");
+    const regle = element5(x.doc, "p", "wm-engagements__regle", "Rien n'est r\xE9serv\xE9 : un objet reste dans ton sac jusqu'\xE0 la cl\xF4ture du sujet qui l'utilise.");
     encart.append(titre2, liste3, regle);
     bilan.after(encart);
     return encart;
   }
   function ligne2(doc, l, nom) {
-    const li = element4(doc, "li", l.manquera > 0 ? "wm-engagements__ligne wm-engagements__ligne--manque" : "wm-engagements__ligne");
-    li.appendChild(element4(doc, "span", "", phraseDuSujet(l, nom)));
+    const li = element5(doc, "li", l.manquera > 0 ? "wm-engagements__ligne wm-engagements__ligne--manque" : "wm-engagements__ligne");
+    li.appendChild(element5(doc, "span", "", phraseDuSujet(l, nom)));
     if (l.ailleurs.length > 0) {
-      const ou = element4(doc, "span", "wm-engagements__ou");
+      const ou = element5(doc, "span", "wm-engagements__ou");
       ou.append(doc.createTextNode(" Voir : "));
       l.ailleurs.forEach((s, i) => {
         if (i > 0) ou.append(doc.createTextNode(", "));
-        const a = element4(doc, "a", "", nomDuSujet(s));
+        const a = element5(doc, "a", "", nomDuSujet(s));
         a.href = adresseDuSujet(s.sujetId);
         ou.append(a);
       });
@@ -9324,4 +9967,37 @@ ${texte6}`;
     replis: poserLesReplis(document),
     listes: poserLaRechercheDeBoutique(document)
   });
+  g.wmPoserLaRechercheDesAnnexes = (donnees) => {
+    poserLesSousOnglets(document);
+    return poserLaRechercheDesAnnexes({
+      doc: document,
+      donnees,
+      lire: async (adresse2) => {
+        const r = await fetch(adresse2);
+        if (!r.ok) throw new Error(String(r.status));
+        return await r.text();
+      }
+    });
+  };
+  g.wmAllerAuPassage = (ancre) => allerAuPassage(document, ancre);
+  g.wmBlocsPerdus = async () => {
+    const servie = new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), "text/html");
+    const blocs = lireLesBlocs(servie);
+    const perdus = blocs.filter((b) => {
+      const ok = allerAuPassage(document, ancreDe(b, {
+        mots: "",
+        mode: "tous",
+        sans: "",
+        titresSeuls: false,
+        dans: ""
+      }));
+      const cible2 = document.activeElement;
+      const y = cible2?.getBoundingClientRect().top ?? -1;
+      return !ok || cible2?.classList.contains("wm-passage") !== true || y < 0 || y > innerHeight;
+    });
+    return [
+      `${blocs.length}`,
+      ...perdus.map((b) => b.titre)
+    ];
+  };
 })();

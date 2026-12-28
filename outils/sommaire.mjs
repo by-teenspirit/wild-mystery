@@ -23,6 +23,9 @@
 //    5 · sur petit écran, il est dans un tiroir que la barre du bas
 //        ouvre, et les cartes de l'annexe se replient.
 //
+//    6 · la recherche dans les annexes : elle trouve, elle filtre, et
+//        chaque passage de chaque annexe s'atteint.
+//
 //  Usage : deno task sommaire
 // ════════════════════════════════════════════════════════════════════
 
@@ -330,6 +333,167 @@ if (p !== null) {
 } else {
   dire("L'ANNEXE À REPLIS SE MONTE", false);
 }
+
+// ── 6 · LA RECHERCHE DANS LES ANNEXES ───────────────────────────────
+//  Les quinze pages du dépôt sont servies à leurs adresses, comme sur le
+//  forum ; `panne` en fait tomber une.
+const FICHIERS = new Map(
+  DONNEES.sections.flatMap((s) => s.entrees)
+    .map((e) => [e.adresse, `pages/annexe-${e.slug}.html`]),
+);
+async function monterLaRecherche(slug, { largeur = 1440, hauteur = 900, panne = "", ancre = "" } = {}) {
+  const p = await nav.newPage({ viewport: { width: largeur, height: hauteur } });
+  p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
+  await p.route("**/*", (r) => {
+    const chemin = new URL(r.request().url()).pathname;
+    if (panne !== "" && chemin === panne) return r.fulfill({ status: 503, body: "" });
+    const f = FICHIERS.get(chemin);
+    return f === undefined
+      ? r.fulfill({ status: 204, body: "" })
+      : r.fulfill({ contentType: "text/html; charset=utf-8", body: document_(f) });
+  });
+  await p.goto(`https://mysteryinrhode.forumactif.com${adresseDe(slug)}${ancre}`);
+  await p.addScriptTag({ path: R + "js/harnais-sommaire.js" });
+  await p.evaluate(() => globalThis.wmPoserLeTheme());
+  await p.evaluate((d) => globalThis.wmPoserLeSommaire(d), DONNEES);
+  await p.evaluate((d) => globalThis.wmPoserLaRechercheDesAnnexes(d), DONNEES);
+  return p;
+}
+const trouves = (p) =>
+  p.evaluate(() => ({
+    etat: document.querySelector(".wm-rech__etat").textContent,
+    annexes: [...document.querySelectorAll(".wm-rech__annexe")].map((e) => e.textContent),
+    titres: [...document.querySelectorAll(".wm-rech__titre")].map((e) => e.textContent),
+    marques: [...document.querySelectorAll(".wm-rech__mot")].map((e) => e.textContent),
+  }));
+
+p = await monterLaRecherche("reglement");
+await p.click(".wm-rech-ouvrir");
+await p.fill(".wm-rech__mots", "oeufs");
+await p.waitForFunction(() => document.querySelector(".wm-rech__titre") !== null);
+let q = await trouves(p);
+dire("LA RECHERCHE TROUVE, sans accent ni ligature", q.annexes.some((a) => a.startsWith("11 ·")) && q.marques.length > 0 && q.marques.every((m) => /^(œuf|oeuf)/i.test(m)), q.etat);
+if (Deno.args.includes("--photo")) await p.screenshot({ path: R + "recherche-clair.png" });
+const [mode_, ou_, dans_] = await p.$$(".wm-rech__filtres select");
+await dans_.selectOption("page:trouver-et-capturer");
+q = await trouves(p);
+dire("« ANNEXE » NE GARDE QU'ELLE", q.annexes.length === 1 && q.annexes[0].startsWith("11 ·"), q.annexes.join(" | "));
+await ou_.selectOption("titres");
+q = await trouves(p);
+dire("« TITRES SEULEMENT » NE GARDE QUE LES TITRES", q.titres.length > 0 && q.titres.every((t) => /œuf/i.test(t)), q.titres.join(" | "));
+await ou_.selectOption("");
+await dans_.selectOption("");
+await p.fill(".wm-rech__mots", "palier niveau");
+const tous = (await trouves(p)).etat;
+await mode_.selectOption("un");
+const un = (await trouves(p)).etat;
+dire("« AU MOINS UN DES MOTS » ÉLARGIT", parseInt(un, 10) > parseInt(tous, 10), `${tous} → ${un}`);
+await p.fill(".wm-rech__filtres input", "palier");
+const sans_ = (await trouves(p)).etat;
+dire("« SANS CES MOTS » RÉDUIT", parseInt(sans_, 10) < parseInt(un, 10), `${un} → ${sans_}`);
+await p.fill(".wm-rech__mots", "zzzz");
+dire("RIEN TROUVÉ SE DIT", (await trouves(p)).etat.startsWith("Aucun passage"));
+
+//  LE CONTRASTE, dans les deux thèmes, sur le fond réel de chaque texte.
+await p.fill(".wm-rech__filtres input", "");
+await p.fill(".wm-rech__mots", "arène");
+await p.waitForFunction(() => document.querySelector(".wm-rech__chemin") !== null);
+for (const theme of ["clair", "sombre"]) {
+  await p.evaluate((t) => {
+    for (const n of [document.body, document.querySelector("#modernbb")]) n.classList.toggle("wm-sombre", t === "sombre");
+  }, theme);
+  await p.waitForTimeout(250);
+  const pires = await p.evaluate(() => {
+    const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const peindre = (couches) => {
+      c.clearRect(0, 0, 1, 1);
+      for (const x of couches) { c.fillStyle = x; c.fillRect(0, 0, 1, 1); }
+      return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3);
+    };
+    const lum = (t) => t.map((v) => v / 255).map((v) => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const sortie = [];
+    for (const e of document.querySelectorAll(".wm-rech *, .wm-rech-ouvrir")) {
+      if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim() !== "") || e.tagName === "OPTION") continue;
+      const fonds = [];
+      for (let n = e; n !== null; n = n.parentElement) fonds.unshift(getComputedStyle(n).backgroundColor);
+      if (e.classList.contains("wm-rech-ouvrir")) fonds.push(getComputedStyle(document.querySelector(".wm-retour")).backgroundColor);
+      const [a, b] = [lum(peindre(fonds)), lum(peindre([...fonds, getComputedStyle(e).color]))];
+      const r = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      if (r < 4.5) sortie.push(`${e.className} ${r.toFixed(2)}`);
+    }
+    return [...new Set(sortie)];
+  });
+  dire(`ELLE SE LIT EN THÈME ${theme.toUpperCase()}`, pires.length === 0, pires.join(", "));
+  if (Deno.args.includes("--photo")) await p.screenshot({ path: `${R}recherche-arene-${theme}.png` });
+}
+await p.keyboard.press("Escape");
+dire("ÉCHAP LA FERME", await p.evaluate(() => !document.querySelector(".wm-rech").open));
+await p.close();
+
+//  SUIVRE UN RÉSULTAT jusqu'à un onglet caché d'une autre annexe.
+p = await monterLaRecherche("reglement");
+await p.click(".wm-rech-ouvrir");
+await (await p.$$(".wm-rech__filtres select"))[2].selectOption("page:arenes-colosseums-ligues");
+await p.fill(".wm-rech__mots", "dolman");
+await p.waitForFunction(() => document.querySelector("a.wm-rech__lien") !== null);
+const versArene = await p.evaluate(() => {
+  const a = document.querySelector("a.wm-rech__lien");
+  return { chemin: a.pathname, ancre: a.hash, ou: a.querySelector(".wm-rech__chemin")?.textContent };
+});
+await p.close();
+p = await monterLaRecherche("arenes-colosseums-ligues", { ancre: versArene.ancre });
+const arrivee = await p.evaluate(() => {
+  const ok = globalThis.wmAllerAuPassage(location.hash);
+  const c = document.activeElement, r = c.getBoundingClientRect();
+  return { ok, titre: c.textContent.trim().slice(0, 40), haut: Math.round(r.top), surlignes: [...(CSS.highlights.get("wm-trouve") ?? [])].map(String) };
+});
+dire("UN RÉSULTAT OUVRE L'ONGLET, DESCEND ET SURLIGNE", versArene.chemin === adresseDe("arenes-colosseums-ligues") && arrivee.ok && arrivee.haut >= 56 && arrivee.haut < 900 && arrivee.surlignes.some((x) => /Dolman/i.test(x)), JSON.stringify([versArene.ou, arrivee]));
+await p.close();
+
+//  ET TOUS LES AUTRES : chaque bloc de chaque annexe s'atteint.
+for (const slug of DONNEES.sections.flatMap((s) => s.entrees.map((e) => e.slug))) {
+  p = await monterLaRecherche(slug);
+  const [combien, ...perdus] = await p.evaluate(() => globalThis.wmBlocsPerdus());
+  dire(`${slug} : ses passages s'atteignent`, Number(combien) > 1 && perdus.length === 0, `${combien} passages${perdus.length > 0 ? ", perdus : " + perdus.join(" | ") : ""}`);
+  await p.close();
+}
+
+//  UNE ANNEXE QUI NE RÉPOND PAS n'emporte pas les autres, et ça se dit.
+p = await monterLaRecherche("reglement", { panne: adresseDe("credits") });
+await p.click(".wm-rech-ouvrir");
+await p.fill(".wm-rech__mots", "palier");
+await p.waitForFunction(() => document.querySelector(".wm-rech__titre") !== null);
+q = await trouves(p);
+dire("UNE ANNEXE EN PANNE SE DIT, les autres répondent", q.etat.includes("Une annexe n'a pas pu être lue") && q.annexes.length > 1, q.etat);
+await p.close();
+
+//  AU TÉLÉPHONE, depuis le tiroir, jusqu'à un bloc replié de la même page.
+p = await monterLaRecherche("trouver-et-capturer", { largeur: 390, hauteur: 844 });
+await p.evaluate(() => globalThis.wmPoserLeTelephone("annexe"));
+await p.click('[data-wm-bas="sommaire"]');
+await p.waitForTimeout(350);
+await p.click(".wm-rech-ouvrir");
+await p.fill(".wm-rech__mots", "échange miracle");
+await p.waitForFunction(() => document.querySelector("a.wm-rech__lien") !== null);
+const tel = await p.evaluate(() => {
+  const d = document.querySelector(".wm-rech"), r = d.getBoundingClientRect();
+  return {
+    plein: r.left === 0 && Math.round(r.width) === innerWidth && Math.round(r.height) === innerHeight,
+    deborde: d.scrollWidth - d.clientWidth,
+    petits: [...d.querySelectorAll("input, select, .wm-rech__fermer")].filter((e) => e.getBoundingClientRect().height < 44).length,
+  };
+});
+dire("AU TÉLÉPHONE, ELLE PREND L'ÉCRAN et rien ne déborde", tel.plein && tel.deborde <= 0 && tel.petits === 0, JSON.stringify(tel));
+if (Deno.args.includes("--photo")) await p.screenshot({ path: R + "recherche-tel.png" });
+await p.click('a.wm-rech__lien[href*="echangemiracle"]');
+await p.waitForTimeout(350);
+const suite = await p.evaluate(() => {
+  const c = document.activeElement, r = c.getBoundingClientRect();
+  return { titre: c.textContent.trim(), haut: Math.round(r.top), replie: c.closest(".wm-repli--ferme") !== null, tiroir: document.querySelector("#modernbb").classList.contains("wm-tiroir-ouvert"), ouverte: document.querySelector(".wm-rech").open };
+});
+dire("ET LE BLOC REPLIÉ S'OUVRE, tiroir et recherche refermés", /miracle/i.test(suite.titre) && suite.haut >= 40 && suite.haut < 700 && !suite.replie && !suite.tiroir && !suite.ouverte, JSON.stringify(suite));
+if (Deno.args.includes("--photo")) await p.screenshot({ path: R + "recherche-tel-arrivee.png" });
+await p.close();
 
 await nav.close();
 console.log(soucis.length === 0 ? "\nTOUT PASSE." : `\n${soucis.length} DÉFAUT(S).`);

@@ -53,6 +53,13 @@ import {
 } from "../src/adaptateurs/navigateur/module-depot.ts";
 import { BrouillonForumactif } from "../src/adaptateurs/navigateur/editeur.ts";
 import { masquerLesMarqueurs } from "../src/adaptateurs/navigateur/marqueurs.ts";
+import {
+  allerAuPassage,
+  lireLesBlocs,
+  poserLaRechercheDesAnnexes,
+} from "../src/adaptateurs/navigateur/module-recherche-annexes.ts";
+import { poserLesSousOnglets } from "../src/adaptateurs/navigateur/module-annexes.ts";
+import { ancreDe } from "../src/navigateur/recherche-annexes.ts";
 import { poserLeTheme } from "../src/adaptateurs/navigateur/module-theme-annexe.ts";
 import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.ts";
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
@@ -505,3 +512,38 @@ g.wmPoserLeTelephone = (lieu: "forum" | "annexe" | "carnet") => ({
   replis: poserLesReplis(document),
   listes: poserLaRechercheDeBoutique(document),
 });
+
+/*  LA RECHERCHE DANS LES ANNEXES (28 décembre) : les pages arrivent par
+    `fetch`, comme sur le forum, et le banc les sert. */
+g.wmPoserLaRechercheDesAnnexes = (donnees: unknown): boolean => {
+  poserLesSousOnglets(document);
+  return poserLaRechercheDesAnnexes({
+    doc: document,
+    donnees,
+    lire: async (adresse) => {
+      const r = await fetch(adresse);
+      if (!r.ok) throw new Error(String(r.status));
+      return await r.text();
+    },
+  });
+};
+g.wmAllerAuPassage = (ancre: string): boolean => allerAuPassage(document, ancre);
+/*  Chaque bloc lu dans la page servie doit se retrouver dans la page
+    affichée, onglets posés : rend ceux qu'on n'atteint pas. */
+g.wmBlocsPerdus = async (): Promise<readonly string[]> => {
+  const servie = new DOMParser().parseFromString(
+    await (await fetch(location.pathname)).text(),
+    "text/html",
+  );
+  const blocs = lireLesBlocs(servie);
+  const perdus = blocs.filter((b) => {
+    const ok = allerAuPassage(
+      document,
+      ancreDe(b, { mots: "", mode: "tous", sans: "", titresSeuls: false, dans: "" }),
+    );
+    const cible = document.activeElement;
+    const y = cible?.getBoundingClientRect().top ?? -1;
+    return !ok || cible?.classList.contains("wm-passage") !== true || y < 0 || y > innerHeight;
+  });
+  return [`${blocs.length}`, ...perdus.map((b) => b.titre)];
+};
