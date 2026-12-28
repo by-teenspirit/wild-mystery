@@ -56,6 +56,7 @@ export function reglagesDepuis(
     jours: nombre("jours"),
     intervalle: nombre("intervalle"),
     entrees: nombre("entrees"),
+    oeuf: nombre("oeuf"),
     regions,
   };
 }

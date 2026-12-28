@@ -310,3 +310,13 @@ Deno.test("SANS PIÈCE, LES POKÉDOLLARS GARDENT LA PHRASE D'AVANT", () => {
   assertEquals(sous.includes("<img"), false);
   assertStringIncludes(sous, "Tu fouilles Steppes Arides et trouves 60 ₽.");
 });
+
+Deno.test("LA BRÈCHE SE NOMME, et son œuf dit d'où il vient (0193)", () => {
+  const oeuf = redigerLaFouille({ ...BASE, issue: "oeuf", region: "hisui" });
+  assertStringIncludes(oeuf, "Tu fouilles la brèche vers Hisui.");
+  assertStringIncludes(oeuf, "un Pokémon de la région Hisui");
+  assertEquals(oeuf.includes("Steppes Arides"), false);
+  const rien = redigerLaFouille({ ...BASE, region: "alola" });
+  assertStringIncludes(rien, "la brèche vers Alola et ne trouves rien");
+  assertEquals(rien.includes("se refouille"), false);
+});

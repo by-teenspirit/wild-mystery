@@ -1,5 +1,11 @@
 import { assert, assertEquals } from "@std/assert";
-import { tableDeLaBreche, tempsQuiReste } from "./breche.ts";
+import {
+  estUneRegion,
+  NOM_DE_REGION,
+  tableDeLaBreche,
+  tableDesOeufs,
+  tempsQuiReste,
+} from "./breche.ts";
 import { tirerUneRencontre, verifieTable } from "./rencontre.ts";
 
 const FORMES = Array.from({ length: 18 }, (_, i) => ({
@@ -36,4 +42,24 @@ Deno.test("le temps qui reste se dit en jours, puis en heures", () => {
   assertEquals(dans(3.5), "Encore 3 heures");
   assertEquals(dans(1), "Encore 1 heure");
   assertEquals(dans(0.5), "Elle se referme dans moins d'une heure");
+});
+
+Deno.test("UN ŒUF DE BRÈCHE NE PORTE QUE DES FORMES DE BASE, à parts égales", () => {
+  const t = tableDesOeufs(FORMES);
+  verifieTable(t);
+  assertEquals(t.length, 6);
+  assert(t.every((e) => FORMES.find((f) => f.especeId === e.especeId)?.stade === 1));
+  assert(Math.abs(t[0].pourcentage - t[5].pourcentage) < 0.01);
+  assertEquals(tableDesOeufs([{ especeId: 10100, stade: 2 }]), []);
+});
+
+Deno.test("une région se reconnaît, et rien d'autre", () => {
+  assertEquals(["alola", "galar", "hisui", "kanto", null].map(estUneRegion), [
+    true,
+    true,
+    true,
+    false,
+    false,
+  ]);
+  assertEquals(NOM_DE_REGION.hisui, "Hisui");
 });

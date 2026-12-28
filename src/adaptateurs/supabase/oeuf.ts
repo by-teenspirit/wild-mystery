@@ -26,6 +26,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { EclosionFaite, OeufEnAttente, Oeufs } from "../../application/ports.ts";
+import { estUneRegion } from "../../domaine/breche.ts";
 import type { AppelSql } from "./appel.ts";
 
 /** Les origines que la base connaît. Tout le reste est une donnée qu'on
@@ -65,6 +66,7 @@ export class OeufsSupabase implements Oeufs {
       origine,
       zoneId: entierOuNul(o.zoneId),
       mereEspeceId: entierOuNul(o.mereEspeceId),
+      region: estUneRegion(o.region) ? o.region : null,
     };
   }
 

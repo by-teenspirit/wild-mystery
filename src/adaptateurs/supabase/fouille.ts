@@ -21,6 +21,7 @@
 //  lit tels quels, et le rédacteur sait se taire quand il n'a rien.
 // ════════════════════════════════════════════════════════════════════
 
+import { estUneRegion } from "../../domaine/breche.ts";
 import { ISSUES } from "../../application/message-de-fouille.ts";
 import type {
   FouilleEnAttente,
@@ -82,6 +83,7 @@ export function fouilleDepuis(brut: unknown): FouilleEnAttente {
     montant: typeof o.montant === "number" ? o.montant : null,
     objet: texteOuRien(o.objet),
     espece: texteOuRien(o.espece),
+    ...(estUneRegion(o.region) ? { region: o.region } : {}),
   };
   //  CE QUE LA BASE GARANTIT DÉJÀ, ET QU'ON REVÉRIFIE QUAND MÊME : une
   //  issue qui donne quelque chose doit porter ce quelque chose. Un

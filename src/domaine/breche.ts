@@ -11,6 +11,16 @@ import type { EntreeDeTable, Rarete } from "./rencontre.ts";
 
 export type RegionDeBreche = "alola" | "galar" | "hisui";
 
+export const NOM_DE_REGION: Readonly<Record<RegionDeBreche, string>> = {
+  alola: "Alola",
+  galar: "Galar",
+  hisui: "Hisui",
+};
+
+export function estUneRegion(v: unknown): v is RegionDeBreche {
+  return v === "alola" || v === "galar" || v === "hisui";
+}
+
 export type FormeDAilleurs = { readonly especeId: number; readonly stade: number | null };
 
 /*  LA MÊME PONDÉRATION QUE LES ZONES (6/3/1) : une forme de base est
@@ -43,6 +53,13 @@ export function tableDeLaBreche(formes: readonly FormeDAilleurs[]): EntreeDeTabl
       rarete: s.rarete,
     };
   });
+}
+
+/** Ce qui peut naître d'un œuf trouvé dans une brèche : les formes de
+ *  BASE de la région, à parts égales. Raichu d'Alola n'y est pas : son
+ *  œuf donnerait un Pikachu ordinaire. */
+export function tableDesOeufs(formes: readonly FormeDAilleurs[]): EntreeDeTable[] {
+  return tableDeLaBreche(formes.filter((f) => f.stade === 1));
 }
 
 /** « encore 5 jours », « encore 3 heures », « elle se referme ». */

@@ -95,7 +95,8 @@ export function poserLaBrecheDeZone(v: VueDeZone): boolean {
             doc,
             "p",
             {},
-            "Des Pokémon qu'on ne voit jamais à Rhode en sortent. Elle se referme " +
+            "Des Pokémon qu'on ne voit jamais à Rhode en sortent, et on peut y trouver " +
+              "leurs œufs en la fouillant. Elle se referme " +
               `${leJour(b.fermeLe)}. Un combat commencé avant se finit normalement.`,
           ),
         ),

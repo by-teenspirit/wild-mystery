@@ -5,6 +5,8 @@
   "jours": 7,
   "intervalle": 14,
   "entrees": 3,
+  "_oeuf": "La part des œufs quand on fouille LA BRÈCHE, en pour cent (5 dans une zone). Elle se prend sur les Pokédollars, le reste ne bouge pas. L'œuf donne une forme de base de la région.",
+  "oeuf": 25,
   "_formes": "La liste des formes n'est pas ici : elle vient de data/hors-nature.json, où chacune porte `origine: \"breche\"`. `marque` est la fin de leur nom.",
   "regions": [
     { "clef": "alola", "nom": "Alola", "marque": "d'Alola" },

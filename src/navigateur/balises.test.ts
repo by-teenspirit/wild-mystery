@@ -50,7 +50,7 @@ Deno.test("LES ACTIONS DU SUJET SONT CELLES DU DOMAINE, EXACTEMENT", () => {
   //  TRIÉS POUR COMPARER, mais pas dans le fichier : l'ordre du sujet
   //  est celui où on les rencontre en jouant, pas l'alphabet.
   //
-  //  `breche` MANQUE EXPRÈS : les brèches attendent la V2, et ce sujet
+  //  `breche` ET `sonder` MANQUENT EXPRÈS : les brèches attendent la V2, et ce sujet
   //  est lu par les membres. Le jour où `data/breches.json` les allume,
   //  on ajoute la ligne au sujet et on retire ce filtre.
   //
@@ -59,7 +59,7 @@ Deno.test("LES ACTIONS DU SUJET SONT CELLES DU DOMAINE, EXACTEMENT", () => {
   //  se fait dans Mes boîtes (0189) ; la purification attend l'annexe
   //  07. Les annoncer, ce serait le défaut que ce test existe pour
   //  empêcher : un joueur l'écrit, n'obtient rien, et croit à une panne.
-  const TUS = new Set(["breche", "evoluer", "purifier"]);
+  const TUS = new Set(["breche", "sonder", "evoluer", "purifier"]);
   assertEquals([...dits].sort(), VERBES.filter((v) => !TUS.has(v)).sort());
 });
 

@@ -62,6 +62,9 @@ export type Action =
   /** « J'entre dans la brèche. » Sans argument : c'est la zone du sujet
    *  qui dit laquelle, et le serveur tire ce qui en sort (0180, V2). */
   | { readonly type: "breche" }
+  /** « Je fouille la brèche. » Elle coûte une entrée, comme la
+   *  rencontre, et peut rendre un œuf de forme régionale (0193, V2). */
+  | { readonly type: "sonder" }
   /** Sans argument : fouiller vaut pour la zone entière, et le butin suit
    *  son palier (`fouille.ts`). */
   | { readonly type: "fouiller" }
@@ -198,6 +201,7 @@ export type Action =
 export const VERBES = [
   "chercher",
   "breche",
+  "sonder",
   "fouiller",
   "attaquer",
   "ball",
@@ -359,7 +363,7 @@ export function actionDe(texte: string): Action | null {
     //  lieu est lu puis laissé de côté — il n'y a plus de table par
     //  lieu. Le message, lui, garde son texte : c'est la trace.
     if (verbe === "chercher") return { type: "chercher" };
-    if (verbe === "breche") return { type: "breche" };
+    if (verbe === "breche" || verbe === "sonder") return { type: verbe };
 
     //  LES SIX VERBES SANS ARGUMENT. « fouiller » AVEC un lieu
     //  dit quelque chose qu'on ne sait pas honorer : fouiller vaut pour

@@ -176,7 +176,7 @@ const PAGES = [
   "/",
   "/f106-gestion",
 ];
-const TRACES = '[class*="breche"], [data-wm-choix="breche"]';
+const TRACES = '[class*="breche"], [data-wm-choix="breche"], [data-wm-choix="sonder"]';
 const photo = async (p, nom, sel) => {
   if (CAPTURES !== null) {
     await p.locator(sel).first().screenshot({ path: `${CAPTURES}/${nom}.png` });
@@ -315,6 +315,16 @@ console.log("\n── ALLUMÉES : le message ──");
     t.includes("Entrer dans la brèche") && !t.includes("région Alola sortira"),
     t,
   );
+  await sans.p.getByText("Fouiller la brèche").click();
+  await sans.p.fill("textarea", "Je glisse la main dans la faille.");
+  const fouille = await sans.p.evaluate(() => {
+    const f = document.querySelector("form");
+    f.addEventListener("submit", (e) => e.preventDefault());
+    f.querySelector('[name="post"]').click();
+    return document.querySelector("textarea").value;
+  });
+  ok("on peut fouiller la brèche", fouille.includes("[[WM-ACTION:sonder]]"), fouille);
+  await photo(sans.p, "fouiller", ".wm-barre");
   await sans.ctx.close();
 }
 

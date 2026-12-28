@@ -1,4 +1,7 @@
 import { assertEquals, assertThrows } from "@std/assert";
+import { tableDesOeufs } from "../../domaine/breche.ts";
+import { ButinEnFichiers } from "./butin.ts";
+import { FauneEnFichiers } from "./fichiers.ts";
 import { BrechesEnFichier, BrechesIllisibles, reglagesDepuis } from "./breches.ts";
 
 const lire = (chemin: string) =>
@@ -36,6 +39,7 @@ Deno.test("un fichier mal écrit lève", () => {
       null,
       { ...LIVRE, jours: 0 },
       { ...LIVRE, entrees: "3" },
+      { ...LIVRE, oeuf: undefined },
       { ...LIVRE, regions: null },
       { ...LIVRE, regions: [{ clef: "kanto", nom: "Kanto", marque: "de Kanto" }] },
       { ...LIVRE, regions: [{ clef: "alola", nom: "Alola", marque: "d'Ailleurs" }] },
@@ -58,4 +62,20 @@ Deno.test("les stades viennent de la faune, et rien ne se relit", async () => {
   await b.reglages();
   assertEquals(lus, 2);
   assertEquals(r.regions[0].formes.find((f) => f.especeId === 10103)?.stade, 1);
+});
+
+Deno.test("LES VRAIS ŒUFS : une forme régionale à chaque fois, et la part tient avec le butin", async () => {
+  const vraie = new FauneEnFichiers(lire, "");
+  const r = await new BrechesEnFichier(lire, "", vraie).reglages();
+  assertEquals(r.oeuf, 25);
+  for (const region of r.regions) {
+    const table = tableDesOeufs(region.formes);
+    assertEquals(table.length >= 5, true, region.nom);
+    for (const e of table) assertEquals(await vraie.prevolutionDe(e.especeId), null);
+  }
+  //  Jovial double les fossiles : il doit encore rester des Pokédollars.
+  const t = await new ButinEnFichiers(lire, "").taux();
+  const total = t.bredouille + 2 * (t.fossileEntier + t.morceauDeFossile) + t.objet +
+    (t.ct ?? 0) + r.oeuf;
+  assertEquals(total < 100, true, `${total}`);
 });

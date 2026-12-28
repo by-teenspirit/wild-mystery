@@ -4,6 +4,8 @@
     « affiche les oeufs dans mes boîtes + dans la pension pour pouvoir
     les faire éclore de là-bas » — 22 décembre 2026.  */
 
+import { estUneRegion, NOM_DE_REGION, type RegionDeBreche } from "../domaine/breche.ts";
+
 export type OrigineDOeuf = "sauvage" | "elevage" | "mystere";
 
 export type OeufDuJoueur = {
@@ -14,6 +16,8 @@ export type OeufDuJoueur = {
   /** L'espèce de la mère, pour un œuf d'élevage. */
   readonly mereEspeceId: number | null;
   readonly trouveLe: string | null;
+  /** La région, pour un œuf trouvé dans une brèche (0193). */
+  readonly region?: RegionDeBreche;
 };
 
 export type MesOeufs = {
@@ -49,6 +53,7 @@ export function lireMesOeufs(brut: unknown): MesOeufs {
       zoneId: entierOuRien(r.zoneId),
       mereEspeceId: entierOuRien(r.mereEspeceId),
       trouveLe: typeof r.trouveLe === "string" ? r.trouveLe : null,
+      ...(estUneRegion(r.region) ? { region: r.region } : {}),
     });
   }
   const jours = entierOuRien(o.joursAvantLaProchaine) ?? 0;
@@ -73,6 +78,7 @@ export function titreDeLOeuf(o: OeufDuJoueur): string {
 /** D'où il vient : la zone d'un œuf sauvage, la mère d'un œuf
  *  d'élevage. `null` quand on ne sait pas le dire, plutôt qu'un numéro. */
 export function provenanceDeLOeuf(o: OeufDuJoueur, noms: Noms): string | null {
+  if (o.region !== undefined) return `Brèche vers ${NOM_DE_REGION[o.region]}`;
   if (o.origine === "sauvage" && o.zoneId !== null) return noms.zone(o.zoneId);
   if (o.origine === "elevage" && o.mereEspeceId !== null) {
     const mere = noms.espece(o.mereEspeceId);
@@ -84,6 +90,7 @@ export function provenanceDeLOeuf(o: OeufDuJoueur, noms: Noms): string | null {
 /** Comment la demande d'éclosion l'appelle : un œuf n'a pas de nom. */
 export function nomDansLaDemande(o: OeufDuJoueur, noms: Noms): string {
   const base = `mon ${titreDeLOeuf(o).toLowerCase()}`;
+  if (o.region !== undefined) return `${base} (brèche vers ${NOM_DE_REGION[o.region]})`;
   if (o.origine === "sauvage" && o.zoneId !== null) {
     const zone = noms.zone(o.zoneId);
     return zone === null ? base : `${base} (${zone})`;

@@ -44,6 +44,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { FouilleEnAttente } from "./ports.ts";
+import { NOM_DE_REGION } from "../domaine/breche.ts";
 import { echapper, enveloppe, joindre } from "./fiche-de-combat.ts";
 import { annoncer } from "./annonce.ts";
 import type { AdresseDUnObjet } from "./vignette-objet.ts";
@@ -155,7 +156,8 @@ export function redigerLaFouille(
    *  sans, comme pour les pokédollars. */
   adresseDeLOeuf: string | null = null,
 ): string {
-  const zone = echapper(f.zone);
+  const region = f.region ? NOM_DE_REGION[f.region] : null;
+  const zone = region === null ? echapper(f.zone) : `la brèche vers ${region}`;
   const dedans: string[] = [
     '<p class="wm-combat__surtitre">Fouille</p>',
   ];
@@ -164,8 +166,10 @@ export function redigerLaFouille(
     case "bredouille":
       dedans.push(
         `<p class="wm-combat__titre">Tu fouilles ${zone} et ne trouves rien.</p>`,
-        '<p class="wm-combat__appel">Rien de perdu : la zone se refouille au ' +
-          "message suivant.</p>",
+        region === null
+          ? '<p class="wm-combat__appel">Rien de perdu : la zone se refouille au ' +
+            "message suivant.</p>"
+          : '<p class="wm-combat__appel">Cette fois, rien n\'a traversé.</p>',
       );
       return joindre([
         ...annoncer("fouille", BREDOUILLE),
@@ -230,8 +234,11 @@ export function redigerLaFouille(
         ...butin(adresseDeLOeuf, [
           `<p class="wm-combat__titre">Tu fouilles ${zone}.</p>`,
           '<p class="wm-combat__recit">Tu trouves <b>un œuf</b>.</p>',
-          '<p class="wm-combat__recit">Personne ne sait ce qu\'il y a dedans — ' +
-          "mais il vient d'ici, et ça finira par se voir.</p>",
+          region === null
+            ? '<p class="wm-combat__recit">Personne ne sait ce qu\'il y a dedans — ' +
+              "mais il vient d'ici, et ça finira par se voir.</p>"
+            : `<p class="wm-combat__recit">Il ne vient pas de Rhode : un Pokémon ` +
+              `de la région ${region} grandit à l'intérieur.</p>`,
         ]),
       );
       dedans.push(

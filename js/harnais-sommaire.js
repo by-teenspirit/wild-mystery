@@ -5024,6 +5024,16 @@ ${demande}`;
     return posees;
   }
 
+  // src/domaine/breche.ts
+  var NOM_DE_REGION = {
+    alola: "Alola",
+    galar: "Galar",
+    hisui: "Hisui"
+  };
+  function estUneRegion(v) {
+    return v === "alola" || v === "galar" || v === "hisui";
+  }
+
   // src/navigateur/oeufs.ts
   var AUCUN_OEUF = {
     oeufs: [],
@@ -5049,7 +5059,10 @@ ${demande}`;
         origine: r.origine,
         zoneId: entierOuRien(r.zoneId),
         mereEspeceId: entierOuRien(r.mereEspeceId),
-        trouveLe: typeof r.trouveLe === "string" ? r.trouveLe : null
+        trouveLe: typeof r.trouveLe === "string" ? r.trouveLe : null,
+        ...estUneRegion(r.region) ? {
+          region: r.region
+        } : {}
       });
     }
     const jours = entierOuRien(o.joursAvantLaProchaine) ?? 0;
@@ -5068,6 +5081,7 @@ ${demande}`;
     return TITRES[o.origine];
   }
   function provenanceDeLOeuf(o, noms) {
+    if (o.region !== void 0) return `Br\xE8che vers ${NOM_DE_REGION[o.region]}`;
     if (o.origine === "sauvage" && o.zoneId !== null) return noms.zone(o.zoneId);
     if (o.origine === "elevage" && o.mereEspeceId !== null) {
       const mere = noms.espece(o.mereEspeceId);

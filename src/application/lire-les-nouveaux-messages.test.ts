@@ -1983,6 +1983,7 @@ function lesBreches(
             jours: 7,
             intervalle: 14,
             entrees: 3,
+            oeuf: 25,
             regions: [
               { clef: "alola", nom: "Alola", formes: [{ especeId: 10103, stade: 1 }] },
               { clef: "galar", nom: "Galar", formes: [{ especeId: 10162, stade: 1 }] },
@@ -2035,6 +2036,48 @@ Deno.test("une entrée refusée se lit dans le sujet, et n'ouvre rien", async ()
     assertEquals(c.registre.ecrites.length, 0);
     assert(b.refus.inscrits[0].phrase.includes(mot), b.refus.inscrits[0].phrase);
   }
+});
+
+Deno.test("FOUILLER LA BRÈCHE COÛTE UNE ENTRÉE, et l'œuf y tombe une fois sur quatre", async () => {
+  const b = lesBreches(true);
+  const c = monter(
+    Array.from({ length: 400 }, (_, i) => action(16000 + i, { type: "sonder" })),
+    b.d,
+  );
+  const bilan = await c.tache.executerSur(c.zone, 976, 0);
+  //  Le décor n'a pas de fossiles : c'est la seule plainte permise.
+  assertEquals(bilan.erreurs.filter((e) => !e.includes("table des fossiles")), []);
+  assertEquals(b.demandes.length, 400);
+  const oeufs = c.registre.ecrites.filter((l) => l.evenement.type === "oeuf_trouve").length;
+  assert(oeufs > 75 && oeufs < 125, `${oeufs} œufs sur 400`);
+});
+
+Deno.test("ÉTEINTE OU REFUSÉE, FOUILLER LA BRÈCHE NE DONNE RIEN", async () => {
+  const eteinte = lesBreches(false);
+  const c = monter([action(15601, { type: "sonder" })], eteinte.d);
+  await c.tache.executerSur(c.zone, 976, 0);
+  assertEquals([
+    c.registre.ecrites.length,
+    eteinte.demandes.length,
+    eteinte.refus.inscrits.length,
+  ], [0, 0, 0]);
+  const pleine = lesBreches(true, { entre: false, raison: "PLUS_D_ENTREE" });
+  const d = monter([action(15601, { type: "sonder" })], pleine.d);
+  await d.tache.executerSur(d.zone, 976, 0);
+  assertEquals(d.registre.ecrites.length, 0);
+  assert(pleine.refus.inscrits[0].phrase.includes("trois entrées"));
+});
+
+Deno.test("L'ŒUF D'UNE BRÈCHE DONNE UNE FORME DE BASE DE SA RÉGION, même brèches éteintes", async () => {
+  const b = lesBreches(false);
+  const oeufs = new OeufsEspion([{ ...SAUVAGE, region: "galar" }]);
+  const { tache, zone } = monter([], {
+    ...b.d,
+    demandesDOeuf: new DemandesDOeufFixes([demandeDOeuf(17010, OEUF)]),
+    oeufs,
+  });
+  assertEquals((await tache.executerSur(zone, 1028, 17000)).erreurs, []);
+  assertEquals(oeufs.eclosions.map((e) => e.especeId), [10162]);
 });
 
 // ── les avantages des groupes (0183) ────────────────────────────────

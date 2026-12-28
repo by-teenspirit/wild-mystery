@@ -1074,6 +1074,7 @@ supabase/migrations/0189_les_evolutions_dans_mes_boites.sql
 supabase/migrations/0190_le_kit_complet_et_le_prix_de_la_defaite.sql
 supabase/migrations/0191_la_fiche_du_membre.sql
 supabase/migrations/0192_chaque_forme_evolue_dans_sa_lignee.sql
+supabase/migrations/0193_des_oeufs_dans_les_breches.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

@@ -109,3 +109,13 @@ Deno.test("LES NOMS DE ZONES SE LISENT DANS LE VRAI data/zones.json", async () =
   assertEquals(noms.size >= 17, true);
   assertEquals(nomsDeZones(null).size, 0);
 });
+
+Deno.test("UN ŒUF DE BRÈCHE DIT SA RÉGION, pas la zone (0193)", () => {
+  const [o] = lireMesOeufs({ oeufs: [{ ...sauvage, region: "galar" }] }).oeufs;
+  assertEquals(provenanceDeLOeuf(o, NOMS), "Brèche vers Galar");
+  assertEquals(nomDansLaDemande(o, NOMS), "mon œuf sauvage (brèche vers Galar)");
+  assertEquals(
+    lireMesOeufs({ oeufs: [{ ...sauvage, region: "kanto" }] }).oeufs[0].region,
+    undefined,
+  );
+});

@@ -1,5 +1,5 @@
 begin;
-select plan(25);
+select plan(31);
 
 insert into joueur (id, forum_user_id, pseudo, groupe, auth_id) values
   ('18000000-0000-0000-0000-000000000001', 18001, 'Eliott', 'hardi', '18000000-0000-0000-0000-0000000000f1'),
@@ -74,6 +74,25 @@ select is((pg_temp.entrer(7, 2, s => 504)->>'entre')::boolean, true,
   'UN MESSAGE POSTÉ JUSTE AVANT LA FERMETURE COMPTE');
 select is((select etat from combat where message_id = 1), 'ouvert',
   'ET LE COMBAT COMMENCÉ CONTINUE, BRÈCHE FERMÉE');
+
+-- ── l'œuf trouvé en fouillant la brèche (0193) ──────────────────────
+select fouille_inscrire('{"messageId":3,"sujetId":501,"joueurId":"18000000-0000-0000-0000-000000000001","zoneId":33,"issue":"oeuf"}');
+select fouille_inscrire('{"messageId":900,"sujetId":501,"joueurId":"18000000-0000-0000-0000-000000000001","zoneId":33,"issue":"oeuf"}');
+select is((select jsonb_object_agg(f->>'messageId', f->'region') from jsonb_array_elements(fouilles_a_poster()) f
+            where f->>'messageId' in ('3', '900')),
+  '{"3":"alola","900":null}'::jsonb, 'LE MESSAGE SAIT SI C''EST LA BRÈCHE');
+insert into oeuf (id, joueur_id, origine, zone_id, trouve_dans) values
+  ('18000000-0000-0000-0000-0000000000a1', '18000000-0000-0000-0000-000000000001', 'sauvage', 33, 3),
+  ('18000000-0000-0000-0000-0000000000a2', '18000000-0000-0000-0000-000000000001', 'sauvage', 33, 900);
+select is((select region from oeuf where trouve_dans = 3), 'alola', 'L''ŒUF PREND LA RÉGION DE SON ENTRÉE');
+select is((select region from oeuf where trouve_dans = 900), null, 'un œuf de zone n''en a pas');
+select set_config('request.jwt.claims', '{"sub":"18000000-0000-0000-0000-0000000000f1"}', true);
+select is((select count(*)::int from jsonb_array_elements(mes_oeufs()->'oeufs') o where o->>'region' = 'alola'),
+  1, 'le carnet la lit');
+delete from breche;
+select is(oeuf_du_joueur('{"oeufId":"18000000-0000-0000-0000-0000000000a1","joueurId":"18000000-0000-0000-0000-000000000001"}')->>'region',
+  'alola', 'LA RELÈVE AUSSI, brèche effacée');
+select throws_ok($$ update oeuf set region = 'kanto' where trouve_dans = 3 $$, '23514', null, 'trois régions, pas une de plus');
 
 select * from finish();
 rollback;

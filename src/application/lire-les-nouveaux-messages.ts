@@ -70,7 +70,7 @@ import {
 } from "../domaine/oeuf.ts";
 import { conditionDeLaZone, estLaNuit, tempsDuJour } from "../domaine/meteo.ts";
 import { type EntreeDeTable, tirerUneRencontre } from "../domaine/rencontre.ts";
-import { tableDeLaBreche } from "../domaine/breche.ts";
+import { type RegionDeBreche, tableDeLaBreche, tableDesOeufs } from "../domaine/breche.ts";
 import { estUneDemandeDeCombat, type JouerUnTour } from "./jouer-un-tour.ts";
 import type { Defis, TraitsDesEspeces } from "./ports.ts";
 import type { Action } from "../domaine/action.ts";
@@ -97,6 +97,7 @@ import type {
   Pensions,
   PriseDAvantage,
   RefusDuJeu,
+  RegionOuverte,
   Registre,
   Signataire,
   TableDeButin,
@@ -648,6 +649,15 @@ export class LireLesNouveauxMessages {
     }
     if (oeuf.origine !== "sauvage" || oeuf.zoneId === null) return null;
 
+    //  TROUVÉ DANS UNE BRÈCHE : une forme de base de sa région. La brèche
+    //  peut être refermée depuis longtemps, l'œuf éclôt quand même.
+    if (oeuf.region) {
+      const table = tableDesOeufs(await this.formesDe(oeuf.region));
+      if (table.length === 0) return null;
+      for (const e of table) await this.lignéeDe(e.especeId);
+      return especeQuiSort(oeuf.id, table, parentDe, stadeDe);
+    }
+
     const conditions = await this.faune.conditionsDe(oeuf.zoneId);
     if (conditions.length === 0) return null;
     //  LA PREMIÈRE CONDITION, pas un tirage entre elles : un œuf n'a pas
@@ -857,6 +867,14 @@ export class LireLesNouveauxMessages {
       );
       await this.direLeRefus(lue, joueurId, erreurs, avant);
       return { evenements: [], fouille: null };
+    }
+
+    //  FOUILLER LA BRÈCHE, comme fouiller la zone : pas de minimum de mots.
+    if (lue.action.type === "sonder") {
+      const r = await this.franchirLaBreche(zone, lue, joueurId, erreurs);
+      await this.direLeRefus(lue, joueurId, erreurs, avant);
+      if (r === null) return { evenements: [], fouille: null };
+      return await this.resoudreUneFouille(lue, zone, joueurId, erreurs, r.oeuf);
     }
 
     if (lue.action.type === "breche") {
@@ -1229,6 +1247,8 @@ export class LireLesNouveauxMessages {
     zone: ZoneSauvage,
     joueurId: string,
     erreurs: string[],
+    /** La part des œufs quand c'est une brèche qu'on fouille. */
+    oeufDeLaBreche: number | null = null,
   ): Promise<Resolution> {
     //  UN SEUL TIRAGE, CINQ ISSUES. Avant le 15 octobre, les Pokédollars
     //  et le fossile se tiraient séparément, donc une fouille pouvait
@@ -1241,7 +1261,8 @@ export class LireLesNouveauxMessages {
     const nature = await this.natureDe(joueurId, lue, erreurs);
     const relance = nature === "hardi" &&
       await this.avantages!.disponible({ ...prise(lue, joueurId), nature }).catch(() => false);
-    const taux = await this.butin.taux();
+    const deLaZone = await this.butin.taux();
+    const taux = oeufDeLaBreche === null ? deLaZone : { ...deLaZone, oeuf: oeufDeLaBreche };
     const butin = await this.butin.butinDe(zone.forumId);
     const cts = await this.butin.ctDe(zone.palier);
     const { trouvaille, relanceUtilisee } = nature === null
@@ -1306,7 +1327,8 @@ export class LireLesNouveauxMessages {
 
           IL PORTE SA ZONE. La fouille sait où elle a eu lieu ; l'œuf,
           dans six semaines, ne le saura plus — et c'est la zone qui
-          décide de ce qui en sortira.  */
+          décide de ce qui en sortira. TROUVÉ DANS UNE BRÈCHE, la base
+          y ajoute sa région, qu'elle lit dans l'entrée (0193).  */
       case "oeuf":
         return {
           evenements: [{ type: "oeuf_trouve", zoneId: zone.forumId }],
@@ -1439,6 +1461,18 @@ export class LireLesNouveauxMessages {
     joueurId: string,
     erreurs: string[],
   ): Promise<Evenement | null> {
+    const r = await this.franchirLaBreche(zone, lue, joueurId, erreurs);
+    if (r === null) return null;
+    return await this.faireApparaitre(tableDeLaBreche(r.formes), lue, joueurId, erreurs);
+  }
+
+  /** Prend une entrée. `null` : refusé, et dit, ou brèches éteintes. */
+  private async franchirLaBreche(
+    zone: ZoneSauvage,
+    lue: ActionLue,
+    joueurId: string,
+    erreurs: string[],
+  ): Promise<{ formes: RegionOuverte["formes"]; oeuf: number } | null> {
     const r = await this.catalogueDesBreches?.reglages() ?? null;
     //  ÉTEINTES : PAS UN MOT. Un bloc recopié à la main avant la V2 ne
     //  doit pas apprendre au joueur qu'elles existent.
@@ -1454,8 +1488,12 @@ export class LireLesNouveauxMessages {
       erreurs.push(`message ${lue.messageId} : ${RAISONS_DE_BRECHE[e.raison] ?? e.raison}`);
       return null;
     }
-    const formes = r.regions.find((x) => x.clef === e.region)?.formes ?? [];
-    return await this.faireApparaitre(tableDeLaBreche(formes), lue, joueurId, erreurs);
+    return { formes: await this.formesDe(e.region), oeuf: r.oeuf };
+  }
+
+  private async formesDe(region: RegionDeBreche): Promise<RegionOuverte["formes"]> {
+    const r = await this.catalogueDesBreches?.reglages() ?? null;
+    return r?.regions.find((x) => x.clef === region)?.formes ?? [];
   }
 
   /** Tire dans une table, et ouvre le combat. */

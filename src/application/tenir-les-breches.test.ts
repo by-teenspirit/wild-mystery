@@ -13,7 +13,14 @@ function banc(actives: boolean, tombe = false) {
     {
       reglages: () =>
         Promise.resolve(
-          { actives, jours: 7, intervalle: 14, entrees: 3, regions: [] } as ReglagesDesBreches,
+          {
+            actives,
+            jours: 7,
+            intervalle: 14,
+            entrees: 3,
+            oeuf: 25,
+            regions: [],
+          } as ReglagesDesBreches,
         ),
     },
     {

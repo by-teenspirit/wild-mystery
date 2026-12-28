@@ -157,6 +157,7 @@ type Cle =
   | "rien"
   | "chercher"
   | "breche"
+  | "sonder"
   | "fouiller"
   | "cloture"
   | "attaquer"
@@ -277,6 +278,13 @@ const ICONES: Record<Cle, (doc: Document) => SVGSVGElement> = {
     dessin(d, [
       ["M9.4 1.2 6.2 5.6l1.5 2.6-2 6.4", "1.5"],
       ["M9.4 1.2l.9 5-1.3 2.2.9 3.2-4.2 3", "1.5"],
+    ]),
+  //  La faille, et la loupe dessus.
+  sonder: (d) =>
+    dessin(d, [
+      ["M6.2 1.2 3.4 5.4l1.4 2.4-1.8 6.4", "1.5"],
+      ["M13 8.6a2.7 2.7 0 1 1-5.4 0 2.7 2.7 0 0 1 5.4 0Z", "1.5"],
+      ["M12.3 10.7 14.6 13", "1.7"],
     ]),
   //  Une loupe : on retourne la zone.
   fouiller: (d) =>
@@ -675,6 +683,13 @@ const entrerDansLaBreche = (region: string): Choix => ({
     "brèche. Ça utilise une de tes entrées.",
 });
 
+const FOUILLER_LA_BRECHE: Choix = {
+  cle: "sonder",
+  libelle: "Fouiller la brèche",
+  annonce: "Quand tu enverras ce message, tu fouilles la brèche. Tu peux y trouver un œuf " +
+    "venu d'ailleurs. Ça utilise une de tes entrées.",
+};
+
 const NOUVEAU_SUJET: readonly Choix[] = HORS_COMBAT.filter(
   (c) => c.cle !== "cloture",
 );
@@ -730,7 +745,9 @@ export const JEUX: Record<Jeu, readonly Choix[]> = {
  *  décision prise à la place du joueur, et `domaine/action.ts` refuse
  *  déjà un bloc sans argument. Autant ne pas l'écrire. */
 function actionDuChoix(cle: Cle, argument: number | null): Action | null {
-  if (cle === "chercher" || cle === "fouiller" || cle === "breche") return { type: cle };
+  if (cle === "chercher" || cle === "fouiller" || cle === "breche" || cle === "sonder") {
+    return { type: cle };
+  }
   //  LES TROIS SANS ARGUMENT. `defier` et `accepter` ne nomment
   //  personne — c'est l'acceptation qui désigne l'adversaire, et il n'y
   //  a qu'un défi ouvert par sujet.
@@ -932,7 +949,9 @@ export class BarreDActions {
     //  là — c'est la même règle que les trois refus du duel, et elle
     //  vaut aussi pour le combat sauvage d'un autre joueur.
     if (this.#combatDansLeSujet) return base;
-    if (this.#breche !== null) base.splice(2, 0, entrerDansLaBreche(this.#breche));
+    if (this.#breche !== null) {
+      base.splice(2, 0, entrerDansLaBreche(this.#breche), FOUILLER_LA_BRECHE);
+    }
     if (this.#defi === null) return base;
     //  UN DÉFI OUVERT : on l'accepte s'il est d'un autre, et on ne fait
     //  rien s'il est de soi — on n'accepte pas son propre défi, et la
