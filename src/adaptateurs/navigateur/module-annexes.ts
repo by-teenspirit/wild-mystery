@@ -407,7 +407,14 @@ export function poserLesSousOnglets(doc: Document): number {
       if (i === 0) groupe.insertBefore(barre, s);
     }
 
-    const voulu = ongletActif(globalThis.location?.hash ?? "", clefs);
+    //  L'ADRESSE PEUT DÉSIGNER UN ONGLET DU DEDANS : on ouvre alors la
+    //  section qui le contient, sinon il resterait caché.
+    const ancre = globalThis.location?.hash ?? "";
+    const autour = sections.find((s) =>
+      [...s.querySelectorAll<HTMLElement>("[data-wm-sous-onglet]")]
+        .some((d) => `#${d.dataset.wmSousOnglet}` === ancre)
+    );
+    const voulu = ongletActif(autour?.dataset.wmSousOnglet ?? ancre, clefs);
     if (voulu !== null) montrer(voulu, false);
     groupe.classList.add("wm-sous-onglets--posee");
     poses += 1;

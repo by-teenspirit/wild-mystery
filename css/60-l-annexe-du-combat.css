@@ -10,66 +10,34 @@
    se montre ; l'autre, `display: none` et `lazy`, ne se télécharge pas.
    ════════════════════════════════════════════════════════════════════ */
 
-/* ── 1 · les trois parties de la page ─────────────────────────────── */
+/* ── 1 · les quatre parties de la page ──────────────────────────────
 
-/*  LA PAGE EST LONGUE : ses quatre parties restent sous la main. 56 px,
-    c'est la barre du haut, qui colle aussi (feuille 08). */
-#modernbb .wm-cbt__sauts {
-  position: sticky;
-  top: 56px;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wm-espace-8, 8px);
-  padding: var(--wm-espace-8, 8px);
-  border-radius: 0 0 var(--wm-rayon-lg, 10px) var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-douce, #f3e1d2);
+   « Ce serait pas plus simple de faire des sous-onglets ? » —
+   28 décembre. Une partie à la fois, comme dans les autres annexes. */
+
+#modernbb .wm-cbt__parties > .wm-sous-onglets__barre {
+  margin-bottom: var(--wm-espace-16, 16px);
 }
 
-#modernbb a.wm-cbt__saut {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wm-espace-8, 8px);
+#modernbb .wm-cbt__parties > .wm-sous-onglets__barre .wm-onglet {
   min-height: 44px;
-  padding: 0 var(--wm-espace-14, 14px) 0 var(--wm-espace-10, 10px);
-  white-space: nowrap;
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: 999px;
-  background: var(--wm-fond-surface, #fffbf7);
-  color: var(--wm-accent-fort, #1f5470);
   font-size: var(--wm-taille-normal, 13.5px);
-  font-weight: var(--wm-graisse-gras, 700);
-  text-decoration: none;
 }
 
-#modernbb a.wm-cbt__saut:hover,
-#modernbb a.wm-cbt__saut:focus-visible {
-  border-color: var(--wm-accent-fort, #1f5470);
-  background: var(--wm-fond-douce, #f3e1d2);
-  text-decoration: none;
+#modernbb .wm-cbt__parties > .wm-sous-onglets__barre .wm-onglet img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
 }
 
-#modernbb .wm-cbt__section {
+#modernbb .wm-cbt__partie {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: var(--wm-espace-16, 16px);
-  margin-top: var(--wm-espace-24, 24px);
-  scroll-margin-top: 132px;
 }
 
-#modernbb .wm-cbt__section-num {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: var(--wm-accent-primaire, #275e7a);
-  color: var(--wm-texte-inverse, #fffbf7);
-  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-titre-page, 25px);
-  font-weight: var(--wm-graisse-demi, 600);
+#modernbb .wm-cbt__partie[hidden] {
+  display: none;
 }
 
 #modernbb .wm-cbt__section-titre {
@@ -81,8 +49,13 @@
   line-height: 1.2;
 }
 
-#modernbb .wm-cbt__section p {
-  margin: var(--wm-espace-4, 4px) 0 0;
+#modernbb .wm-cbt__section-titre img {
+  margin-right: var(--wm-espace-8, 8px);
+  vertical-align: middle;
+}
+
+#modernbb .wm-cbt__intro {
+  margin: 0;
   color: var(--wm-texte-corps, #4e3b30);
   font-size: var(--wm-taille-normal, 13.5px);
   line-height: 1.5;
@@ -434,19 +407,17 @@
     columns: 1;
   }
 
-  /*  Une seule ligne, qui se fait glisser. */
-  #modernbb .wm-cbt__sauts {
-    top: 52px;
-    flex-wrap: nowrap;
-    margin: 0 calc(-1 * var(--wm-espace-16, 16px));
-    padding: var(--wm-espace-8, 8px) var(--wm-espace-16, 16px);
-    overflow-x: auto;
-    background: var(--wm-fond-douce, #f3e1d2);
-    scrollbar-width: none;
+  /*  Les quatre parties se voient toutes, deux par deux : en une ligne à
+      faire glisser, les deux dernières seraient cachées. */
+  #modernbb .wm-cbt__parties > .wm-sous-onglets__barre {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  #modernbb a.wm-cbt__saut {
-    flex: none;
+  #modernbb .wm-cbt__parties > .wm-sous-onglets__barre .wm-onglet {
+    padding: var(--wm-espace-6, 6px) var(--wm-espace-8, 8px);
+    font-size: var(--wm-taille-petit, 11.5px);
+    white-space: normal;
   }
 
   #modernbb .wm-cbt__cote {

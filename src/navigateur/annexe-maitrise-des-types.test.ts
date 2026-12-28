@@ -14,7 +14,7 @@ const PAGE = await Deno.readTextFile("pages/annexe-combat-et-progression.html");
 const TYPES: string[] = JSON.parse(await Deno.readTextFile("data/types.json")).types;
 
 const section = (() => {
-  const debut = PAGE.indexOf('id="maitrise"');
+  const debut = PAGE.indexOf('data-wm-sous-onglet="maitrise"');
   const fin = PAGE.indexOf('class="wm-suivante"', debut);
   return PAGE.slice(debut, fin);
 })();

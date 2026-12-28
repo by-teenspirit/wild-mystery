@@ -43,17 +43,11 @@
 
       <div class="wm-annexe__blocs wm-cbt">
 
-        <nav class="wm-cbt__sauts" aria-label="Dans cette page">
-          <a class="wm-cbt__saut" href="#experience"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/items/rare-candy.png" alt="" width="30" height="30" />L'expérience</a>
-          <a class="wm-cbt__saut" href="#combats"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/items/poke-ball.png" alt="" width="30" height="30" />Les combats 1v1 et 2v2</a>
-          <a class="wm-cbt__saut" href="#types"><img src="https://by-teenspirit.github.io/wild-mystery/img/types/feu.png" alt="" width="22" height="22" />La table des types</a>
-          <a class="wm-cbt__saut" href="#maitrise"><img src="https://by-teenspirit.github.io/wild-mystery/img/types/combat.png" alt="" width="22" height="22" />La maîtrise des types</a>
-        </nav>
+        <div class="wm-cbt__parties wm-sous-onglets" data-wm-sous-onglets>
 
-        <div class="wm-cbt__section" id="experience">
-          <span class="wm-cbt__section-num" aria-hidden="true">1</span>
-          <div><h2 class="wm-cbt__section-titre">L'expérience des Pokémon</h2><p>Comment elle se gagne, quand elle se verse, et combien il en faut.</p></div>
-        </div>
+        <section class="wm-cbt__partie" data-wm-sous-onglet="experience">
+          <h2 class="wm-cbt__section-titre"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/items/rare-candy.png" alt="" width="30" height="30" />L'expérience des Pokémon</h2>
+          <p class="wm-cbt__intro">Comment elle se gagne, quand elle se verse, et combien il en faut.</p>
 
         <div class="wm-annexe__carte">
           <h3 class="wm-annexe__carte-titre">Comment s'obtient-elle ?</h3>
@@ -158,10 +152,11 @@
           </ul>
         </div>
 
-        <div class="wm-cbt__section" id="combats">
-          <span class="wm-cbt__section-num" aria-hidden="true">2</span>
-          <div><h2 class="wm-cbt__section-titre">Les combats 1v1 et 2v2</h2><p>Sur le forum, il est possible de lancer des combats avec d'autres dresseurs, soit en 1v1, soit en 2v2.</p></div>
-        </div>
+        </section>
+
+        <section class="wm-cbt__partie" data-wm-sous-onglet="combats">
+          <h2 class="wm-cbt__section-titre"><img src="https://raw.githubusercontent.com/PokeAPI/sprites/d7b009d97244ac1454f6ef44ed808ad5b9f8edab/sprites/items/poke-ball.png" alt="" width="30" height="30" />Les combats 1v1 et 2v2</h2>
+          <p class="wm-cbt__intro">Sur le forum, il est possible de lancer des combats avec d'autres dresseurs, soit en 1v1, soit en 2v2.</p>
 
         <div class="wm-annexe__carte">
           <h3 class="wm-annexe__carte-titre">Comment lancer un combat ?</h3>
@@ -295,10 +290,11 @@
             </figure>
         </div>
 
-        <div class="wm-cbt__section" id="types">
-          <span class="wm-cbt__section-num" aria-hidden="true">3</span>
-          <div><h2 class="wm-cbt__section-titre">La table des types</h2><p>Choisir la bonne attaque contre le bon Pokémon.</p></div>
-        </div>
+        </section>
+
+        <section class="wm-cbt__partie" data-wm-sous-onglet="types">
+          <h2 class="wm-cbt__section-titre"><img src="https://by-teenspirit.github.io/wild-mystery/img/types/feu.png" alt="" width="22" height="22" />La table des types</h2>
+          <p class="wm-cbt__intro">Choisir la bonne attaque contre le bon Pokémon.</p>
 
         <div class="wm-annexe__carte">
           <div data-wm-table-des-types>
@@ -315,10 +311,10 @@
              devait déjà porter « la maîtrise des types » (planche 101). Le
              tableau devient une carte par type, en flexbox : la colonne
              « Type » est la pastille, les deux autres sont les deux lignes. -->
-        <div class="wm-cbt__section" id="maitrise">
-          <span class="wm-cbt__section-num" aria-hidden="true">4</span>
-          <div><h2 class="wm-cbt__section-titre">La maîtrise des types</h2></div>
-        </div>
+        </section>
+
+        <section class="wm-cbt__partie" data-wm-sous-onglet="maitrise">
+          <h2 class="wm-cbt__section-titre"><img src="https://by-teenspirit.github.io/wild-mystery/img/types/combat.png" alt="" width="22" height="22" />La maîtrise des types</h2>
 
         <div class="wm-annexe__carte">
           <div class="wm-paras">
@@ -439,6 +435,9 @@
             <li>Une maîtrise est définitive ! Même si votre équipe évolue et que vous changez de spécialisation, vous conserverez votre affinité initiale.</li>
             <li>Les maîtrises classiques nécessitent six Pokémon d'un même type au niveau 30 minimum. La maîtrise de l'Aura constitue une exception, avec six Pokémon de la liste dédiée au niveau 40 minimum.</li>
           </ul>
+        </div>
+        </section>
+
         </div>
 
         <div class="wm-suivante">
