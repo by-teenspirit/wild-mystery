@@ -51,23 +51,36 @@ def e(t):
     return html.escape(str(t), quote=True)
 
 
+def montre(code):
+    """Le code tel qu'on le lit, et qu'aucune balise n'interprète.
+
+    LES CROCHETS DEVIENNENT DES ENTITÉS. Forumactif lit le BBCode
+    partout dans un message, même dans un `<code>` HTML : `[b]gras[/b]`
+    affiché tel quel sortirait en gras, et le joueur recopierait un mot
+    au lieu d'une balise. `&#91;` et `&#93;` s'affichent comme des
+    crochets, et ne sont jamais lus comme une balise."""
+    return e(code).replace("[", "&#91;").replace("]", "&#93;")
+
+
 def construire():
     d = json.loads((RACINE / "data" / "balises.json").read_text("utf-8"))
     onglets = d["onglets"]
+    intro = d["intro"]
 
     out = []
     w = out.append
 
-    w('<div class="wm-annonce wm-annonce--centre wm-annonce--sable">')
+    #  ── LE BLOC QUI ENCADRE TOUT (27 décembre) ─────────────────────
+    #
+    #  « encadre moi tout ça d'un bloc où je peux écrire un petit
+    #  texte ». Le texte est le sien : il reste entre chevrons tant
+    #  qu'elle ne l'a pas écrit.
+    w('<div class="wm-annonce wm-balises-cadre">')
     w('  <h2 class="wm-annonce__titre">'
-      '<span class="wm-annonce__soustitre">Ce qu\'on peut écrire</span>'
-      "Codes &amp; balises du forum</h2>")
-    w('  <p class="wm-annonce__texte">⟨à réécrire — deux phrases '
-      "d'introduction⟩</p>")
-    w("</div>")
-
-    w('<div class="wm-annonce">')
-    w('  <div class="wm-dossier">')
+      f'<span class="wm-annonce__soustitre">{e(intro["soustitre"])}</span>'
+      f'{e(intro["titre"])}</h2>')
+    w(f'  <p class="wm-annonce__texte">{e(intro["texte"])}</p>')
+    w('  <div class="wm-dossier wm-dossier--large">')
 
     #  ── LES BOUTONS D'ABORD, TOUS, PUIS LA RANGÉE, PUIS LES PANNEAUX
     #
@@ -88,26 +101,40 @@ def construire():
         w(f'    <div class="wm-dossier__panneau wm-dossier__panneau--{i}">')
         w('      <p class="wm-annonce__bloc-titre">'
           f'{e(o["soustitre"])}</p>')
-        if o.get("chapo"):
-            w(f'      <p class="wm-annonce__texte">{e(o["chapo"])}</p>')
         for note in o.get("notes", []):
             w(f'      <p class="wm-annonce__texte">{e(note)}</p>')
 
-        w('      <dl class="wm-balises">')
-        for entree in o["entrees"]:
-            #  LE CODE EST DANS UN `<code>`, ET IL EST SÉLECTIONNABLE :
-            #  c'est pour le copier qu'on vient ici. Pas de bouton
-            #  « copier » — il demanderait du JavaScript, et tout ce
-            #  sujet est construit pour s'en passer.
-            w('        <dt class="wm-balises__code">'
-              f'<code>{e(entree["code"])}</code></dt>')
-            dit = entree["quoi"]
-            if entree.get("ou"):
-                dit += f' <span class="wm-balises__ou">{e(entree["ou"])}</span>'
-            #  `dit` porte déjà du balisage pour « où » : on échappe le
-            #  texte en amont, pas ici.
-            w(f'        <dd class="wm-balises__quoi">{dit}</dd>')
-        w("      </dl>")
+        if o.get("cartes"):
+            #  ── UNE CARTE PAR BALISE : son nom, son code, son aperçu ──
+            #
+            #  L'APERÇU EST LA BALISE ELLE-MÊME, posée sans échappement :
+            #  le forum la met en forme comme dans n'importe quel message.
+            #  Ce qu'on voit est donc ce qu'on obtiendra, au pixel près.
+            w('      <div class="wm-balises-cartes">')
+            for entree in o["entrees"]:
+                w('        <div class="wm-balise-carte">')
+                w(f'          <p class="wm-balise-carte__nom">{e(entree["nom"])}</p>')
+                w('          <p class="wm-balise-carte__code">'
+                  f'<code>{montre(entree["code"])}</code></p>')
+                w(f'          <p class="wm-balise-carte__quoi">{e(entree["quoi"])}</p>')
+                if entree.get("apercu") in ("bbcode", "html"):
+                    w('          <div class="wm-balise-carte__apercu">'
+                      '<span class="wm-balise-carte__mot">Aperçu</span>'
+                      f'{entree["code"]}</div>')
+                w("        </div>")
+            w("      </div>")
+        else:
+            w('      <dl class="wm-balises">')
+            for entree in o["entrees"]:
+                #  LE CODE EST DANS UN `<code>`, ET IL EST SÉLECTIONNABLE :
+                #  c'est pour le copier qu'on vient ici.
+                w('        <dt class="wm-balises__code">'
+                  f'<code>{montre(entree["code"])}</code></dt>')
+                dit = e(entree["quoi"])
+                if entree.get("ou"):
+                    dit += f' <span class="wm-balises__ou">{e(entree["ou"])}</span>'
+                w(f'        <dd class="wm-balises__quoi">{dit}</dd>')
+            w("      </dl>")
         w("    </div>")
 
     w("  </div>")
@@ -120,7 +147,7 @@ EN_TETE = """<!-- ════════════════════�
      Produit par `outils/balises.py`. NE PAS ÉDITER À LA MAIN :
      relancer `python3 outils/balises.py`.
 
-     Les quinze actions viennent de `data/balises.json`, et
+     Les actions viennent de `data/balises.json`, et
      `src/navigateur/balises.test.ts` les compare aux VERBES du
      domaine : l'aide ne peut plus promettre une action que le
      serveur n'honore pas, ni en taire une qu'il honore.
@@ -131,7 +158,8 @@ EN_TETE = """<!-- ════════════════════�
 
      ── À FAIRE AVANT DE COLLER ───────────────────────────────────
 
-     {combien} passages entre ⟨chevrons⟩ attendent ton texte.
+     {combien} passage(s) entre ⟨chevrons⟩ attend(ent) ton texte :
+     le petit texte d'introduction, en haut du cadre.
      Cherche « ⟨ » : il n'y en a nulle part ailleurs.
      ══════════════════════════════════════════════════════════════════ -->
 

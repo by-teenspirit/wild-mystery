@@ -42,8 +42,8 @@
           "titre": "« À faire »",
           "capture": "img/aide/dashboard-a-faire.png",
           "points": [
-            "Une ligne par chose qui t'attend : une réponse dans un de tes RP ou sur ta fiche de liens, un Pokémon prêt à évoluer, une attaque à choisir.",
-            "Le bouton t'emmène là où ça se fait : « Répondre », « Lire » ou « Choisir ».",
+            "Une ligne par chose qui t'attend : une réponse dans un de tes RP ou sur ta fiche de liens, un Pokémon qui a tout ce qu'il faut pour évoluer, une attaque à choisir.",
+            "Le bouton t'emmène là où ça se fait : « Répondre », « Lire », « Faire évoluer » ou « Choisir ».",
             "La croix écarte la ligne. Elle revient s'il y a du nouveau."
           ]
         },
@@ -263,12 +263,12 @@
     },
     "mes-boites": {
       "titre": "Mes boîtes",
-      "aQuoi": "Tes boîtes rangent les Pokémon que tu n'emmènes pas. C'est ici, et nulle part ailleurs, que tu composes ton équipe, que tu ranges leurs attaques et que tu leur apprends ce qui attend.",
+      "aQuoi": "Tes boîtes rangent les Pokémon que tu n'emmènes pas. C'est ici, et nulle part ailleurs, que tu composes ton équipe, que tu ranges leurs attaques, que tu leur apprends ce qui attend et que tu les fais évoluer.",
       "gestes": [
         "Rien à valider : chaque déplacement s'enregistre au moment où tu lâches le Pokémon.",
         "Glisse un Pokémon de la boîte vers l'équipe pour l'emmener, et l'inverse pour le ranger.",
         "Lâché sur un autre Pokémon, il prend sa place, et l'autre prend la sienne.",
-        "Clique un Pokémon pour ouvrir sa fiche : ses attaques, ce qu'il apprend, et les boutons pour le déplacer.",
+        "Clique un Pokémon pour ouvrir sa fiche : les formes qu'il peut prendre, ses attaques, ce qu'il apprend, et les boutons pour le déplacer.",
         "Six places dans l'équipe, quinze boîtes de trente places."
       ],
       "etapes": [
@@ -316,13 +316,13 @@
         "Un Pokémon en pension : il garde sa place, dans l'équipe ou dans sa boîte, jusqu'à ce que tu le récupères.",
         "Le bandeau du haut : il compte les attaques qui attendent une place, dans l'équipe et les boîtes.",
         "Les œufs : quand tu en as, une boîte « Œufs » apparaît après la quinzième. L'éclosion se demande dans le sujet de la pension.",
-        "Le surnom : clique « Surnommer » sur sa fiche."
+        "Le surnom : clique « Surnommer » sur sa fiche.", "Évoluer : sa fiche dit ce que demande chaque forme — un niveau, une pierre, cinq étoiles puis un niveau, une attaque puis un niveau — et ce qui manque encore. Quand tout est réuni, le bouton le fait évoluer. Il garde son niveau, ses attaques et son surnom.", "Un échange : certaines formes ne viennent qu'en changeant de dresseur au marché. S'il lui faut un objet, celui qui l'envoie le donne de son sac."
       ],
       "capture": null
     },
     "mon-sac": {
       "titre": "Mon sac",
-      "aQuoi": "Ton sac montre tout ce que tu transportes, poche par poche, et ce que tes sujets ouverts vont te prendre. C'est ici qu'on apprend une CT et qu'on voit qui peut utiliser une pierre.",
+      "aQuoi": "Ton sac montre tout ce que tu transportes, poche par poche, et ce que tes sujets ouverts vont te prendre. C'est ici qu'on apprend une CT et qu'on utilise une pierre.",
       "gestes": [
         "Clique une case pour ouvrir la fiche de l'objet à droite.",
         "Le chiffre en haut à droite d'une case, c'est combien tu en as.",
@@ -365,7 +365,7 @@
           "capture": "img/aide/sac-ct-pierre.png",
           "points": [
             "Une CT : les Pokémon qui peuvent l'apprendre, dans ton équipe et tes boîtes. Clique sur l'un d'eux. Si ses quatre attaques sont prises, choisis celle qu'il oublie. La CT est alors utilisée.",
-            "Une pierre : les Pokémon qu'elle peut faire évoluer, et en quoi. L'évolution, elle, se demande dans un sujet, avec le bloc d'action."
+            "Une pierre : les Pokémon qu'elle peut faire évoluer, et en quoi. Clique la forme voulue : il évolue tout de suite, et la pierre est consommée."
           ]
         }
       ],

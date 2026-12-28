@@ -109,3 +109,29 @@ export function motDuDelai(p: PalierSuivi, maintenant: Date): string {
   return `Le palier ${p.vers} s'ouvre dès que tout est fait. ` +
     `À partir du ${leJour(p.coupDePouce)}, 8 objectifs suffisent.`;
 }
+
+/** Les deux missions d'un palier, vues par le panneau du staff.
+ *
+ *  « ajoute le fait de valider une mission, juste un bouton pour dire
+ *  que 1 mission a été faite » — 28 décembre 2026. Le staff ne choisit
+ *  plus laquelle : le bouton coche la prochaine, et « Annuler la
+ *  dernière » décoche celle d'avant, pour une erreur. */
+export type MissionsDuPalier = {
+  readonly faites: number;
+  readonly total: number;
+  /** La clef que coche « Une mission faite » ; `null` quand tout est fait. */
+  readonly prochaine: string | null;
+  /** La clef que décoche « Annuler la dernière » ; `null` quand rien n'est fait. */
+  readonly derniere: string | null;
+};
+
+export function missionsDuPalier(p: PalierSuivi): MissionsDuPalier {
+  const missions = p.objectifs.filter((o) => o.genre === "mission");
+  const faites = missions.filter((o) => o.fait);
+  return {
+    faites: faites.length,
+    total: missions.length,
+    prochaine: missions.find((o) => !o.fait)?.clef ?? null,
+    derniere: faites.length === 0 ? null : faites[faites.length - 1].clef,
+  };
+}

@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0187 ».
+--  ligne, « la base porte les 0001 à 0190 ».
 --
---  497 repères, tirés de 186 migrations.
+--  522 repères, tirés de 189 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -314,6 +314,25 @@ with attendu (migration, genre, nom, detail) as (values
   ('0185', 'fonction', 'palier_du_joueur', ''),
   ('0185', 'fonction', 'rp_a_compter', ''),
   ('0187', 'fonction', 'mes_stats_d_ecriture', ''),
+  ('0188', 'fonction', 'accorder_un_badge', ''),
+  ('0188', 'fonction', 'accorder_un_palier', ''),
+  ('0188', 'fonction', 'arenes_de_rhode', ''),
+  ('0188', 'fonction', 'badges_du_membre', ''),
+  ('0188', 'fonction', 'donner_un_pokemon', ''),
+  ('0188', 'fonction', 'natures_de_pokemon', ''),
+  ('0188', 'fonction', 'retirer_un_badge', ''),
+  ('0188', 'fonction', 'staff_le_joueur', ''),
+  ('0189', 'fonction', 'capacite_retenir_le_niveau', ''),
+  ('0189', 'fonction', 'evolution_empeche', ''),
+  ('0189', 'fonction', 'evolution_manque', ''),
+  ('0189', 'fonction', 'evolutions_du_pokemon', ''),
+  ('0189', 'fonction', 'faire_evoluer', ''),
+  ('0189', 'fonction', 'mes_evolutions_pretes', ''),
+  ('0189', 'fonction', 'pokemon_evoluer_a_l_echange', ''),
+  ('0189', 'fonction', 'pokemon_retenir_le_bonheur', ''),
+  ('0189', 'fonction', 'sans_accent', ''),
+  ('0190', 'fonction', 'combat_faire_payer_la_defaite', ''),
+  ('0190', 'fonction', 'prix_d_une_defaite', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -417,6 +436,8 @@ with attendu (migration, genre, nom, detail) as (values
   ('0179', 'colonne', 'joueur', 'messages_forum'),
   ('0185', 'colonne', 'joueur', 'palier_depuis'),
   ('0186', 'colonne', 'brouillon', 'mise_en_page'),
+  ('0189', 'colonne', 'pokemon', 'bonheur_au_niveau'),
+  ('0189', 'colonne', 'pokemon_capacite', 'apprise_au_niveau'),
   ('0001', 'table', 'analyse_fossile', ''),
   ('0001', 'table', 'cloture', ''),
   ('0001', 'table', 'commande', ''),
@@ -508,7 +529,11 @@ with attendu (migration, genre, nom, detail) as (values
   ('0185', 'table', 'objectif_de_palier', ''),
   ('0185', 'table', 'reponse_de_rp', ''),
   ('0186', 'table', 'rp_mise_en_page', ''),
-  ('0187', 'table', 'sprint_fait', '')
+  ('0187', 'table', 'sprint_fait', ''),
+  ('0188', 'table', 'geste_du_staff', ''),
+  ('0189', 'table', 'evolution_possible', ''),
+  ('0190', 'table', 'defaite_payee', ''),
+  ('0190', 'table', 'kit_complete', '')
 ),
 manquant as (
   select * from attendu a
@@ -532,5 +557,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0187 — rien ne manque'
+  'la base porte les 0001 à 0190 — rien ne manque'
 ) as "où en est la base";

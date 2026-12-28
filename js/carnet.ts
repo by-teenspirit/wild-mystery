@@ -196,6 +196,29 @@ let pseudoDesRp = "";
 /** Le carnet affiché. « À faire » se repeint avec lui : une attaque
  *  choisie dans « Mes boîtes » n'attend plus. */
 let ouvert: { carnet: Carnet; decor: Decor } | null = null;
+/** Ce que la base dit prêt à évoluer (0189), Pokémon par Pokémon.
+ *  `null` tant qu'elle n'a pas répondu : « À faire » retombe alors sur
+ *  le niveau seul. */
+let evolutionsPretes: ReadonlyMap<string, readonly { vers: number; nom: string }[]> | null =
+  null;
+
+/** La réponse de `mes_evolutions_pretes`, sans rien croire. */
+function lireLesPretes(brut: unknown): Map<string, { vers: number; nom: string }[]> {
+  const m = new Map<string, { vers: number; nom: string }[]>();
+  if (!Array.isArray(brut)) return m;
+  for (const x of brut) {
+    const r = (x ?? {}) as { pokemonId?: unknown; formes?: unknown };
+    if (typeof r.pokemonId !== "string" || !Array.isArray(r.formes)) continue;
+    const formes = r.formes.flatMap((f) => {
+      const g = (f ?? {}) as { vers?: unknown; nom?: unknown };
+      return typeof g.vers === "number" && typeof g.nom === "string"
+        ? [{ vers: g.vers, nom: g.nom }]
+        : [];
+    });
+    if (formes.length > 0) m.set(r.pokemonId, formes);
+  }
+  return m;
+}
 
 function ecarter(clefs: Iterable<string>): void {
   ecartees = new Set([...ecartees, ...clefs]);
@@ -219,6 +242,7 @@ function repeindreLesNouvelles(
       decor.evolutions,
       (p) => nomAffiche(p, decor.especes),
       ecartees,
+      evolutionsPretes,
     ),
     decor,
     (clef) => ecarter([clef]),
@@ -1016,7 +1040,34 @@ async function ouvrirLeCarnet(): Promise<void> {
     //  capacite` sont ouvertes à `authenticated`, pas à la clé
     //  publiable. Un carnet ouvert sans session ne peut donc rien
     //  écrire, et c'est la base qui le dit, pas l'écran.
+    //  CE QUI EST PRÊT À ÉVOLUER, demandé à la base à chaque lecture du
+    //  carnet : une pierre achetée ou une étoile gagnée change la liste.
+    const relireLesEvolutions = async (): Promise<void> => {
+      const r = await appelerAvecLeJeton(config, laissez.jeton, "mes_evolutions_pretes", {
+        forumUserId: compte.id,
+      }).catch(() => null);
+      if (r === null || !r.ok) return;
+      evolutionsPretes = lireLesPretes(await r.json().catch(() => null));
+      repeindreLesNouvelles();
+    };
+    void relireLesEvolutions();
+
     const attaques: ActionsDAttaque = {
+      evolutions: async (pokemonId) => {
+        const r = await appelerAvecLeJeton(config, laissez.jeton, "evolutions_du_pokemon", {
+          pokemonId,
+        }).catch(() => null);
+        return r === null || !r.ok ? null : await r.json().catch(() => null);
+      },
+      evoluer: async (pokemonId, versEspeceId) => {
+        const r = await appelerAvecLeJeton(config, laissez.jeton, "faire_evoluer", {
+          pokemonId,
+          versEspeceId,
+        }).catch(() => null);
+        const dit = r === null || !r.ok ? null : await r.json().catch(() => null);
+        void relireLesEvolutions();
+        return dit;
+      },
       utiliserUneCt: async (pokemonId, numero) => {
         const r = await appelerAvecLeJeton(config, laissez.jeton, "utiliser_une_ct", {
           pokemonId,

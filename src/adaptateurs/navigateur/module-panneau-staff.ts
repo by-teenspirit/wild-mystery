@@ -37,7 +37,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { type PorteDuStaff, poserLesBrechesDuStaff } from "./module-breche.ts";
-import { palierDepuis } from "../../navigateur/palier-du-carnet.ts";
+import { missionsDuPalier, palierDepuis } from "../../navigateur/palier-du-carnet.ts";
 import {
   depuisEnClair,
   type EtatDeLaReleve,
@@ -47,6 +47,18 @@ import { type ConfigSupabase } from "./registre.ts";
 import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { laissezUtilisable } from "./laissez-utilisable.ts";
 import { poserLUsageDuStaff } from "./module-usage-staff.ts";
+import { adresseDuScript, especesDepuis, racineDesDonnees } from "./catalogue.ts";
+import { deLArene } from "../../navigateur/vie.ts";
+import {
+  donArrive,
+  especeTapee,
+  NATURES_DE_POKEMON,
+  preparerLeDon,
+  type Sexe,
+  SEXE_EN_CLAIR,
+  sexesDe,
+  talentsDe,
+} from "../../navigateur/donner-un-pokemon.ts";
 import {
   ancreDuMessage,
   autresPages,
@@ -184,6 +196,7 @@ function lireLeJoueur(brut: unknown): JoueurVu | null {
     obtenues: Number(d.obtenues ?? 0),
     total: Number(d.total ?? 0),
     aDecerner: d.aDecerner as MedailleACocher[],
+    automatiques: Array.isArray(d.automatiques) ? d.automatiques as MedailleACocher[] : [],
     obtenuesListe: Array.isArray(d.obtenuesListe)
       ? d.obtenuesListe as JoueurVu["obtenuesListe"]
       : [],
@@ -843,7 +856,15 @@ export function poserLePanneauDuStaff(
     const tete = elem("div", "wm-staff__tete");
     const avatar = catalogue.find((m) => m.forumUserId === vu.forumUserId)?.avatar;
     tete.append(bulle(vu.pseudo, avatar, true), quiEst(vu.pseudo, vu.forumUserId));
-    vue.append(tete, offrir(vu), palier(vu), medailles(vu), evenements(vu));
+    vue.append(
+      tete,
+      offrir(vu),
+      donnerUnPokemon(vu),
+      badges(vu),
+      palier(vu),
+      medailles(vu),
+      evenements(vu),
+    );
   }
 
   // ── OFFRIR (0164) — en premier, demandé sur la maquette ───────────
@@ -1130,6 +1151,84 @@ export function poserLePanneauDuStaff(
       filtrer();
     }
 
+    //  ── CELLES QUE LA RELÈVE COMPTE, SI BESOIN (0188) ──────────────
+    //
+    //  « ou une médaille si besoin » — 27 décembre. Repliées : la relève
+    //  les pose elle-même, à la date où la condition a été remplie, et
+    //  on ne les force que quand elle s'est trompée. Le motif est exigé.
+    if ((vu.automatiques ?? []).length > 0) {
+      const forcees = document.createElement("details");
+      forcees.className = "wm-staff__deja-bloc wm-staff__forcer";
+      forcees.append(elem(
+        "summary",
+        "wm-staff__score",
+        `Si la relève en a raté une · ${(vu.automatiques ?? []).length} automatiques`,
+      ));
+      const ligne = elem("div", "wm-staff__champ-ligne wm-staff__champ-ligne--deux");
+      const colM = elem("div", "wm-staff__colonne");
+      const lblM = elem("label", "wm-staff__etiquette-champ", "Laquelle ?");
+      const choixM = document.createElement("select");
+      choixM.className = "wm-staff__champ wm-staff__forcer-medaille";
+      choixM.id = `wm-staff-forcer-${vu.forumUserId}`;
+      lblM.setAttribute("for", choixM.id);
+      for (const m of vu.automatiques ?? []) {
+        const o = document.createElement("option");
+        o.value = m.slug;
+        o.textContent = `${m.nom} — ${m.exigence}`;
+        choixM.append(o);
+      }
+      colM.append(lblM, choixM);
+      const colP = elem("div", "wm-staff__colonne");
+      const lblP = elem("label", "wm-staff__etiquette-champ", "Pourquoi ? (obligatoire)");
+      const motifP = document.createElement("input");
+      motifP.className = "wm-staff__champ wm-staff__forcer-motif";
+      motifP.id = `wm-staff-forcer-motif-${vu.forumUserId}`;
+      motifP.maxLength = 300;
+      motifP.placeholder = "Par exemple : le compteur a raté un RP";
+      lblP.setAttribute("for", motifP.id);
+      colP.append(lblP, motifP);
+      ligne.append(colM, colP);
+      const act = elem("div", "wm-staff__actions");
+      const go = bouton("wm-staff__creux wm-staff__forcer-bouton", "Décerner quand même");
+      const ditF = elem("p", "wm-staff__mot");
+      ditF.setAttribute("aria-live", "polite");
+      act.append(go, ditF);
+      go.addEventListener("click", async () => {
+        if (motifP.value.trim() === "") {
+          ditF.className = "wm-staff__mot wm-staff__mot--refus";
+          ditF.textContent = "Dis pourquoi : le motif reste au registre.";
+          return;
+        }
+        go.disabled = true;
+        try {
+          const jeton = await leJeton();
+          if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+          await appel(acces, jeton, "decerner_depuis_le_staff", {
+            forumUserId: vu.forumUserId,
+            medaille: choixM.value,
+            forcer: true,
+            motif: motifP.value.trim(),
+          });
+          await chercher(vu.forumUserId);
+        } catch (e) {
+          go.disabled = false;
+          ditF.className = "wm-staff__mot wm-staff__mot--refus";
+          ditF.textContent = message(e);
+        }
+      });
+      forcees.append(
+        elem(
+          "p",
+          "wm-staff__aide",
+          "La relève les pose seule, à la date où la condition est remplie. " +
+            "N'en force une que si elle s'est trompée : la récompense est versée tout de suite.",
+        ),
+        ligne,
+        act,
+      );
+      bloc.append(forcees);
+    }
+
     //  « DÉJÀ OBTENUES » S'OUVRE après un retrait, pour qu'on voie ce
     //  qui reste ; sinon il reste plié : on le consulte, on y agit peu.
     const deja = document.createElement("details");
@@ -1165,6 +1264,365 @@ export function poserLePanneauDuStaff(
       deja.append(l);
     }
     bloc.append(deja);
+    return bloc;
+  }
+
+  // ── DONNER UN POKÉMON (0188) ──────────────────────────────────────
+  //
+  //  « De choisir le talent, le sexe, le niveau et la nature. tu
+  //  t'occupes de ses attaques automatiquement. » Les talents et les
+  //  sexes possibles viennent des fichiers du dépôt, chargés au premier
+  //  dépli : 150 Ko qu'on ne va pas chercher pour rien.
+  type Fichiers = { especes: ReadonlyMap<number, string>; talents: unknown; genres: unknown };
+  let fichiers: Promise<Fichiers> | null = null;
+  function lesFichiers(): Promise<Fichiers> {
+    if (fichiers !== null) return fichiers;
+    const racine = racineDesDonnees(adresseDuScript(document));
+    const lire = (nom: string) =>
+      racine === null
+        ? Promise.reject(new Error("Le dossier des données est introuvable."))
+        : fetch(`${racine}${nom}`, { credentials: "omit" }).then((r) => {
+          if (!r.ok) throw new Error(`${nom} n'a pas répondu (HTTP ${r.status}).`);
+          return r.json();
+        });
+    fichiers = Promise.all([lire("especes.json"), lire("talents.json"), lire("genres.json")])
+      .then(([e, t, g]) => ({ especes: especesDepuis(e), talents: t, genres: g }));
+    fichiers.catch(() => {
+      fichiers = null;
+    });
+    return fichiers;
+  }
+
+  function donnerUnPokemon(vu: JoueurVu): HTMLElement {
+    const bloc = document.createElement("details");
+    bloc.className = "wm-staff__bloc wm-staff__donner-pokemon";
+    bloc.append(
+      elem("summary", "wm-staff__surtitre", "Donner un Pokémon"),
+      elem(
+        "p",
+        "wm-staff__aide",
+        "Pour une ancienne équipe, un gain d'événement, une erreur à réparer. Tu choisis " +
+          "l'espèce, le niveau, le sexe, la nature et le talent ; ses attaques sont posées " +
+          "toutes seules. Il va dans l'équipe s'il y a de la place, sinon dans la première " +
+          "case libre.",
+      ),
+    );
+    const id = (x: string) => `wm-staff-don-${x}-${vu.forumUserId}`;
+    const champ = (etiquette: string, el: HTMLElement, cle: string, etroite = false) => {
+      const col = elem(
+        "div",
+        `wm-staff__colonne${etroite ? " wm-staff__colonne--etroite" : ""}`,
+      );
+      const lbl = elem("label", "wm-staff__etiquette-champ", etiquette);
+      el.id = id(cle);
+      lbl.setAttribute("for", el.id);
+      col.append(lbl, el);
+      return col;
+    };
+
+    const espece = document.createElement("input");
+    espece.className = "wm-staff__champ wm-staff__don-espece";
+    espece.placeholder = "Un nom ou un numéro : Pikachu, 25";
+    espece.autocomplete = "off";
+    const listeEspeces = document.createElement("datalist");
+    listeEspeces.id = id("especes");
+    espece.setAttribute("list", listeEspeces.id);
+    const niveau = document.createElement("input");
+    niveau.className = "wm-staff__champ wm-staff__don-niveau";
+    niveau.inputMode = "numeric";
+    niveau.placeholder = "5";
+    const sexe = document.createElement("select");
+    sexe.className = "wm-staff__champ wm-staff__don-sexe";
+    const nature = document.createElement("select");
+    nature.className = "wm-staff__champ wm-staff__don-nature";
+    for (const n of ["", ...NATURES_DE_POKEMON]) {
+      const o = document.createElement("option");
+      o.value = n;
+      o.textContent = n === "" ? "Sans nature" : n;
+      nature.append(o);
+    }
+    const talent = document.createElement("select");
+    talent.className = "wm-staff__champ wm-staff__don-talent";
+    const chroma = document.createElement("input");
+    chroma.type = "checkbox";
+    chroma.className = "wm-staff__don-chroma";
+    const ancienne = document.createElement("input");
+    ancienne.type = "checkbox";
+    ancienne.className = "wm-staff__don-ancienne";
+    const motif = document.createElement("input");
+    motif.className = "wm-staff__champ wm-staff__don-motif";
+    motif.maxLength = 300;
+    motif.placeholder = "Par exemple : l'ancienne équipe de sa présentation";
+
+    const coche = (el: HTMLInputElement, texte: string, cle: string) => {
+      const lbl = elem("label", "wm-staff__coche");
+      el.id = id(cle);
+      lbl.append(el, document.createTextNode(` ${texte}`));
+      return lbl;
+    };
+
+    const ligne1 = elem("div", "wm-staff__champ-ligne wm-staff__champ-ligne--deux");
+    ligne1.append(
+      champ("L'espèce", espece, "espece"),
+      champ("Le niveau", niveau, "niveau", true),
+    );
+    ligne1.append(listeEspeces);
+    const ligne2 = elem("div", "wm-staff__champ-ligne wm-staff__champ-ligne--deux");
+    ligne2.append(
+      champ("Le sexe", sexe, "sexe", true),
+      champ("La nature", nature, "nature", true),
+      champ("Le talent", talent, "talent"),
+    );
+    const ligne3 = elem("div", "wm-staff__champ-ligne wm-staff__champ-ligne--deux");
+    ligne3.append(
+      coche(chroma, "Chromatique", "chroma"),
+      coche(ancienne, "De son ancienne équipe", "ancienne"),
+    );
+    const ligne4 = elem("div", "wm-staff__champ-ligne");
+    ligne4.append(champ("Pourquoi ? (obligatoire)", motif, "motif"));
+    const actions = elem("div", "wm-staff__actions");
+    const envoyer = bouton("wm-staff__donner wm-staff__don-bouton", "Donner ce Pokémon");
+    const dit = elem("p", "wm-staff__mot");
+    dit.setAttribute("aria-live", "polite");
+    actions.append(envoyer, dit);
+    bloc.append(ligne1, ligne2, ligne3, ligne4, actions);
+
+    let sexesPossibles: Sexe[] = ["m", "f", "inconnu"];
+    let lu: Fichiers | null = null;
+    const especeChoisie = () => lu === null ? null : especeTapee(espece.value, lu.especes);
+    const remplir = () => {
+      const e = especeChoisie();
+      sexesPossibles = lu === null || e === null
+        ? ["m", "f", "inconnu"]
+        : sexesDe(lu.genres, e);
+      const garde = sexe.value;
+      sexe.replaceChildren(...sexesPossibles.map((x) => {
+        const o = document.createElement("option");
+        o.value = x;
+        o.textContent = SEXE_EN_CLAIR[x];
+        return o;
+      }));
+      if (sexesPossibles.includes(garde as Sexe)) sexe.value = garde;
+      const talents = lu === null || e === null ? [] : talentsDe(lu.talents, e);
+      talent.replaceChildren(
+        ...[{ id: 0, nom: "Sans talent", cache: false }, ...talents].map((t) => {
+          const o = document.createElement("option");
+          o.value = String(t.id);
+          o.textContent = t.cache ? `${t.nom} (caché)` : t.nom;
+          return o;
+        }),
+      );
+      if (talents.length > 0) talent.value = String(talents[0].id);
+    };
+    bloc.addEventListener("toggle", () => {
+      if (!bloc.open || lu !== null) return;
+      dit.className = "wm-staff__mot";
+      dit.textContent = "Un instant…";
+      lesFichiers().then((f) => {
+        lu = f;
+        listeEspeces.replaceChildren(
+          ...[...f.especes.values()].sort((a, b) => a.localeCompare(b, "fr")).map((nom) => {
+            const o = document.createElement("option");
+            o.value = nom;
+            return o;
+          }),
+        );
+        dit.textContent = "";
+        remplir();
+      }).catch((e) => {
+        dit.className = "wm-staff__mot wm-staff__mot--refus";
+        dit.textContent = message(e);
+      });
+    });
+    espece.addEventListener("input", remplir);
+    remplir();
+
+    envoyer.addEventListener("click", async () => {
+      const pret = preparerLeDon({
+        forumUserId: vu.forumUserId,
+        especeId: especeChoisie(),
+        niveau: niveau.value,
+        sexe: sexe.value as Sexe,
+        nature: nature.value,
+        talentId: Number(talent.value) > 0 ? Number(talent.value) : null,
+        chromatique: chroma.checked,
+        ancienneEquipe: ancienne.checked,
+        motif: motif.value,
+      }, sexesPossibles);
+      if (!pret.ok) {
+        dit.className = "wm-staff__mot wm-staff__mot--refus";
+        dit.textContent = pret.manque;
+        return;
+      }
+      envoyer.disabled = true;
+      dit.className = "wm-staff__mot";
+      dit.textContent = "Un instant…";
+      try {
+        const jeton = await leJeton();
+        if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+        const r = await appel(acces, jeton, "donner_un_pokemon", pret.appel);
+        dit.className = "wm-staff__mot wm-staff__reussi";
+        dit.textContent = donArrive(r) ?? "C'est fait.";
+        //  LE MOTIF SE VIDE, comme pour « Offrir » : un second clic par
+        //  réflexe ne donne pas un second Pokémon.
+        motif.value = "";
+      } catch (e) {
+        dit.className = "wm-staff__mot wm-staff__mot--refus";
+        dit.textContent = message(e);
+      } finally {
+        envoyer.disabled = false;
+      }
+    });
+    return bloc;
+  }
+
+  // ── LES ONZE BADGES, ET LE PALIER À LA MAIN (0188) ────────────────
+  //
+  //  « Gère pour qu'on puisse accorder un badge, au cas où un palier
+  //  (même si tu dois faire ça automatiquement) » — 27 décembre. Le
+  //  palier monte tout seul avec les objectifs ; ceci est la porte pour
+  //  le reste. Un motif pour tout, et tout part au registre.
+  function badges(vu: JoueurVu): HTMLElement {
+    const bloc = elem("section", "wm-staff__bloc wm-staff__badges");
+    const dit = elem("p", "wm-staff__mot", "Un instant…");
+    dit.setAttribute("role", "status");
+    const liste = elem("ul", "wm-staff__medaille-liste");
+    const ligneMotif = elem("div", "wm-staff__champ-ligne wm-staff__champ-ligne--deux");
+    const colMotif = elem("div", "wm-staff__colonne");
+    const lblMotif = elem("label", "wm-staff__etiquette-champ", "Pourquoi ? (obligatoire)");
+    const motif = document.createElement("input");
+    motif.className = "wm-staff__champ wm-staff__badge-motif";
+    motif.id = `wm-staff-badge-motif-${vu.forumUserId}`;
+    motif.maxLength = 300;
+    motif.placeholder = "Par exemple : combat d'arène joué avec le staff";
+    lblMotif.setAttribute("for", motif.id);
+    colMotif.append(lblMotif, motif);
+    const colDate = elem("div", "wm-staff__colonne wm-staff__colonne--etroite");
+    const lblDate = elem("label", "wm-staff__etiquette-champ", "Obtenu le");
+    const date = document.createElement("input");
+    date.type = "date";
+    date.className = "wm-staff__champ wm-staff__date-champ";
+    date.id = `wm-staff-badge-date-${vu.forumUserId}`;
+    date.value = dateDuJour(new Date());
+    date.max = dateDuJour(new Date());
+    lblDate.setAttribute("for", date.id);
+    colDate.append(lblDate, date);
+    ligneMotif.append(colMotif, colDate);
+
+    const lignePalier = elem("div", "wm-staff__champ-ligne wm-staff__champ-ligne--deux");
+    const choixPalier = document.createElement("select");
+    choixPalier.className = "wm-staff__champ wm-staff__palier-choix";
+    choixPalier.id = `wm-staff-palier-${vu.forumUserId}`;
+    for (const n of [1, 2, 3]) {
+      const o = document.createElement("option");
+      o.value = String(n);
+      o.textContent = `Palier ${n}`;
+      choixPalier.append(o);
+    }
+    const lblPalier = elem("label", "wm-staff__etiquette-champ", "Poser son palier");
+    lblPalier.setAttribute("for", choixPalier.id);
+    const colPalier = elem("div", "wm-staff__colonne wm-staff__colonne--etroite");
+    colPalier.append(lblPalier, choixPalier);
+    const poser = bouton("wm-staff__creux wm-staff__palier-bouton", "Poser ce palier");
+    lignePalier.append(colPalier, poser);
+
+    bloc.append(
+      elem("h4", "wm-staff__surtitre", "Ses badges et son palier"),
+      elem(
+        "p",
+        "wm-staff__aide",
+        "Les badges ne tombent pas seuls : un combat d'arène se joue avec vous. Le palier, " +
+          "lui, monte tout seul quand ses dix objectifs sont remplis ; ne le pose à la main " +
+          "que pour un cas que les objectifs ne voient pas. La vie de Rhode félicite le joueur.",
+      ),
+      ligneMotif,
+      dit,
+      liste,
+      lignePalier,
+    );
+
+    const demander = async (
+      fonction: string,
+      p: Record<string, unknown>,
+      b: HTMLButtonElement | null,
+    ): Promise<void> => {
+      if (b !== null && fonction !== "badges_du_membre" && motif.value.trim() === "") {
+        dit.className = "wm-staff__mot wm-staff__mot--refus";
+        dit.textContent = "Dis pourquoi : le motif reste au registre.";
+        motif.focus();
+        return;
+      }
+      if (b !== null) b.disabled = true;
+      try {
+        const jeton = await leJeton();
+        if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+        peindre(
+          await appel(acces, jeton, fonction, {
+            forumUserId: vu.forumUserId,
+            motif: motif.value.trim(),
+            ...p,
+          }),
+        );
+        if (b !== null) motif.value = "";
+      } catch (e) {
+        dit.className = "wm-staff__mot wm-staff__mot--refus";
+        dit.textContent = message(e);
+        if (b !== null) b.disabled = false;
+      }
+    };
+
+    const peindre = (brut: unknown): void => {
+      const r = (brut ?? {}) as { palier?: unknown; badges?: unknown };
+      const lignes = Array.isArray(r.badges)
+        ? r.badges as { arene: string; obtenuLe: string | null }[]
+        : [];
+      const n = lignes.filter((l) => l.obtenuLe !== null).length;
+      dit.className = "wm-staff__mot";
+      dit.textContent = `Palier ${String(r.palier ?? "?")} · ${n} badge${
+        n > 1 ? "s" : ""
+      } sur 11.`;
+      if (typeof r.palier === "number") choixPalier.value = String(r.palier);
+      liste.replaceChildren(...lignes.map((l) => {
+        const li = elem("li", "wm-staff__ligne");
+        const txt = elem("div", "wm-staff__ligne-texte");
+        txt.append(
+          elem("strong", "wm-staff__nom", `Badge ${deLArene(l.arene)}`),
+          elem(
+            "span",
+            "wm-staff__date",
+            l.obtenuLe === null ? "pas encore" : `obtenu le ${dateCourte(l.obtenuLe)}`,
+          ),
+        );
+        const b = bouton(
+          "wm-staff__creux wm-staff__badge",
+          l.obtenuLe === null ? "Accorder" : "Retirer",
+        );
+        b.setAttribute(
+          "aria-label",
+          `${l.obtenuLe === null ? "Accorder" : "Retirer"} le badge ${deLArene(l.arene)}`,
+        );
+        b.addEventListener("click", () => {
+          if (l.obtenuLe === null && !dateAcceptable(date.value, new Date())) {
+            dit.className = "wm-staff__mot wm-staff__mot--refus";
+            dit.textContent = "Cette date n'est pas une date passée.";
+            return;
+          }
+          void demander(
+            l.obtenuLe === null ? "accorder_un_badge" : "retirer_un_badge",
+            l.obtenuLe === null ? { arene: l.arene, le: date.value } : { arene: l.arene },
+            b,
+          );
+        });
+        li.append(txt, b);
+        return li;
+      }));
+    };
+
+    poser.addEventListener(
+      "click",
+      () => void demander("accorder_un_palier", { palier: Number(choixPalier.value) }, poser),
+    );
+    void demander("badges_du_membre", {}, null);
     return bloc;
   }
 
@@ -1209,27 +1667,50 @@ export function poserLePanneauDuStaff(
       const jour = dateCourte(p.auPlusTot.toISOString().slice(0, 10));
       dit.textContent = `Palier ${p.palier}. Vers le palier ${p.vers} : ${p.faits} objectifs ` +
         `sur ${p.objectifs.length}, ouverture au plus tôt le ${jour}.`;
-      liste.replaceChildren(
-        ...p.objectifs.filter((o) => o.genre === "mission").map((o, i) => {
-          const li = elem("li", "wm-staff__ligne");
-          const txt = elem("div", "wm-staff__ligne-texte");
-          txt.append(
-            elem("strong", "wm-staff__nom", `Mission ${i + 1} du palier ${p.vers}`),
-            elem("span", "wm-staff__date", o.fait ? "faite" : "pas encore faite"),
-          );
-          const b = bouton("wm-staff__creux wm-staff__mission", o.fait ? "Retirer" : "Faite");
-          b.setAttribute(
-            "aria-label",
-            o.fait ? `Retirer la mission ${i + 1}` : `Noter la mission ${i + 1} comme faite`,
-          );
-          b.addEventListener(
-            "click",
-            () => void demander("noter_une_mission", { clef: o.clef, faite: !o.fait }, b),
-          );
-          li.append(txt, b);
-          return li;
-        }),
+      //  ── UN SEUL BOUTON (28 décembre) ─────────────────────────────
+      //
+      //  « juste un bouton pour dire que 1 mission a été faite ». Il
+      //  coche la prochaine ; « Annuler la dernière » rattrape un clic
+      //  de trop.
+      const m = missionsDuPalier(p);
+      const li = elem("li", "wm-staff__ligne");
+      const txt = elem("div", "wm-staff__ligne-texte");
+      txt.append(
+        elem("strong", "wm-staff__nom", `Missions du palier ${p.vers}`),
+        elem(
+          "span",
+          "wm-staff__date wm-staff__missions-compte",
+          `${m.faites} faite${m.faites > 1 ? "s" : ""} sur ${m.total}`,
+        ),
       );
+      const gestes = elem("div", "wm-staff__actions");
+      if (m.prochaine !== null) {
+        const faite = bouton("wm-staff__donner wm-staff__mission", "Une mission faite");
+        faite.setAttribute(
+          "aria-label",
+          `Noter une mission de plus comme faite pour le palier ${p.vers}`,
+        );
+        const clef = m.prochaine;
+        faite.addEventListener(
+          "click",
+          () => void demander("noter_une_mission", { clef, faite: true }, faite),
+        );
+        gestes.append(faite);
+      }
+      if (m.derniere !== null) {
+        const annuler = bouton(
+          "wm-staff__creux wm-staff__mission-annuler",
+          "Annuler la dernière",
+        );
+        const clef = m.derniere;
+        annuler.addEventListener(
+          "click",
+          () => void demander("noter_une_mission", { clef, faite: false }, annuler),
+        );
+        gestes.append(annuler);
+      }
+      li.append(txt, gestes);
+      liste.replaceChildren(li);
     };
 
     void demander("missions_du_membre", {}, null);

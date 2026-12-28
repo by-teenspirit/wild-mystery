@@ -1012,8 +1012,8 @@ console.log("\n── membres : chercher par le début du nom ──");
   );
   ok("avec un lien vers son profil", tete.profil === "/u7", tete);
   ok(
-    "OFFRIR VIENT EN PREMIER, puis le palier, les médailles et les événements",
-    JSON.stringify(tete.ordre) === '["Offrir quelque chose","Son palier et ses missions","Médailles à décerner toi-même","Les événements du forum"]',
+    "OFFRIR VIENT EN PREMIER, puis donner un Pokémon, les badges, le palier, les médailles et les événements",
+    JSON.stringify(tete.ordre) === '["Offrir quelque chose","Donner un Pokémon","Ses badges et son palier","Son palier et ses missions","Médailles à décerner toi-même","Les événements du forum"]',
     tete.ordre,
   );
   ok("« A-t-elle écrit… » n'est plus là", !tete.ecrit, tete);
@@ -1533,8 +1533,10 @@ console.log("\n── les médailles à décerner à la main ──");
   );
   await p.click(".wm-staff__medailles .wm-staff__puce:has-text('Toutes')");
 
-  await p.fill(".wm-staff__date-champ", "2099-01-01");
-  await p.click(".wm-staff__ligne:first-child .wm-staff__donner-medaille");
+  //  LA DATE DES MÉDAILLES, pas celle des badges (0188) : le bloc des
+  //  badges a la sienne, plus haut.
+  await p.fill(".wm-staff__medailles .wm-staff__date-champ", "2099-01-01");
+  await p.click(".wm-staff__medailles .wm-staff__ligne:first-child .wm-staff__donner-medaille");
   await p.waitForTimeout(150);
   ok("UNE DATE DANS L'AVENIR est refusée sur place", /date passée/.test(await refusVisible(p)));
   ok(
@@ -1549,8 +1551,8 @@ console.log("\n── les médailles à décerner à la main ──");
       String(d.getDate()).padStart(2, "0")
     }`;
   });
-  await p.fill(".wm-staff__date-champ", aujourdhui);
-  await p.click(".wm-staff__ligne:first-child .wm-staff__donner-medaille");
+  await p.fill(".wm-staff__medailles .wm-staff__date-champ", aujourdhui);
+  await p.click(".wm-staff__medailles .wm-staff__ligne:first-child .wm-staff__donner-medaille");
   await p.waitForTimeout(300);
   const parti = envois.find((e) => e.fonction === "decerner_depuis_le_staff");
   ok(
@@ -1560,7 +1562,7 @@ console.log("\n── les médailles à décerner à la main ──");
     parti,
   );
   const apres = await p.evaluate(() => ({
-    lignes: document.querySelectorAll(".wm-staff__ligne").length,
+    lignes: document.querySelectorAll(".wm-staff__medailles .wm-staff__ligne").length,
     score: document.querySelector(".wm-staff__score")?.textContent,
   }));
   ok("LE PANNEAU RELIT : la ligne décernée s'en va", apres.lignes === 2, apres);
@@ -1751,17 +1753,122 @@ const contraste = (p, sel) =>
   await chercher(p, "win");
   await p.waitForSelector(".wm-staff__mission");
   const mot = () => p.textContent(".wm-staff__palier .wm-staff__mot");
+  const compte = () => p.textContent(".wm-staff__missions-compte");
   const avant = await mot();
+  const boutonsAvant = await p.$$eval(".wm-staff__palier button", (bs) => bs.map((b) => b.textContent));
   await p.click(".wm-staff__mission");
   await p.waitForTimeout(150);
   const note = envois.filter((e) => e.fonction === "noter_une_mission").map((e) => e.p);
+  //  « juste un bouton pour dire que 1 mission a été faite » — 28
+  //  décembre. Un seul bouton au départ ; après un clic, il reste pour
+  //  la seconde, et « Annuler la dernière » apparaît.
   ok(
-    "UNE MISSION FAITE SE NOTE D'UN CLIC, et le compte monte",
-    avant.includes("5 objectifs sur 10") && (await mot()).includes("6 objectifs sur 10") &&
+    "UN SEUL BOUTON NOTE UNE MISSION, et le compte monte",
+    JSON.stringify(boutonsAvant) === '["Une mission faite"]' &&
+      avant.includes("5 objectifs sur 10") && (await mot()).includes("6 objectifs sur 10") &&
       note[0].clef === "mission-2-1" && note[0].faite === true &&
-      await p.textContent(".wm-staff__mission") === "Retirer" && erreurs.length === 0,
-    { avant, apres: await mot(), note, erreurs },
+      (await compte()) === "1 faite sur 2" &&
+      (await p.textContent(".wm-staff__mission-annuler")) === "Annuler la dernière" &&
+      erreurs.length === 0,
+    { boutonsAvant, avant, apres: await mot(), note, erreurs },
   );
+  await p.click(".wm-staff__mission-annuler");
+  await p.waitForTimeout(150);
+  const annule = envois.filter((e) => e.fonction === "noter_une_mission").map((e) => e.p)[1];
+  ok(
+    "« ANNULER LA DERNIÈRE » décoche celle qu'on vient de cocher",
+    annule?.clef === "mission-2-1" && annule?.faite === false,
+    annule,
+  );
+}
+
+// ── LES BADGES, LE PALIER À LA MAIN, LES MÉDAILLES FORCÉES (0188) ───
+{
+  const ARENES = [
+    "Arène Eau", "Arène Feu", "Colosseum de Targare", "Arène Plante", "Arène Roche",
+    "Arène Acier", "Colosseum de Phenacit", "Colosseum de Rhode", "Arène Vol",
+    "Arène Ténèbres", "Colosseum de Titanite",
+  ];
+  let gagnes = new Set(["Arène Eau"]);
+  let palier = 1;
+  const etat = () => ({
+    palier,
+    badges: ARENES.map((a) => ({ arene: a, obtenuLe: gagnes.has(a) ? "2026-12-20T12:00:00Z" : null })),
+  });
+  const base = vuDeBase();
+  const { p, envois, erreurs } = await monter(nav, {
+    largeur: 390,
+    reponses: {
+      medailles_a_decerner: () => ({
+        ...(typeof base === "function" ? base() : base),
+        automatiques: [{ slug: "premiers-mots", nom: "Premiers mots", categorie: "rp",
+          exigence: "Avoir posté 10 RP", recompense: "200 ₽" }],
+      }),
+      evenements_du_membre: () => [],
+      badges_du_membre: () => etat(),
+      //  LE DÉCOR NE LIT PAS CE QU'ON LUI ENVOIE (il compte les appels) :
+      //  il joue la réponse attendue, et l'essai vérifie l'envoi à part.
+      accorder_un_badge: () => {
+        gagnes = new Set([...gagnes, "Arène Feu"]);
+        return etat();
+      },
+      accorder_un_palier: () => {
+        palier = 2;
+        return etat();
+      },
+      decerner_depuis_le_staff: () => ({ decernee: true }),
+    },
+  });
+  await chercher(p, "win");
+  await p.waitForSelector(".wm-staff__badge");
+  const lignes = await p.$$eval(".wm-staff__badge", (bs) => bs.map((b) => b.textContent));
+  ok(
+    "LES ONZE BADGES, et le gagné propose « Retirer »",
+    lignes.length === 11 && lignes[0] === "Retirer" && lignes[1] === "Accorder",
+    lignes,
+  );
+  //  SANS MOTIF, RIEN NE PART.
+  await p.click(".wm-staff__badges .wm-staff__badge >> nth=1");
+  await p.waitForTimeout(100);
+  ok(
+    "SANS MOTIF, le badge ne part pas",
+    !envois.some((e) => e.fonction === "accorder_un_badge") &&
+      (await p.textContent(".wm-staff__badges .wm-staff__mot")).includes("motif"),
+    envois.map((e) => e.fonction),
+  );
+  await p.fill(".wm-staff__badge-motif", "combat joué avec le staff");
+  await p.click(".wm-staff__badges .wm-staff__badge >> nth=1");
+  await p.waitForTimeout(150);
+  const parti = envois.find((e) => e.fonction === "accorder_un_badge")?.p;
+  ok(
+    "UN BADGE S'ACCORDE avec son arène, sa date et son motif, et le compte monte",
+    parti?.arene === "Arène Feu" && parti?.motif === "combat joué avec le staff" &&
+      typeof parti?.le === "string" &&
+      (await p.textContent(".wm-staff__badges .wm-staff__mot")).includes("2 badges sur 11"),
+    parti,
+  );
+  await p.fill(".wm-staff__badge-motif", "cas particulier");
+  await p.selectOption(".wm-staff__palier-choix", "2");
+  await p.click(".wm-staff__palier-bouton");
+  await p.waitForTimeout(150);
+  ok(
+    "LE PALIER SE POSE À LA MAIN",
+    envois.some((e) => e.fonction === "accorder_un_palier" && e.p.palier === 2) &&
+      (await p.textContent(".wm-staff__badges .wm-staff__mot")).startsWith("Palier 2"),
+    envois.filter((e) => e.fonction === "accorder_un_palier"),
+  );
+  await p.click(".wm-staff__forcer summary");
+  await p.fill(".wm-staff__forcer-motif", "la relève l'a ratée");
+  await p.click(".wm-staff__forcer-bouton");
+  await p.waitForTimeout(150);
+  const force = envois.find((e) => e.fonction === "decerner_depuis_le_staff")?.p;
+  ok(
+    "UNE MÉDAILLE COMPTÉE SE FORCE, avec son motif",
+    force?.medaille === "premiers-mots" && force?.forcer === true &&
+      force?.motif === "la relève l'a ratée" && erreurs.length === 0,
+    { force, erreurs },
+  );
+  await p.close();
 }
 
 {

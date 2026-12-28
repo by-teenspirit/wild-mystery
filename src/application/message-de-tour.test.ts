@@ -213,6 +213,9 @@ Deno.test("LA CAPTURE DIT OÙ VA LE POKÉMON", () => {
 Deno.test("les quatre fins se disent, et du bon point de vue", () => {
   assertStringIncludes(phraseDeLaFin(attaque({ fin: "victoire" }))!, "Ponyta est K.O.");
   assertStringIncludes(phraseDeLaFin(attaque({ fin: "defaite" }))!, "Salamèche est K.O.");
+  //  LE PRIX DE LA DÉFAITE SE DIT (0190), et seulement à la défaite.
+  assertStringIncludes(phraseDeLaFin(attaque({ fin: "defaite" }))!, "5 % de ses pokédollars");
+  assert(!phraseDeLaFin(attaque({ fin: "victoire" }))!.includes("5 %"));
   //  LA FUITE A DEUX SENS, et le message doit dire lequel : le joueur
   //  qui part, ou le sauvage qui s'en va au cinquième tour.
   assertStringIncludes(

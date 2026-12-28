@@ -95,6 +95,12 @@ export function ceQuiAttend(
   evolutions: CarteDesEvolutions,
   nom: (p: PokemonDuCarnet) => string,
   ecartees: ReadonlySet<string> = new Set(),
+  /** Ce que la base dit prêt (`mes_evolutions_pretes`, 0189) : le
+   *  bonheur, l'attaque, la pierre du sac et l'heure compris. Absent, on
+   *  retombe sur le niveau seul, lu dans `data/evolutions.json`. */
+  pretes:
+    | ReadonlyMap<string, readonly { readonly vers: number; readonly nom: string }[]>
+    | null = null,
 ): AFaire[] {
   const reponses = nouvelles.map((n): AFaire => ({
     clef: n.clef,
@@ -106,15 +112,32 @@ export function ceQuiAttend(
     geste: { mot: n.quoi === "rp" ? "Répondre" : "Lire", vers: n.adresse },
   }));
   const chezLui = pokemon.filter((p) => !p.enPension);
-  const prets = pretsAEvoluer(chezLui, evolutions).map(({ bete, formes }): AFaire => ({
-    clef: `evo:${bete.id}:${bete.niveau}`,
-    quoi: "evolution",
-    titre: `${nom(bete)} peut évoluer en ${formesEnClair(formes)}`,
-    dit: "Il a le niveau. Ça se demande dans un sujet, avec le bloc d'action.",
-    quand: null,
-    especeId: bete.especeId,
-    geste: null,
-  }));
+  //  « l'annonce dans le dashboard et l'action dans mes boîtes » — 27
+  //  décembre. Le bouton mène aux boîtes, où se fait l'évolution.
+  const enBoites = { mot: "Faire évoluer", vers: "#mes-boites" };
+  const prets = pretes === null
+    ? pretsAEvoluer(chezLui, evolutions).map(({ bete, formes }): AFaire => ({
+      clef: `evo:${bete.id}:${bete.niveau}`,
+      quoi: "evolution",
+      titre: `${nom(bete)} peut évoluer en ${formesEnClair(formes)}`,
+      dit: "Il a le niveau. Ça se fait dans Mes boîtes, sur sa fiche.",
+      quand: null,
+      especeId: bete.especeId,
+      geste: enBoites,
+    }))
+    : chezLui.flatMap((bete): AFaire[] => {
+      const formes = pretes.get(bete.id) ?? [];
+      if (formes.length === 0) return [];
+      return [{
+        clef: `evo:${bete.id}:${bete.niveau}`,
+        quoi: "evolution",
+        titre: `${nom(bete)} peut évoluer en ${formesEnClair(formes)}`,
+        dit: "Tout est réuni. Ça se fait dans Mes boîtes, sur sa fiche.",
+        quand: null,
+        especeId: bete.especeId,
+        geste: enBoites,
+      }];
+    });
   const attaques = chezLui.flatMap((p) =>
     (p.enAttente ?? []).map((a): AFaire => ({
       clef: `att:${p.id}:${a.id}`,

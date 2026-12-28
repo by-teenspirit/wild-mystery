@@ -41,7 +41,7 @@ export interface Evolution {
   /** L'espèce d'arrivée. */
   readonly vers: number;
   readonly nom: string;
-  readonly par: "niveau" | "bonheur" | "objet" | "attaque" | "special";
+  readonly par: "niveau" | "bonheur" | "objet" | "attaque" | "echange" | "special";
   /** Le niveau à atteindre, pour `par: "niveau"`. */
   readonly niveau?: number;
   /** L'objet à utiliser, pour `par: "objet"`. `null` s'il n'est pas au
@@ -51,7 +51,7 @@ export interface Evolution {
 
 export type CarteDesEvolutions = ReadonlyMap<number, readonly Evolution[]>;
 
-const PAR = ["niveau", "bonheur", "objet", "attaque", "special"] as const;
+const PAR = ["niveau", "bonheur", "objet", "attaque", "echange", "special"] as const;
 
 /** Lit `data/evolutions.json`.
  *
@@ -161,9 +161,121 @@ export function aptesALObjet<T extends BeteQuiPeutEvoluer>(
 
 /** « Herbizarre » ou « Aquali ou Pyroli ou Voltali » : les formes
  *  d'arrivée en une phrase, pour la ligne d'une carte. */
-export function formesEnClair(formes: readonly Evolution[]): string {
+export function formesEnClair(formes: readonly { readonly nom: string }[]): string {
   const noms = formes.map((f) => f.nom.trim()).filter((n) => n !== "");
   if (noms.length === 0) return "";
   if (noms.length === 1) return noms[0];
   return `${noms.slice(0, -1).join(", ")} ou ${noms[noms.length - 1]}`;
+}
+
+// ── LES CHEMINS VUS PAR LA BASE (0189) ───────────────────────────────
+//
+//  « on doit pouvoir gérer les évolutions seul dans le carnet de bord »
+//  — 27 décembre. La fiche d'un Pokémon, dans Mes boîtes, montre chaque
+//  forme qu'il peut prendre, ce qu'il faut pour y arriver, et ce qui
+//  manque encore. C'est la base qui dit ce qui manque : elle seule voit
+//  le sac, les étoiles, le niveau où elles ont été gagnées et l'heure.
+
+export type Chemin = {
+  readonly vers: number;
+  readonly nom: string;
+  readonly par: Evolution["par"];
+  readonly niveau: number | null;
+  readonly objet: string | null;
+  readonly attaque: string | null;
+  readonly attaqueDeType: string | null;
+  readonly moment: "jour" | "nuit" | null;
+  /** `null` : tout est réuni. Sinon, le code de la base. */
+  readonly manque: string | null;
+};
+
+export type CheminsDuPokemon = {
+  /** Ce qui empêche le Pokémon lui-même, quel que soit le chemin. */
+  readonly empeche: string | null;
+  readonly chemins: readonly Chemin[];
+};
+
+const texte = (v: unknown): string | null => typeof v === "string" && v !== "" ? v : null;
+
+/** La réponse de `evolutions_du_pokemon`, sans rien croire. */
+export function lireLesChemins(brut: unknown): CheminsDuPokemon {
+  const r = (brut ?? {}) as { empeche?: unknown; chemins?: unknown };
+  const chemins = Array.isArray(r.chemins) ? r.chemins : [];
+  return {
+    empeche: texte(r.empeche),
+    chemins: chemins.flatMap((x): Chemin[] => {
+      const c = (x ?? {}) as Record<string, unknown>;
+      const par = typeof c.par === "string" && (PAR as readonly string[]).includes(c.par)
+        ? c.par as Evolution["par"]
+        : null;
+      if (
+        typeof c.vers !== "number" || !Number.isInteger(c.vers) || c.vers <= 0 || par === null
+      ) {
+        return [];
+      }
+      return [{
+        vers: c.vers,
+        nom: texte(c.nom) ?? `n° ${c.vers}`,
+        par,
+        niveau: typeof c.niveau === "number" ? c.niveau : null,
+        objet: texte(c.objet),
+        attaque: texte(c.attaque),
+        attaqueDeType: texte(c.attaqueDeType),
+        moment: c.moment === "jour" || c.moment === "nuit" ? c.moment : null,
+        manque: texte(c.manque),
+      }];
+    }),
+  };
+}
+
+const MOMENT = { jour: " le jour (de 6 h à 20 h)", nuit: " la nuit (de 20 h à 6 h)" } as const;
+
+/** Ce que le chemin demande, en une phrase. */
+export function conditionEnClair(c: Chemin): string {
+  const quand = c.moment === null ? "" : MOMENT[c.moment];
+  switch (c.par) {
+    case "niveau":
+      return `Au niveau ${c.niveau ?? "?"}${quand}.`;
+    case "objet":
+      return `Avec ${c.objet ?? "un objet"}, pris dans ton sac${quand}.`;
+    case "bonheur":
+      return `Cinq étoiles de bonheur, puis un niveau de plus` +
+        (c.attaqueDeType === null
+          ? ""
+          : `, en connaissant une attaque de type ${c.attaqueDeType}`) +
+        `${quand}.`;
+    case "attaque":
+      return `En connaissant ${c.attaque ?? "une attaque"}, puis un niveau de plus${quand}.`;
+    case "echange":
+      return c.objet === null
+        ? "En changeant de dresseur, au marché des dresseurs."
+        : `En changeant de dresseur au marché, avec ${c.objet} dans le sac de celui qui l'envoie.`;
+    case "special":
+      return "D'une façon que le jeu ne vérifie pas : le staff tranche.";
+  }
+}
+
+const MANQUES: Readonly<Record<string, string>> = {
+  NIVEAU: "Il n'a pas encore le niveau.",
+  OBJET: "L'objet n'est pas dans ton sac.",
+  OBJET_INCONNU: "Cet objet n'est pas encore en vente à Rhode.",
+  ETOILES: "Il lui manque des étoiles de bonheur.",
+  NIVEAU_DE_PLUS: "Il lui faut encore un niveau.",
+  ATTAQUE: "Il ne connaît pas l'attaque.",
+  ATTAQUE_DE_TYPE: "Il ne connaît pas d'attaque de ce type.",
+  NUIT: "Il faut attendre la nuit, à partir de 20 h.",
+  JOUR: "Il faut attendre le jour, à partir de 6 h.",
+  ECHANGE: "Ça se fait au marché des dresseurs, pas d'ici.",
+  SPECIAL: "Demande-le au staff.",
+  PAS_CE_CHEMIN: "Cette forme n'est pas pour lui.",
+  OBSCUR: "Un Pokémon obscur n'évolue pas : il attend d'être purifié.",
+  EN_PENSION: "Il est en pension : reprends-le d'abord.",
+  EN_COMBAT: "Il est en plein combat.",
+  AU_MARCHE: "Il est annoncé au marché : retire son annonce d'abord.",
+};
+
+/** Ce qui manque, en une phrase. Un code inconnu reste écrit tel quel :
+ *  mieux vaut un mot laid qu'un silence. */
+export function manqueEnClair(code: string): string {
+  return MANQUES[code] ?? `Pas encore (${code}).`;
 }

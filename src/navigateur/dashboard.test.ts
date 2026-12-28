@@ -152,6 +152,22 @@ Deno.test("UNE ÉVOLUTION ÉCARTÉE REVIENT AU NIVEAU SUIVANT", async () => {
   assertEquals(a(22, ["evo:p1:21"]), ["evo:p1:22"]);
 });
 
+Deno.test("L'ÉVOLUTION SE FAIT DANS MES BOÎTES, et la base dit ce qui est prêt (0189)", () => {
+  const pretes = new Map([["p1", [{ vers: 3, nom: "Florizarre" }]]]);
+  const l = ceQuiAttend(
+    [],
+    [pok({ niveau: 5 }), pok({ id: "p2", niveau: 99 })],
+    lireLesEvolutions(null),
+    nom,
+    new Set(),
+    pretes,
+  );
+  //  LA BASE TRANCHE : p2 a beau être au niveau 99, elle ne l'a pas dit prêt.
+  assertEquals(l.map((x) => x.clef), ["evo:p1:5"]);
+  assertEquals(l[0].geste, { mot: "Faire évoluer", vers: "#mes-boites" });
+  assertEquals(l[0].titre.endsWith("peut évoluer en Florizarre"), true);
+});
+
 Deno.test("les jours se disent en mots", () => {
   const la = new Date(2027, 0, 2, 9);
   assertEquals(leJour(new Date(2027, 0, 1)), "le 1er janvier");

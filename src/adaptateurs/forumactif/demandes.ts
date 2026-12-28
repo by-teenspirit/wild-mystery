@@ -35,6 +35,7 @@ import { lireLaDemande } from "../../domaine/demandes-de-rp.ts";
 import { lireLaDemande as lireLaDemandeDeMiracle } from "../../domaine/miracle.ts";
 import { lireLaDemande as lireLaDemandeDuRefuge } from "../../domaine/refuge.ts";
 import { type Action, actionDe } from "../../domaine/action.ts";
+import { motsDuMessage } from "../../domaine/reponse-de-rp.ts";
 import { type LecturePanier, panierDe } from "../../domaine/panier.ts";
 import { type LectureDeVente, venteDe } from "../../domaine/revente.ts";
 import { empreinteReclamee } from "../../domaine/reclamation.ts";
@@ -373,6 +374,9 @@ export type ActionLue = {
   readonly auteurId: number;
   readonly auteurPseudo: string;
   readonly action: Action;
+  /** Les mots du message (`motsDuMessage`), pour les cent mots d'une
+   *  rencontre. */
+  readonly mots: number;
 };
 
 /**
@@ -396,6 +400,7 @@ export function actionsDemandees(
       auteurId: m.auteurId,
       auteurPseudo: m.auteurPseudo,
       action,
+      mots: motsDuMessage(m.corps),
     }));
 }
 

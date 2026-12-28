@@ -5393,7 +5393,8 @@
 #modernbb .wm-dossier__radio:nth-of-type(2):checked ~ .wm-dossier__onglets label:nth-child(2),
 #modernbb .wm-dossier__radio:nth-of-type(3):checked ~ .wm-dossier__onglets label:nth-child(3),
 #modernbb .wm-dossier__radio:nth-of-type(4):checked ~ .wm-dossier__onglets label:nth-child(4),
-#modernbb .wm-dossier__radio:nth-of-type(5):checked ~ .wm-dossier__onglets label:nth-child(5) {
+#modernbb .wm-dossier__radio:nth-of-type(5):checked ~ .wm-dossier__onglets label:nth-child(5),
+#modernbb .wm-dossier__radio:nth-of-type(6):checked ~ .wm-dossier__onglets label:nth-child(6) {
   background: var(--wm-accent-primaire, #275e7a);
   color: var(--wm-texte-inverse, #fffbf7);
 }
@@ -5405,7 +5406,8 @@
 #modernbb .wm-dossier__radio:nth-of-type(2):focus-visible ~ .wm-dossier__onglets label:nth-child(2),
 #modernbb .wm-dossier__radio:nth-of-type(3):focus-visible ~ .wm-dossier__onglets label:nth-child(3),
 #modernbb .wm-dossier__radio:nth-of-type(4):focus-visible ~ .wm-dossier__onglets label:nth-child(4),
-#modernbb .wm-dossier__radio:nth-of-type(5):focus-visible ~ .wm-dossier__onglets label:nth-child(5) {
+#modernbb .wm-dossier__radio:nth-of-type(5):focus-visible ~ .wm-dossier__onglets label:nth-child(5),
+#modernbb .wm-dossier__radio:nth-of-type(6):focus-visible ~ .wm-dossier__onglets label:nth-child(6) {
   outline: 2px solid var(--wm-accent-primaire, #275e7a);
   outline-offset: 2px;
 }
@@ -5428,7 +5430,8 @@
 #modernbb .wm-dossier__radio:nth-of-type(2):checked ~ .wm-dossier__panneau--2,
 #modernbb .wm-dossier__radio:nth-of-type(3):checked ~ .wm-dossier__panneau--3,
 #modernbb .wm-dossier__radio:nth-of-type(4):checked ~ .wm-dossier__panneau--4,
-#modernbb .wm-dossier__radio:nth-of-type(5):checked ~ .wm-dossier__panneau--5 {
+#modernbb .wm-dossier__radio:nth-of-type(5):checked ~ .wm-dossier__panneau--5,
+#modernbb .wm-dossier__radio:nth-of-type(6):checked ~ .wm-dossier__panneau--6 {
   display: block;
 }
 
@@ -5503,6 +5506,81 @@
   color: var(--wm-texte-doux, #6e5749);
   font-size: var(--wm-taille-petit, 11.5px);
   font-style: italic;
+}
+
+/* ── 25 bis · LES BALISES EN CARTES, AVEC LEUR APERÇU (27 décembre) ──
+
+   « mets leur le code avec un aperçu de chaque code/balise ». Une carte
+   par balise : son nom, son code, ce qu'elle fait, et la balise
+   elle-même mise en forme par le forum. Les cartes vont côte à côte
+   tant que la place le permet, l'une sous l'autre sur un téléphone. */
+
+#modernbb .wm-balises-cartes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-12, 12px);
+  margin-top: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-balise-carte {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+  min-width: 0;
+  padding: var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  text-align: left;
+}
+
+#modernbb .wm-balise-carte__nom {
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-weight: 700;
+}
+
+#modernbb .wm-balise-carte__code {
+  margin: 0;
+  overflow-x: auto;
+}
+
+#modernbb .postbody .content .wm-balise-carte__code code,
+#modernbb .wm-annonce .wm-balise-carte__code code {
+  display: inline-block;
+  padding: var(--wm-espace-2, 2px) var(--wm-espace-6, 6px);
+  border: 0;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-encre, #2e2018);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: var(--wm-taille-petit, 11.5px);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#modernbb .wm-balise-carte__quoi {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-balise-carte__apercu {
+  padding: var(--wm-espace-8, 8px);
+  border: 1px dashed var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  overflow: hidden;
+}
+
+#modernbb .wm-balise-carte__mot {
+  display: block;
+  margin-bottom: var(--wm-espace-4, 4px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 /* ── 26 · LES PENSIONS, EN CARTES CÔTE À CÔTE ───────────────────────

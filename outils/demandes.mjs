@@ -159,12 +159,15 @@ console.log("\n── les six familles ──");
       };
     })
   );
+  //  TREIZE DEPUIS LE 27 DÉCEMBRE : « Paliers supérieurs » est passé
+  //  aux automatiques — le palier monte tout seul (0185).
+  const DEMANDES = 13;
   //  CHAQUE DEMANDE GARDE SA FAMILLE, quel que soit son rang : on
   //  vérifie le couple titre → famille, pas la position.
   dire(
-    "les quatorze demandes portent chacune leur famille",
-    lu.slice(0, 14).every((d) => /wm-demande--[a-z]+/.test(d.classe)),
-    lu.slice(0, 14).map((d) => d.mot).join(" · "),
+    "les treize demandes portent chacune leur famille",
+    lu.slice(0, DEMANDES).every((d) => /wm-demande--[a-z]+/.test(d.classe)),
+    lu.slice(0, DEMANDES).map((d) => d.mot).join(" · "),
   );
 
   //  ── RANGÉES PAR FAMILLE ─────────────────────────────────────────
@@ -172,7 +175,7 @@ console.log("\n── les six familles ──");
   //  « Mets les demandes du même type ensemble non ? » — 9 décembre.
   //  Les couleurs seules ne suffisaient pas : trois élevages séparés
   //  par deux autres familles, on les cherchait des yeux.
-  const suite = lu.slice(0, 14).map((d) => d.mot);
+  const suite = lu.slice(0, DEMANDES).map((d) => d.mot);
   const vues = [];
   let coupe = false;
   for (const f of suite) {
@@ -186,20 +189,20 @@ console.log("\n── les six familles ──");
     suite.join(" · "),
   );
   dire(
-    "et les neuf automatiques portent le mot, sans teinte à elles",
-    lu.slice(14).every((d) => d.mot === "Automatique" && d.classe === "wm-demande"),
-    lu.slice(14).map((d) => d.mot).join(" · "),
+    "et les dix automatiques portent le mot, sans teinte à elles",
+    lu.slice(DEMANDES).every((d) => d.mot === "Automatique" && d.classe === "wm-demande"),
+    lu.slice(DEMANDES).map((d) => d.mot).join(" · "),
   );
   //  SIX TEINTES DISTINCTES, et c'est la mesure qui le dit : deux
   //  familles du même fond ne servent à rien, et le harnais ne peut
   //  pas le voir en lisant le CSS.
-  const fonds = new Set(lu.slice(0, 14).map((d) => d.fond));
+  const fonds = new Set(lu.slice(0, DEMANDES).map((d) => d.fond));
   dire(
     "SIX FONDS DIFFÉRENTS POUR SIX FAMILLES",
     fonds.size === 6,
     `${fonds.size} · ${[...fonds].join(" ")}`,
   );
-  const neutre = lu[14].fond;
+  const neutre = lu[DEMANDES].fond;
   dire(
     "et la pastille « Automatique » n'en reprend aucun",
     !fonds.has(neutre),

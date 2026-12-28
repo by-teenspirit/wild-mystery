@@ -148,6 +148,9 @@ Deno.test("une action est rattachée à son message et à son auteur", () => {
     auteurId: 4,
     auteurPseudo: "Compte de test",
     action: { type: "fouiller" },
+    //  LES MOTS DU MESSAGE, sans le marqueur : la règle des cent mots
+    //  d'une rencontre les lit (27 décembre).
+    mots: 4,
   });
 });
 

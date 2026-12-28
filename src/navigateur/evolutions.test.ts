@@ -113,3 +113,48 @@ Deno.test("LES FORMES SE DISENT EN UNE PHRASE", () => {
     "Aquali, Voltali, Pyroli ou Mentali",
   );
 });
+
+import { conditionEnClair, lireLesChemins, manqueEnClair } from "./evolutions.ts";
+
+Deno.test("LES CHEMINS DE LA BASE se lisent, et une ligne bancale disparaît seule (0189)", () => {
+  const lu = lireLesChemins({
+    empeche: null,
+    chemins: [
+      { vers: 26, nom: "Raichu", par: "objet", objet: "Pierre Foudre", manque: "OBJET" },
+      { vers: 0, par: "niveau" },
+      { vers: 3, nom: "Florizarre", par: "niveau", niveau: 32, manque: null },
+      { vers: 9, par: "inconnu" },
+    ],
+  });
+  assertEquals(lu.chemins.map((c) => c.vers), [26, 3]);
+  assertEquals(lu.chemins[1].manque, null);
+  assertEquals(lireLesChemins(null), { empeche: null, chemins: [] });
+});
+
+Deno.test("CE QU'IL FAUT, ET CE QUI MANQUE, en mots", () => {
+  const base = {
+    vers: 1,
+    nom: "X",
+    niveau: null,
+    objet: null,
+    attaque: null,
+    attaqueDeType: null,
+    moment: null,
+    manque: null,
+  } as const;
+  assertEquals(conditionEnClair({ ...base, par: "niveau", niveau: 16 }), "Au niveau 16.");
+  assertEquals(
+    conditionEnClair({ ...base, par: "niveau", niveau: 25, moment: "nuit" }),
+    "Au niveau 25 la nuit (de 20 h à 6 h).",
+  );
+  assertEquals(
+    conditionEnClair({ ...base, par: "bonheur" }),
+    "Cinq étoiles de bonheur, puis un niveau de plus.",
+  );
+  assertEquals(
+    conditionEnClair({ ...base, par: "echange", objet: "Peau Métal" }),
+    "En changeant de dresseur au marché, avec Peau Métal dans le sac de celui qui l'envoie.",
+  );
+  assertEquals(manqueEnClair("NIVEAU_DE_PLUS"), "Il lui faut encore un niveau.");
+  assertEquals(manqueEnClair("ZUT"), "Pas encore (ZUT).");
+});

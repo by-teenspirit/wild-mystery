@@ -50,6 +50,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { MOTIF_ANNONCE } from "./message-de-refus.ts";
+import { MOTS_POUR_UNE_RENCONTRE } from "../domaine/reponse-de-rp.ts";
 import type { Evenement } from "../domaine/cloture.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
 import { lireLesDepots } from "../domaine/depot-en-pension.ts";
@@ -836,6 +837,26 @@ export class LireLesNouveauxMessages {
 
     if (lue.action.type === "fouiller") {
       return await this.resoudreUneFouille(lue, zone, joueurId, erreurs);
+    }
+
+    //  ── CENT MOTS POUR CROISER UN POKÉMON ───────────────────────────
+    //
+    //  « Cent mots minimum pour déclencher une rencontre » — le
+    //  règlement, et le jeu depuis le 27 décembre. La fouille, elle,
+    //  n'est pas une rencontre : elle n'a pas de minimum. Le refus est
+    //  posté sous le message, pour que le joueur sache pourquoi rien
+    //  n'est sorti.
+    if (
+      (lue.action.type === "breche" || lue.action.type === "chercher") &&
+      lue.mots !== undefined && lue.mots < MOTS_POUR_UNE_RENCONTRE
+    ) {
+      erreurs.push(
+        `message ${lue.messageId} : il faut ${MOTS_POUR_UNE_RENCONTRE} mots pour croiser ` +
+          `un Pokémon, et ton message en compte ${lue.mots}. Écris la suite de ta scène, ` +
+          `puis relance ta recherche`,
+      );
+      await this.direLeRefus(lue, joueurId, erreurs, avant);
+      return { evenements: [], fouille: null };
     }
 
     if (lue.action.type === "breche") {

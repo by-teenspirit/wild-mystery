@@ -930,3 +930,28 @@
   flex: 1 1 200px;
   min-width: 0;
 }
+
+/* ── DONNER UN POKÉMON, LES BADGES (0188) ───────────────────────────
+   Le bloc « Donner un Pokémon » est un <details> : il se déplie quand on
+   en a besoin, et ne charge les talents qu'à ce moment-là. */
+#modernbb .wm-staff__donner-pokemon > summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+#modernbb .wm-staff__donner-pokemon[open] > summary {
+  margin-bottom: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-staff__coche {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+  min-height: 44px;
+  cursor: pointer;
+}
+
+#modernbb .wm-staff__forcer .wm-staff__champ-ligne,
+#modernbb .wm-staff__forcer .wm-staff__actions {
+  margin-top: var(--wm-espace-8, 8px);
+}

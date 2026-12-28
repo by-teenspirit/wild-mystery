@@ -237,6 +237,12 @@ export function phraseDeLEntree(t: TourEnAttente): string | null {
     `au combat. À ${dresseur} de frapper.`;
 }
 
+/** « Une défaite ne coûte pas cher : tu perds 5 % de ton argent,
+ *  plafonné à 200 ₽ » — le règlement. La base le prélève à la fin du
+ *  combat (0190) ; le message le dit, pour que le solde ne surprenne
+ *  personne. Le montant exact se lit dans le carnet. */
+export const PRIX_DE_LA_DEFAITE = "Le perdant laisse 5 % de ses pokédollars, 200 ₽ au plus.";
+
 /** La fin, dite du point de vue du joueur. */
 export function phraseDeLaFin(t: TourEnAttente): string | null {
   //  ── LA FIN D'UN DUEL NOMME LE VAINQUEUR ─────────────────────────
@@ -249,9 +255,11 @@ export function phraseDeLaFin(t: TourEnAttente): string | null {
     const lui = t.adverse ?? "son adversaire";
     switch (t.fin) {
       case "victoire":
-        return `${nomDEnFace(t)} est K.O. ${moi} remporte le duel.`;
+        return `${nomDEnFace(t)} est K.O. ${moi} remporte le duel. ${PRIX_DE_LA_DEFAITE}`;
       case "defaite":
-        return `${nomDeCeCote(t, true)} est K.O. ${lui} remporte le duel.`;
+        return `${
+          nomDeCeCote(t, true)
+        } est K.O. ${lui} remporte le duel. ${PRIX_DE_LA_DEFAITE}`;
       case "nul":
         return "Trente tours, et personne à terre : le duel s'arrête sans vainqueur.";
       default:
@@ -262,10 +270,10 @@ export function phraseDeLaFin(t: TourEnAttente): string | null {
     case "victoire":
       return `${t.sauvage.nom} est K.O. Le combat est terminé.`;
     case "defaite":
-      return t.combattant === null
+      return (t.combattant === null
         ? "Ton Pokémon est K.O. Le combat est terminé."
         : `${nomDuCombattant(t.combattant.nom, t.combattant.surnom)} est K.O. ` +
-          "Le combat est terminé.";
+          "Le combat est terminé.") + ` ${PRIX_DE_LA_DEFAITE}`;
     case "capture":
       //  LE POKÉDEX ET LA BOÎTE À LA CLÔTURE, et on le dit : sinon le
       //  joueur cherche son Pokémon dans son équipe et ne le trouve

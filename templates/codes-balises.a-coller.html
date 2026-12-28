@@ -3,7 +3,7 @@
      Produit par `outils/balises.py`. NE PAS ÉDITER À LA MAIN :
      relancer `python3 outils/balises.py`.
 
-     Les quinze actions viennent de `data/balises.json`, et
+     Les actions viennent de `data/balises.json`, et
      `src/navigateur/balises.test.ts` les compare aux VERBES du
      domaine : l'aide ne peut plus promettre une action que le
      serveur n'honore pas, ni en taire une qu'il honore.
@@ -14,113 +14,346 @@
 
      ── À FAIRE AVANT DE COLLER ───────────────────────────────────
 
-     4 passages entre ⟨chevrons⟩ attendent ton texte.
+     1 passage(s) entre ⟨chevrons⟩ attend(ent) ton texte :
+     le petit texte d'introduction, en haut du cadre.
      Cherche « ⟨ » : il n'y en a nulle part ailleurs.
      ══════════════════════════════════════════════════════════════════ -->
 
-<div class="wm-annonce wm-annonce--centre wm-annonce--sable">
-  <h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Ce qu'on peut écrire</span>Codes &amp; balises du forum</h2>
-  <p class="wm-annonce__texte">⟨à réécrire — deux phrases d'introduction⟩</p>
-</div>
-<div class="wm-annonce">
-  <div class="wm-dossier">
-    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-actions" checked="checked">
-    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-forme">
-    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-inserer">
+<div class="wm-annonce wm-balises-cadre">
+  <h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Ce qu&#x27;on peut écrire</span>Codes &amp; balises du forum</h2>
+  <p class="wm-annonce__texte">⟨à toi d&#x27;écrire — ton petit texte d&#x27;introduction⟩</p>
+  <div class="wm-dossier wm-dossier--large">
+    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-forme" checked="checked">
+    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-blocs">
+    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-medias">
+    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-effets">
+    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-encarts">
+    <input class="wm-dossier__radio" type="radio" name="wm-balises" id="wm-balises-actions">
     <div class="wm-dossier__onglets">
+      <label for="wm-balises-forme">Le texte</label>
+      <label for="wm-balises-blocs">Les blocs</label>
+      <label for="wm-balises-medias">Liens et images</label>
+      <label for="wm-balises-effets">Les effets</label>
+      <label for="wm-balises-encarts">Les encarts</label>
       <label for="wm-balises-actions">Les actions</label>
-      <label for="wm-balises-forme">Mise en forme</label>
-      <label for="wm-balises-inserer">Insérer</label>
     </div>
     <div class="wm-dossier__panneau wm-dossier__panneau--1">
-      <p class="wm-annonce__bloc-titre">Ce que le jeu lit dans vos messages</p>
-      <p class="wm-annonce__texte">⟨à réécrire — une ou deux phrases sur ce que sont les actions et quand les utiliser⟩</p>
-      <p class="wm-annonce__texte">Une action s&#x27;écrit telle quelle dans le message, en texte brut. Le Maître du Jeu la lit au passage suivant et répond en dessous.</p>
-      <p class="wm-annonce__texte">Un même message ne peut produire deux fois la même action : la base le refuse.</p>
-      <dl class="wm-balises">
-        <dt class="wm-balises__code"><code>[[WM-ACTION:chercher]]</code></dt>
-        <dd class="wm-balises__quoi">Chercher un Pokémon dans la zone du sujet. <span class="wm-balises__ou">Une zone sauvage.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:fouiller]]</code></dt>
-        <dd class="wm-balises__quoi">Fouiller la zone. Le butin dépend du lieu. <span class="wm-balises__ou">Une zone sauvage.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:attaquer:&lt;capacité&gt;]]</code></dt>
-        <dd class="wm-balises__quoi">Attaquer avec une capacité. L'argument est son identifiant, pas son rang dans la liste. <span class="wm-balises__ou">Un combat en cours.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:ball:&lt;objet&gt;]]</code></dt>
-        <dd class="wm-balises__quoi">Lancer une Ball. L'argument est l'identifiant de la Ball à lancer. <span class="wm-balises__ou">Un combat en cours.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:objet:&lt;objet&gt;]]</code></dt>
-        <dd class="wm-balises__quoi">Utiliser un objet de son sac. <span class="wm-balises__ou">Un combat en cours.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:changer:&lt;1 à 6&gt;]]</code></dt>
-        <dd class="wm-balises__quoi">Changer de Pokémon. L'argument est la case de l'équipe. <span class="wm-balises__ou">Un combat en cours.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:fuir]]</code></dt>
-        <dd class="wm-balises__quoi">Fuir le combat. <span class="wm-balises__ou">Un combat en cours.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:defier]]</code></dt>
-        <dd class="wm-balises__quoi">Ouvrir un défi. Un seul défi ouvert par sujet. <span class="wm-balises__ou">Un sujet de combat.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:accepter]]</code></dt>
-        <dd class="wm-balises__quoi">Accepter le défi ouvert. Le premier qui accepte devient l'adversaire. <span class="wm-balises__ou">Un sujet où un défi est ouvert.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:refuser]]</code></dt>
-        <dd class="wm-balises__quoi">Refuser le défi reçu, ou retirer le sien. <span class="wm-balises__ou">Un sujet de combat.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:arreter]]</code></dt>
-        <dd class="wm-balises__quoi">Mettre fin au combat d'un commun accord. Le premier propose, le second accepte. <span class="wm-balises__ou">Un combat entre dresseurs, hors arènes et colosseums.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:double:&lt;action&gt;:&lt;action&gt;]]</code></dt>
-        <dd class="wm-balises__quoi">Jouer un tour de combat en 2v2, une action par Pokémon. <span class="wm-balises__ou">Un combat en 2v2.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:gerer:&lt;tarif&gt;]]</code></dt>
-        <dd class="wm-balises__quoi">Ouvrir sa propre pension. L'argument est le tarif en pokédollars. Une pension gratuite s'écrit 1, pas 0. <span class="wm-balises__ou">Votre sujet de pension.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:confier:&lt;1 à 6&gt;]]</code></dt>
-        <dd class="wm-balises__quoi">Déposer un Pokémon en pension. L'argument est la case de l'équipe. La pension n'est pas nommée : c'est le sujet qui la désigne. <span class="wm-balises__ou">Un sujet de pension.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:prendre]]</code></dt>
-        <dd class="wm-balises__quoi">Accepter un dépôt, quand on tient la pension. <span class="wm-balises__ou">Votre sujet de pension.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:reprendre]]</code></dt>
-        <dd class="wm-balises__quoi">Reprendre son Pokémon. Les niveaux sont comptés et le tarif prélevé à ce moment-là. C'est le plus ancien séjour qui est repris. <span class="wm-balises__ou">Le sujet où il a été déposé.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:evoluer:&lt;1 à 6&gt;:&lt;espèce&gt;]]</code></dt>
-        <dd class="wm-balises__quoi">Faire évoluer un Pokémon. Le seul verbe à deux arguments : la case de l'équipe, puis l'identifiant de l'espèce visée. <span class="wm-balises__ou">N&#x27;importe où.</span></dd>
-        <dt class="wm-balises__code"><code>[[WM-ACTION:purifier:&lt;1 à 6&gt;]]</code></dt>
-        <dd class="wm-balises__quoi">Purifier un Pokémon obscur. La jauge retombe à zéro. <span class="wm-balises__ou">N&#x27;importe où.</span></dd>
-      </dl>
+      <p class="wm-annonce__bloc-titre">Mettre en forme</p>
+      <p class="wm-annonce__texte">Les boutons de l&#x27;éditeur posent ces balises pour vous. Les écrire à la main revient au même, et elles se combinent : fermez-les dans l&#x27;ordre inverse de l&#x27;ouverture.</p>
+      <div class="wm-balises-cartes">
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Gras</p>
+          <p class="wm-balise-carte__code"><code>&#91;b&#93;Texte en gras&#91;/b&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Pour appuyer un mot.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[b]Texte en gras[/b]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Italique</p>
+          <p class="wm-balise-carte__code"><code>&#91;i&#93;Texte en italique&#91;/i&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Une pensée, un mot étranger, un titre.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[i]Texte en italique[/i]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Souligné</p>
+          <p class="wm-balise-carte__code"><code>&#91;u&#93;Texte souligné&#91;/u&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Pour souligner.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[u]Texte souligné[/u]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Barré</p>
+          <p class="wm-balise-carte__code"><code>&#91;strike&#93;Texte barré&#91;/strike&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Ce qu&#x27;on retire, ou qu&#x27;on n&#x27;ose pas dire.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[strike]Texte barré[/strike]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Couleur, par son nom</p>
+          <p class="wm-balise-carte__code"><code>&#91;color=teal&#93;Une couleur nommée&#91;/color&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Un nom de couleur en anglais : red, teal, orange, purple…</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[color=teal]Une couleur nommée[/color]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Couleur, par son code</p>
+          <p class="wm-balise-carte__code"><code>&#91;color=#8b4725&#93;Une couleur précise&#91;/color&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Un code hexadécimal, pour la couleur exacte que vous voulez.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[color=#8b4725]Une couleur précise[/color]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Petit</p>
+          <p class="wm-balise-carte__code"><code>&#91;size=9&#93;Un murmure&#91;/size&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Une taille en pixels, de 1 à 29.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[size=9]Un murmure[/size]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Grand</p>
+          <p class="wm-balise-carte__code"><code>&#91;size=20&#93;UN CRI&#91;/size&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Pour les grandes déclarations.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[size=20]UN CRI[/size]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Police</p>
+          <p class="wm-balise-carte__code"><code>&#91;font=Georgia&#93;Une autre écriture&#91;/font&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Seules les polices installées chez le lecteur s&#x27;affichent : Georgia, Courier New, Trebuchet MS…</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[font=Georgia]Une autre écriture[/font]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Indice</p>
+          <p class="wm-balise-carte__code"><code>H&#91;sub&#93;2&#91;/sub&#93;O</code></p>
+          <p class="wm-balise-carte__quoi">Le texte passe en dessous de la ligne.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>H[sub]2[/sub]O</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Exposant</p>
+          <p class="wm-balise-carte__code"><code>1&#91;sup&#93;er&#91;/sup&#93; janvier</code></p>
+          <p class="wm-balise-carte__quoi">Le texte passe au-dessus de la ligne.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>1[sup]er[/sup] janvier</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Tout ensemble</p>
+          <p class="wm-balise-carte__code"><code>&#91;size=16&#93;&#91;color=#275e7a&#93;&#91;b&#93;Regardez-moi !&#91;/b&#93;&#91;/color&#93;&#91;/size&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Taille, couleur et gras à la fois. On ferme dans l&#x27;ordre inverse.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[size=16][color=#275e7a][b]Regardez-moi ![/b][/color][/size]</div>
+        </div>
+      </div>
     </div>
     <div class="wm-dossier__panneau wm-dossier__panneau--2">
-      <p class="wm-annonce__bloc-titre">Le texte lui-même</p>
-      <p class="wm-annonce__texte">⟨à réécrire — une phrase⟩</p>
-      <p class="wm-annonce__texte">Les boutons de l&#x27;éditeur posent ces balises pour vous. Les écrire à la main revient au même.</p>
-      <dl class="wm-balises">
-        <dt class="wm-balises__code"><code>[b]gras[/b]</code></dt>
-        <dd class="wm-balises__quoi">Gras.</dd>
-        <dt class="wm-balises__code"><code>[i]italique[/i]</code></dt>
-        <dd class="wm-balises__quoi">Italique.</dd>
-        <dt class="wm-balises__code"><code>[u]souligné[/u]</code></dt>
-        <dd class="wm-balises__quoi">Souligné.</dd>
-        <dt class="wm-balises__code"><code>[s]barré[/s]</code></dt>
-        <dd class="wm-balises__quoi">Barré.</dd>
-        <dt class="wm-balises__code"><code>[color=#275e7a]texte[/color]</code></dt>
-        <dd class="wm-balises__quoi">Couleur. Un code hexadécimal, ou un nom de couleur.</dd>
-        <dt class="wm-balises__code"><code>[size=14]texte[/size]</code></dt>
-        <dd class="wm-balises__quoi">Taille, en points.</dd>
-        <dt class="wm-balises__code"><code>[font=Georgia]texte[/font]</code></dt>
-        <dd class="wm-balises__quoi">Police. Seules celles installées chez le lecteur s'afficheront.</dd>
-        <dt class="wm-balises__code"><code>[center]texte[/center]</code></dt>
-        <dd class="wm-balises__quoi">Centré. [left] et [right] existent aussi.</dd>
-        <dt class="wm-balises__code"><code>[justify]texte[/justify]</code></dt>
-        <dd class="wm-balises__quoi">Justifié.</dd>
-      </dl>
+      <p class="wm-annonce__bloc-titre">Placer et encadrer</p>
+      <div class="wm-balises-cartes">
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Centré</p>
+          <p class="wm-balise-carte__code"><code>&#91;center&#93;Un texte au milieu&#91;/center&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Pour un titre, une citation, une signature.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[center]Un texte au milieu[/center]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">À droite</p>
+          <p class="wm-balise-carte__code"><code>&#91;right&#93;Un texte à droite&#91;/right&#93;</code></p>
+          <p class="wm-balise-carte__quoi">[left] existe aussi.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[right]Un texte à droite[/right]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Justifié</p>
+          <p class="wm-balise-carte__code"><code>&#91;justify&#93;Un paragraphe justifié aligne ses lignes sur les deux bords, comme dans un livre.&#91;/justify&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Pour les longs paragraphes.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[justify]Un paragraphe justifié aligne ses lignes sur les deux bords, comme dans un livre.[/justify]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Citation</p>
+          <p class="wm-balise-carte__code"><code>&#91;quote&#93;Une phrase citée&#91;/quote&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Reprendre les mots de quelqu&#x27;un.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[quote]Une phrase citée[/quote]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Citation signée</p>
+          <p class="wm-balise-carte__code"><code>&#91;quote=&quot;Arceus&quot;&#93;Une phrase citée, avec son auteur&#91;/quote&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Les guillemets autour du nom sont obligatoires.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[quote="Arceus"]Une phrase citée, avec son auteur[/quote]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Code</p>
+          <p class="wm-balise-carte__code"><code>&#91;code&#93;Ce texte reste tel quel&#91;/code&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Rien ne s&#x27;y interprète : idéal pour montrer une balise.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[code]Ce texte reste tel quel[/code]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Spoiler</p>
+          <p class="wm-balise-carte__code"><code>&#91;spoiler&#93;Ce qu&#x27;on ne lit qu&#x27;en cliquant&#91;/spoiler&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Un bloc à dérouler.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[spoiler]Ce qu'on ne lit qu'en cliquant[/spoiler]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Caché</p>
+          <p class="wm-balise-carte__code"><code>&#91;hide&#93;Visible après avoir répondu&#91;/hide&#93;</code></p>
+          <p class="wm-balise-carte__quoi">On ne le lit qu&#x27;après avoir répondu au sujet.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[hide]Visible après avoir répondu[/hide]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Liste à puces</p>
+          <p class="wm-balise-carte__code"><code>&#91;list&#93;&#91;*&#93;Une Poké Ball&#91;*&#93;Une Potion&#91;*&#93;Une carte de Rhode&#91;/list&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Un [*] par ligne.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[list][*]Une Poké Ball[*]Une Potion[*]Une carte de Rhode[/list]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Liste numérotée</p>
+          <p class="wm-balise-carte__code"><code>&#91;list=1&#93;&#91;*&#93;Partir&#91;*&#93;Chercher&#91;*&#93;Trouver&#91;/list&#93;</code></p>
+          <p class="wm-balise-carte__quoi">[list=1] numérote.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[list=1][*]Partir[*]Chercher[*]Trouver[/list]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Liste en lettres</p>
+          <p class="wm-balise-carte__code"><code>&#91;list=a&#93;&#91;*&#93;Première idée&#91;*&#93;Deuxième idée&#91;/list&#93;</code></p>
+          <p class="wm-balise-carte__quoi">[list=a] met des lettres.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[list=a][*]Première idée[*]Deuxième idée[/list]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Ligne</p>
+          <p class="wm-balise-carte__code"><code>Avant&#91;hr&#93;Après</code></p>
+          <p class="wm-balise-carte__quoi">Une ligne de séparation.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>Avant[hr]Après</div>
+        </div>
+      </div>
     </div>
     <div class="wm-dossier__panneau wm-dossier__panneau--3">
-      <p class="wm-annonce__bloc-titre">Liens, images, citations</p>
-      <p class="wm-annonce__texte">⟨à réécrire — une phrase⟩</p>
+      <p class="wm-annonce__bloc-titre">Insérer</p>
+      <p class="wm-annonce__texte">Une image doit être hébergée quelque part : elle ne peut pas venir de votre ordinateur.</p>
+      <div class="wm-balises-cartes">
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Lien</p>
+          <p class="wm-balise-carte__code"><code>&#91;url=https://mysteryinrhode.forumactif.com/&#93;Wild Mystery&#91;/url&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Le texte entre les balises devient cliquable.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[url=https://mysteryinrhode.forumactif.com/]Wild Mystery[/url]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Lien nu</p>
+          <p class="wm-balise-carte__code"><code>&#91;url&#93;https://mysteryinrhode.forumactif.com/&#91;/url&#93;</code></p>
+          <p class="wm-balise-carte__quoi">L&#x27;adresse s&#x27;affiche telle quelle.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[url]https://mysteryinrhode.forumactif.com/[/url]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Image</p>
+          <p class="wm-balise-carte__code"><code>&#91;img&#93;https://by-teenspirit.github.io/wild-mystery/img/fouille/pokedollars.svg&#91;/img&#93;</code></p>
+          <p class="wm-balise-carte__quoi">L&#x27;adresse d&#x27;une image en ligne.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[img]https://by-teenspirit.github.io/wild-mystery/img/fouille/pokedollars.svg[/img]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Image cliquable</p>
+          <p class="wm-balise-carte__code"><code>&#91;url=https://mysteryinrhode.forumactif.com/&#93;&#91;img&#93;https://by-teenspirit.github.io/wild-mystery/img/fouille/pokedollars.svg&#91;/img&#93;&#91;/url&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Une image dans un lien.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[url=https://mysteryinrhode.forumactif.com/][img]https://by-teenspirit.github.io/wild-mystery/img/fouille/pokedollars.svg[/img][/url]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Vidéo YouTube</p>
+          <p class="wm-balise-carte__code"><code>&#91;youtube&#93;identifiant&#91;/youtube&#93;</code></p>
+          <p class="wm-balise-carte__quoi">L&#x27;identifiant est ce qui suit « watch?v= » dans l&#x27;adresse de la vidéo.</p>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Vidéo Dailymotion</p>
+          <p class="wm-balise-carte__code"><code>&#91;dailymotion&#93;identifiant&#91;/dailymotion&#93;</code></p>
+          <p class="wm-balise-carte__quoi">L&#x27;identifiant est la fin du permalien de la vidéo.</p>
+        </div>
+      </div>
+    </div>
+    <div class="wm-dossier__panneau wm-dossier__panneau--4">
+      <p class="wm-annonce__bloc-titre">Pour s&#x27;amuser</p>
+      <p class="wm-annonce__texte">À petites doses : un message qui bouge de partout se lit mal.</p>
+      <div class="wm-balises-cartes">
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Défilement</p>
+          <p class="wm-balise-carte__code"><code>&#91;scroll&#93;Un texte qui traverse&#91;/scroll&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Le texte défile de droite à gauche.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[scroll]Un texte qui traverse[/scroll]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Montée et descente</p>
+          <p class="wm-balise-carte__code"><code>&#91;updown&#93;Un texte qui flotte&#91;/updown&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Le texte monte et descend.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[updown]Un texte qui flotte[/updown]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Miroir vertical</p>
+          <p class="wm-balise-carte__code"><code>&#91;flipv&#93;La tête en bas&#91;/flipv&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Le texte est retourné de haut en bas.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[flipv]La tête en bas[/flipv]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Miroir horizontal</p>
+          <p class="wm-balise-carte__code"><code>&#91;fliph&#93;Dans le miroir&#91;/fliph&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Le texte se lit à l&#x27;envers.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[fliph]Dans le miroir[/fliph]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Flou</p>
+          <p class="wm-balise-carte__code"><code>&#91;blur&#93;Un souvenir trouble&#91;/blur&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Le texte est flou.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[blur]Un souvenir trouble[/blur]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Dégradé</p>
+          <p class="wm-balise-carte__code"><code>&#91;fade&#93;Un texte qui s&#x27;efface&#91;/fade&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Le texte s&#x27;estompe.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[fade]Un texte qui s'efface[/fade]</div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Nombre au hasard</p>
+          <p class="wm-balise-carte__code"><code>&#91;rand&#93;1,6&#91;/rand&#93;</code></p>
+          <p class="wm-balise-carte__quoi">Un nombre entre les deux bornes, tiré à l&#x27;envoi du message. [rand]50[/rand] tire entre 1 et 50.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span>[rand]1,6[/rand]</div>
+        </div>
+      </div>
+    </div>
+    <div class="wm-dossier__panneau wm-dossier__panneau--5">
+      <p class="wm-annonce__bloc-titre">Les fiches du forum</p>
+      <p class="wm-annonce__texte">Ce sont les cadres des sujets du forum, en HTML. Collez le code dans votre message tel quel, puis remplacez les textes.</p>
+      <div class="wm-balises-cartes">
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Encart simple</p>
+          <p class="wm-balise-carte__code"><code>&lt;div class=&quot;wm-annonce&quot;&gt;&lt;h2 class=&quot;wm-annonce__titre&quot;&gt;&lt;span class=&quot;wm-annonce__soustitre&quot;&gt;Un sous-titre&lt;/span&gt;Un titre&lt;/h2&gt;&lt;p class=&quot;wm-annonce__texte&quot;&gt;Votre texte.&lt;/p&gt;&lt;/div&gt;</code></p>
+          <p class="wm-balise-carte__quoi">Un titre, un sous-titre et un paragraphe.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span><div class="wm-annonce"><h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Un sous-titre</span>Un titre</h2><p class="wm-annonce__texte">Votre texte.</p></div></div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Encart centré, couleur sable</p>
+          <p class="wm-balise-carte__code"><code>&lt;div class=&quot;wm-annonce wm-annonce--centre wm-annonce--sable&quot;&gt;&lt;h2 class=&quot;wm-annonce__titre&quot;&gt;&lt;span class=&quot;wm-annonce__soustitre&quot;&gt;Un sous-titre&lt;/span&gt;Un titre&lt;/h2&gt;&lt;p class=&quot;wm-annonce__texte&quot;&gt;Votre texte.&lt;/p&gt;&lt;/div&gt;</code></p>
+          <p class="wm-balise-carte__quoi">Le même, centré sur fond sable.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span><div class="wm-annonce wm-annonce--centre wm-annonce--sable"><h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Un sous-titre</span>Un titre</h2><p class="wm-annonce__texte">Votre texte.</p></div></div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Encart à points</p>
+          <p class="wm-balise-carte__code"><code>&lt;div class=&quot;wm-annonce&quot;&gt;&lt;h2 class=&quot;wm-annonce__titre&quot;&gt;Un titre&lt;/h2&gt;&lt;ul class=&quot;wm-annonce__points&quot;&gt;&lt;li class=&quot;wm-annonce__point&quot;&gt;&lt;strong&gt;Un mot&lt;/strong&gt; et la suite.&lt;/li&gt;&lt;li class=&quot;wm-annonce__point&quot;&gt;&lt;strong&gt;Un autre&lt;/strong&gt; et la suite.&lt;/li&gt;&lt;/ul&gt;&lt;/div&gt;</code></p>
+          <p class="wm-balise-carte__quoi">Une liste dont chaque ligne s&#x27;ouvre sur un mot en gras.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span><div class="wm-annonce"><h2 class="wm-annonce__titre">Un titre</h2><ul class="wm-annonce__points"><li class="wm-annonce__point"><strong>Un mot</strong> et la suite.</li><li class="wm-annonce__point"><strong>Un autre</strong> et la suite.</li></ul></div></div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Encart à blocs</p>
+          <p class="wm-balise-carte__code"><code>&lt;div class=&quot;wm-annonce&quot;&gt;&lt;h2 class=&quot;wm-annonce__titre&quot;&gt;Un titre&lt;/h2&gt;&lt;div class=&quot;wm-annonce__blocs&quot;&gt;&lt;div class=&quot;wm-annonce__bloc&quot;&gt;&lt;h3 class=&quot;wm-annonce__bloc-titre&quot;&gt;Premier bloc&lt;/h3&gt;&lt;p class=&quot;wm-annonce__texte&quot;&gt;Un texte.&lt;/p&gt;&lt;/div&gt;&lt;div class=&quot;wm-annonce__bloc&quot;&gt;&lt;h3 class=&quot;wm-annonce__bloc-titre&quot;&gt;Second bloc&lt;/h3&gt;&lt;p class=&quot;wm-annonce__texte&quot;&gt;Un autre texte.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</code></p>
+          <p class="wm-balise-carte__quoi">Des blocs titrés côte à côte, qui passent l&#x27;un sous l&#x27;autre sur un téléphone.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span><div class="wm-annonce"><h2 class="wm-annonce__titre">Un titre</h2><div class="wm-annonce__blocs"><div class="wm-annonce__bloc"><h3 class="wm-annonce__bloc-titre">Premier bloc</h3><p class="wm-annonce__texte">Un texte.</p></div><div class="wm-annonce__bloc"><h3 class="wm-annonce__bloc-titre">Second bloc</h3><p class="wm-annonce__texte">Un autre texte.</p></div></div></div></div>
+        </div>
+        <div class="wm-balise-carte">
+          <p class="wm-balise-carte__nom">Encart avec un bouton</p>
+          <p class="wm-balise-carte__code"><code>&lt;div class=&quot;wm-annonce wm-annonce--centre&quot;&gt;&lt;p class=&quot;wm-annonce__texte&quot;&gt;Une phrase.&lt;/p&gt;&lt;p class=&quot;wm-annonce__action&quot;&gt;&lt;a class=&quot;wm-btn&quot; href=&quot;/t995-demandes&quot;&gt;Le bouton&lt;/a&gt;&lt;/p&gt;&lt;/div&gt;</code></p>
+          <p class="wm-balise-carte__quoi">Un bouton qui mène à un sujet. Changez l&#x27;adresse.</p>
+          <div class="wm-balise-carte__apercu"><span class="wm-balise-carte__mot">Aperçu</span><div class="wm-annonce wm-annonce--centre"><p class="wm-annonce__texte">Une phrase.</p><p class="wm-annonce__action"><a class="wm-btn" href="/t995-demandes">Le bouton</a></p></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="wm-dossier__panneau wm-dossier__panneau--6">
+      <p class="wm-annonce__bloc-titre">Ce que le jeu lit dans vos messages</p>
+      <p class="wm-annonce__texte">Une action s&#x27;écrit telle quelle dans le message, en texte brut. Le Maître du Jeu la lit au passage suivant et répond en dessous.</p>
+      <p class="wm-annonce__texte">Un même message ne peut produire deux fois la même action : la base le refuse.</p>
+      <p class="wm-annonce__texte">La plupart s&#x27;écrivent toutes seules : la barre d&#x27;actions des sujets, les planches de la pension, du marché ou du refuge posent le bon code pour vous.</p>
       <dl class="wm-balises">
-        <dt class="wm-balises__code"><code>[url=https://exemple.fr]le texte[/url]</code></dt>
-        <dd class="wm-balises__quoi">Un lien.</dd>
-        <dt class="wm-balises__code"><code>[img]https://exemple.fr/image.png[/img]</code></dt>
-        <dd class="wm-balises__quoi">Une image. Elle doit être hébergée quelque part.</dd>
-        <dt class="wm-balises__code"><code>[quote]texte[/quote]</code></dt>
-        <dd class="wm-balises__quoi">Une citation.</dd>
-        <dt class="wm-balises__code"><code>[quote=&quot;Pseudo&quot;]texte[/quote]</code></dt>
-        <dd class="wm-balises__quoi">Une citation attribuée.</dd>
-        <dt class="wm-balises__code"><code>[code]du code[/code]</code></dt>
-        <dd class="wm-balises__quoi">Du code, en chasse fixe, sans interprétation des balises.</dd>
-        <dt class="wm-balises__code"><code>[spoiler]caché[/spoiler]</code></dt>
-        <dd class="wm-balises__quoi">Un bloc à dérouler.</dd>
-        <dt class="wm-balises__code"><code>[hide]caché[/hide]</code></dt>
-        <dd class="wm-balises__quoi">Visible seulement après avoir répondu.</dd>
-        <dt class="wm-balises__code"><code>[list][*]un[*]deux[/list]</code></dt>
-        <dd class="wm-balises__quoi">Une liste à puces. [list=1] la numérote.</dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:chercher&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Chercher un Pokémon dans la zone du sujet. <span class="wm-balises__ou">Une zone sauvage.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:fouiller&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Fouiller la zone. Le butin dépend du lieu. <span class="wm-balises__ou">Une zone sauvage.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:attaquer:&lt;capacité&gt;&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Attaquer avec une capacité. L&#x27;argument est son identifiant, pas son rang dans la liste. <span class="wm-balises__ou">Un combat en cours.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:ball:&lt;objet&gt;&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Lancer une Ball. L&#x27;argument est l&#x27;identifiant de la Ball à lancer. <span class="wm-balises__ou">Un combat en cours.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:objet:&lt;objet&gt;&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Utiliser un objet de son sac. <span class="wm-balises__ou">Un combat en cours.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:changer:&lt;1 à 6&gt;&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Changer de Pokémon. L&#x27;argument est la case de l&#x27;équipe. <span class="wm-balises__ou">Un combat en cours.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:fuir&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Fuir le combat. <span class="wm-balises__ou">Un combat en cours.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:defier&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Ouvrir un défi. Un seul défi ouvert par sujet. <span class="wm-balises__ou">Un sujet de combat.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:accepter&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Accepter le défi ouvert. Le premier qui accepte devient l&#x27;adversaire. <span class="wm-balises__ou">Un sujet où un défi est ouvert.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:refuser&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Refuser le défi reçu, ou retirer le sien. <span class="wm-balises__ou">Un sujet de combat.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:arreter&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Mettre fin au combat d&#x27;un commun accord. Le premier propose, le second accepte. <span class="wm-balises__ou">Un combat entre dresseurs, hors arènes et colosseums.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:double:&lt;action&gt;:&lt;action&gt;&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Jouer un tour de combat en 2v2, une action par Pokémon. <span class="wm-balises__ou">Un combat en 2v2.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:gerer:&lt;tarif&gt;&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Ouvrir sa propre pension. L&#x27;argument est le tarif en pokédollars par jour de garde. Une pension gratuite s&#x27;écrit 1, pas 0. <span class="wm-balises__ou">Votre sujet de pension.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:confier:&lt;identifiant&gt;&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Déposer un Pokémon en pension. La planche du sujet l&#x27;écrit pour vous quand vous choisissez le Pokémon, de votre équipe ou de vos boîtes : l&#x27;identifiant n&#x27;est pas à taper. <span class="wm-balises__ou">Un sujet de pension.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:prendre&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Accepter un dépôt, quand on tient la pension. <span class="wm-balises__ou">Votre sujet de pension.</span></dd>
+        <dt class="wm-balises__code"><code>&#91;&#91;WM-ACTION:reprendre&#93;&#93;</code></dt>
+        <dd class="wm-balises__quoi">Reprendre son Pokémon. Les niveaux sont comptés et le tarif prélevé à ce moment-là. Le bouton de la planche choisit le séjour pour vous. <span class="wm-balises__ou">Le sujet où il a été déposé.</span></dd>
       </dl>
     </div>
   </div>

@@ -1,6 +1,7 @@
 import { assert, assertEquals, assertStringIncludes } from "@std/assert";
 import {
   compteDe,
+  missionsDuPalier,
   motDuDelai,
   palierDepuis,
   type PalierSuivi,
@@ -63,4 +64,34 @@ Deno.test("la phrase suit les deux délais", () => {
   assertStringIncludes(dit(5, "2026-11-01"), "8 objectifs sur 10 suffisent");
   assertStringIncludes(dit(8, "2026-11-01"), "au prochain passage");
   assert(!dit(8, "2026-05-01").includes("prochain passage"));
+});
+
+Deno.test("UN SEUL BOUTON POUR LES MISSIONS : il coche la prochaine, on annule la dernière", () => {
+  const avec = (a: boolean, b: boolean) =>
+    palierDepuis({
+      ...brut(0),
+      objectifs: [
+        o("x", 1, 4),
+        o("mission-2-1", null, null, a),
+        o("mission-2-2", null, null, b),
+      ],
+    })!;
+  assertEquals(missionsDuPalier(avec(false, false)), {
+    faites: 0,
+    total: 2,
+    prochaine: "mission-2-1",
+    derniere: null,
+  });
+  assertEquals(missionsDuPalier(avec(true, false)), {
+    faites: 1,
+    total: 2,
+    prochaine: "mission-2-2",
+    derniere: "mission-2-1",
+  });
+  assertEquals(missionsDuPalier(avec(true, true)), {
+    faites: 2,
+    total: 2,
+    prochaine: null,
+    derniere: "mission-2-2",
+  });
 });

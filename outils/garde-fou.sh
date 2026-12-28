@@ -2139,7 +2139,7 @@ tal = json.load(open("data/talents.json", encoding="utf-8"))
 gen = json.load(open("data/genres.json", encoding="utf-8"))
 fautes = []
 
-PAR = {"niveau", "bonheur", "objet", "attaque", "special"}
+PAR = {"niveau", "bonheur", "objet", "attaque", "echange", "special"}
 
 for source, chemins in evo["evolutions"].items():
     if source not in especes:
@@ -2153,7 +2153,8 @@ for source, chemins in evo["evolutions"].items():
         #  null dit « cet objet n'est pas encore au catalogue », et le
         #  code sait le refuser proprement. Un identifiant mort, lui,
         #  fait chercher un objet qui n'existe pas.
-        if c["par"] == "objet":
+        #  L'ÉCHANGE PEUT PORTER UN OBJET TENU (27 décembre) : même règle.
+        if c["par"] == "objet" or (c["par"] == "echange" and "objet" in c):
             if "objetId" not in c:
                 fautes.append(f"evolutions : {source} → {c['vers']} par objet, sans objetId")
             elif c["objetId"] is not None and str(c["objetId"]) not in catalogue:

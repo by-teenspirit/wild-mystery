@@ -941,6 +941,46 @@ async function monter(
     //  DEUX FONCTIONS, PAS UNE ÉCRITURE SUR LA TABLE : le navigateur
     //  n'a aucun droit sur `pokemon_capacite`. Le décor rend ce que la
     //  base rendrait, et le harnais vérifie que la page passe par là.
+    //  ── LES ÉVOLUTIONS (0189) ────────────────────────────────────
+    //  La base dit les chemins et ce qui manque ; le décor rend un
+    //  Onix qui peut devenir Steelix par échange, et un chemin ouvert
+    //  pour que le bouton paraisse.
+    if (u.pathname.endsWith("/rest/v1/rpc/evolutions_du_pokemon")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: "evolutions_du_pokemon", corps });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({
+          empeche: null,
+          chemins: [
+            { vers: 208, nom: "Steelix", par: "echange", objet: "Peau Métal", manque: "ECHANGE" },
+            { vers: 10500, nom: "Onix d'essai", par: "niveau", niveau: 20, manque: null },
+          ],
+        }),
+      });
+    }
+    if (u.pathname.endsWith("/rest/v1/rpc/faire_evoluer")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: "faire_evoluer", corps });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ evolue: true, nom: "Onix d'essai", versEspece: 10500 }),
+      });
+    }
+    //  CE QUE LA BASE DIRAIT PRÊT, pour le décor : le niveau seul, lu
+    //  dans le même fichier — hors pension et hors obscurs (0189).
+    if (u.pathname.endsWith("/rest/v1/rpc/mes_evolutions_pretes")) {
+      const evo = JSON.parse(Deno.readTextFileSync("data/evolutions.json")).evolutions;
+      const pretes = (reponse.pokemon ?? []).flatMap((k) => {
+        if (k.enPension || k.obscur) return [];
+        const formes = (evo[String(k.especeId)] ?? [])
+          .filter((e) => e.par === "niveau" && k.niveau >= e.niveau)
+          .map((e) => ({ vers: e.vers, nom: e.nom, par: e.par }));
+        return formes.length === 0 ? [] : [{ pokemonId: k.id, formes }];
+      });
+      return route.fulfill({ contentType: "application/json", body: JSON.stringify(pretes) });
+    }
+
     if (u.pathname.endsWith("/rest/v1/rpc/utiliser_une_ct")) {
       const corps = JSON.parse(route.request().postData() ?? "{}");
       appels.push({ ou: "utiliser_une_ct", corps });
@@ -5013,6 +5053,41 @@ const PUBLIEE_ET_CHANGEE = {
 }
 
 {
+  //  ── ÉVOLUER DEPUIS SA FICHE (0189) ──────────────────────────────
+  //
+  //  « on doit pouvoir gérer les évolutions seul dans le carnet de
+  //  bord (avec l'annonce dans le dashboard et l'action dans mes
+  //  boîtes) » — 27 décembre.
+  const { q, appels } = await monter();
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(150);
+  await q.click(".wm-boites__equipe .wm-boites__place:not(.wm-boites__place--vide) >> nth=0");
+  await q.waitForSelector("[data-wm-boites-evolution] .wm-boites__evolution-forme", { timeout: 3000 })
+    .catch(() => {});
+  const vu = await q.evaluate(() => ({
+    formes: [...document.querySelectorAll(".wm-boites__evolution-nom")].map((n) => n.textContent),
+    manque: document.querySelector(".wm-boites__evolution-manque")?.textContent,
+    boutons: document.querySelectorAll("[data-wm-boites-evoluer]").length,
+  }));
+  dire(
+    "LA FICHE DIT CHAQUE FORME, CE QUI MANQUE, ET UN BOUTON QUAND TOUT EST RÉUNI",
+    vu.formes.length === 2 && vu.boutons === 1 &&
+      vu.manque === "Ça se fait au marché des dresseurs, pas d'ici.",
+    JSON.stringify(vu),
+  );
+  await q.click("[data-wm-boites-evoluer]").catch(() => {});
+  await q.waitForTimeout(300);
+  const parti = appels.find((a) => a.ou === "faire_evoluer");
+  dire(
+    "LE BOUTON FAIT ÉVOLUER : il envoie le Pokémon et l'espèce visée, et le dit",
+    parti?.corps?.p?.versEspeceId === 10500 && typeof parti?.corps?.p?.pokemonId === "string" &&
+      (await q.textContent("body")).includes("évolue en Onix d'essai"),
+    JSON.stringify(parti),
+  );
+  await q.close();
+}
+
+{
   //  ── LA RECHERCHE (22 décembre) ──────────────────────────────────
   //
   //  Elle cherche dans LES QUINZE BOÎTES, pas dans celle qui est
@@ -5398,8 +5473,10 @@ const RP = [
   });
   dire(
     "LE « ? » DE MES BOÎTES : QUATRE ÉTAPES ILLUSTRÉES ET NUMÉROTÉES, PUIS « BON À SAVOIR » EN ENCART",
+    //  SEPT « BON À SAVOIR » depuis le 27 décembre : « Évoluer » et « Un
+    //  échange » rejoignent les cinq d'avant (0189).
     vu.ouvert && vu.etapes.length === 4 && vu.etapes.every((e) => e.image && e.points >= 2) &&
-      vu.gras === 5,
+      vu.gras === 7,
     JSON.stringify(vu),
   );
   await q.close();

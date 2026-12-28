@@ -27,10 +27,10 @@
 
      ── CE QU'IL FAUT REMPLIR AVANT DE COLLER ───────────────────────
 
-     TARIF-À-METTRE apparaît deux fois : c'est le prix en pokédollars
-     que la pension prend par Pokémon. Je ne le fixe pas — on ne
-     touche pas aux prix. Mets le même nombre aux deux endroits, et
-     le même que celui que tu passeras à `ouvrir_une_pension`.
+     LE TARIF EST CELUI DE LA BASE : 100 pokédollars par jour de garde
+     depuis la 0130 (`pension_gerance.tarif`), rien si aucun niveau
+     n'a été gagné. Le paragraphe de présentation est celui que
+     Callista a écrit dans le sujet, repris le 27 décembre.
 
      ── CE QUI A CHANGÉ LE 7 DÉCEMBRE ───────────────────────────────
 
@@ -84,7 +84,7 @@
 <div class="wm-annonce wm-annonce--centre wm-annonce--sable">
 <h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Confier un Pokémon</span>Pension d'Aulne</h2>
 
-<p class="wm-annonce__texte">À TOI D'ÉCRIRE : remplace ce paragraphe par ta présentation de l'endroit. Tout le reste de ce sujet décrit des règles qui tournent déjà, et n'a pas besoin d'être réécrit.</p>
+<p class="wm-annonce__texte">Bien le bonjour messieurs dames et bienvenue dans mon humble demeure. Je me présente, Mr. Aulne, pour vous servir ! Dites-moi tout, vous avez besoin d'entraîner certains pokémons, vous voulez que je m'en occupe pendant votre absence ? Ou alors, vous avez un oeuf et vous souhaitez que je me charge de le faire éclore ? Et bien, n'ayez pas peur, approchez !</p>
 </div>
 
 <div class="wm-annonce">
@@ -104,18 +104,18 @@
 <ul class="wm-annonce__points">
 <li class="wm-annonce__point"><strong>Dix niveaux au maximum</strong> par séjour, quelle que soit la durée. Au-delà, le temps ne compte plus.</li>
 <li class="wm-annonce__point"><strong>Deux Pokémon à la fois</strong>, tous séjours confondus. Le troisième dépôt est refusé tant qu'un des deux n'est pas repris.</li>
-<li class="wm-annonce__point">Le tarif est de <strong>TARIF-À-METTRE pokédollars</strong> par Pokémon, payés à la reprise.</li>
+<li class="wm-annonce__point">Le tarif est de <strong>100 pokédollars par jour de garde</strong>, payés à la reprise. Rien à payer tant qu'il n'a pas gagné de niveau.</li>
 </ul>
 </div>
 
 <div class="wm-annonce__bloc">
 <h3 class="wm-annonce__bloc-titre">Ce qu'on peut confier</h3>
 <ul class="wm-annonce__points">
-<li class="wm-annonce__point">Un Pokémon <strong>de votre équipe</strong> — pas un de la boîte.</li>
+<li class="wm-annonce__point">Un Pokémon <strong>de votre équipe ou de vos boîtes</strong>.</li>
 <li class="wm-annonce__point">Qui <strong>n'est pas en plein combat</strong>.</li>
 <li class="wm-annonce__point">Qui <strong>n'est pas déjà en pension</strong> ailleurs.</li>
 </ul>
-<p class="wm-annonce__texte">Pendant son séjour, il n'est ni dans votre équipe ni dans votre boîte : votre carnet le range à part, et il reprend sa place à la reprise.</p>
+<p class="wm-annonce__texte">Pendant son séjour, il garde sa place, dans votre équipe ou dans sa boîte, mais il ne bouge plus jusqu'à ce que vous le repreniez.</p>
 </div>
 </div>
 </div>
@@ -166,6 +166,47 @@
       qui reprenait le plus ancien séjour — donc pas forcément celui
       qu'on voulait, quand on en a deux. -->
 <div data-wm-pension-reprendre></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     LES ŒUFS — ajouté le 27 décembre 2026
+
+     « Ajoute du texte pour parler des oeufs. » Les règles décrites ici
+     sont celles de la base : `mes_oeufs` et `faire_eclore` (0131,
+     0151), un œuf par sept jours glissants, né au niveau 1. La planche
+     de dépôt montre déjà « Tes œufs » sous le formulaire, chacun avec
+     son bouton « Faire éclore ».
+     ══════════════════════════════════════════════════════════════════ -->
+
+<div class="wm-annonce">
+<h2 class="wm-annonce__titre"><span class="wm-annonce__soustitre">Faire éclore</span>Les œufs</h2>
+
+<p class="wm-annonce__texte">Un œuf se trouve <strong>en fouillant</strong> les zones sauvages, ou s'obtient par un élevage ou un évènement. Il arrive dans vos boîtes à la clôture du RP, et c'est ici qu'il éclôt.</p>
+
+<div class="wm-annonce__blocs">
+<div class="wm-annonce__bloc">
+<h3 class="wm-annonce__bloc-titre">Comment</h3>
+<p class="wm-annonce__texte">Sous le formulaire de dépôt, <strong>« Tes œufs »</strong> liste ceux que vous portez. Cliquez sur <strong>« Faire éclore »</strong> : le message s'écrit tout seul, vous n'avez plus qu'à l'envoyer. Le Maître du Jeu vous répond avec le Pokémon qui en sort.</p>
+</div>
+
+<div class="wm-annonce__bloc">
+<h3 class="wm-annonce__bloc-titre">Les limites</h3>
+<ul class="wm-annonce__points">
+<li class="wm-annonce__point"><strong>Un œuf par semaine</strong> : sept jours entre deux éclosions.</li>
+<li class="wm-annonce__point">Le Pokémon naît <strong>au niveau 1</strong>, avec ses premières attaques. Son sexe, sa nature, son talent et son éclat sont tirés par le serveur.</li>
+<li class="wm-annonce__point">Il rejoint votre équipe s'il y a une place, sinon la première case libre de vos boîtes.</li>
+</ul>
+</div>
+
+<div class="wm-annonce__bloc">
+<h3 class="wm-annonce__bloc-titre">Ce qui en sort</h3>
+<ul class="wm-annonce__points">
+<li class="wm-annonce__point">Un œuf <strong>trouvé en fouillant</strong> : une espèce de la zone où il a été trouvé, à son premier stade.</li>
+<li class="wm-annonce__point">Un œuf <strong>d'élevage</strong> : l'espèce de sa mère, à son premier stade.</li>
+<li class="wm-annonce__point">Un œuf <strong>mystère</strong>, offert par le staff : n'importe quel Pokémon de premier stade.</li>
+</ul>
+</div>
+</div>
 </div>
 
 <div class="wm-annonce wm-annonce--centre wm-annonce--sable">

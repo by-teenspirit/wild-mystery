@@ -266,13 +266,24 @@ def construire():
             poser(source, cible, "special", {"pourquoi": empeche})
             continue
 
-        #  ── L'ÉCHANGE DEVIENT LE NIVEAU 40, OU L'OBJET SEUL ───────────
+        #  ── UN VRAI ÉCHANGE, DEPUIS LE 27 DÉCEMBRE ────────────────────
+        #
+        #  L'ancienne annexe remplaçait l'échange par le niveau 40, ou par
+        #  l'objet seul. Le marché des dresseurs existe maintenant (0140),
+        #  et Callista : « oui, vrai échange ». Le Pokémon évolue en
+        #  changeant de dresseur au marché ; l'objet tenu des jeux est
+        #  pris dans le sac de celui qui l'envoie (0189).
+        #
+        #  L'ÉCHANGE CONTRE UNE ESPÈCE PRÉCISE (Carabing contre
+        #  Escargaume) garde le niveau 40 : le marché ne sait pas dire
+        #  contre quoi un Pokémon est parti.
         if quoi == "trade":
-            if tenu is not None:
-                #  « seul l'objet est nécessaire » : pas de niveau.
-                poser(source, cible, "objet", {"objet": objets.get(str(tenu), "?")})
-            else:
+            if l.get("trade_species_id"):
                 poser(source, cible, "niveau", {"niveau": NIVEAU_ECHANGE})
+            elif tenu is not None:
+                poser(source, cible, "echange", {"objet": objets.get(str(tenu), "?")})
+            else:
+                poser(source, cible, "echange")
             continue
 
         if quoi == "use-item":
@@ -336,7 +347,7 @@ def construire():
     #  décidera.
     for lignes in sortie.values():
         for ligne in lignes:
-            if ligne["par"] == "objet":
+            if ligne["par"] == "objet" or (ligne["par"] == "echange" and "objet" in ligne):
                 clef = plat(ligne["objet"])
                 ligne["objetId"] = objet_id.get(clef)
                 #  LE NOM DU CATALOGUE L'EMPORTE quand il y est : c'est
@@ -369,7 +380,7 @@ def construire():
 
     manquants = sorted({
         l["objet"] for ls in sortie.values() for l in ls
-        if l["par"] == "objet" and l["objetId"] is None
+        if l["par"] in ("objet", "echange") and "objet" in l and l["objetId"] is None
     })
     speciales = sum(
         1 for ls in sortie.values() for l in ls if l["par"] == "special"
@@ -379,8 +390,8 @@ def construire():
         "lisezMoi": (
             "Qui évolue vers qui, et à quelle condition. DÉRIVÉ des tables de "
             "PokéAPI par outils/evolutions.py, avec les écarts de l'annexe "
-            "« Faire évoluer son pokémon » appliqués ici — l'échange remplacé "
-            "par le niveau 40, le bonheur réduit à cinq étoiles, les formes "
+            "« Faire évoluer son pokémon » appliqués ici — l'échange se fait au "
+            "marché des dresseurs (contre une espèce précise : niveau 40), le bonheur réduit à cinq étoiles, les formes "
             "régionales ajoutées au choix du joueur. NE PAS MODIFIER À LA MAIN."
         ),
         "source": "https://github.com/PokeAPI/pokeapi — data/v2/csv",
@@ -390,6 +401,7 @@ def construire():
             "bonheur": "cinq étoiles de bonheur, puis un niveau de plus",
             "objet": "un objet à utiliser ; objetId est null s'il n'est pas au catalogue",
             "attaque": "connaître une attaque, puis un niveau de plus",
+            "echange": "changer de dresseur au marché ; s'il porte un objet, celui qui l'envoie le donne",
             "special": "pas automatisable — « pourquoi » le dit, et le staff tranche",
         },
         "objetsAbsentsDuCatalogue": manquants,

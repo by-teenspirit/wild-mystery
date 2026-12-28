@@ -790,6 +790,32 @@ Deno.test("une recherche devient une ligne « croisé »", async () => {
   assert(e.type === "croise" && [129, 54].includes(e.especeId), "espèce hors table");
 });
 
+Deno.test("CENT MOTS POUR CROISER UN POKÉMON : en dessous, rien ne sort, et on le dit", async () => {
+  //  « Cent mots minimum pour déclencher une rencontre. En dessous, tu
+  //  écris quand même, tu ne croises simplement personne. » — le
+  //  règlement, porté au jeu le 27 décembre.
+  const combats = new CombatsEnMemoire();
+  const refus = new RefusEspion();
+  const court = { ...action(15601, { type: "chercher" }), mots: 99 };
+  const c = monter([court], { combats, refus });
+  const bilan = await c.tache.executerSur(c.zone, 976, 0);
+
+  assertEquals(combats.ouverts.length, 0);
+  assertEquals(c.registre.ecrites.length, 0);
+  assertEquals(refus.inscrits.length, 1);
+  assert(refus.inscrits[0].phrase.includes("100 mots"), refus.inscrits[0].phrase);
+  assert(refus.inscrits[0].phrase.includes("99"), refus.inscrits[0].phrase);
+  assertEquals(bilan.erreurs.length, 1);
+});
+
+Deno.test("CENT MOTS PILE suffisent", async () => {
+  const combats = new CombatsEnMemoire();
+  const juste = { ...action(15601, { type: "chercher" }), mots: 100 };
+  const c = monter([juste], { combats });
+  await c.tache.executerSur(c.zone, 976, 0);
+  assertEquals(combats.ouverts.length, 1);
+});
+
 Deno.test("UNE RECHERCHE OUVRE UN COMBAT, pas seulement une ligne", async () => {
   //  C'est la demande du 17 novembre : « quand je fais apparaître un
   //  pokémon, il faut qu'il s'affiche en dessous de mon message […] et

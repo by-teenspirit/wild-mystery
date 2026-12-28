@@ -87,7 +87,11 @@ import { Sprites, type StyleDeSprite } from "../../navigateur/sprites.ts";
 import {
   aptesALObjet,
   type CarteDesEvolutions,
+  type CheminsDuPokemon,
+  conditionEnClair,
   formesEnClair,
+  lireLesChemins,
+  manqueEnClair,
 } from "../../navigateur/evolutions.ts";
 import {
   type Arene,
@@ -880,6 +884,8 @@ export function poserMonSac(
       return sortie;
     }
     const liste = el(doc, "ul", "wm-carnet__sac-aptes");
+    const dit = el(doc, "p", "wm-carnet__sac-dit", "");
+    dit.setAttribute("aria-live", "polite");
     for (const a of aptes) {
       const li = el(doc, "li");
       li.append(
@@ -887,15 +893,41 @@ export function poserMonSac(
         el(doc, "span", "wm-carnet__sac-apte-nom", nomAffiche(a.bete, decor.especes)),
         el(doc, "span", "wm-carnet__sac-apte-vers", `→ ${formesEnClair(a.formes)}`),
       );
+      //  LA PIERRE S'UTILISE D'ICI (0189), une forme par bouton : Évoli
+      //  n'a qu'une forme par pierre, mais Pikachu en a deux (Raichu et
+      //  celui d'Alola) — le choix reste au joueur.
+      if (attaques?.evoluer !== undefined) {
+        for (const f of a.formes) {
+          const b = el(doc, "button", "wm-carnet__bouton", `En ${f.nom}`);
+          b.type = "button";
+          b.setAttribute("data-wm-sac-evoluer", String(f.vers));
+          b.setAttribute(
+            "aria-label",
+            `Faire évoluer ${nomAffiche(a.bete, decor.especes)} en ${f.nom}`,
+          );
+          b.addEventListener("click", () => {
+            b.disabled = true;
+            void (async () => {
+              const avant = nomAffiche(a.bete, decor.especes);
+              const r = await attaques.evoluer!(a.bete.id, f.vers);
+              dernierMot = r === null
+                ? "L'évolution n'a pas pu se faire. Recharge la page."
+                : r.evolue
+                ? `${avant} évolue en ${r.nom ?? f.nom} !`
+                : manqueEnClair(r.raison ?? "");
+              await relireEtRepeindre();
+            })();
+          });
+          li.append(b);
+        }
+      }
       liste.append(li);
     }
     sortie.push(liste);
-    sortie.push(el(
-      doc,
-      "p",
-      "wm-carnet__sac-dit",
-      "L'évolution se demande dans un sujet, avec le bloc d'action.",
-    ));
+    dit.textContent = attaques?.evoluer !== undefined
+      ? "La pierre est consommée, et il garde son niveau, ses attaques et son surnom."
+      : "L'évolution se fait dans Mes boîtes, sur sa fiche.";
+    sortie.push(dit);
     return sortie;
   };
 
@@ -1766,6 +1798,18 @@ export type ActionsDAttaque = {
   aVenir?(pokemonId: string): Promise<unknown>;
   /** Relit le carnet entier après une écriture. */
   relire(): Promise<Carnet | null>;
+  /*  ── LES ÉVOLUTIONS, 0189 (27 décembre) ───────────────────────────
+
+      « on doit pouvoir gérer les évolutions seul dans le carnet de bord
+      (avec l'annonce dans le dashboard et l'action dans mes boîtes) ».
+      Facultatives comme la gestion : sans elles, pas de bouton.  */
+  /** Les chemins d'un Pokémon et ce qui manque (`evolutions_du_pokemon`). */
+  evolutions?(pokemonId: string): Promise<unknown>;
+  /** `faire_evoluer` : `{ evolue, raison?, nom? }`, ou `null` sur un échec. */
+  evoluer?(
+    pokemonId: string,
+    versEspeceId: number,
+  ): Promise<{ evolue: boolean; raison?: string; nom?: string } | null>;
 };
 
 /** « Puissance 40 · 100 % · 35 PP », ou « Statut · 10 PP ».
@@ -2749,6 +2793,87 @@ export function poserMesBoites(
   //  appel par Pokémon tant que la page vit.
   const plans = new Map<string, CapaciteDuPlan[]>();
   const plansDemandes = new Set<string>();
+
+  /*  ── ÉVOLUER, SUR SA FICHE (0189) ─────────────────────────────────
+
+      Chaque forme qu'il peut prendre, ce qu'il faut pour y arriver, et
+      un bouton quand tout est réuni. LA BASE DIT CE QUI MANQUE : le sac,
+      les étoiles, le niveau où il les a eues, l'heure de Rhode. On la
+      lit une fois par Pokémon et par espèce : une évolution change
+      l'espèce, et la liste avec.  */
+  const cheminsLus = new Map<string, CheminsDuPokemon | "attend">();
+  const blocDEvolution = (p: PokemonDuCarnet): HTMLElement[] => {
+    if (attaques?.evolutions === undefined || attaques.evoluer === undefined) return [];
+    const formes = decor.evolutions.get(p.especeId) ?? [];
+    if (formes.length === 0) return [];
+    const clef = `${p.id}:${p.especeId}:${p.niveau}`;
+    const bloc = el(doc, "section", "wm-boites__evolution");
+    bloc.setAttribute("data-wm-boites-evolution", "");
+    bloc.append(el(doc, "p", "wm-boites__attaques-titre", "Évoluer"));
+    const lu = cheminsLus.get(clef);
+    if (lu === undefined) {
+      cheminsLus.set(clef, "attend");
+      void attaques.evolutions(p.id).then((brut) => {
+        cheminsLus.set(clef, lireLesChemins(brut));
+        if (choisi === p.id) peindreLeDetail();
+      });
+    }
+    if (lu === undefined || lu === "attend") {
+      bloc.append(el(doc, "p", "wm-boites__dit", "Un instant…"));
+      return [bloc];
+    }
+    if (lu.empeche !== null) {
+      bloc.append(el(doc, "p", "wm-boites__dit", manqueEnClair(lu.empeche)));
+    }
+    const liste = el(doc, "ul", "wm-boites__evolution-liste");
+    for (const ch of lu.chemins) {
+      const li = el(doc, "li", "wm-boites__evolution-forme");
+      li.append(
+        sprite(doc, decor, ch.vers, "wm-boites__evolution-sprite"),
+      );
+      const txt = el(doc, "div", "wm-boites__evolution-texte");
+      txt.append(
+        el(doc, "strong", "wm-boites__evolution-nom", ch.nom),
+        el(doc, "span", "wm-boites__evolution-condition", conditionEnClair(ch)),
+      );
+      if (ch.manque !== null) {
+        txt.append(el(doc, "span", "wm-boites__evolution-manque", manqueEnClair(ch.manque)));
+      }
+      li.append(txt);
+      if (ch.manque === null && lu.empeche === null) {
+        const b = el(
+          doc,
+          "button",
+          "wm-carnet__bouton wm-carnet__bouton--plein",
+          `En ${ch.nom} →`,
+        );
+        b.type = "button";
+        b.setAttribute("data-wm-boites-evoluer", String(ch.vers));
+        b.setAttribute(
+          "aria-label",
+          `Faire évoluer ${nomAffiche(p, decor.especes)} en ${ch.nom}`,
+        );
+        b.addEventListener("click", () => {
+          b.disabled = true;
+          void (async () => {
+            const avant = nomAffiche(p, decor.especes);
+            const r = await attaques.evoluer!(p.id, ch.vers);
+            dernierMot = r === null
+              ? "L'évolution n'a pas pu se faire. Recharge la page."
+              : r.evolue
+              ? `${avant} évolue en ${r.nom ?? ch.nom} !`
+              : manqueEnClair(r.raison ?? "");
+            cheminsLus.clear();
+            await relireEtRepeindre();
+          })();
+        });
+        li.append(b);
+      }
+      liste.append(li);
+    }
+    bloc.append(liste);
+    return [bloc];
+  };
   /** La capacité « apprenable » dont on choisit la place, quatre cases
    *  prises. */
   let apprendALaPlaceDe: number | null = null;
@@ -2994,6 +3119,7 @@ export function poserMesBoites(
       faits.append(ligne);
     }
     detail.append(faits);
+    detail.append(...blocDEvolution(p));
     detail.append(...blocDesAttaques(p));
 
     const annonce = p.enPension ? null : annonceDuCarnet(p.auMarche);

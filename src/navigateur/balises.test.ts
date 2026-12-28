@@ -24,7 +24,6 @@ type Entree = { readonly code: string; readonly quoi: string };
 type Onglet = {
   readonly clef: string;
   readonly titre: string;
-  readonly chapo: string;
   readonly entrees: readonly Entree[];
 };
 
@@ -54,7 +53,14 @@ Deno.test("LES ACTIONS DU SUJET SONT CELLES DU DOMAINE, EXACTEMENT", () => {
   //  `breche` MANQUE EXPRÈS : les brèches attendent la V2, et ce sujet
   //  est lu par les membres. Le jour où `data/breches.json` les allume,
   //  on ajoute la ligne au sujet et on retire ce filtre.
-  assertEquals([...dits].sort(), VERBES.filter((v) => v !== "breche").sort());
+  //
+  //  `evoluer` ET `purifier` MANQUENT EXPRÈS AUSSI (27 décembre) : le
+  //  domaine les lit encore, mais la relève n'en fait rien. L'évolution
+  //  se fait dans Mes boîtes (0189) ; la purification attend l'annexe
+  //  07. Les annoncer, ce serait le défaut que ce test existe pour
+  //  empêcher : un joueur l'écrit, n'obtient rien, et croit à une panne.
+  const TUS = new Set(["breche", "evoluer", "purifier"]);
+  assertEquals([...dits].sort(), VERBES.filter((v) => !TUS.has(v)).sort());
 });
 
 Deno.test("CHAQUE ACTION EST ÉCRITE UNE SEULE FOIS", () => {
@@ -84,8 +90,6 @@ Deno.test("LES ACTIONS À ARGUMENT L'ANNONCENT", () => {
     "changer",
     "gerer",
     "confier",
-    "evoluer",
-    "purifier",
     "double",
   ]);
   for (const e of ongletDes("actions").entrees) {
@@ -99,7 +103,7 @@ Deno.test("LES ACTIONS À ARGUMENT L'ANNONCENT", () => {
   }
 });
 
-Deno.test("EVOLUER ET LE 2V2 SONT LES SEULS À DEUX ARGUMENTS", () => {
+Deno.test("LE 2V2 EST LE SEUL À DEUX ARGUMENTS", () => {
   //  C'est écrit dans `action.ts` : « LE SEUL VERBE À DEUX ARGUMENTS,
   //  et les deux sont nécessaires ». Si un second apparaît un jour, ce
   //  test tombe et la phrase du domaine est à corriger aussi.
@@ -107,7 +111,7 @@ Deno.test("EVOLUER ET LE 2V2 SONT LES SEULS À DEUX ARGUMENTS", () => {
     .filter((e) => (e.code.match(/<[^>]+>/g) ?? []).length === 2)
     .map((e) => verbeDe(e.code));
   //  `double` depuis le 26 décembre : deux Pokémon, deux gestes.
-  assertEquals(deux.sort(), ["double", "evoluer"]);
+  assertEquals(deux.sort(), ["double"]);
 });
 
 Deno.test("LES PASSAGES À RÉÉCRIRE SONT MARQUÉS, ET REPÉRABLES", () => {
@@ -119,6 +123,28 @@ Deno.test("LES PASSAGES À RÉÉCRIRE SONT MARQUÉS, ET REPÉRABLES", () => {
   //  CE TEST TOMBERA QUAND ELLE LES AURA ÉCRITS, et c'est voulu : il
   //  faudra alors le retirer, ce qui est la façon la plus courte de
   //  se souvenir qu'ils ont été écrits.
-  const aEcrire = balises.onglets.filter((o) => o.chapo.includes("⟨"));
-  assertEquals(aEcrire.length, balises.onglets.length);
+  //
+  //  DEPUIS LE 27 DÉCEMBRE, UN SEUL : « encadre moi tout ça d'un bloc où
+  //  je peux écrire un petit texte ». Les onglets n'ont plus de chapô.
+  const intro = (balises as unknown as { intro: { texte: string } }).intro;
+  assertEquals(intro.texte.includes("⟨"), true);
+});
+
+Deno.test("CHAQUE BALISE MONTRÉE A SON APERÇU, sauf les vidéos et les actions", () => {
+  for (const o of balises.onglets) {
+    if (o.clef === "actions") continue;
+    for (const e of o.entrees as readonly (Entree & { apercu?: unknown })[]) {
+      const sansApercu = /youtube|dailymotion/.test(e.code);
+      assertEquals(e.apercu === false, sansApercu, `${o.clef} / ${e.code}`);
+    }
+  }
+});
+
+Deno.test("LE CODE AFFICHÉ NE S'INTERPRÈTE PAS : ses crochets sont des entités", async () => {
+  const page = await Deno.readTextFile(
+    new URL("../../templates/codes-balises.a-coller.html", import.meta.url),
+  );
+  const codes = [...page.matchAll(/<code>(.*?)<\/code>/g)].map((m) => m[1]);
+  assertEquals(codes.length > 40, true);
+  for (const c of codes) assertEquals(/[\[\]]/.test(c), false, c);
 });

@@ -33,6 +33,8 @@ const SORTES = {
   rp_demande: "montagnes-embrumees",
   badge: "relique-sacree",
   evolution: "lac-souterrain",
+  palier: "mont-bataille",
+  medaille: "tour-titanite",
 } as const satisfies Record<string, string>;
 
 /** Les photos que le dépôt a : un lieu inconnu n'en invente pas une. */
@@ -151,6 +153,21 @@ export type Phrase = {
 
 const sujet = (id: number | null): string | null => id === null ? null : `/t${id}-`;
 
+/** « de l'Arène Feu », « du Colosseum de Rhode ». */
+export function deLArene(nom: string): string {
+  if (/^colosseum\b/i.test(nom)) return `du ${nom}`;
+  if (/^[aeiouyéèêàâîôûh]/i.test(nom)) return `de l'${nom}`;
+  return `de ${nom}`;
+}
+
+function felicitations(l: LigneDeVie, dit: string): Phrase {
+  return {
+    dit: `${dit} Félicitations !`,
+    lien: l.compte === null ? null : { mot: "Sa carte", adresse: `/u${l.compte}` },
+    geste: "Le féliciter",
+  };
+}
+
 export function phraseDeVie(l: LigneDeVie): Phrase {
   const adresse = sujet(l.sujetId);
   const espece = l.espece === null ? null : l.espece + (l.chromatique ? " chromatique" : "");
@@ -234,11 +251,26 @@ export function phraseDeVie(l: LigneDeVie): Phrase {
         "Lui répondre",
         "Lui répondre",
       );
+    //  ── LES FÉLICITATIONS (0188) ───────────────────────────────────
+    //
+    //  « Ajoute aussi des félicitations quand quelqu'un passe au
+    //  prochain palier, remplit une médaille, ou un badge » — 27
+    //  décembre. Elles mènent à sa carte dresseur, où les trois se
+    //  voient.
     case "badge":
-      return vers(
-        l.detail === null ? "a décroché un badge." : `a décroché le badge de ${l.detail}.`,
-        "Voir",
-        "Voir",
+      return felicitations(
+        l,
+        l.detail === null ? "décroche un badge." : `décroche le badge ${deLArene(l.detail)}.`,
+      );
+    case "palier":
+      return felicitations(
+        l,
+        l.nombre === null ? "passe au palier suivant." : `passe au palier ${l.nombre}.`,
+      );
+    case "medaille":
+      return felicitations(
+        l,
+        l.detail === null ? "remporte une médaille." : `remporte la médaille « ${l.detail} ».`,
       );
     case "evolution":
       return vers(

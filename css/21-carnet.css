@@ -6487,3 +6487,54 @@
     margin-left: auto;
   }
 }
+
+/* ── ÉVOLUER, SUR LA FICHE D'UN POKÉMON (0189) ──────────────────────
+   Une ligne par forme : son image à sa taille (jamais agrandie), ce
+   qu'il faut, ce qui manque, et le bouton quand tout est réuni. */
+#modernbb .wm-boites__evolution-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+#modernbb .wm-boites__evolution-forme {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-boites__evolution-sprite {
+  flex: 0 0 auto;
+  image-rendering: pixelated;
+}
+
+#modernbb .wm-boites__evolution-texte {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#modernbb .wm-boites__evolution-nom {
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-boites__evolution-condition,
+#modernbb .wm-boites__evolution-manque {
+  font-size: var(--wm-taille-petit, 11.5px);
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-boites__evolution-manque {
+  font-style: italic;
+}

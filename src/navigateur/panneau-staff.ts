@@ -54,6 +54,9 @@ export type JoueurVu = {
   readonly obtenues: number;
   readonly total: number;
   readonly aDecerner: readonly MedailleACocher[];
+  /** Celles que la relève compte et qu'il n'a pas encore (0188), pour
+   *  le cas où elle en aurait raté une. */
+  readonly automatiques?: readonly MedailleACocher[];
   readonly obtenuesListe: readonly MedailleObtenue[];
 };
 

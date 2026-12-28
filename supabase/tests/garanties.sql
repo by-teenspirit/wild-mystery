@@ -2249,15 +2249,15 @@ select is(
 select is(
   (select quantite from sac s join joueur j on j.id = s.joueur_id
     where j.forum_user_id = 9101 and s.objet_id = 990001),
-  5,
-  'cinq Poké Ball dans le sac'
+  10,
+  'dix Poké Balls dans le sac (0190)'
 );
 
 select is(
   (select quantite from sac s join joueur j on j.id = s.joueur_id
     where j.forum_user_id = 9101 and s.objet_id = 990020),
-  5,
-  'et cinq Potions'
+  10,
+  'et dix Potions (0190)'
 );
 
 select is(
@@ -2290,8 +2290,8 @@ select is(
 select is(
   (select quantite from sac s join joueur j on j.id = s.joueur_id
     where j.forum_user_id = 9101 and s.objet_id = 990020),
-  5,
-  'ni cinq potions de plus'
+  10,
+  'ni dix potions de plus'
 );
 
 select is(

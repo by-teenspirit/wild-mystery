@@ -1,5 +1,5 @@
 {
- "lisezMoi": "Qui évolue vers qui, et à quelle condition. DÉRIVÉ des tables de PokéAPI par outils/evolutions.py, avec les écarts de l'annexe « Faire évoluer son pokémon » appliqués ici — l'échange remplacé par le niveau 40, le bonheur réduit à cinq étoiles, les formes régionales ajoutées au choix du joueur. NE PAS MODIFIER À LA MAIN.",
+ "lisezMoi": "Qui évolue vers qui, et à quelle condition. DÉRIVÉ des tables de PokéAPI par outils/evolutions.py, avec les écarts de l'annexe « Faire évoluer son pokémon » appliqués ici — l'échange se fait au marché des dresseurs (contre une espèce précise : niveau 40), le bonheur réduit à cinq étoiles, les formes régionales ajoutées au choix du joueur. NE PAS MODIFIER À LA MAIN.",
  "source": "https://github.com/PokeAPI/pokeapi — data/v2/csv",
  "comment": "python3 outils/evolutions.py",
  "par": {
@@ -7,6 +7,7 @@
   "bonheur": "cinq étoiles de bonheur, puis un niveau de plus",
   "objet": "un objet à utiliser ; objetId est null s'il n'est pas au catalogue",
   "attaque": "connaître une attaque, puis un niveau de plus",
+  "echange": "changer de dresseur au marché ; s'il porte un objet, celui qui l'envoie le donne",
   "special": "pas automatisable — « pourquoi » le dit, et le staff tranche"
  },
  "objetsAbsentsDuCatalogue": [
@@ -41,7 +42,7 @@
  ],
  "compte": {
   "especes": 451,
-  "chemins": 539,
+  "chemins": 547,
   "speciales": 29,
   "objetsManquants": 28
  },
@@ -461,18 +462,18 @@
   ],
   "61": [
    {
+    "vers": 186,
+    "nom": "Tarpaud",
+    "par": "echange",
+    "objet": "Roche Royale",
+    "objetId": 990103
+   },
+   {
     "vers": 62,
     "nom": "Tartard",
     "par": "objet",
     "objet": "Pierre Eau",
     "objetId": 990081
-   },
-   {
-    "vers": 186,
-    "nom": "Tarpaud",
-    "par": "objet",
-    "objet": "Roche Royale",
-    "objetId": 990103
    }
   ],
   "63": [
@@ -487,8 +488,7 @@
    {
     "vers": 65,
     "nom": "Alakazam",
-    "par": "niveau",
-    "niveau": 40
+    "par": "echange"
    },
    {
     "vers": 65,
@@ -510,8 +510,7 @@
    {
     "vers": 68,
     "nom": "Mackogneur",
-    "par": "niveau",
-    "niveau": 40
+    "par": "echange"
    },
    {
     "vers": 68,
@@ -564,14 +563,12 @@
    {
     "vers": 76,
     "nom": "Grolem",
-    "par": "niveau",
-    "niveau": 40
+    "par": "echange"
    },
    {
     "vers": 10111,
     "nom": "Grolem d'Alola",
-    "par": "niveau",
-    "niveau": 40
+    "par": "echange"
    },
    {
     "vers": 76,
@@ -604,6 +601,20 @@
   ],
   "79": [
    {
+    "vers": 199,
+    "nom": "Roigada",
+    "par": "echange",
+    "objet": "Roche Royale",
+    "objetId": 990103
+   },
+   {
+    "vers": 10172,
+    "nom": "Roigada de Galar",
+    "par": "echange",
+    "objet": "Roche Royale",
+    "objetId": 990103
+   },
+   {
     "vers": 80,
     "nom": "Flagadoss",
     "par": "niveau",
@@ -621,13 +632,6 @@
     "par": "objet",
     "objet": "Bracelet Galanoa",
     "objetId": null
-   },
-   {
-    "vers": 199,
-    "nom": "Roigada",
-    "par": "objet",
-    "objet": "Roche Royale",
-    "objetId": 990103
    },
    {
     "vers": 199,
@@ -642,13 +646,6 @@
     "par": "objet",
     "objet": "Bracelet Galanoa",
     "objetId": null
-   },
-   {
-    "vers": 10172,
-    "nom": "Roigada de Galar",
-    "par": "objet",
-    "objet": "Roche Royale",
-    "objetId": 990103
    },
    {
     "vers": 10172,
@@ -734,8 +731,7 @@
    {
     "vers": 94,
     "nom": "Ectoplasma",
-    "par": "niveau",
-    "niveau": 40
+    "par": "echange"
    },
    {
     "vers": 94,
@@ -746,6 +742,13 @@
    }
   ],
   "95": [
+   {
+    "vers": 208,
+    "nom": "Steelix",
+    "par": "echange",
+    "objet": "Peau Métal",
+    "objetId": 990100
+   },
    {
     "vers": 208,
     "nom": "Steelix",
@@ -876,6 +879,13 @@
    {
     "vers": 464,
     "nom": "Rhinastoc",
+    "par": "echange",
+    "objet": "Protecteur",
+    "objetId": null
+   },
+   {
+    "vers": 464,
+    "nom": "Rhinastoc",
     "par": "objet",
     "objet": "Protecteur",
     "objetId": null
@@ -908,7 +918,7 @@
    {
     "vers": 230,
     "nom": "Hyporoi",
-    "par": "objet",
+    "par": "echange",
     "objet": "Écaille Draco",
     "objetId": null
    }
@@ -942,6 +952,13 @@
    {
     "vers": 212,
     "nom": "Cizayox",
+    "par": "echange",
+    "objet": "Peau Métal",
+    "objetId": 990100
+   },
+   {
+    "vers": 212,
+    "nom": "Cizayox",
     "par": "objet",
     "objet": "Peau Métal",
     "objetId": 990100
@@ -958,12 +975,26 @@
    {
     "vers": 466,
     "nom": "Élekable",
+    "par": "echange",
+    "objet": "Électriseur",
+    "objetId": null
+   },
+   {
+    "vers": 466,
+    "nom": "Élekable",
     "par": "objet",
     "objet": "Électriseur",
     "objetId": null
    }
   ],
   "126": [
+   {
+    "vers": 467,
+    "nom": "Maganon",
+    "par": "echange",
+    "objet": "Magmariseur",
+    "objetId": null
+   },
    {
     "vers": 467,
     "nom": "Maganon",
@@ -1036,6 +1067,13 @@
    }
   ],
   "137": [
+   {
+    "vers": 233,
+    "nom": "Porygon2",
+    "par": "echange",
+    "objet": "Améliorator",
+    "objetId": null
+   },
    {
     "vers": 233,
     "nom": "Porygon2",
@@ -1457,6 +1495,13 @@
    }
   ],
   "233": [
+   {
+    "vers": 474,
+    "nom": "Porygon-Z",
+    "par": "echange",
+    "objet": "CD Douteux",
+    "objetId": null
+   },
    {
     "vers": 474,
     "nom": "Porygon-Z",
@@ -1966,14 +2011,14 @@
    {
     "vers": 350,
     "nom": "Milobellus",
-    "par": "objet",
+    "par": "echange",
     "objet": "Bel'Écaille",
     "objetId": 990101
    },
    {
     "vers": 350,
     "nom": "Milobellus",
-    "par": "objet",
+    "par": "echange",
     "objet": "Météorite",
     "objetId": null
    }
@@ -1995,6 +2040,13 @@
    }
   ],
   "356": [
+   {
+    "vers": 477,
+    "nom": "Noctunoir",
+    "par": "echange",
+    "objet": "Tissu Fauche",
+    "objetId": null
+   },
    {
     "vers": 477,
     "nom": "Noctunoir",
@@ -2564,8 +2616,7 @@
    {
     "vers": 526,
     "nom": "Gigalithe",
-    "par": "niveau",
-    "niveau": 40
+    "par": "echange"
    }
   ],
   "527": [
@@ -2595,8 +2646,7 @@
    {
     "vers": 534,
     "nom": "Bétochef",
-    "par": "niveau",
-    "niveau": 40
+    "par": "echange"
    }
   ],
   "535": [
@@ -3231,7 +3281,7 @@
    {
     "vers": 683,
     "nom": "Cocotine",
-    "par": "objet",
+    "par": "echange",
     "objet": "Sachet Senteur",
     "objetId": null
    }
@@ -3240,7 +3290,7 @@
    {
     "vers": 685,
     "nom": "Cupcanaille",
-    "par": "objet",
+    "par": "echange",
     "objet": "Chantibonbon",
     "objetId": null
    }
@@ -3336,16 +3386,14 @@
    {
     "vers": 709,
     "nom": "Desséliande",
-    "par": "niveau",
-    "niveau": 40
+    "par": "echange"
    }
   ],
   "710": [
    {
     "vers": 711,
     "nom": "Banshitrouye",
-    "par": "niveau",
-    "niveau": 40
+    "par": "echange"
    }
   ],
   "712": [

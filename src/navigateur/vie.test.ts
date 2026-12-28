@@ -72,6 +72,8 @@ Deno.test("CHAQUE ACTIVITÉ A UNE PHRASE, AVEC ET SANS SON DÉTAIL", () => {
     "rp_demande",
     "badge",
     "evolution",
+    "palier",
+    "medaille",
   ];
   for (const q of toutes) {
     const plein = { espece: "Absol", nombre: 3, lieu: "Phenacit", detail: "doux", sujetId: 5 };
@@ -151,4 +153,27 @@ Deno.test("le groupe accueille, et lui seul", () => {
 
 Deno.test("l'heure se dit à la française", () => {
   assertEquals(heureDite(new Date(2026, 11, 24, 9, 5)), "9 h 05");
+});
+
+Deno.test("LES FÉLICITATIONS : un badge, un palier, une médaille (0188)", () => {
+  assertEquals(
+    phraseDeVie(ligne("badge", { detail: "Arène Feu", compte: 4 })).dit,
+    "décroche le badge de l'Arène Feu. Félicitations !",
+  );
+  assertEquals(
+    phraseDeVie(ligne("badge", { detail: "Colosseum de Rhode" })).dit,
+    "décroche le badge du Colosseum de Rhode. Félicitations !",
+  );
+  assertEquals(
+    phraseDeVie(ligne("palier", { nombre: 2 })).dit,
+    "passe au palier 2. Félicitations !",
+  );
+  assertEquals(
+    phraseDeVie(ligne("medaille", { detail: "Premiers mots" })).dit,
+    "remporte la médaille « Premiers mots ». Félicitations !",
+  );
+  assertEquals(phraseDeVie(ligne("palier", { compte: 4 })).lien, {
+    mot: "Sa carte",
+    adresse: "/u4",
+  });
 });

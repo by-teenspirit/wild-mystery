@@ -145,6 +145,7 @@ outils/equipes-de-champions.py
 outils/especes-sql.py
 outils/especes.py
 outils/etat.sh
+outils/evolutions-sql.py
 outils/evolutions.py
 outils/faq.mjs
 outils/faune-par-zone.py
@@ -604,6 +605,7 @@ src/contrat/concurrence.supabase.test.ts
 src/contrat/demandes-de-rp.supabase.test.ts
 src/contrat/duel.supabase.test.ts
 src/contrat/engagements.supabase.test.ts
+src/contrat/evolutions.supabase.test.ts
 src/contrat/fiche-de-liens.supabase.test.ts
 src/contrat/fossile.supabase.test.ts
 src/contrat/fouille.supabase.test.ts
@@ -739,6 +741,8 @@ src/navigateur/demandes-de-rp.test.ts
 src/navigateur/demandes-de-rp.ts
 src/navigateur/dex.test.ts
 src/navigateur/dex.ts
+src/navigateur/donner-un-pokemon.test.ts
+src/navigateur/donner-un-pokemon.ts
 src/navigateur/engagements.test.ts
 src/navigateur/engagements.ts
 src/navigateur/enligne.test.ts
@@ -1057,6 +1061,9 @@ supabase/migrations/0184_les_objectifs_communs_se_comptent.sql
 supabase/migrations/0185_on_monte_en_remplissant_ses_objectifs.sql
 supabase/migrations/0186_la_mise_en_page_des_rp.sql
 supabase/migrations/0187_les_stats_d_ecriture.sql
+supabase/migrations/0188_les_felicitations_et_les_gestes_du_staff.sql
+supabase/migrations/0189_les_evolutions_dans_mes_boites.sql
+supabase/migrations/0190_le_kit_complet_et_le_prix_de_la_defaite.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1081,6 +1088,7 @@ supabase/tests/garanties-droits.sql
 supabase/tests/garanties-duel-en-face.sql
 supabase/tests/garanties-duel-toute-l-equipe.sql
 supabase/tests/garanties-fiche-retrouvee.sql
+supabase/tests/garanties-gestes-et-evolutions.sql
 supabase/tests/garanties-hors-rp.sql
 supabase/tests/garanties-marche.sql
 supabase/tests/garanties-medailles.sql

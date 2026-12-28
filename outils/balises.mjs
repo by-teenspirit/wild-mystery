@@ -112,7 +112,7 @@ console.log("\n── le dossier à onglets ──");
   await p.close();
 }
 
-console.log("\n── les dix-huit actions ──");
+console.log("\n── les seize actions ──");
 {
   const p = await monter(860);
   const attendues = DONNEES.onglets.find((o) => o.clef === "actions").entrees;
@@ -129,7 +129,9 @@ console.log("\n── les dix-huit actions ──");
     };
   });
   const actions = vu.codes.filter((c) => c.startsWith("[[WM-ACTION:"));
-  dire("les dix-huit actions sont écrites", actions.length === 18, `${actions.length}`);
+  //  SEIZE DEPUIS LE 27 DÉCEMBRE : `evoluer` et `purifier` ne sont plus
+  //  annoncés, la relève n'en fait rien (voir data/balises.json).
+  dire("les seize actions sont écrites", actions.length === 16, `${actions.length}`);
   dire("et mot pour mot comme dans data/balises.json",
     attendues.every((a) => vu.codes.includes(a.code)),
     attendues.filter((a) => !vu.codes.includes(a.code)).map((a) => a.code).join(" · "));

@@ -157,6 +157,18 @@ H = MOYEU + 33 + 15
 #  maquette de travail et n'est pas lu par les joueuses.
 MISSION = "Intitulé de mission écrit par le staff en fonction de votre personnage."
 
+#  ── LES DEUX LIGNES DE LA LISTE, DEPUIS LE 27 DÉCEMBRE ────────────
+#
+#  « Corrige l'annexe 8 dans ce cas, car nous rédigerons les missions en
+#  fonction du personnage face à nous. » La même phrase deux fois sous
+#  chaque palier se lisait comme un texte à remplir. Les deux lignes
+#  disent maintenant ce qu'est chaque mission, sans en donner
+#  l'intitulé — il se reçoit. L'infobulle des perles garde MISSION.
+MISSIONS_EN_LISTE = (
+    "Mission 1 · écrite par le staff pour votre personnage, dans un sujet ouvert pour vous",
+    "Mission 2 · la suivante, une fois la première terminée",
+)
+
 
 def bulle(ob, genre):
     """Ce que dit l'infobulle d'une perle.
@@ -370,7 +382,7 @@ def dessin(arbre):
 # ── LES LISTES ──────────────────────────────────────────────────────
 
 
-def ligne(ob):
+def ligne(ob, rang=0):
     """Un objectif dans la liste sous le dessin.
 
     UNE MISSION DIT TOUJOURS LA MÊME PHRASE (voir MISSION plus haut) :
@@ -379,14 +391,15 @@ def ligne(ob):
     tout le monde ; s'il n'est pas encore écrit, la ligne disparaît
     plutôt que d'afficher un trou — « enlève le reste à écrire »."""
     if ob["genre"] == "mission":
-        return '<li class="wm-paliers__objectif">{}</li>'.format(E(MISSION))
+        return '<li class="wm-paliers__objectif">{}</li>'.format(
+            E(MISSIONS_EN_LISTE[min(rang, len(MISSIONS_EN_LISTE) - 1)]))
     if ob["titre"].strip() == "":
         return ""
     return '<li class="wm-paliers__objectif">{}</li>'.format(E(ob["titre"]))
 
 
 def liste(titre, objets, genre):
-    lignes = "".join(ligne(o) for o in objets)
+    lignes = "".join(ligne(o, i) for i, o in enumerate(objets))
     if lignes == "":
         return ""
     return (
