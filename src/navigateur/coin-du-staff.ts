@@ -45,6 +45,8 @@ const INVITES = new Set([
   "prenom",
   "nom de famille",
   "mettre le nom du createur le cas echeant.",
+  "si tu habites un immeuble ou un hotel, sinon rien.",
+  "oui ou non",
   "uc",
 ]);
 
@@ -146,6 +148,8 @@ export type Validation = {
   readonly talentId: number;
   readonly niveau: string;
   readonly pseudoDeLaJoueuse: string;
+  /** Le dire sur sa fiche : sa réponse au signalement, oui par défaut. */
+  readonly direLaJoueuse: boolean;
   /** Les autres comptes, tels que le signalement les nomme. */
   readonly comptes: readonly string[];
   readonly presentation: string;
@@ -173,6 +177,7 @@ export const VALIDATION_VIDE: Validation = {
   talentId: 0,
   niveau: "5",
   pseudoDeLaJoueuse: "",
+  direLaJoueuse: true,
   comptes: [],
   presentation: "",
 };
@@ -207,16 +212,20 @@ export function validationDepuis(
     lieuDuMetier: ou.lieu,
     villeDuMetier: ou.ville,
     lieuDeVie: premier(i["h-ville"], s.lieu),
-    typeDeLogement: premier(i["h-type"]),
-    numeroDeLogement: (/\d+/.exec(i["h-numero"] ?? "") ?? [""])[0],
-    appartement: (/\d+/.exec(i["h-appart"] ?? "") ?? [""])[0],
-    faceclaim: premier(j["j-avatar"]),
+    typeDeLogement: premier(s.logement, i["h-type"]),
+    numeroDeLogement: (/\d+/.exec(premier(s.numero, i["h-numero"])) ?? [""])[0],
+    appartement: (/\d+/.exec(premier(s.porte, i["h-appart"])) ?? [""])[0],
+    faceclaim: premier(s.faceclaim, j["j-avatar"]),
     avatar: /^https:\/\//.test((f?.avatar ?? "").trim()) ? (f?.avatar ?? "").trim() : "",
+    //  L'ESPÈCE VIENT DE LA FICHE QUAND ELLE Y EST : c'est elle qui porte
+    //  le numéro que la base attend. La réponse au signalement ne sert
+    //  qu'à la nommer quand la fiche ne l'a pas.
     starter: f?.starter?.especeId ?? 0,
-    especeDuStarter: f?.starter?.espece ?? "",
-    surnom: f?.starter?.surnom ?? "",
+    especeDuStarter: f?.starter?.espece || premier(s.starter),
+    surnom: premier(s.surnom, f?.starter?.surnom),
     talentId: f?.starter?.talentId ?? 0,
-    pseudoDeLaJoueuse: premier(j["j-pseudo"]),
+    pseudoDeLaJoueuse: premier(s.joueuse, j["j-pseudo"]),
+    direLaJoueuse: !/^\s*non\b/i.test(s.dire ?? ""),
     comptes: comptesNommes(s.comptes ?? ""),
     presentation: s.presentation ?? "",
   };

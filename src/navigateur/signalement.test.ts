@@ -60,7 +60,7 @@ Deno.test("les invites restent, mot pour mot", () => {
     m.includes("ES-TU UN POSTE-VACANT OU SCÉNARIO ? mettre le nom du créateur le cas échéant."),
   );
   assert(m.includes("AUTRES COMPTES SUR LE FORUM : le nom du compte"));
-  assertEquals(m.match(/réponse ici\./g)?.length, 6);
+  assertEquals(m.match(/réponse ici\./g)?.length, 12);
 });
 
 Deno.test("les six questions du répertoire sont posées, et vides", () => {
@@ -141,5 +141,11 @@ Deno.test("douze lignes, pas une de plus", () => {
   //  sait où son personnage travaille, et sans cette ligne le staff le
   //  demande en message privé à chaque validation. C'est ce calcul-là
   //  qu'il faudra refaire pour la treizième.
-  assertEquals(message({ nom: "Erin Kavanagh" }).split("\n").length, 12);
+  //
+  //  ── ET LES HUIT DU 28 DÉCEMBRE ──────────────────────────────────
+  //
+  //  Ce que « Valider et lier » remplit : le logement (type, numéro,
+  //  porte), le faceclaim, le pokémon de départ et son surnom, et qui
+  //  joue le personnage — dit ou non sur sa fiche.
+  assertEquals(message({ nom: "Erin Kavanagh" }).split("\n").length, 20);
 });

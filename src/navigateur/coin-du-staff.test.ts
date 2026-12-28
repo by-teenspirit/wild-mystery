@@ -216,3 +216,40 @@ Deno.test("le mois se range en semaines du lundi, avec ses évents", () => {
   assertEquals(datesEnClair(e[1]), "le 20 janvier");
   assertEquals(aVenir(e, "2027-01-15").map((x) => x.id), [3]);
 });
+
+Deno.test("LES HUIT RÉPONSES DU 28 DÉCEMBRE remplissent le formulaire", () => {
+  const v = validationDepuis(
+    42,
+    {
+      logement: "Loft",
+      numero: "n° 1007",
+      porte: "7",
+      faceclaim: "Lily Collins",
+      starter: "Évoli",
+      surnom: "Pépite",
+      joueuse: "Mysterylight",
+      dire: "Non merci",
+    },
+    null,
+    VILLES,
+  );
+  assertEquals(
+    [v.typeDeLogement, v.numeroDeLogement, v.appartement, v.faceclaim],
+    ["Loft", "1007", "7", "Lily Collins"],
+  );
+  assertEquals([v.especeDuStarter, v.surnom, v.pseudoDeLaJoueuse], [
+    "Évoli",
+    "Pépite",
+    "Mysterylight",
+  ]);
+  assertEquals(v.direLaJoueuse, false);
+  //  UNE INVITE N'EST PAS UNE RÉPONSE : « oui ou non » laissé tel quel
+  //  ne coche rien contre la joueuse.
+  const corps = "<wmf-v-dire>oui ou non</wmf-v-dire><wmf-v-porte>" +
+    "si tu habites un immeuble ou un hôtel, sinon rien.</wmf-v-porte>";
+  assertEquals(valeursDuSignalement(corps), {});
+  assertEquals(
+    validationDepuis(1, valeursDuSignalement(corps), null, VILLES).direLaJoueuse,
+    true,
+  );
+});

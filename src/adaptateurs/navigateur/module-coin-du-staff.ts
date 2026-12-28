@@ -258,7 +258,7 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
     let adresses = 0;
     let occupants: string[] = [];
     let viventEnsemble = false;
-    let direLaJoueuse = v.pseudoDeLaJoueuse !== "";
+    let direLaJoueuse = v.direLaJoueuse && v.pseudoDeLaJoueuse !== "";
     const courriel = entree(doc, "", "email");
     courriel.autocomplete = "off";
     courriel.placeholder = "celle du panneau d'administration du forum";

@@ -80,6 +80,8 @@ const INVITES = {
     "« Liste des commerces et lieux » de cette ville les écrit.",
   prenom: "prénom",
   famille: "nom de famille",
+  porte: "si tu habites un immeuble ou un hôtel, sinon rien.",
+  dire: "oui ou non",
 } as const;
 
 /** `uc` est le mot que Callista écrit dans une fiche d'essai là où
@@ -211,6 +213,29 @@ export function champsDuSignalement(s: Signalement): ChampDuSignalement[] {
       valeur: INVITES.scenario,
     },
     deuxPoints("comptes", "AUTRES COMPTES SUR LE FORUM", INVITES.comptes),
+    //  ── CE QUE « VALIDER ET LIER » DEMANDE, 28 DÉCEMBRE 2026 ──────
+    //
+    //  « dans valider et lier, les infos que tu mets, faut les demander
+    //  dans "signaler sa fiche de présentation" ». Le formulaire du coin
+    //  du staff se remplit avec ces réponses (`coin-du-staff.ts`) :
+    //  l'adresse dans la ville, le visage, le pokémon de départ, et qui
+    //  joue le personnage.
+    //
+    //  TOUJOURS RIEN DE PRÉ-REMPLI hors du nom : la règle du 25 novembre
+    //  tient. La joueuse répond, le staff relit.
+    deuxPoints("logement", "TYPE DE LOGEMENT", INVITES.reponse),
+    deuxPoints("numero", "NUMÉRO DE LA MAISON OU DE L'IMMEUBLE", INVITES.reponse),
+    deuxPoints("porte", "APPARTEMENT OU CHAMBRE", INVITES.porte),
+    deuxPoints("faceclaim", "FACECLAIM", INVITES.reponse),
+    deuxPoints("starter", "POKÉMON DE DÉPART", INVITES.reponse),
+    deuxPoints("surnom", "SURNOM DU POKÉMON", INVITES.reponse),
+    deuxPoints("joueuse", "TON PSEUDO DE JOUEUR·SE", INVITES.reponse),
+    {
+      clef: "dire",
+      etiquette: "L'AFFICHER SUR TA FICHE",
+      fin: "?",
+      valeur: INVITES.dire,
+    },
   ];
 }
 
