@@ -205,7 +205,7 @@ for (const a of PAGES) {
   );
   ok(`${a} : aucune erreur`, m.erreurs.length === 0, m.erreurs);
   //  LE DÉCOR D'ABORD : « rien à l'écran » ne vaut que si l'hôte y est.
-  const hotes = { "/": ".wm-vie, .wm-carte__dessin", "/f106-gestion": ".wm-staff__releve" }[a];
+  const hotes = { "/": ".wm-carte, .wm-carte__dessin", "/f106-gestion": ".wm-staff__releve" }[a];
   if (hotes !== undefined) {
     ok(`${a} : et la page est bien montée`, await m.p.locator(hotes).count() >= (a === "/" ? 2 : 1));
   }
@@ -341,13 +341,16 @@ for (const [largeur, theme] of [[1280, "clair"], [390, "sombre"]]) {
       carte: c?.getAttribute("href") ?? null,
       dedans: r !== undefined && r.top >= s.top && r.bottom <= s.bottom && r.left >= s.left,
       deux: document.querySelectorAll(".wm-carte__breche, .wm-breche-annonce").length,
+      avantLaCarte: document.querySelector(".wm-breche-annonce")?.nextElementSibling?.classList.contains("wm-carte") === true,
     };
   });
-  ok(`${largeur} : la vie de Rhode l'annonce`, v.annonce?.includes("Steppes Arides"), v);
+  //  AU-DESSUS DE LA CARTE depuis le 28 décembre : « La vie de Rhode » a
+  //  quitté l'accueil pour le fil du salon.
+  ok(`${largeur} : l'accueil l'annonce au-dessus de la carte`, v.annonce?.includes("Steppes Arides") && v.avantLaCarte, v);
   ok(`${largeur} : la faille est sur la carte, une fois`, v.dedans && v.deux === 2, v);
   ok(`${largeur} : les deux mènent à la zone`, v.lien === "/f36-" && v.carte === "/f36-", v);
   ok(`${largeur} : rien ne déborde, aucune erreur`, !(await deborde(m.p)) && !m.erreurs.length, m.erreurs);
-  await photo(m.p, `accueil-${largeur}`, ".wm-vie");
+  await photo(m.p, `accueil-${largeur}`, ".wm-breche-annonce");
   await photo(m.p, `carte-${largeur}`, ".wm-carte");
   await m.ctx.close();
 }

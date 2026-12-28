@@ -328,6 +328,21 @@ export function poserLeChat(r: ReglagesDuChat): Chat {
     marqueSilence = 1;
   };
 
+  //  UN SPRINT REJOINT AILLEURS (le volet du salon, sur le forum) se
+  //  reprend ici : le chrono part sur les heures du serveur. Une fois
+  //  par sprint et par page, pour qu'« Arrêter » reste arrêté.
+  const repris = new Set<number>();
+  const reprendreUnSprintRejoint = (): void => {
+    const n = horloge();
+    for (const s of atelier?.sprints ?? []) {
+      const moi = s.sprinteurs.find((x) => x.joueurId === r.joueurId);
+      if (moi === undefined || moi.mots !== null || repris.has(s.id)) continue;
+      if (etatDuSprint(s, n) === "fini" || r.sprintEnCours() === s.id) continue;
+      repris.add(s.id);
+      if (r.sprintEnCours() === null) r.rejoindre({ id: s.id, debutLe: s.debut, finLe: s.fin });
+    }
+  };
+
   // ── les gestes ───────────────────────────────────────────────────
 
   const relire = async (): Promise<void> => {
@@ -356,6 +371,7 @@ export function poserLeChat(r: ReglagesDuChat): Chat {
       if (tu) enAttente += nouveaux.filter((m) => m.auteur !== r.joueurId).length;
       mots = fondre(mots, lu.mots, horloge());
       dernier = mots.reduce((a, m) => Math.max(a, m.id), dernier);
+      reprendreUnSprintRejoint();
       peindreLesSprints();
       peindreLesSalons();
       peindreLesTrouves();

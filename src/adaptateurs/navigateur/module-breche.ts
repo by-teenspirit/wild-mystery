@@ -153,8 +153,12 @@ export function poserLaBrecheDeZone(v: VueDeZone): boolean {
   return true;
 }
 
-/** L'accueil : une ligne en tête de « La vie de Rhode », et la faille à
- *  sa place sur la carte. Chacune se pose si son hôte est là. */
+/** L'accueil : une ligne au-dessus de la carte, et la faille à sa place
+ *  dessus. Chacune se pose si son hôte est là.
+ *
+ *  LA LIGNE ÉTAIT EN TÊTE DE « LA VIE DE RHODE » jusqu'au 28 décembre :
+ *  l'encart a quitté l'accueil pour le fil du salon (0195). Elle se pose
+ *  maintenant juste avant la carte. */
 export function poserLaBrecheSurLAccueil(
   doc: Document,
   b: BrecheVue,
@@ -162,7 +166,7 @@ export function poserLaBrecheSurLAccueil(
   maintenant = new Date(),
 ): { vie: boolean; carte: boolean } {
   const adresse = `/f${b.zoneId}-`;
-  const corps = doc.querySelector(".wm-vie__corps");
+  const corps = doc.querySelector(".wm-carte");
   const vie = corps !== null && doc.querySelector(".wm-breche-annonce") === null;
   if (vie) {
     corps.before(h(

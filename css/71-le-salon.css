@@ -1,0 +1,693 @@
+/* ════════════════════════════════════════════════════════════════════
+   css/71-le-salon.css
+
+   Le salon (0195) : la bulle en bas à droite et ses petites annonces,
+   le volet (le fil, les salons, les sprints), les réglages. Écrit par
+   module-salon.ts, sur toutes les pages du forum.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-salon {
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  color: var(--wm-texte-corps);
+}
+
+#modernbb .wm-salon[data-wm-salon-tu] {
+  display: none;
+}
+
+/* ── la bulle ──────────────────────────────────────────────────────── */
+
+#modernbb .wm-salon__bulle {
+  position: fixed;
+  z-index: 9000;
+  /*  À GAUCHE DU COIN D'OUTILS (10-coin-outils.css : 58 px de large,
+      à 20 px du bord), qui tient déjà le coin. */
+  right: 92px;
+  bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 18px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wm-accent-primaire);
+  color: var(--wm-texte-inverse);
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--wm-graisse-gras, 700);
+  box-shadow: 0 10px 26px rgb(39 94 122 / 0.35);
+  cursor: pointer;
+}
+
+#modernbb .wm-salon__icone {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#modernbb .wm-salon__pastille {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: var(--wm-accent-terre);
+  color: var(--wm-texte-inverse);
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+}
+
+#modernbb .wm-salon__pastille[hidden],
+#modernbb .wm-salon__volet[hidden],
+#modernbb .wm-salon__reglages[hidden],
+#modernbb .wm-salon__fil[hidden],
+#modernbb .wm-salon__salons[hidden],
+#modernbb .wm-salon__sprints[hidden],
+#modernbb .wm-salon__compte[hidden],
+#modernbb .wm-salon__recherche[hidden],
+#modernbb .wm-salon__propositions[hidden] {
+  display: none;
+}
+
+#modernbb .wm-salon__pile {
+  position: fixed;
+  z-index: 9000;
+  right: 92px;
+  bottom: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+#modernbb .wm-salon__toast {
+  max-width: 280px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--wm-fond-surface);
+  color: var(--wm-texte-corps);
+  box-shadow: 0 8px 22px rgb(46 32 24 / 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+#modernbb .wm-salon__toast-quoi {
+  font-size: 11px;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wm-accent-terre);
+}
+
+/* ── le volet ──────────────────────────────────────────────────────── */
+
+#modernbb .wm-salon__volet {
+  position: fixed;
+  z-index: 9001;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(440px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--wm-fond-surface);
+  box-shadow: -18px 0 44px rgb(46 32 24 / 0.18);
+}
+
+#modernbb .wm-salon__tete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 10px;
+}
+
+#modernbb .wm-salon__titre {
+  margin: 0;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 28px;
+  font-weight: var(--wm-graisse-demi, 600);
+  color: var(--wm-encre, #2e2018);
+  border: 0;
+  padding: 0;
+}
+
+#modernbb .wm-salon__actions {
+  display: flex;
+  gap: 6px;
+}
+
+#modernbb .wm-salon__rond {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface);
+  color: var(--wm-encre, #2e2018);
+  cursor: pointer;
+}
+
+#modernbb .wm-salon__rond[aria-expanded="true"] {
+  border-color: var(--wm-accent-primaire);
+  background: var(--wm-fond-surface-haute);
+}
+
+#modernbb .wm-salon__onglets {
+  display: flex;
+  gap: 4px;
+  margin: 0 20px 12px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--wm-fond-douce);
+}
+
+#modernbb .wm-salon__onglet {
+  flex: 1;
+  min-height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wm-texte-corps);
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--wm-graisse-demi, 600);
+  cursor: pointer;
+}
+
+#modernbb .wm-salon__onglet[aria-selected="true"] {
+  background: var(--wm-accent-primaire);
+  color: var(--wm-texte-inverse);
+}
+
+#modernbb .wm-salon__compte {
+  display: inline-block;
+  min-width: 18px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--wm-accent-terre);
+  color: var(--wm-texte-inverse);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+#modernbb .wm-salon__reglages {
+  position: absolute;
+  z-index: 2;
+  top: 72px;
+  right: 20px;
+  width: 280px;
+  padding: 14px;
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface);
+  box-shadow: 0 16px 40px rgb(46 32 24 / 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#modernbb .wm-salon__reglages-titre {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-encre, #2e2018);
+  border: 0;
+  padding: 0;
+}
+
+#modernbb .wm-salon__case {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 14px;
+}
+
+#modernbb .wm-salon__case--petite {
+  min-height: 32px;
+  padding-left: 12px;
+  font-size: 13px;
+}
+
+#modernbb .wm-salon__case input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-salon__note {
+  margin: 6px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--wm-fond-douce);
+  font-size: 12px;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-salon__corps {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--wm-fond-surface-haute);
+}
+
+#modernbb .wm-salon__fil,
+#modernbb .wm-salon__sprints {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#modernbb .wm-salon__surtitre {
+  margin: 0;
+  font-size: 11px;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--wm-accent-terre);
+}
+
+#modernbb .wm-salon__annonce {
+  padding: 14px 16px;
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-nuit);
+  color: var(--wm-texte-inverse);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#modernbb .wm-salon__annonce .wm-salon__surtitre {
+  color: inherit;
+  opacity: 0.85;
+}
+
+#modernbb .wm-salon__annonce-texte,
+#modernbb .wm-salon__annonce-qui,
+#modernbb .wm-salon__vie-dit,
+#modernbb .wm-salon__vide {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#modernbb .wm-salon__annonce-qui {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+#modernbb .wm-salon__vie {
+  padding: 12px 14px;
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#modernbb .wm-salon__vie-dit strong {
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-salon__vide {
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-salon__reactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#modernbb .wm-salon__reaction {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 999px;
+  background: var(--wm-fond-surface);
+  color: var(--wm-texte-corps);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--wm-graisse-gras, 700);
+  cursor: pointer;
+}
+
+#modernbb .wm-salon__reaction[aria-pressed="true"] {
+  border-color: var(--wm-accent-primaire);
+  background: var(--wm-fond-surface-haute);
+  color: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-salon__annonce .wm-salon__reaction {
+  background: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+
+/* ── les salons ────────────────────────────────────────────────────── */
+
+#modernbb .wm-salon__salons {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 20px 0;
+}
+
+#modernbb .wm-salon__choix,
+#modernbb .wm-salon__trouves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#modernbb .wm-salon__recherche {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#modernbb .wm-salon__puce {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: 999px;
+  background: var(--wm-fond-surface);
+  color: var(--wm-texte-corps);
+  font: inherit;
+  font-size: 13px;
+  font-weight: var(--wm-graisse-gras, 700);
+  cursor: pointer;
+}
+
+#modernbb .wm-salon__puce[aria-selected="true"] {
+  border-color: var(--wm-fond-nuit);
+  background: var(--wm-fond-nuit);
+  color: var(--wm-texte-inverse);
+}
+
+#modernbb .wm-salon__puce--plus {
+  border-style: dashed;
+  background: transparent;
+}
+
+#modernbb .wm-salon__description {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-salon__efface {
+  flex: none;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-salon__messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#modernbb .wm-salon__message {
+  position: relative;
+  padding: 4px 8px;
+  border-radius: var(--wm-rayon-md, 8px);
+}
+
+#modernbb .wm-salon__message[data-wm-salon-me-tague] {
+  background: var(--wm-fond-surface);
+}
+
+#modernbb .wm-salon__qui {
+  margin: 6px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+}
+
+#modernbb .wm-salon__nom {
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-salon__heure,
+#modernbb .wm-salon__cite {
+  font-size: 12px;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-salon__cite {
+  margin: 4px 0 0;
+}
+
+#modernbb .wm-salon__texte {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+#modernbb .wm-salon__tag {
+  padding: 0 4px;
+  border-radius: var(--wm-rayon-xs, 4px);
+  background: var(--wm-fond-douce);
+  color: var(--wm-accent-primaire);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-salon__tag--moi {
+  background: var(--wm-accent-primaire);
+  color: var(--wm-texte-inverse);
+}
+
+#modernbb .wm-salon__repondre {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface);
+  color: var(--wm-texte-corps);
+  font: inherit;
+  font-size: 12px;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#modernbb .wm-salon__message:hover .wm-salon__repondre,
+#modernbb .wm-salon__repondre:focus-visible {
+  opacity: 1;
+}
+
+#modernbb .wm-salon__forme {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 -20px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--wm-fond-douce);
+  background: var(--wm-fond-surface);
+}
+
+#modernbb .wm-salon__etiquette,
+#modernbb .wm-salon__dit {
+  margin: 0;
+  font-size: 12px;
+  font-weight: var(--wm-graisse-gras, 700);
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-salon__dit:empty {
+  display: none;
+}
+
+#modernbb .wm-salon__ruban {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .wm-salon__annuler {
+  border: 0;
+  background: transparent;
+  color: var(--wm-accent-primaire);
+  font: inherit;
+  font-size: 12px;
+  font-weight: var(--wm-graisse-gras, 700);
+  cursor: pointer;
+}
+
+#modernbb .wm-salon__rangee {
+  display: flex;
+  gap: 8px;
+}
+
+#modernbb .wm-salon__champ {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface);
+  color: var(--wm-encre, #2e2018);
+  font: inherit;
+  font-size: 14px;
+}
+
+#modernbb .wm-salon button.wm-salon__envoyer,
+#modernbb .wm-salon__sprint-bouton {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-accent-primaire);
+  color: var(--wm-texte-inverse);
+  font: inherit;
+  font-size: 14px;
+  font-weight: var(--wm-graisse-gras, 700);
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#modernbb .wm-salon button.wm-salon__envoyer:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+#modernbb .wm-salon__propositions {
+  position: absolute;
+  left: 20px;
+  bottom: 100%;
+  width: 260px;
+  padding: 6px;
+  border: 1px solid var(--wm-fond-douce);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface);
+  box-shadow: 0 14px 34px rgb(46 32 24 / 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#modernbb .wm-salon__proposition {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--wm-rayon-md, 8px);
+  background: transparent;
+  color: var(--wm-texte-corps);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+#modernbb .wm-salon__proposition:hover,
+#modernbb .wm-salon__proposition:focus-visible {
+  background: var(--wm-fond-surface-haute);
+}
+
+/* ── les sprints ───────────────────────────────────────────────────── */
+
+#modernbb .wm-salon__sprint {
+  padding: 12px 14px;
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-accent-primaire);
+  color: var(--wm-texte-inverse);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+#modernbb .wm-salon__sprint-dit {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+#modernbb .wm-salon__sprint .wm-salon__sprint-bouton {
+  background: var(--wm-fond-surface);
+  color: var(--wm-accent-primaire);
+}
+
+#modernbb .wm-salon__lien-carnet {
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/* ── au téléphone, le volet prend tout l'écran ─────────────────────── */
+
+@media (max-width: 760px) {
+  /*  La barre du bas (58-page-par-page.css) prend le bas de l'écran, et
+      le coin d'outils se range juste au-dessus, à droite : la bulle se
+      pose au-dessus de lui. */
+  #modernbb .wm-salon__bulle {
+    right: 8px;
+    bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+    width: 52px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  /*  Au téléphone, l'icône seule : le nom reste dans `aria-label`. */
+  #modernbb .wm-salon__bulle > span:not(.wm-salon__pastille) {
+    display: none;
+  }
+
+  #modernbb .wm-salon__pile {
+    right: 8px;
+    bottom: calc(186px + env(safe-area-inset-bottom, 0px));
+  }
+
+  #modernbb .wm-salon__volet {
+    width: 100%;
+    z-index: 1300;
+  }
+}

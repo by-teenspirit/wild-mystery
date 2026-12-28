@@ -70,6 +70,7 @@ css/67-la-recherche-des-annexes.css
 css/68-la-fiche-du-membre.css
 css/69-le-chat-de-l-atelier.css
 css/70-les-pnj.css
+css/71-le-salon.css
 css/72-le-reste-du-monde.css
 js/annexes.ts
 js/carnet.ts
@@ -421,6 +422,7 @@ src/adaptateurs/navigateur/module-repertoire-des-pre-liens.ts
 src/adaptateurs/navigateur/module-repertoire.ts
 src/adaptateurs/navigateur/module-reveil.ts
 src/adaptateurs/navigateur/module-revente.ts
+src/adaptateurs/navigateur/module-salon.ts
 src/adaptateurs/navigateur/module-signalement.ts
 src/adaptateurs/navigateur/module-sprites-nets.ts
 src/adaptateurs/navigateur/module-style-des-sprites.ts
@@ -852,6 +854,8 @@ src/navigateur/reveil.test.ts
 src/navigateur/reveil.ts
 src/navigateur/sac-de-jeu.test.ts
 src/navigateur/sac-de-jeu.ts
+src/navigateur/salon.test.ts
+src/navigateur/salon.ts
 src/navigateur/session-de-jeu.test.ts
 src/navigateur/session-de-jeu.ts
 src/navigateur/signalement-bouton.test.ts
@@ -1089,6 +1093,7 @@ supabase/migrations/0191_la_fiche_du_membre.sql
 supabase/migrations/0192_le_chat_et_les_sprints_communs.sql
 supabase/migrations/0193_chaque_forme_evolue_dans_sa_lignee.sql
 supabase/migrations/0194_des_oeufs_dans_les_breches.sql
+supabase/migrations/0195_le_salon.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1117,6 +1122,7 @@ supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-gestes-et-evolutions.sql
 supabase/tests/garanties-hors-rp.sql
 supabase/tests/garanties-le-chat.sql
+supabase/tests/garanties-le-salon.sql
 supabase/tests/garanties-marche.sql
 supabase/tests/garanties-medailles.sql
 supabase/tests/garanties-miracle.sql

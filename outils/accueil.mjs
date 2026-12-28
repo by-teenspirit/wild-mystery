@@ -24,7 +24,7 @@
 
 import { chromium } from "npm:playwright@1.56.0";
 import { ouvrirChromium } from "./chromium.mjs";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
 
@@ -1923,7 +1923,8 @@ dire(
 
 // ── LA VIE DE RHODE ET MON COIN (0160) ──────────────────────────────
 //
-//  COUVRE AUSSI : module-vie.ts, module-mon-coin.ts, mon-coin-distant.ts,
+//  COUVRE AUSSI : module-salon.ts, salon.ts, css/71-le-salon.css,
+//  module-mon-coin.ts, mon-coin-distant.ts,
 //  plis.ts et css/53-mon-coin.css.
 //
 //  Le vrai paquet, une fausse base. L'horloge de la page est arrêtée au
@@ -1957,9 +1958,38 @@ const VIE = [
   vie("fossile", a(23, 18, 30), "Xaden Dalziel", { especeId: 138, espece: "Amonita" }),
 ];
 
+const MOI = "aaaaaaaa-0000-4000-8000-000000000004";
+const ERIN = "eeeeeeee-0000-4000-8000-000000000005";
+
 async function monterLAccueil(
-  { lignes = VIE, connectee = true, largeur = 1280, conflit = false } = {},
+  { lignes = VIE, connectee = true, largeur = 1280, conflit = false, salonOuvert = true } = {},
 ) {
+  //  LE SALON (0195) : une petite base en mémoire, assez pour un salon,
+  //  un tag, une réaction et un réglage.
+  const salon = {
+    reactions: {},
+    reglages: { vie: true, annonces: true, salonsCoupes: [] },
+    messages: [
+      { id: 1, auteur: ERIN, pseudo: "Erin Kavanagh", texte: "Qui pour un RP au port ? /t40-le-port", repondA: null, mentions: [], le: a(24, 16, 0) },
+      { id: 2, auteur: ERIN, pseudo: "Erin Kavanagh", texte: "@Jake Dalziel tu viens ?", repondA: null, mentions: [MOI], le: a(24, 16, 50) },
+    ],
+  };
+  const leSalon = (corps) => ({
+    ou: corps.ou ?? "fil",
+    moi: { id: MOI, pseudo: "Jake Dalziel", staff: false },
+    salons: [
+      { id: 1, nom: "Papoter", description: "De tout et de rien.", staffSeul: false, nonLus: 0 },
+      { id: 2, nom: "Chercher un RP", description: "On cherche quelqu'un pour écrire.", staffSeul: false, nonLus: 2 },
+    ],
+    deux: [],
+    annonces: [{ id: 3, texte: "Le concours ouvre lundi.", pseudo: "Arceus", le: a(24, 9, 0) }],
+    reactions: salon.reactions,
+    reglages: salon.reglages,
+    messages: corps.ou === "salon:2" ? salon.messages.filter((m) => m.id > (corps.apres ?? 0)) : [],
+    trouves: (corps.cherche ?? "") !== "" && "erin".startsWith(corps.cherche.toLowerCase())
+      ? [{ id: ERIN, pseudo: "Erin Kavanagh", avatar: null }]
+      : [],
+  });
   const ctx = await nav.newContext({ viewport: { width: largeur, height: 900 } });
   const q = await ctx.newPage();
   q.on("pageerror", (e) => soucis.push("erreur JS (accueil) : " + e.message));
@@ -1983,6 +2013,46 @@ async function monterLAccueil(
       const auth = route.request().headers().authorization;
       appels.push({ rpc, corps, auth });
       if (rpc === "vie_de_rhode") return json({ lignes });
+      if (rpc === "salon_nouvelles") {
+        if (!salonOuvert) return json({ erreur: "pas-de-personnage" });
+        return json({
+          maintenant: LE_24.toISOString(),
+          nouvelles: appels.filter((x) => x.rpc === "salon_nouvelles").length > 1 ? [] : [
+            { genre: "mention", ou: "salon:2", nom: "Chercher un RP", pseudo: "Erin", texte: "@Jake tu viens ?", le: a(24, 16, 50) },
+            { genre: "vie", ou: "fil", nom: "La vie de Rhode", ligne: lignes[0] ?? null, le: a(24, 16, 40) },
+          ],
+        });
+      }
+      if (rpc === "le_salon") return json(leSalon(corps));
+      if (rpc === "salon_dire") {
+        salon.messages.push({
+          id: salon.messages.length + 10, auteur: MOI, pseudo: "Jake Dalziel", texte: corps.texte,
+          repondA: corps.repondA ?? null, mentions: corps.mentions ?? [], le: a(24, 16, 59),
+        });
+        return json({ id: salon.messages.length + 9 });
+      }
+      if (rpc === "salon_reagir") {
+        const c = (salon.reactions[corps.cible] ??= {});
+        c[corps.mot] = { n: (c[corps.mot]?.n ?? 0) + 1, moi: true };
+        return json({ moi: true });
+      }
+      if (rpc === "salon_regler") {
+        salon.reglages = { vie: corps.vie, annonces: corps.annonces, salonsCoupes: corps.salonsCoupes };
+        return json(salon.reglages);
+      }
+      if (rpc === "salon_vu") return json(true);
+      if (rpc === "l_atelier") {
+        return json({
+          salon: "general", mots: [], salons: [], trouves: [],
+          sprints: [{
+            id: 7, lancePar: ERIN, pseudo: "Erin Kavanagh", minutes: 30,
+            debut: new Date(LE_24.getTime() - 5 * 60000).toISOString(),
+            fin: new Date(LE_24.getTime() + 25 * 60000).toISOString(),
+            sprinteurs: [{ joueurId: ERIN, pseudo: "Erin Kavanagh", mots: null }],
+          }],
+        });
+      }
+      if (rpc === "rejoindre_le_sprint") return json({ id: 7, debut: a(24, 16, 55), fin: a(24, 17, 25) });
       if (rpc === "mon_coin") return json(coin);
       if (rpc === "coin_noter") {
         if (conflit) return json({ garde: false, version: 9, note: "Écrite sur le téléphone" });
@@ -2049,147 +2119,133 @@ async function monterLAccueil(
   }
   await q.goto("https://exemple.test/");
   await q.waitForTimeout(700);
-  return { q, appels, coin, ctx };
+  return { q, appels, coin, ctx, salon };
 }
 
 {
   const { q, appels, coin, ctx } = await monterLAccueil();
-  const ordre = await q.evaluate(() =>
-    [...document.querySelectorAll(".wm-moncoin, .wm-vie, .forabg")].map((e) =>
-      e.className.split(" ")[0]
-    )
+  // ── le salon (0195) ──
+  //  « Enlève du coup la vie de Rhode dans le forum » (28 décembre) :
+  //  l'encart a quitté l'accueil, la vie de Rhode vit dans le fil du
+  //  salon, où l'on peut y réagir.
+  dire(
+    "L'ENCART « LA VIE DE RHODE » A QUITTÉ L'ACCUEIL, LA BULLE DU SALON EST LÀ",
+    (await q.locator(".wm-vie").count()) === 0 && (await q.locator("[data-wm-salon]").count()) === 1 &&
+      !appels.some((x) => x.rpc === "vie_de_rhode"),
   );
   dire(
-    "LA VIE DE RHODE, PUIS LES FORUMS, ET PAS DE BANDE « Mon coin »",
-    ordre.join() === "wm-vie,forabg",
-    ordre.join(),
+    "LA BULLE COMPTE CE QUI EST ARRIVÉ DEPUIS LA DERNIÈRE VISITE",
+    (await q.locator(".wm-salon__pastille").innerText()) === "2",
+    await q.locator(".wm-salon__pastille").innerText(),
   );
-  const titres = await q.evaluate(() =>
-    [".wm-vie__titre"].map((c) => {
-      const s = getComputedStyle(document.querySelector(c));
-      return `${s.fontWeight} ${s.marginBottom} ${s.borderBottomWidth}`;
-    })
-  );
-  dire(
-    "LE TITRE GAGNE CONTRE CEUX DE MODERNBB",
-    titres.every((t) => t === "700 0px 0px"),
-    titres.join(" | "),
-  );
-  const une = q.locator(".wm-vie__une");
-  dire(
-    "LA DERNIÈRE ACTIVITÉ EST EN GRAND, AVEC SON HEURE",
-    /Ozias Abernathy rejoint la région, chez les Doux\./.test(await une.innerText()) &&
-      /Aujourd'hui à 16 h 40/.test(await une.innerText()),
-    await une.innerText(),
-  );
-  dire(
-    "SON AVATAR S'AFFICHE, PAS SES INITIALES",
-    await une.locator(".wm-vie__avatar").getAttribute("src") === AVATAR &&
-      !/OA/.test(await une.innerText()),
-  );
-  dire(
-    "SUR UNE PHOTO DE RHODE, AVEC LE POKÉMON DE SON GROUPE DANS LA BULLE",
-    await une.evaluate((e) => {
-      const photo = e.querySelector(".wm-vie__photo");
-      const rond = e.querySelector(".wm-vie__bulle > .wm-vie__groupe");
-      return photo.naturalWidth > 0 && /steppes-arides/.test(photo.src) &&
-        rond.naturalWidth > 0 && /groupes\/doux/.test(rond.src);
-    }),
-  );
-  const lignes = q.locator(".wm-vie__fil .wm-vie__ligne");
-  dire(
-    "SUR UN POKÉMON : LUI DANS LA BULLE, L'AVATAR EN PETIT",
-    (await lignes.first().locator(".wm-vie__bulle > .wm-vie__sprite").count()) === 1 &&
-      (await lignes.first().locator(".wm-vie__visage > .wm-vie__avatar").count()) === 1,
-  );
-  dire(
-    "LE POKÉMON TIENT DANS SA BULLE",
-    await lignes.first().evaluate((e) => {
-      const b = e.querySelector(".wm-vie__bulle").getBoundingClientRect();
-      const s = e.querySelector(".wm-vie__sprite").getBoundingClientRect();
-      return s.width > 20 && Math.hypot(s.width, s.height) <= b.width + 6;
-    }),
-  );
-  dire(
-    "UN LIEU A SA PHOTO ; SANS POKÉMON NI AVATAR, LES INITIALES",
-    /fleuve-paisible/.test(
-      await lignes.nth(1).locator(".wm-vie__photo").getAttribute("src"),
-    ) && (await lignes.nth(1).locator(".wm-vie__bulle").innerText()) === "XD",
-  );
-  dire(
-    "UN PSEUDO EST DU TEXTE, JAMAIS DU HTML",
-    (await q.locator(".wm-vie__fil").innerText()).includes("<b>Erin</b>"),
-  );
-  //  LES PHOTOS NOMMÉES PAR LE CODE EXISTENT, une par une.
-  const noms = readFileSync(R + "src/navigateur/vie.ts", "utf8")
-    .match(/const SORTES[\s\S]*?const PHOTOS[\s\S]*?\];/)[0]
-    .match(/"[a-z-]+"/g).map((n) => n.slice(1, -1));
-  const absentes = noms.filter((n) => !existsSync(`${R}assets/zones/${n}.jpg`));
-  dire(
-    "CHAQUE PHOTO NOMMÉE EST DANS LE DÉPÔT",
-    noms.length > 30 && absentes.length === 0,
-    absentes.join(),
-  );
-  const encart = await q.locator(".wm-vie").boundingBox();
-  dire("L'ENCART TIENT EN 370 PIXELS", encart.height <= 370, String(encart.height));
-  dire("QUATRE LIGNES, PAS PLUS", (await lignes.count()) === 4);
-  if (Deno.args.includes("--photo")) {
-    await q.locator(".wm-vie").screenshot({ path: "/tmp/vie1.png" });
-  }
-  await q.click(".wm-vie__suite");
-  dire("ET UN BOUTON POUR LE RESTE", (await lignes.count()) === 12);
-  if (Deno.args.includes("--photo")) {
-    await q.screenshot({ path: "apercu-vie.png", fullPage: true });
-  }
-  await q.click(".wm-vie__onglet >> nth=1");
-  dire(
-    "L'ONGLET « HIER » MONTRE HIER",
-    /Amonita/.test(await q.locator(".wm-vie__corps").innerText()) &&
-      (await une.count()) === 0,
-    await q.locator(".wm-vie__corps").innerText(),
-  );
-  await q.click(".wm-vie__plier");
-  dire(
-    "REPLIÉE, IL RESTE LA DERNIÈRE ACTIVITÉ",
-    !(await q.locator(".wm-vie__corps").isVisible()) &&
-      /Ozias Abernathy.*16 h 40.*12 autres activités/.test(
-        await q.locator(".wm-vie__dit").innerText(),
-      ),
-    await q.locator(".wm-vie__dit").innerText(),
-  );
-
-  const calme = await monterLAccueil({
-    lignes: [
-      vie("refuge", a(23, 15, 0), "Jake Dalziel", {
-        especeId: 513,
-        espece: "Flamajou",
-        sujetId: 215,
-      }),
-    ],
+  const bulleEtCoin = await q.evaluate(() => {
+    const b = document.querySelector(".wm-salon__bulle").getBoundingClientRect();
+    const c = document.querySelector(".wm-coin")?.getBoundingClientRect();
+    return c === undefined || b.right <= c.left || b.bottom <= c.top;
   });
-  const seule = await calme.q.evaluate(() => {
-    const c = (x) => document.querySelector(x).getBoundingClientRect();
-    const [photo, phrase, geste, tout] = [
-      ".wm-vie__scene",
-      ".wm-vie__phrase",
-      ".wm-vie__ligne > .wm-vie__lien",
-      ".wm-vie",
-    ].map(c);
-    return {
-      haute: tout.height,
-      enLigne: photo.right <= phrase.left && phrase.right <= geste.left,
-      grande: document.querySelector(".wm-vie__une") !== null,
-    };
-  });
+  dire("LA BULLE NE COUVRE PAS LE COIN D'OUTILS", bulleEtCoin);
+  await q.click("[data-wm-salon-ouvrir]");
+  await q.waitForTimeout(300);
+  const leFil = await q.evaluate(() => ({
+    ouvert: !document.querySelector(".wm-salon__volet").hidden,
+    pastille: document.querySelector(".wm-salon__pastille").hidden,
+    annonce: document.querySelector("[data-wm-salon-annonce]")?.textContent ?? "",
+    vies: document.querySelectorAll("[data-wm-salon-vie]").length,
+    ecrire: document.querySelectorAll(".wm-salon__fil input, .wm-salon__fil textarea").length,
+    vu: localStorage.getItem("wm.salon.vu.4"),
+  }));
   dire(
-    "SEULE, L'ACTIVITÉ TIENT SUR UNE LIGNE, ET L'ENCART EN 170 PIXELS",
-    seule.enLigne && !seule.grande && seule.haute <= 170,
-    JSON.stringify(seule),
+    "LE FIL : L'ANNONCE DU STAFF, PUIS LA VIE DE RHODE, ET RIEN POUR ÉCRIRE",
+    leFil.ouvert && leFil.pastille && /concours ouvre lundi/.test(leFil.annonce) &&
+      leFil.vies === VIE.length && leFil.ecrire === 0 && leFil.vu !== null,
+    JSON.stringify(leFil),
   );
+  await q.click('[data-wm-salon-vie="bienvenue"] [data-wm-salon-reagir="bravo"]');
+  await q.waitForTimeout(250);
+  const reaction = appels.filter((x) => x.rpc === "salon_reagir").pop();
+  dire(
+    "ON RÉAGIT À UNE LIGNE DE LA VIE DE RHODE, ET LE COMPTE S'AFFICHE",
+    /^vie:bienvenue:9:0:2026-12-24T\d\d:40:00Z$/.test(reaction?.corps?.cible ?? "") &&
+      reaction?.corps?.mot === "bravo" && reaction?.corps?.forumUserId === 4 &&
+      /Bienvenue · 1/.test(await q.locator('[data-wm-salon-vie="bienvenue"]').innerText()),
+    JSON.stringify(reaction?.corps ?? null),
+  );
+  await q.click('[data-wm-salon-onglet="salons"]');
+  await q.waitForTimeout(250);
+  await q.click('[data-wm-salon-salon="2"]');
+  await q.waitForTimeout(300);
+  const unSalon = await q.evaluate(() => ({
+    messages: document.querySelectorAll("[data-wm-salon-message]").length,
+    tague: document.querySelectorAll("[data-wm-salon-me-tague] .wm-salon__tag--moi").length,
+    lien: document.querySelector("[data-wm-salon-messages] a")?.getAttribute("href"),
+    efface: document.querySelector(".wm-salon__efface")?.textContent,
+    etiquette: document.querySelector(".wm-salon__etiquette")?.textContent,
+  }));
+  dire(
+    "UN SALON : LES MESSAGES, LE TAG QUI ME NOMME, LE LIEN DU SUJET, LES 30 JOURS",
+    unSalon.messages === 2 && unSalon.tague === 1 && unSalon.lien === "/t40-le-port" &&
+      unSalon.efface === "Effacés après 30 jours" && /effacé dans 30 jours/.test(unSalon.etiquette ?? ""),
+    JSON.stringify(unSalon),
+  );
+  dire(
+    "OUVRIR UN SALON LE MARQUE LU",
+    appels.some((x) => x.rpc === "salon_vu" && x.corps.ou === "salon:2"),
+  );
+  await q.click("[data-wm-salon-champ]");
+  await q.keyboard.type("Oui ! @er");
+  await q.waitForTimeout(500);
+  await q.click('[data-wm-salon-tag="' + ERIN + '"]');
+  await q.keyboard.type("on y va");
+  await q.click("[data-wm-salon-envoyer]");
+  await q.waitForTimeout(400);
+  const dit = appels.filter((x) => x.rpc === "salon_dire").pop();
+  dire(
+    "UN @ PROPOSE LES PERSONNAGES, ET LE TAGUÉ PART AVEC LE MESSAGE",
+    dit?.corps?.ou === "salon:2" && dit?.corps?.texte === "Oui ! @Erin Kavanagh on y va" &&
+      JSON.stringify(dit?.corps?.mentions) === JSON.stringify([ERIN]) &&
+      (await q.locator("[data-wm-salon-message]").count()) === 3,
+    JSON.stringify(dit?.corps ?? null),
+  );
+  await q.click('[data-wm-salon-message="1"]');
+  await q.click('[data-wm-salon-repondre="1"]');
+  await q.keyboard.type("Moi aussi");
+  await q.keyboard.press("Enter");
+  await q.waitForTimeout(400);
+  const reponse = appels.filter((x) => x.rpc === "salon_dire").pop();
+  dire("ON RÉPOND À UN MESSAGE PRÉCIS", reponse?.corps?.repondA === 1, JSON.stringify(reponse?.corps ?? null));
+  await q.click("[data-wm-salon-reglages]");
+  await q.uncheck('[data-wm-salon-regle="salon:1"]');
+  await q.waitForTimeout(250);
+  const regle = appels.filter((x) => x.rpc === "salon_regler").pop();
+  dire(
+    "ON COUPE LES NOTIFICATIONS D'UN SALON",
+    JSON.stringify(regle?.corps?.salonsCoupes) === "[1]" && regle?.corps?.vie === true,
+    JSON.stringify(regle?.corps ?? null),
+  );
+  await q.click("[data-wm-salon-reglages]");
+  dire("LA CLOCHE REFERME LES RÉGLAGES", await q.locator(".wm-salon__reglages").isHidden());
+  await q.click('[data-wm-salon-onglet="sprints"]');
+  await q.waitForTimeout(300);
+  await q.click('[data-wm-salon-rejoindre="7"]');
+  await q.waitForTimeout(200);
+  dire(
+    "LES SPRINTS DE L'ATELIER SE REJOIGNENT DEPUIS LE SALON",
+    appels.some((x) => x.rpc === "rejoindre_le_sprint" && x.corps.sprintId === 7 && x.corps.joueurId === MOI),
+  );
+  await q.keyboard.press("Escape");
+  await q.evaluate(() => document.documentElement.setAttribute("data-wm-ecrire-focus", ""));
+  await q.waitForTimeout(100);
+  dire("EN MODE FOCUS, LA BULLE SE TAIT", !(await q.locator(".wm-salon__bulle").isVisible()));
+  await q.evaluate(() => document.documentElement.removeAttribute("data-wm-ecrire-focus"));
   if (Deno.args.includes("--photo")) {
-    await calme.q.locator(".wm-vie").screenshot({ path: "/tmp/vie2.png" });
+    await q.click("[data-wm-salon-ouvrir]");
+    await q.waitForTimeout(300);
+    await q.screenshot({ path: "/tmp/salon-fil.png" });
+    await q.click('[data-wm-salon-onglet="salons"]');
+    await q.waitForTimeout(400);
+    await q.screenshot({ path: "/tmp/salon-salon.png" });
+    await q.keyboard.press("Escape");
   }
-  await calme.ctx.close();
   // ── mon coin ──
   dire(
     "MON COIN N'EST DEMANDÉ QU'AU PREMIER CLIC",
@@ -2317,32 +2373,37 @@ async function monterLAccueil(
     ],
   });
   dire(
-    "UN INVITÉ VOIT LA VIE DE RHODE, ET PAS DE COIN",
-    (await q.locator(".wm-vie").count()) === 1 &&
+    "UN INVITÉ N'A NI SALON, NI COIN, NI ENCART",
+    (await q.locator("[data-wm-salon]").count()) === 0 &&
+      (await q.locator(".wm-vie").count()) === 0 &&
       (await q.locator(".wm-suit").count()) === 0,
-  );
-  const dit = await q.locator(".wm-vie").innerText();
-  dire(
-    "UNE VIEILLE ACTIVITÉ PORTE SA DATE, JAMAIS « AUJOURD'HUI »",
-    /Le 8 décembre à 9 h 05/.test(dit) && !/aujourd'hui/i.test(dit),
-    dit,
   );
   await ctx.close();
 }
 {
-  const { q, ctx } = await monterLAccueil({ lignes: [] });
-  dire("JAMAIS RIEN EU : PAS DE CADRE VIDE", (await q.locator(".wm-vie").count()) === 0);
+  //  CONNECTÉE AU FORUM MAIS PAS AU CARNET : la base ne sait pas qui
+  //  parle, donc pas de bulle.
+  const { q, ctx } = await monterLAccueil({ salonOuvert: false });
+  dire("SANS PERSONNAGE RELIÉ, PAS DE BULLE", (await q.locator("[data-wm-salon]").count()) === 0);
   await ctx.close();
 }
 for (const largeur of [390, 320]) {
   const { q, ctx } = await monterLAccueil({ largeur });
   const sorti = await q.evaluate(() =>
-    [...document.querySelectorAll(".wm-vie *")].filter((e) => {
+    [...document.querySelectorAll(".wm-salon__bulle, .wm-salon__bulle *")].filter((e) => {
       const r = e.getBoundingClientRect();
       return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1);
     }).map((e) => e.className).slice(0, 3)
   );
   dire(`À ${largeur} PX, RIEN NE SORT DE L'ÉCRAN`, sorti.length === 0, sorti.join());
+  const auDessus = await q.evaluate(() => {
+    const b = document.querySelector(".wm-salon__bulle").getBoundingClientRect();
+    const bas = document.querySelector(".wm-bas")?.getBoundingClientRect();
+    const coin = document.querySelector(".wm-coin")?.getBoundingClientRect();
+    const libre = (r) => r === undefined || r.width === 0 || b.bottom <= r.top || b.right <= r.left || b.left >= r.right;
+    return libre(bas) && libre(coin);
+  });
+  dire(`À ${largeur} PX, LA BULLE DU SALON NE COUVRE NI LA BARRE DU BAS NI LE COIN`, auDessus);
   if (Deno.args.includes("--photo")) {
     await q.screenshot({ path: `apercu-vie-${largeur}.png`, fullPage: false });
   }

@@ -187,7 +187,8 @@ import { poserLaValidation } from "../src/adaptateurs/navigateur/module-validati
 import { poserQuiEstEnLigne } from "../src/adaptateurs/navigateur/module-enligne.ts";
 import { poserLaJaugeDeQuota } from "../src/adaptateurs/navigateur/module-messagerie.ts";
 import { avatarParmi } from "../src/navigateur/enligne.ts";
-import { estLIndex, poserLaVieDeRhode } from "../src/adaptateurs/navigateur/module-vie.ts";
+import { estLIndex } from "../src/adaptateurs/navigateur/module-vie.ts";
+import { poserLeSalon } from "../src/adaptateurs/navigateur/module-salon.ts";
 import {
   poserLeCoinQuiSuit,
   tenirLeCoinAJour,
@@ -940,24 +941,16 @@ async function poserLaBreche(): Promise<void> {
   setTimeout(() => obs.disconnect(), 10_000);
 }
 
-/** L'encart « La vie de Rhode », sur l'accueil et nulle part ailleurs.
- *  Une requête, avec la clé publiable : les invités le voient aussi. */
-async function poserLaVie(): Promise<void> {
-  if (!estLIndex(location.pathname)) return;
+/** Le salon (0195), sur toutes les pages. « La vie de Rhode » a quitté
+ *  l'accueil le 28 décembre : elle vit dans le fil du salon, où l'on
+ *  peut y réagir (« Enlève du coup la vie de Rhode dans le forum »).
+ *  Rien sans compte connecté ni laissez-passer du carnet. */
+async function poserLeSalonPartout(): Promise<void> {
+  const compte = identifiantDuCompte();
+  if (compte === null) return;
   const config = await configSupabase();
   if (config === null) return;
-  await poserLaVieDeRhode({
-    doc: document,
-    lire: () => appeler(config, "vie_de_rhode", {}).catch(() => null),
-    spriteDe: (id, chromatique) =>
-      DEPOT === null
-        ? null
-        : `${DEPOT}assets/sprites-figes/${
-          chromatique ? "forum-chromatique" : "forum"
-        }/${id}.png`,
-    photoDe: (lieu) => DEPOT === null ? null : `${DEPOT}assets/zones/${lieu}.jpg`,
-    groupeDe: (groupe) => DEPOT === null ? null : `${DEPOT}assets/groupes/${groupe}.png`,
-  });
+  await poserLeSalon({ doc: document, acces: config, forumUserId: compte });
 }
 
 /** « Mon coin », dans la colonne d'outils, sur toutes les pages.
@@ -2631,7 +2624,7 @@ desQueLeCorpsEstLa(() => {
   //  l'ordre dit lequel des deux on veut voir en premier si l'un
   //  traîne.
   reveiller().catch(() => {});
-  poserLaVie().catch(() => {});
+  poserLeSalonPartout().catch(() => {});
   poserLaBreche().catch(() => {});
   //  LE PRÉAMBULE DE FORUMACTIF EN PREMIER, AVANT TOUS LES AUTRES.
   //
