@@ -4,7 +4,7 @@
 //  src/adaptateurs/navigateur/atelier-chat.ts
 //
 //  COUVERT PAR : outils/carnet.mjs — le salon, une conversation à deux,
-//  un sprint lancé, rejoint et fini, le chat qui se tait.
+//  un sprint lancé, rejoint et fini, le chat en mode focus.
 //
 //  LE CHAT DE L'ONGLET ÉCRIRE ET SES SPRINTS COMMUNS (0192).
 //
@@ -15,9 +15,9 @@
 //  RELU TOUTES LES SIX SECONDES, et seulement quand on le voit : l'onglet
 //  Écrire ouvert, la page au premier plan. Rien au chargement du carnet.
 //
-//  PENDANT UN SPRINT OU EN FOCUS, LE CHAT SE TAIT : les messages
-//  continuent d'arriver, on ne les montre pas. Le nombre qui attend est
-//  dit, et tout réapparaît à la fin.
+//  PENDANT UN SPRINT, IL RESTE LÀ. Il se taisait jusqu'au 28 décembre :
+//  on pouvait écrire dedans sans se lire. En focus il est fermé, et un
+//  bouton l'ouvre (`ecrire.ts`) ; fermé, il ne lit rien et ne dit rien.
 // ════════════════════════════════════════════════════════════════════
 
 import type { ConfigSupabase } from "./registre.ts";
@@ -56,7 +56,6 @@ export type ReglagesDuChat = {
 export type Chat = {
   lancer(minutes: number, dans: number): Promise<SprintRejoint | string>;
   finir(sprintId: number, mots: number): Promise<boolean>;
-  taire(oui: boolean): void;
   relire(): Promise<void>;
 };
 
@@ -90,9 +89,7 @@ export function poserLeChat(r: ReglagesDuChat): Chat {
   let mots: MotDAtelier[] = [];
   let dernier = 0;
   let atelier: Atelier | null = null;
-  let tu = false;
-  let enAttente = 0;
-  let marqueSilence = 0;
+  let dejaPeint = false;
   let cherche = "";
   let enCours = false;
   const nomsDesSalons = new Map<string, string>();
@@ -129,10 +126,6 @@ export function poserLeChat(r: ReglagesDuChat): Chat {
   liste.setAttribute("aria-label", "Les messages");
   liste.dataset.wmChatListe = "";
 
-  const silence = el("p", "wm-chat__silence");
-  silence.dataset.wmChatSilence = "";
-  silence.hidden = true;
-
   const forme = el("form", "wm-chat__forme");
   forme.dataset.wmChatForme = "";
   const champ = el("input", "wm-partie__champ wm-chat__champ");
@@ -147,7 +140,7 @@ export function poserLeChat(r: ReglagesDuChat): Chat {
   const dit = el("p", "wm-chat__dit");
   dit.setAttribute("role", "status");
 
-  r.hote.append(tete, sprints, salons, recherche, liste, silence, forme, dit);
+  r.hote.append(tete, sprints, salons, recherche, liste, forme, dit);
 
   // ── le réseau ────────────────────────────────────────────────────
 
@@ -267,18 +260,6 @@ export function poserLeChat(r: ReglagesDuChat): Chat {
   };
 
   const peindreLesMessages = (): void => {
-    if (tu) {
-      liste.hidden = true;
-      silence.hidden = false;
-      silence.textContent = enAttente > 0
-        ? `Le chat se tait pendant le sprint. ${enAttente} message${
-          enAttente > 1 ? "s" : ""
-        } t'attend${enAttente > 1 ? "ent" : ""}.`
-        : "Le chat se tait pendant le sprint.";
-      return;
-    }
-    liste.hidden = false;
-    silence.hidden = true;
     const enBas = liste.scrollHeight - liste.scrollTop - liste.clientHeight < 40;
     liste.textContent = "";
     const lignes = ranger(mots);
@@ -324,8 +305,8 @@ export function poserLeChat(r: ReglagesDuChat): Chat {
       }
       liste.append(li);
     }
-    if (enBas || marqueSilence === 0) liste.scrollTop = liste.scrollHeight;
-    marqueSilence = 1;
+    if (enBas || !dejaPeint) liste.scrollTop = liste.scrollHeight;
+    dejaPeint = true;
   };
 
   //  UN SPRINT REJOINT AILLEURS (le volet du salon, sur le forum) se
@@ -367,8 +348,6 @@ export function poserLeChat(r: ReglagesDuChat): Chat {
         mots = [];
         dernier = 0;
       }
-      const nouveaux = lu.mots.filter((m) => m.id > dernier);
-      if (tu) enAttente += nouveaux.filter((m) => m.auteur !== r.joueurId).length;
       mots = fondre(mots, lu.mots, horloge());
       dernier = mots.reduce((a, m) => Math.max(a, m.id), dernier);
       reprendreUnSprintRejoint();
@@ -383,9 +362,10 @@ export function poserLeChat(r: ReglagesDuChat): Chat {
 
   const changerDeSalon = async (cle: string): Promise<void> => {
     salon = cle;
+    recherche.hidden = true;
     mots = [];
     dernier = 0;
-    marqueSilence = 0;
+    dejaPeint = false;
     peindreLesSalons();
     peindreLesMessages();
     await relire();
@@ -481,13 +461,6 @@ export function poserLeChat(r: ReglagesDuChat): Chat {
       const rep = await rpc("finir_mon_sprint", { sprintId, mots: motsEcrits });
       void relire();
       return erreurDe(rep) === null;
-    },
-    taire(oui: boolean): void {
-      if (tu === oui) return;
-      tu = oui;
-      if (!oui) enAttente = 0;
-      r.hote.toggleAttribute("data-wm-chat-tu", oui);
-      peindreLesMessages();
     },
     relire,
   };

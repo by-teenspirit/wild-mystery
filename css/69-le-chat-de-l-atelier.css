@@ -136,11 +136,6 @@
   background: var(--wm-fond-surface-haute);
 }
 
-#modernbb .wm-chat__liste[hidden],
-#modernbb .wm-chat__silence[hidden] {
-  display: none;
-}
-
 #modernbb .wm-chat__ligne {
   margin: 0;
 }
@@ -221,18 +216,6 @@
 }
 
 #modernbb .wm-chat__vide,
-#modernbb .wm-chat__silence {
-  margin: 0;
-  padding: 10px;
-  font-size: var(--wm-taille-petit, 11.5px);
-  color: var(--wm-texte-doux);
-}
-
-#modernbb .wm-chat__silence {
-  border-radius: var(--wm-rayon-md, 8px);
-  background: var(--wm-fond-douce);
-}
-
 /* ── écrire ────────────────────────────────────────────────────────── */
 
 #modernbb .wm-chat__forme {
@@ -259,4 +242,97 @@
 #modernbb .wm-ecrire[data-wm-focus] .wm-ecrire__chat,
 #modernbb [data-wm-focus] .wm-ecrire__chat {
   display: none;
+}
+
+/*  LE CHAT DIT SA COULEUR : il héritait de celle de l'ambiance. */
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__chat {
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-ambiance] .wm-ecrire__tiroir-corps {
+  color: var(--ambiance-texte);
+}
+
+/*  « ENVOYER » était blanc sur beige au survol. */
+#modernbb .wm-chat .wm-chat__forme .wm-carnet__bouton--plein {
+  border-color: var(--wm-accent-primaire, #275e7a);
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .wm-chat .wm-chat__forme .wm-carnet__bouton--plein:is(:hover, :focus-visible) {
+  border-color: var(--wm-accent-fort, #1f5470);
+  background: var(--wm-accent-fort, #1f5470);
+}
+
+/* ── en focus ──────────────────────────────────────────────────────────
+
+   La colonne revient avec le chat seul, à droite de la page et sous les
+   yeux quand le texte défile. Au téléphone, il
+   tient en bas de l'écran. */
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-focus-chat] .wm-ecrire__atelier {
+  justify-content: center;
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-focus-chat] .wm-ecrire__principal {
+  flex: 1 1 420px;
+  max-width: 50rem;
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-focus-chat] .wm-ecrire__rail {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: 0 1 300px;
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-focus-chat] .wm-ecrire__chat {
+  display: flex;
+}
+
+#modernbb .wm-ecrire[data-wm-focus][data-wm-focus-chat] .wm-chat__liste {
+  height: min(60vh, 34em);
+}
+
+@media (max-width: 760px) {
+  /*  58 px : la barre du bas. */
+  #modernbb .wm-ecrire[data-wm-focus][data-wm-focus-chat] .wm-ecrire__rail {
+    position: fixed;
+    top: auto;
+    right: 0;
+    bottom: 58px;
+    left: 0;
+    z-index: 3;
+  }
+
+  #modernbb .wm-ecrire[data-wm-focus][data-wm-focus-chat] .wm-ecrire__chat {
+    max-height: 46vh;
+    padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px);
+    border-top: 1px solid var(--wm-bord-net, #d9c3b1);
+    border-radius: 0;
+    background: var(--wm-fond-surface, #fffbf7);
+  }
+
+  #modernbb .wm-ecrire[data-wm-focus][data-wm-focus-chat] .wm-chat__liste {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 7em;
+  }
+
+  /*  La place va aux messages : le titre et le sprint qu'on court déjà
+      sont dits au-dessus. */
+  #modernbb .wm-ecrire[data-wm-focus][data-wm-focus-chat] :is(.wm-chat__tete, .wm-chat__sprint:has(.wm-chat__sprint-dedans)) {
+    display: none;
+  }
+
+  html[data-wm-ecrire-focus] #modernbb:has([data-wm-focus-chat]) [data-wm-tuto-ouvrir] {
+    display: none;
+  }
+
+  /*  La fin du texte ne reste pas sous le chat. */
+  #modernbb .wm-ecrire[data-wm-focus][data-wm-focus-chat] {
+    padding-bottom: calc(46vh + 58px);
+  }
 }

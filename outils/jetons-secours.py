@@ -29,8 +29,8 @@ SOURCE = pathlib.Path(__file__).resolve().parent.parent / "panneau-admin" / "jet
 BLOCS = (
     (r":root\s*\{(.*?)\n\}", ":where(:root)"),
     (
-        r"\nhtml\.wm-sombre,\s*html:has\(body\.wm-sombre\),\s*body\.wm-sombre\s*\{(.*?)\n\}",
-        ":where(html.wm-sombre, html:has(body.wm-sombre), body.wm-sombre)",
+        r"\nhtml\.wm-sombre,\s*html:has\(body\.wm-sombre\),\s*\.wm-chat\.wm-sombre,\s*body\.wm-sombre\s*\{(.*?)\n\}",
+        ":where(html.wm-sombre, html:has(body.wm-sombre), .wm-chat.wm-sombre, body.wm-sombre)",
     ),
 )
 

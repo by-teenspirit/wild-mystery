@@ -733,13 +733,6 @@ export function poserEcrire(r: Reglages): boolean {
   let sprintCommun: number | null = null;
   let ensemble = false;
   let chat: Chat | null = null;
-  /** Le chat se tait pendant un sprint qui court et en focus. */
-  const taireLeChat = () => {
-    chat?.taire(
-      p.section.hasAttribute("data-wm-focus") ||
-        (session !== null && etatDeLaSession(session, horloge()) === "en-cours"),
-    );
-  };
 
   const courant = (): Brouillon => {
     const t = brouillons.find((b) => b.place === ouverte);
@@ -1353,7 +1346,6 @@ export function poserEcrire(r: Reglages): boolean {
       //  sans lui : c'est la classe qui fait le travail.
       void r.doc.documentElement.requestFullscreen?.().catch(() => {});
       void chargerLeTiroir();
-      taireLeChat();
       return;
     }
     p.section.removeAttribute("data-wm-focus");
@@ -1362,7 +1354,6 @@ export function poserEcrire(r: Reglages): boolean {
     p.relire.hidden = true;
     p.tiroir.hidden = true;
     if (r.doc.fullscreenElement !== null) void r.doc.exitFullscreen?.().catch(() => {});
-    taireLeChat();
   };
 
   p.focus.addEventListener("click", () => {
@@ -1376,6 +1367,8 @@ export function poserEcrire(r: Reglages): boolean {
   const peindreLAmbiance = (a: string): void => {
     if (a === "theme") delete p.section.dataset.wmAmbiance;
     else p.section.dataset.wmAmbiance = a;
+    //  Le chat garde ses couleurs de charte : il passe au sombre avec la nuit.
+    r.doc.querySelector("[data-wm-ecrire-chat]")?.classList.toggle("wm-sombre", a === "nuit");
     for (const b of r.doc.querySelectorAll<HTMLElement>("[data-wm-ecrire-ambiance]")) {
       b.setAttribute("aria-pressed", String(b.dataset.wmEcrireAmbiance === a));
     }
@@ -1546,10 +1539,6 @@ export function poserEcrire(r: Reglages): boolean {
   };
 
   const direLaSession = () => {
-    direLaSessionSeule();
-    taireLeChat();
-  };
-  const direLaSessionSeule = () => {
     if (session === null) {
       p.enCours.hidden = true;
       p.chrono.hidden = true;
@@ -1787,6 +1776,37 @@ export function poserEcrire(r: Reglages): boolean {
         commencerEnsemble(s, Math.round((s.finLe - s.debutLe) / 60000));
       },
     });
+    //  LE CHAT EN FOCUS : « tu peux écrire dans le chat pendant le
+    //  sprint, mais en mode focus on le voit pas » (28 décembre). Le
+    //  focus coupe tout, donc il est fermé ; ce bouton l'ouvre à côté
+    //  de la page, et le choix est retenu.
+    const reglages = r.doc.querySelector("[data-wm-ecrire-focus-reglages]");
+    if (reglages !== null) {
+      const CLEF_CHAT = "wm.ecrire.chat-en-focus";
+      const b = r.doc.createElement("button");
+      b.type = "button";
+      b.className = "wm-carnet__bouton";
+      b.dataset.wmEcrireFocusChat = "";
+      const montrer = (oui: boolean) => {
+        p.section.toggleAttribute("data-wm-focus-chat", oui);
+        b.textContent = oui ? "Cacher le chat" : "Voir le chat";
+        b.setAttribute("aria-expanded", String(oui));
+      };
+      let ouvert = false;
+      try {
+        ouvert = localStorage.getItem(CLEF_CHAT) === "oui";
+      } catch { /* navigation privée */ }
+      montrer(ouvert);
+      b.addEventListener("click", () => {
+        const oui = !p.section.hasAttribute("data-wm-focus-chat");
+        montrer(oui);
+        try {
+          localStorage.setItem(CLEF_CHAT, oui ? "oui" : "non");
+        } catch { /* tant pis */ }
+        if (oui) void chat?.relire();
+      });
+      reglages.insertBefore(b, reglages.querySelector("[data-wm-ecrire-sortir]"));
+    }
   } else if (avec !== null) avec.hidden = true;
 
   // ── et on charge ─────────────────────────────────────────────────

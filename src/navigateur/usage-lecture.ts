@@ -154,6 +154,7 @@ const GESTES: Readonly<Record<string, string>> = {
   "wm-stats-barre": "une barre des stats",
   "wm-ecrire-supprimer": "« Supprimer » un brouillon",
   "wm-ecrire-qui": "« Seule » ou « Avec les autres »",
+  "wm-ecrire-focus-chat": "« Voir le chat » en mode focus",
   "wm-chat-envoyer": "« Envoyer » au chat",
   "wm-chat-salon": "une conversation du chat",
   "wm-chat-plus": "« + un joueur » dans le chat",

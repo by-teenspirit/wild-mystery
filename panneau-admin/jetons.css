@@ -345,6 +345,7 @@
     règles de composant.  */
 html.wm-sombre,
 html:has(body.wm-sombre),
+.wm-chat.wm-sombre,
 body.wm-sombre {
 
   --wm-fond-page:             #1a1210;
