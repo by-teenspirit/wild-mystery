@@ -43,12 +43,16 @@ dans chaque lecteur :
   Blindalys ou Armulys, Débugant : Kiclee, Tygnon ou Kapoera). » On rend
   donc une LISTE par espèce, et les conditions de départage des jeux
   — les statistiques, la beauté, l'affection — tombent.
-· **LES FORMES RÉGIONALES SONT AU CHOIX AUSSI.** « Pikachu : vous pouvez
-  choisir de le faire évoluer en Raichu ou Raichu d'Alola avec une pierre
-  foudre. » La forme régionale est donc ajoutée comme cible
-  SUPPLÉMENTAIRE de l'évolution de base, à la même condition, dès
-  qu'elle est dans `especes.json`. On n'a pas besoin de la logique de
-  région de PokéAPI, qui est tordue.
+· **CHAQUE FORME RÉGIONALE ÉVOLUE DANS SA LIGNÉE** (28 décembre 2026).
+  Avant, un Caninos ordinaire donnait l'Arcanin de Hisui, et le Caninos
+  de Hisui ne donnait rien. Une forme évolue maintenant vers la forme de
+  sa région, et un Miaouss ordinaire ne donne plus Berserkatt : c'est
+  celui de Galar.
+· **ET LE CHOIX RESTE QUAND L'ESPÈCE DE DÉPART N'A PAS DE FORME.**
+  « Pikachu : vous pouvez choisir de le faire évoluer en Raichu ou Raichu
+  d'Alola avec une pierre foudre. » Il n'y a pas de Pikachu d'Alola,
+  donc Raichu d'Alola reste une cible de plus, à la même condition. Même
+  chose pour Feurisson et Typhlosion de Hisui.
 · **LA MÉTÉO, NON.** « La météo, on fait pas » — 23 novembre. Une
   évolution qui demandait la pluie ou un lieu tombe donc en `special` :
   elle existe, elle est nommée, et c'est le staff qui tranche.
@@ -95,7 +99,10 @@ TABLES = [
     "ability_names",
     "pokemon_abilities",
     "pokemon",
+    "pokemon_forms",
 ]
+
+REGIONS = ("alola", "galar", "hisui", "paldea")
 
 
 def lire(nom):
@@ -124,8 +131,17 @@ EXCEPTIONS = {
     686: [(687, "niveau", {"niveau": 30})],
     #  « Tarinor : Évolution au niveau 40. »
     622: [(623, "niveau", {"niveau": 40})],
-    #  « Tutafeh de Galar : Évolution au niveau 34. »  (forme de Galar)
-    10188: [(563, "niveau", {"niveau": 34})],
+    #  « Tutafeh de Galar : Évolution au niveau 34. » Il donne Tutétékri,
+    #  et son numéro est 10179 : la ligne visait 10188 et Tutankafer,
+    #  donc personne.
+    10179: [(867, "niveau", {"niveau": 34})],
+    #  « Permets juste l'évolution des formes d'Hisui » — 28 décembre.
+    #  Deux d'entre elles n'avaient aucune voie ici : la Griffe Rasoir
+    #  n'est pas au catalogue, et la pluie n'existe pas. Farfuret de Hisui
+    #  prend le niveau 40, celui que l'annexe donne quand les jeux ne se
+    #  suivent pas ; Colimucus garde le niveau 50 des jeux.
+    10235: [(903, "niveau", {"niveau": 40})],
+    10241: [(10242, "niveau", {"niveau": 50})],
     #  « Barpau : Évolution au niveau 40 avec l'objet Bel'Écaille. »
     366: [(367, "objet", {"objet": "Bel'Écaille", "niveau": 40})],
     #  « Escargaume et Carabing : Évolution au niveau 25. »
@@ -202,10 +218,19 @@ def construire():
     #  qu'aucune zone ne porte et qui n'est pas dans `hors-nature.json`
     #  n'existe pas sur ce forum.
     formes = {}
+    region_de = {}
+    base_de = {}
     for l in lire("pokemon"):
         i = int(l["id"])
         if i > 10000 and i in connues:
             formes.setdefault(int(l["species_id"]), []).append(i)
+            region = next((r for r in REGIONS if f"-{r}" in l["identifier"]), None)
+            if region is not None:
+                region_de[i] = region
+                base_de[i] = int(l["species_id"])
+    #  (espèce de base, région) → la forme.
+    forme_en = {(base_de[i], r): i for i, r in region_de.items()}
+    pokemon_de_la_forme = {l["id"]: int(l["pokemon_id"]) for l in lire("pokemon_forms")}
 
     sortie = {}
     vus = set()
@@ -226,6 +251,15 @@ def construire():
         source = vient_de.get(cible)
         if source is None:
             continue
+        #  LA FORME QU'IL FAUT ÊTRE, et celle qu'on devient, quand la
+        #  source les dit. Une forme que ce forum n'a pas (l'Axoloto de
+        #  Paldea) laisse l'espèce de base évoluer, comme avant.
+        faut = pokemon_de_la_forme.get(l["required_pokemon_form_id"])
+        devient = pokemon_de_la_forme.get(l["evolved_pokemon_form_id"])
+        if faut in region_de:
+            source = faut
+        if devient in region_de:
+            cible = devient
         quoi = declencheur[l["evolution_trigger_id"]]
         niveau = int(l["minimum_level"]) if l["minimum_level"] else None
         tenu = int(l["held_item_id"]) if l["held_item_id"] else None
@@ -314,15 +348,20 @@ def construire():
             continue
         poser(source, cible, "special", {"pourquoi": "la condition des jeux ne se lit pas ici"})
 
-    #  ── LES FORMES RÉGIONALES, AJOUTÉES AU CHOIX ──────────────────────
+    #  ── LES FORMES, À LA MÊME CONDITION QUE L'ESPÈCE DE BASE ──────────
     #
-    #  « Nous vous laissons choisir l'évolution qu'il vous plaît. » Même
-    #  condition, cible de plus. On le fait après la boucle pour ne pas
-    #  dupliquer pendant qu'on itère.
+    #  Une forme régionale part de la forme de SA région quand elle
+    #  existe, et de l'espèce de base sinon (« nous vous laissons choisir
+    #  l'évolution qu'il vous plaît »). Les autres formes — Lougaroc —
+    #  restent au choix. On le fait après la boucle pour ne pas dupliquer
+    #  pendant qu'on itère.
     for source, lignes in list(sortie.items()):
+        if source in region_de:
+            continue
         for ligne in list(lignes):
             for forme in formes.get(ligne["vers"], []):
-                poser(source, forme, ligne["par"], {
+                depart = forme_en.get((source, region_de.get(forme)), source)
+                poser(depart, forme, ligne["par"], {
                     k: v for k, v in ligne.items() if k not in ("vers", "nom")
                 })
 
@@ -391,8 +430,8 @@ def construire():
             "Qui évolue vers qui, et à quelle condition. DÉRIVÉ des tables de "
             "PokéAPI par outils/evolutions.py, avec les écarts de l'annexe "
             "« Faire évoluer son pokémon » appliqués ici — l'échange se fait au "
-            "marché des dresseurs (contre une espèce précise : niveau 40), le bonheur réduit à cinq étoiles, les formes "
-            "régionales ajoutées au choix du joueur. NE PAS MODIFIER À LA MAIN."
+            "marché des dresseurs (contre une espèce précise : niveau 40), le bonheur réduit à cinq étoiles, chaque "
+            "forme régionale dans sa lignée, au choix quand l'espèce de départ n'a pas de forme. NE PAS MODIFIER À LA MAIN."
         ),
         "source": "https://github.com/PokeAPI/pokeapi — data/v2/csv",
         "comment": "python3 outils/evolutions.py",
@@ -411,6 +450,9 @@ def construire():
             "speciales": speciales,
             "objetsManquants": len(manquants),
         },
+        #  POUR LES ŒUFS : Berserkatt vient du Miaouss de Galar, mais l'œuf
+        #  d'une zone sauvage ne fait pas naître une forme régionale.
+        "especeDeLaForme": {str(k): base_de[k] for k in sorted(base_de)},
         "evolutions": {str(k): v for k, v in sorted(sortie.items())},
     }
 

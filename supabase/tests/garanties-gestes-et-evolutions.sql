@@ -8,7 +8,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-select plan(40);
+select plan(43);
 
 insert into joueur (id, forum_user_id, pseudo, groupe, auth_id, pokedollars)
 values ('18618618-0000-0000-0000-000000000001', 918601, 'Staffeuse', 'hardi',
@@ -245,6 +245,14 @@ select is((select count(*)::int from defaite_payee where combat_id = '18618618-c
 -- ── le kit ──────────────────────────────────────────────────────────
 select ok((select prosrc from pg_proc where proname = 'valider_le_personnage') like '%(v_id, 990001, 10), (v_id, 990020, 10)%',
           'LE KIT D''ARRIVÉE EST DE DIX POKÉ BALLS ET DIX POTIONS');
+
+-- ── CHAQUE FORME DANS SA LIGNÉE (0192) ──────────────────────────────
+select is((select array_agg(distinct vers_espece) from evolution_possible where de_espece = 58),
+          array[59], 'un Caninos ordinaire ne devient plus un Arcanin de Hisui');
+select is((select array_agg(distinct vers_espece) from evolution_possible where de_espece = 10229),
+          array[10230], 'un Caninos de Hisui évolue');
+select is((select array_agg(distinct vers_espece order by vers_espece) from evolution_possible where de_espece = 156),
+          array[157, 10233], 'Feurisson garde le choix');
 
 select * from finish();
 rollback;

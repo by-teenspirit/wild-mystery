@@ -56,16 +56,23 @@ def main() -> int:
     fiches = json.loads(
         (RACINE / "data" / "especes-fiches.json").read_text(encoding="utf-8")
     )["fiches"]
-    evolutions = json.loads(
+    fichier = json.loads(
         (RACINE / "data" / "evolutions.json").read_text(encoding="utf-8")
-    )["evolutions"]
+    )
+    evolutions = fichier["evolutions"]
+    bases = fichier["especeDeLaForme"]
 
     #  La table inversée, comme l'adaptateur la construit.
     parents: dict[int, int] = {}
     for depuis, liste in evolutions.items():
         for une in liste:
             vers = int(une["vers"])
-            parents.setdefault(vers, int(depuis))
+            #  Un œuf ne donne pas de forme régionale : même règle que
+            #  l'adaptateur.
+            de = int(depuis)
+            if str(vers) not in bases:
+                de = bases.get(str(de), de)
+            parents.setdefault(vers, de)
 
     #  Les espèces qu'un œuf peut sortir : celles des tables de zone, et
     #  elles seules. Une espèce du Pokédex absente des zones ne sort

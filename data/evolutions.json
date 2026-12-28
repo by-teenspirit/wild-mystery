@@ -1,5 +1,5 @@
 {
- "lisezMoi": "Qui évolue vers qui, et à quelle condition. DÉRIVÉ des tables de PokéAPI par outils/evolutions.py, avec les écarts de l'annexe « Faire évoluer son pokémon » appliqués ici — l'échange se fait au marché des dresseurs (contre une espèce précise : niveau 40), le bonheur réduit à cinq étoiles, les formes régionales ajoutées au choix du joueur. NE PAS MODIFIER À LA MAIN.",
+ "lisezMoi": "Qui évolue vers qui, et à quelle condition. DÉRIVÉ des tables de PokéAPI par outils/evolutions.py, avec les écarts de l'annexe « Faire évoluer son pokémon » appliqués ici — l'échange se fait au marché des dresseurs (contre une espèce précise : niveau 40), le bonheur réduit à cinq étoiles, chaque forme régionale dans sa lignée, au choix quand l'espèce de départ n'a pas de forme. NE PAS MODIFIER À LA MAIN.",
  "source": "https://github.com/PokeAPI/pokeapi — data/v2/csv",
  "comment": "python3 outils/evolutions.py",
  "par": {
@@ -41,10 +41,62 @@
   "Électriseur"
  ],
  "compte": {
-  "especes": 451,
-  "chemins": 547,
-  "speciales": 29,
+  "especes": 470,
+  "chemins": 537,
+  "speciales": 27,
   "objetsManquants": 28
+ },
+ "especeDeLaForme": {
+  "10091": 19,
+  "10092": 20,
+  "10100": 26,
+  "10101": 27,
+  "10102": 28,
+  "10103": 37,
+  "10104": 38,
+  "10105": 50,
+  "10106": 51,
+  "10107": 52,
+  "10108": 53,
+  "10109": 74,
+  "10110": 75,
+  "10111": 76,
+  "10112": 88,
+  "10113": 89,
+  "10114": 103,
+  "10115": 105,
+  "10161": 52,
+  "10162": 77,
+  "10163": 78,
+  "10164": 79,
+  "10165": 80,
+  "10166": 83,
+  "10167": 110,
+  "10168": 122,
+  "10172": 199,
+  "10173": 222,
+  "10174": 263,
+  "10175": 264,
+  "10176": 554,
+  "10177": 555,
+  "10179": 562,
+  "10180": 618,
+  "10229": 58,
+  "10230": 59,
+  "10231": 100,
+  "10232": 101,
+  "10233": 157,
+  "10234": 211,
+  "10235": 215,
+  "10236": 503,
+  "10237": 549,
+  "10238": 570,
+  "10239": 571,
+  "10240": 628,
+  "10241": 705,
+  "10242": 706,
+  "10243": 713,
+  "10244": 724
  },
  "evolutions": {
   "1": [
@@ -149,26 +201,6 @@
     "nom": "Rattatac",
     "par": "niveau",
     "niveau": 20
-   },
-   {
-    "vers": 20,
-    "nom": "Rattatac",
-    "par": "niveau",
-    "niveau": 20,
-    "moment": "nuit"
-   },
-   {
-    "vers": 10092,
-    "nom": "Rattatac d'Alola",
-    "par": "niveau",
-    "niveau": 20
-   },
-   {
-    "vers": 10092,
-    "nom": "Rattatac d'Alola",
-    "par": "niveau",
-    "niveau": 20,
-    "moment": "nuit"
    }
   ],
   "21": [
@@ -209,26 +241,6 @@
     "nom": "Sablaireau",
     "par": "niveau",
     "niveau": 22
-   },
-   {
-    "vers": 10102,
-    "nom": "Sablaireau d'Alola",
-    "par": "niveau",
-    "niveau": 22
-   },
-   {
-    "vers": 28,
-    "nom": "Sablaireau",
-    "par": "objet",
-    "objet": "Pierre Glace",
-    "objetId": 990084
-   },
-   {
-    "vers": 10102,
-    "nom": "Sablaireau d'Alola",
-    "par": "objet",
-    "objet": "Pierre Glace",
-    "objetId": 990084
    }
   ],
   "29": [
@@ -281,27 +293,6 @@
     "par": "objet",
     "objet": "Pierre Feu",
     "objetId": 990080
-   },
-   {
-    "vers": 38,
-    "nom": "Feunard",
-    "par": "objet",
-    "objet": "Pierre Glace",
-    "objetId": 990084
-   },
-   {
-    "vers": 10104,
-    "nom": "Feunard d'Alola",
-    "par": "objet",
-    "objet": "Pierre Feu",
-    "objetId": 990080
-   },
-   {
-    "vers": 10104,
-    "nom": "Feunard d'Alola",
-    "par": "objet",
-    "objet": "Pierre Glace",
-    "objetId": 990084
    }
   ],
   "39": [
@@ -374,40 +365,12 @@
     "nom": "Triopikeur",
     "par": "niveau",
     "niveau": 26
-   },
-   {
-    "vers": 10106,
-    "nom": "Triopikeur d'Alola",
-    "par": "niveau",
-    "niveau": 26
    }
   ],
   "52": [
    {
     "vers": 53,
     "nom": "Persian",
-    "par": "bonheur"
-   },
-   {
-    "vers": 10108,
-    "nom": "Persian d'Alola",
-    "par": "bonheur"
-   },
-   {
-    "vers": 53,
-    "nom": "Persian",
-    "par": "niveau",
-    "niveau": 28
-   },
-   {
-    "vers": 863,
-    "nom": "Berserkatt",
-    "par": "niveau",
-    "niveau": 28
-   },
-   {
-    "vers": 10108,
-    "nom": "Persian d'Alola",
     "par": "niveau",
     "niveau": 28
    }
@@ -440,13 +403,6 @@
    {
     "vers": 59,
     "nom": "Arcanin",
-    "par": "objet",
-    "objet": "Pierre Feu",
-    "objetId": 990080
-   },
-   {
-    "vers": 10230,
-    "nom": "Arcanin de Hisui",
     "par": "objet",
     "objet": "Pierre Feu",
     "objetId": 990080
@@ -551,12 +507,6 @@
     "nom": "Gravalanch",
     "par": "niveau",
     "niveau": 25
-   },
-   {
-    "vers": 10110,
-    "nom": "Gravalanch d'Alola",
-    "par": "niveau",
-    "niveau": 25
    }
   ],
   "75": [
@@ -566,20 +516,8 @@
     "par": "echange"
    },
    {
-    "vers": 10111,
-    "nom": "Grolem d'Alola",
-    "par": "echange"
-   },
-   {
     "vers": 76,
     "nom": "Grolem",
-    "par": "objet",
-    "objet": "Fil de Liaison",
-    "objetId": null
-   },
-   {
-    "vers": 10111,
-    "nom": "Grolem d'Alola",
     "par": "objet",
     "objet": "Fil de Liaison",
     "objetId": null
@@ -589,12 +527,6 @@
    {
     "vers": 78,
     "nom": "Galopa",
-    "par": "niveau",
-    "niveau": 40
-   },
-   {
-    "vers": 10163,
-    "nom": "Galopa de Galar",
     "par": "niveau",
     "niveau": 40
    }
@@ -608,51 +540,10 @@
     "objetId": 990103
    },
    {
-    "vers": 10172,
-    "nom": "Roigada de Galar",
-    "par": "echange",
-    "objet": "Roche Royale",
-    "objetId": 990103
-   },
-   {
     "vers": 80,
     "nom": "Flagadoss",
     "par": "niveau",
     "niveau": 37
-   },
-   {
-    "vers": 10165,
-    "nom": "Flagadoss de Galar",
-    "par": "niveau",
-    "niveau": 37
-   },
-   {
-    "vers": 80,
-    "nom": "Flagadoss",
-    "par": "objet",
-    "objet": "Bracelet Galanoa",
-    "objetId": null
-   },
-   {
-    "vers": 199,
-    "nom": "Roigada",
-    "par": "objet",
-    "objet": "Couronne Galanoa",
-    "objetId": null
-   },
-   {
-    "vers": 10165,
-    "nom": "Flagadoss de Galar",
-    "par": "objet",
-    "objet": "Bracelet Galanoa",
-    "objetId": null
-   },
-   {
-    "vers": 10172,
-    "nom": "Roigada de Galar",
-    "par": "objet",
-    "objet": "Couronne Galanoa",
-    "objetId": null
    }
   ],
   "81": [
@@ -670,14 +561,6 @@
     "par": "objet",
     "objet": "Pierre Foudre",
     "objetId": 990082
-   }
-  ],
-  "83": [
-   {
-    "vers": 865,
-    "nom": "Palarticho",
-    "par": "special",
-    "pourquoi": "la façon d'évoluer (three-critical-hits) n'a pas d'équivalent ici"
    }
   ],
   "84": [
@@ -700,12 +583,6 @@
    {
     "vers": 89,
     "nom": "Grotadmorv",
-    "par": "niveau",
-    "niveau": 38
-   },
-   {
-    "vers": 10113,
-    "nom": "Grotadmorv d'Alola",
     "par": "niveau",
     "niveau": 38
    }
@@ -779,26 +656,6 @@
     "nom": "Électrode",
     "par": "niveau",
     "niveau": 30
-   },
-   {
-    "vers": 10232,
-    "nom": "Électrode de Hisui",
-    "par": "niveau",
-    "niveau": 30
-   },
-   {
-    "vers": 101,
-    "nom": "Électrode",
-    "par": "objet",
-    "objet": "Pierre Plante",
-    "objetId": 990083
-   },
-   {
-    "vers": 10232,
-    "nom": "Électrode de Hisui",
-    "par": "objet",
-    "objet": "Pierre Plante",
-    "objetId": 990083
    }
   ],
   "102": [
@@ -825,8 +682,8 @@
     "niveau": 28
    },
    {
-    "vers": 105,
-    "nom": "Ossatueur",
+    "vers": 10115,
+    "nom": "Ossatueur d'Alola",
     "par": "niveau",
     "niveau": 28,
     "moment": "nuit"
@@ -836,13 +693,6 @@
     "nom": "Ossatueur d'Alola",
     "par": "niveau",
     "niveau": 28
-   },
-   {
-    "vers": 10115,
-    "nom": "Ossatueur d'Alola",
-    "par": "niveau",
-    "niveau": 28,
-    "moment": "nuit"
    }
   ],
   "108": [
@@ -938,14 +788,6 @@
     "par": "objet",
     "objet": "Pierre Eau",
     "objetId": 990081
-   }
-  ],
-  "122": [
-   {
-    "vers": 866,
-    "nom": "M. Glaquette",
-    "par": "niveau",
-    "niveau": 42
    }
   ],
   "123": [
@@ -1397,25 +1239,10 @@
     "niveau": 23
    }
   ],
-  "211": [
-   {
-    "vers": 904,
-    "nom": "Qwilpik",
-    "par": "attaque",
-    "attaque": "Multitoxik"
-   }
-  ],
   "215": [
    {
     "vers": 461,
     "nom": "Dimoret",
-    "par": "objet",
-    "objet": "Griffe Rasoir",
-    "objetId": null
-   },
-   {
-    "vers": 903,
-    "nom": "Farfurex",
     "par": "objet",
     "objet": "Griffe Rasoir",
     "objetId": null
@@ -1460,14 +1287,6 @@
     "nom": "Mammochon",
     "par": "attaque",
     "attaque": "Pouvoir Antique"
-   }
-  ],
-  "222": [
-   {
-    "vers": 864,
-    "nom": "Corayôme",
-    "par": "niveau",
-    "niveau": 38
    }
   ],
   "223": [
@@ -1640,21 +1459,6 @@
     "nom": "Linéon",
     "par": "niveau",
     "niveau": 20
-   },
-   {
-    "vers": 10175,
-    "nom": "Linéon de Galar",
-    "par": "niveau",
-    "niveau": 20
-   }
-  ],
-  "264": [
-   {
-    "vers": 862,
-    "nom": "Ixon",
-    "par": "niveau",
-    "niveau": 35,
-    "moment": "nuit"
    }
   ],
   "265": [
@@ -2751,26 +2555,6 @@
     "nom": "Darumacho",
     "par": "niveau",
     "niveau": 35
-   },
-   {
-    "vers": 10177,
-    "nom": "Darumacho de Galar",
-    "par": "niveau",
-    "niveau": 35
-   },
-   {
-    "vers": 555,
-    "nom": "Darumacho",
-    "par": "objet",
-    "objet": "Pierre Glace",
-    "objetId": 990084
-   },
-   {
-    "vers": 10177,
-    "nom": "Darumacho de Galar",
-    "par": "objet",
-    "objet": "Pierre Glace",
-    "objetId": 990084
    }
   ],
   "557": [
@@ -2795,12 +2579,6 @@
     "nom": "Tutankafer",
     "par": "niveau",
     "niveau": 34
-   },
-   {
-    "vers": 867,
-    "nom": "Tutétékri",
-    "par": "special",
-    "pourquoi": "il faut être à un endroit précis, que Rhode ne porte pas"
    }
   ],
   "564": [
@@ -2831,12 +2609,6 @@
    {
     "vers": 571,
     "nom": "Zoroark",
-    "par": "niveau",
-    "niveau": 30
-   },
-   {
-    "vers": 10239,
-    "nom": "Zoroark de Hisui",
     "par": "niveau",
     "niveau": 30
    }
@@ -3374,12 +3146,6 @@
     "nom": "Muplodocus",
     "par": "special",
     "pourquoi": "il faut qu'il pleuve, et la météo n'existe pas ici"
-   },
-   {
-    "vers": 10242,
-    "nom": "Muplodocus de Hisui",
-    "par": "special",
-    "pourquoi": "il faut qu'il pleuve, et la météo n'existe pas ici"
    }
   ],
   "708": [
@@ -3434,8 +3200,8 @@
     "niveau": 34
    },
    {
-    "vers": 724,
-    "nom": "Archéduc",
+    "vers": 10244,
+    "nom": "Archéduc de Hisui",
     "par": "niveau",
     "niveau": 36
    },
@@ -3444,12 +3210,6 @@
     "nom": "Archéduc de Hisui",
     "par": "niveau",
     "niveau": 34
-   },
-   {
-    "vers": 10244,
-    "nom": "Archéduc de Hisui",
-    "par": "niveau",
-    "niveau": 36
    }
   ],
   "725": [
@@ -4335,6 +4095,268 @@
     "par": "objet",
     "objet": "Bol Exceptionnel",
     "objetId": null
+   }
+  ],
+  "10091": [
+   {
+    "vers": 10092,
+    "nom": "Rattatac d'Alola",
+    "par": "niveau",
+    "niveau": 20,
+    "moment": "nuit"
+   },
+   {
+    "vers": 10092,
+    "nom": "Rattatac d'Alola",
+    "par": "niveau",
+    "niveau": 20
+   }
+  ],
+  "10101": [
+   {
+    "vers": 10102,
+    "nom": "Sablaireau d'Alola",
+    "par": "niveau",
+    "niveau": 22
+   },
+   {
+    "vers": 10102,
+    "nom": "Sablaireau d'Alola",
+    "par": "objet",
+    "objet": "Pierre Glace",
+    "objetId": 990084
+   }
+  ],
+  "10103": [
+   {
+    "vers": 10104,
+    "nom": "Feunard d'Alola",
+    "par": "objet",
+    "objet": "Pierre Glace",
+    "objetId": 990084
+   },
+   {
+    "vers": 10104,
+    "nom": "Feunard d'Alola",
+    "par": "objet",
+    "objet": "Pierre Feu",
+    "objetId": 990080
+   }
+  ],
+  "10105": [
+   {
+    "vers": 10106,
+    "nom": "Triopikeur d'Alola",
+    "par": "niveau",
+    "niveau": 26
+   }
+  ],
+  "10107": [
+   {
+    "vers": 10108,
+    "nom": "Persian d'Alola",
+    "par": "bonheur"
+   },
+   {
+    "vers": 10108,
+    "nom": "Persian d'Alola",
+    "par": "niveau",
+    "niveau": 28
+   }
+  ],
+  "10109": [
+   {
+    "vers": 10110,
+    "nom": "Gravalanch d'Alola",
+    "par": "niveau",
+    "niveau": 25
+   }
+  ],
+  "10110": [
+   {
+    "vers": 10111,
+    "nom": "Grolem d'Alola",
+    "par": "echange"
+   },
+   {
+    "vers": 10111,
+    "nom": "Grolem d'Alola",
+    "par": "objet",
+    "objet": "Fil de Liaison",
+    "objetId": null
+   }
+  ],
+  "10112": [
+   {
+    "vers": 10113,
+    "nom": "Grotadmorv d'Alola",
+    "par": "niveau",
+    "niveau": 38
+   }
+  ],
+  "10161": [
+   {
+    "vers": 863,
+    "nom": "Berserkatt",
+    "par": "niveau",
+    "niveau": 28
+   }
+  ],
+  "10162": [
+   {
+    "vers": 10163,
+    "nom": "Galopa de Galar",
+    "par": "niveau",
+    "niveau": 40
+   }
+  ],
+  "10164": [
+   {
+    "vers": 10172,
+    "nom": "Roigada de Galar",
+    "par": "echange",
+    "objet": "Roche Royale",
+    "objetId": 990103
+   },
+   {
+    "vers": 10165,
+    "nom": "Flagadoss de Galar",
+    "par": "niveau",
+    "niveau": 37
+   },
+   {
+    "vers": 10165,
+    "nom": "Flagadoss de Galar",
+    "par": "objet",
+    "objet": "Bracelet Galanoa",
+    "objetId": null
+   },
+   {
+    "vers": 10172,
+    "nom": "Roigada de Galar",
+    "par": "objet",
+    "objet": "Couronne Galanoa",
+    "objetId": null
+   }
+  ],
+  "10166": [
+   {
+    "vers": 865,
+    "nom": "Palarticho",
+    "par": "special",
+    "pourquoi": "la façon d'évoluer (three-critical-hits) n'a pas d'équivalent ici"
+   }
+  ],
+  "10168": [
+   {
+    "vers": 866,
+    "nom": "M. Glaquette",
+    "par": "niveau",
+    "niveau": 42
+   }
+  ],
+  "10173": [
+   {
+    "vers": 864,
+    "nom": "Corayôme",
+    "par": "niveau",
+    "niveau": 38
+   }
+  ],
+  "10174": [
+   {
+    "vers": 10175,
+    "nom": "Linéon de Galar",
+    "par": "niveau",
+    "niveau": 20
+   }
+  ],
+  "10175": [
+   {
+    "vers": 862,
+    "nom": "Ixon",
+    "par": "niveau",
+    "niveau": 35,
+    "moment": "nuit"
+   }
+  ],
+  "10176": [
+   {
+    "vers": 10177,
+    "nom": "Darumacho de Galar",
+    "par": "niveau",
+    "niveau": 35
+   },
+   {
+    "vers": 10177,
+    "nom": "Darumacho de Galar",
+    "par": "objet",
+    "objet": "Pierre Glace",
+    "objetId": 990084
+   }
+  ],
+  "10179": [
+   {
+    "vers": 867,
+    "nom": "Tutétékri",
+    "par": "niveau",
+    "niveau": 34
+   }
+  ],
+  "10229": [
+   {
+    "vers": 10230,
+    "nom": "Arcanin de Hisui",
+    "par": "objet",
+    "objet": "Pierre Feu",
+    "objetId": 990080
+   }
+  ],
+  "10231": [
+   {
+    "vers": 10232,
+    "nom": "Électrode de Hisui",
+    "par": "niveau",
+    "niveau": 30
+   },
+   {
+    "vers": 10232,
+    "nom": "Électrode de Hisui",
+    "par": "objet",
+    "objet": "Pierre Plante",
+    "objetId": 990083
+   }
+  ],
+  "10234": [
+   {
+    "vers": 904,
+    "nom": "Qwilpik",
+    "par": "attaque",
+    "attaque": "Multitoxik"
+   }
+  ],
+  "10235": [
+   {
+    "vers": 903,
+    "nom": "Farfurex",
+    "par": "niveau",
+    "niveau": 40
+   }
+  ],
+  "10238": [
+   {
+    "vers": 10239,
+    "nom": "Zoroark de Hisui",
+    "par": "niveau",
+    "niveau": 30
+   }
+  ],
+  "10241": [
+   {
+    "vers": 10242,
+    "nom": "Muplodocus de Hisui",
+    "par": "niveau",
+    "niveau": 50
    }
   ]
  }

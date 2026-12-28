@@ -194,6 +194,15 @@ export class FauneEnFichiers implements Faune, LieuxDeJeu {
         if (!parents.has(vers)) parents.set(vers, de);
       }
     }
+    //  UN ŒUF NE DONNE PAS DE FORME RÉGIONALE : Berserkatt vit dans une
+    //  zone sauvage et vient du Miaouss de Galar (28 décembre), mais les
+    //  formes d'ailleurs s'obtiennent autrement. On remonte alors à
+    //  l'espèce de base, comme avant.
+    const bases = objet(racine.especeDeLaForme) ?? {};
+    for (const [vers, de] of parents) {
+      const base = Number(bases[String(de)]);
+      if (base > 0 && bases[String(vers)] === undefined) parents.set(vers, base);
+    }
     return parents;
   }
 

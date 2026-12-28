@@ -560,3 +560,34 @@ Deno.test("UN evolutions.json ABÎMÉ CRIE AU LIEU DE SE TAIRE", async () => {
     await assertRejects(() => faune.prevolutionDe(2));
   }
 });
+
+Deno.test("CHAQUE FORME ÉVOLUE DANS SA LIGNÉE (28 décembre), sur le vrai fichier", async () => {
+  const { evolutions, especeDeLaForme } = JSON.parse(
+    await Deno.readTextFile("data/evolutions.json"),
+  ) as {
+    evolutions: Record<string, { vers: number }[]>;
+    especeDeLaForme: Record<string, number>;
+  };
+  const vers = (id: number) => new Set((evolutions[id] ?? []).map((e) => e.vers));
+  //  Caninos et Caninos de Hisui, Miaouss et celui de Galar.
+  assertEquals([...vers(58)], [59]);
+  assertEquals([...vers(10229)], [10230]);
+  assertEquals([...vers(52)], [53]);
+  assertEquals([...vers(10161)], [863]);
+  //  Pas de Pikachu d'Alola ni de Feurisson de Hisui : le choix reste.
+  assertEquals([...vers(25)].sort(), [10100, 26]);
+  assertEquals([...vers(156)].sort(), [10233, 157]);
+  //  AUCUNE FORME DE HISUI N'EST COINCÉE : toutes ont une suite, sauf
+  //  celles qui sont au bout de leur lignée.
+  const arrivees = new Set(Object.values(evolutions).flat().map((e) => e.vers));
+  const bloquees = Object.keys(especeDeLaForme).map(Number).filter((id) =>
+    id >= 10229 && !arrivees.has(id) && vers(id).size === 0
+  );
+  assertEquals(bloquees, []);
+});
+
+Deno.test("UN ŒUF NE DONNE PAS DE FORME RÉGIONALE : Berserkatt remonte à Miaouss", async () => {
+  const f = vraieFaune();
+  assertEquals(await f.prevolutionDe(863), 52);
+  assertEquals(await f.prevolutionDe(10230), 10229);
+});

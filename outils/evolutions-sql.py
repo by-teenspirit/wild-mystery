@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recopie `data/evolutions.json` dans la migration qui le met en base.
 
-POURQUOI UNE COPIE EN BASE (0189)
+POURQUOI UNE COPIE EN BASE (0189, puis 0192)
 ──────────────────────────────────
 « on doit pouvoir gérer les évolutions seul dans le carnet de bord » —
 27 décembre 2026. Le carnet appelle la base avec la session du joueur ;
@@ -25,7 +25,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 FICHIER = RACINE / "data" / "evolutions.json"
-MIGRATION = next((RACINE / "supabase" / "migrations").glob("*_les_evolutions_dans_mes_boites.sql"))
+MIGRATION = next((RACINE / "supabase" / "migrations").glob("*_chaque_forme_evolue_dans_sa_lignee.sql"))
 DEBUT = "--  ▼▼▼ LIGNES ÉCRITES PAR outils/evolutions-sql.py ▼▼▼"
 FIN = "--  ▲▲▲ FIN DES LIGNES ÉCRITES ▲▲▲"
 
