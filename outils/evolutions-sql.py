@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recopie `data/evolutions.json` dans la migration qui le met en base.
 
-POURQUOI UNE COPIE EN BASE (0189, puis 0193)
+POURQUOI UNE COPIE EN BASE (0189, puis 0193, puis 0198)
 ──────────────────────────────────
 « on doit pouvoir gérer les évolutions seul dans le carnet de bord » —
 27 décembre 2026. Le carnet appelle la base avec la session du joueur ;
@@ -25,7 +25,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 FICHIER = RACINE / "data" / "evolutions.json"
-MIGRATION = next((RACINE / "supabase" / "migrations").glob("*_chaque_forme_evolue_dans_sa_lignee.sql"))
+MIGRATION = next((RACINE / "supabase" / "migrations").glob("*_l_objet_tenu_et_les_evolutions_qui_manquaient.sql"))
 DEBUT = "--  ▼▼▼ LIGNES ÉCRITES PAR outils/evolutions-sql.py ▼▼▼"
 FIN = "--  ▲▲▲ FIN DES LIGNES ÉCRITES ▲▲▲"
 
@@ -46,7 +46,8 @@ def lignes() -> list[str]:
             sortie.append(
                 f"  ({int(de)}, {int(e['vers'])}, {texte(e['par'])}, {nombre(e.get('niveau'))}, "
                 f"{nombre(e.get('objetId'))}, {texte(e.get('attaque'))}, "
-                f"{texte(e.get('attaqueDeType'))}, {texte(e.get('moment'))})"
+                f"{texte(e.get('attaqueDeType'))}, {texte(e.get('moment'))}, "
+                f"{texte(e.get('sexe'))}, {nombre(e.get('avecEspece'))}, {texte(e.get('avecType'))})"
             )
     return sortie
 
@@ -56,7 +57,8 @@ def bloc() -> str:
     return (
         f"{DEBUT}\n"
         "insert into evolution_possible\n"
-        "  (de_espece, vers_espece, par, niveau, objet_id, attaque, attaque_de_type, moment)\n"
+        "  (de_espece, vers_espece, par, niveau, objet_id, attaque, attaque_de_type, moment,\n"
+        "   sexe, avec_espece, avec_type)\n"
         f"values\n{corps}\n"
         "on conflict do nothing;\n"
         f"{FIN}"

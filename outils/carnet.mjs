@@ -1036,6 +1036,15 @@ async function monter(
         }),
       });
     }
+    //  ── L'OBJET TENU (0198) ───────────────────────────────────────
+    if (u.pathname.endsWith("/rest/v1/rpc/tenir_un_objet")) {
+      const corps = JSON.parse(route.request().postData() ?? "{}");
+      appels.push({ ou: "tenir_un_objet", corps });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ fait: true, objetTenu: corps.p?.objetId }),
+      });
+    }
     if (u.pathname.endsWith("/rest/v1/rpc/faire_evoluer")) {
       const corps = JSON.parse(route.request().postData() ?? "{}");
       appels.push({ ou: "faire_evoluer", corps });
@@ -3109,7 +3118,9 @@ const TROIS = [
   );
   //  EN FOCUS : fermé, puis ouvert d'un clic, et on y écrit.
   const voitLeChat = () =>
-    q.evaluate(() => document.querySelector("[data-wm-chat-liste]").getClientRects().length > 0);
+    q.evaluate(() =>
+      document.querySelector("[data-wm-chat-liste]").getClientRects().length > 0
+    );
   await q.click("[data-wm-ecrire-focus]");
   await q.waitForTimeout(100);
   const ferme = await voitLeChat();
@@ -3153,7 +3164,8 @@ const TROIS = [
   await q.click('[data-wm-ecrire-ambiance="theme"]');
   dire(
     "   EN FOCUS, « Voir le chat » l'ouvre à côté de la page, et on y écrit",
-    !ferme && await voitLeChat() && place.aCote && place.sprint === 0 && place.deborde <= 0 && ecrit && auTel,
+    !ferme && await voitLeChat() && place.aCote && place.sprint === 0 && place.deborde <= 0 &&
+      ecrit && auTel,
     JSON.stringify({ ferme, place, ecrit, auTel }),
   );
   await q.click("[data-wm-ecrire-sortir]");
@@ -5449,6 +5461,42 @@ const PUBLIEE_ET_CHANGEE = {
     "LE BOUTON FAIT ÉVOLUER : il envoie le Pokémon et l'espèce visée, et le dit",
     parti?.corps?.p?.versEspeceId === 10500 && typeof parti?.corps?.p?.pokemonId === "string" &&
       (await q.textContent("body")).includes("évolue en Onix d'essai"),
+    JSON.stringify(parti),
+  );
+  await q.close();
+}
+
+{
+  //  ── LUI FAIRE TENIR L'OBJET DE L'ÉCHANGE (0198) ─────────────────
+  //
+  //  « faut mettre en place le fait qu'un pokémon puisse tenir un
+  //  objet pour que à l'échange […] il puisse évoluer » — 29 décembre.
+  //  Une Peau Métal dans le sac : la fiche de l'Onix propose de la lui
+  //  faire tenir, et seulement elle — pas la Potion.
+  const reponse = structuredClone(CARNET);
+  reponse.sac.push({ objetId: 990100, quantite: 1 });
+  const { q, appels } = await monter({ reponse });
+  await q.click('[data-wm-carnet-onglet="mes-boites"]');
+  await q.waitForTimeout(150);
+  await q.click(".wm-boites__equipe .wm-boites__place:not(.wm-boites__place--vide) >> nth=0");
+  await q.waitForSelector("[data-wm-boites-tenir]", { timeout: 3000 }).catch(() => {});
+  const vu = await q.evaluate(() =>
+    [...document.querySelectorAll("[data-wm-boites-tenir]")].map((b) => ({
+      id: b.getAttribute("data-wm-boites-tenir"),
+      mot: b.textContent,
+    }))
+  );
+  dire(
+    "LA FICHE PROPOSE DE TENIR L'OBJET DE L'ÉCHANGE, et rien d'autre",
+    vu.length === 1 && vu[0].id === "990100" && vu[0].mot === "Lui faire tenir Peau Métal",
+    JSON.stringify(vu),
+  );
+  await q.click("[data-wm-boites-tenir]").catch(() => {});
+  await q.waitForTimeout(300);
+  const parti = appels.find((a) => a.ou === "tenir_un_objet");
+  dire(
+    "LE BOUTON LE LUI DONNE : il envoie le Pokémon et l'objet",
+    parti?.corps?.p?.objetId === 990100 && typeof parti?.corps?.p?.pokemonId === "string",
     JSON.stringify(parti),
   );
   await q.close();

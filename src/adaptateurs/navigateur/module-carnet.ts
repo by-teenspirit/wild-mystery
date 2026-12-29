@@ -92,6 +92,7 @@ import {
   formesEnClair,
   lireLesChemins,
   manqueEnClair,
+  objetsATenirPourLEchange,
 } from "../../navigateur/evolutions.ts";
 import {
   type Arene,
@@ -1810,6 +1811,16 @@ export type ActionsDAttaque = {
     pokemonId: string,
     versEspeceId: number,
   ): Promise<{ evolue: boolean; raison?: string; nom?: string } | null>;
+  /*  ── L'OBJET TENU, 0198 (29 décembre) ────────────────────────────
+      Pour l'échange : un Onix qui tient la Peau Métal devient Steelix
+      en changeant de dresseur. Facultatifs : sans eux, pas de bouton. */
+  /** `tenir_un_objet` : `{ fait, raison? }`, ou `null` sur un échec. */
+  tenir?(
+    pokemonId: string,
+    objetId: number,
+  ): Promise<{ fait: boolean; raison?: string } | null>;
+  /** `reprendre_l_objet` : `{ fait, raison? }`, ou `null` sur un échec. */
+  reprendre?(pokemonId: string): Promise<{ fait: boolean; raison?: string } | null>;
 };
 
 /** « Puissance 40 · 100 % · 35 PP », ou « Statut · 10 PP ».
@@ -2825,6 +2836,7 @@ export function poserMesBoites(
     if (lu.empeche !== null) {
       bloc.append(el(doc, "p", "wm-boites__dit", manqueEnClair(lu.empeche)));
     }
+    bloc.append(...blocDeLObjetTenu(p, lu));
     const liste = el(doc, "ul", "wm-boites__evolution-liste");
     for (const ch of lu.chemins) {
       const li = el(doc, "li", "wm-boites__evolution-forme");
@@ -2873,6 +2885,57 @@ export function poserMesBoites(
     }
     bloc.append(liste);
     return [bloc];
+  };
+  /** Ce qu'il tient, et ce qu'on peut lui faire tenir pour l'échange
+   *  (0198). La base décide ; ici, on ne montre que l'utile. */
+  const blocDeLObjetTenu = (p: PokemonDuCarnet, lu: CheminsDuPokemon): HTMLElement[] => {
+    if (attaques?.tenir === undefined || attaques.reprendre === undefined) return [];
+    const nomDe = (id: number): string =>
+      decor.objets.find((o) => o.id === id)?.nom ?? `objet n° ${id}`;
+    const tenu = lu.objetTenu;
+    const offres = objetsATenirPourLEchange(p, decor.evolutions, c.sac, tenu?.id ?? null);
+    if (tenu === null && offres.length === 0) return [];
+    const zone = el(doc, "div", "wm-boites__tenu");
+    zone.setAttribute("data-wm-boites-tenu", tenu === null ? "" : String(tenu.id));
+    const geste = async (
+      fait: Promise<{ fait: boolean; raison?: string } | null>,
+      bien: string,
+    ): Promise<void> => {
+      const r = await fait;
+      dernierMot = r === null
+        ? "L'objet n'a pas pu changer de main. Recharge la page."
+        : r.fait
+        ? bien
+        : manqueEnClair(r.raison ?? "");
+      cheminsLus.clear();
+      await relireEtRepeindre();
+    };
+    if (tenu !== null) {
+      zone.append(el(doc, "p", "wm-boites__dit", `Il tient ${tenu.nom}.`));
+      const b = el(doc, "button", "wm-carnet__bouton", "Le reprendre");
+      b.type = "button";
+      b.setAttribute("data-wm-boites-reprendre", "");
+      b.addEventListener("click", () => {
+        b.disabled = true;
+        void geste(attaques.reprendre!(p.id), `${tenu.nom} est de retour dans ton sac.`);
+      });
+      zone.append(b);
+    }
+    for (const id of offres) {
+      const nom = nomDe(id);
+      const b = el(doc, "button", "wm-carnet__bouton", `Lui faire tenir ${nom}`);
+      b.type = "button";
+      b.setAttribute("data-wm-boites-tenir", String(id));
+      b.addEventListener("click", () => {
+        b.disabled = true;
+        void geste(
+          attaques.tenir!(p.id, id),
+          `${nomAffiche(p, decor.especes)} tient ${nom}. Il évoluera en changeant de dresseur.`,
+        );
+      });
+      zone.append(b);
+    }
+    return [zone];
   };
   /** La capacité « apprenable » dont on choisit la place, quatre cases
    *  prises. */

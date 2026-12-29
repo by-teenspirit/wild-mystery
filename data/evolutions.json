@@ -10,41 +10,12 @@
   "echange": "changer de dresseur au marché ; s'il porte un objet, celui qui l'envoie le donne",
   "special": "pas automatisable — « pourquoi » le dit, et le staff tranche"
  },
- "objetsAbsentsDuCatalogue": [
-  "Améliorator",
-  "Armure de la Fortune",
-  "Armure de la Rancune",
-  "Bloc de Tourbe",
-  "Bol Exceptionnel",
-  "Bol Médiocre",
-  "Bracelet Galanoa",
-  "CD Douteux",
-  "Chantibonbon",
-  "Couronne Galanoa",
-  "Croc Rasoir",
-  "Fil de Liaison",
-  "Griffe Rasoir",
-  "Magmariseur",
-  "Métal Composite",
-  "Météorite",
-  "Obsidienne",
-  "Pierre Ovale",
-  "Pomme Acidulée",
-  "Pomme Nectar",
-  "Pomme Sucrée",
-  "Protecteur",
-  "Sachet Senteur",
-  "Théière Fêlée",
-  "Théière Ébréchée",
-  "Tissu Fauche",
-  "Écaille Draco",
-  "Électriseur"
- ],
+ "objetsAbsentsDuCatalogue": [],
  "compte": {
   "especes": 470,
-  "chemins": 529,
-  "speciales": 27,
-  "objetsManquants": 28
+  "chemins": 531,
+  "speciales": 12,
+  "objetsManquants": 0
  },
  "especeDeLaForme": {
   "10091": 19,
@@ -451,7 +422,7 @@
     "nom": "Alakazam",
     "par": "objet",
     "objet": "Fil de Liaison",
-    "objetId": null
+    "objetId": 990127
    }
   ],
   "66": [
@@ -473,7 +444,7 @@
     "nom": "Mackogneur",
     "par": "objet",
     "objet": "Fil de Liaison",
-    "objetId": null
+    "objetId": 990127
    }
   ],
   "69": [
@@ -520,7 +491,7 @@
     "nom": "Grolem",
     "par": "objet",
     "objet": "Fil de Liaison",
-    "objetId": null
+    "objetId": 990127
    }
   ],
   "77": [
@@ -615,7 +586,7 @@
     "nom": "Ectoplasma",
     "par": "objet",
     "objet": "Fil de Liaison",
-    "objetId": null
+    "objetId": 990127
    }
   ],
   "95": [
@@ -731,14 +702,14 @@
     "nom": "Rhinastoc",
     "par": "echange",
     "objet": "Protecteur",
-    "objetId": null
+    "objetId": 990119
    },
    {
     "vers": 464,
     "nom": "Rhinastoc",
     "par": "objet",
     "objet": "Protecteur",
-    "objetId": null
+    "objetId": 990119
    }
   ],
   "113": [
@@ -770,7 +741,7 @@
     "nom": "Hyporoi",
     "par": "echange",
     "objet": "Écaille Draco",
-    "objetId": null
+    "objetId": 990108
    }
   ],
   "118": [
@@ -810,7 +781,7 @@
     "nom": "Hachécateur",
     "par": "objet",
     "objet": "Obsidienne",
-    "objetId": null
+    "objetId": 990130
    }
   ],
   "125": [
@@ -819,14 +790,14 @@
     "nom": "Élekable",
     "par": "echange",
     "objet": "Électriseur",
-    "objetId": null
+    "objetId": 990120
    },
    {
     "vers": 466,
     "nom": "Élekable",
     "par": "objet",
     "objet": "Électriseur",
-    "objetId": null
+    "objetId": 990120
    }
   ],
   "126": [
@@ -835,14 +806,14 @@
     "nom": "Maganon",
     "par": "echange",
     "objet": "Magmariseur",
-    "objetId": null
+    "objetId": 990121
    },
    {
     "vers": 467,
     "nom": "Maganon",
     "par": "objet",
     "objet": "Magmariseur",
-    "objetId": null
+    "objetId": 990121
    }
   ],
   "129": [
@@ -914,14 +885,14 @@
     "nom": "Porygon2",
     "par": "echange",
     "objet": "Améliorator",
-    "objetId": null
+    "objetId": 990122
    },
    {
     "vers": 233,
     "nom": "Porygon2",
     "par": "objet",
     "objet": "Améliorator",
-    "objetId": null
+    "objetId": 990122
    }
   ],
   "138": [
@@ -1222,7 +1193,7 @@
     "nom": "Scorvol",
     "par": "objet",
     "objet": "Croc Rasoir",
-    "objetId": null
+    "objetId": 990129
    }
   ],
   "209": [
@@ -1239,7 +1210,7 @@
     "nom": "Dimoret",
     "par": "objet",
     "objet": "Griffe Rasoir",
-    "objetId": null
+    "objetId": 990128
    }
   ],
   "216": [
@@ -1256,7 +1227,7 @@
     "nom": "Ursaking",
     "par": "objet",
     "objet": "Bloc de Tourbe",
-    "objetId": null
+    "objetId": 990131
    }
   ],
   "218": [
@@ -1313,14 +1284,14 @@
     "nom": "Porygon-Z",
     "par": "echange",
     "objet": "CD Douteux",
-    "objetId": null
+    "objetId": 990123
    },
    {
     "vers": 474,
     "nom": "Porygon-Z",
     "par": "objet",
     "objet": "CD Douteux",
-    "objetId": null
+    "objetId": 990123
    }
   ],
   "234": [
@@ -1335,20 +1306,20 @@
    {
     "vers": 106,
     "nom": "Kicklee",
-    "par": "special",
-    "pourquoi": "il faut comparer deux statistiques, que l'annexe laisse au choix"
+    "par": "niveau",
+    "niveau": 20
    },
    {
     "vers": 107,
     "nom": "Tygnon",
-    "par": "special",
-    "pourquoi": "il faut comparer deux statistiques, que l'annexe laisse au choix"
+    "par": "niveau",
+    "niveau": 20
    },
    {
     "vers": 237,
     "nom": "Kapoera",
-    "par": "special",
-    "pourquoi": "il faut comparer deux statistiques, que l'annexe laisse au choix"
+    "par": "niveau",
+    "niveau": 20
    }
   ],
   "238": [
@@ -1553,8 +1524,10 @@
    {
     "vers": 475,
     "nom": "Gallame",
-    "par": "special",
-    "pourquoi": "il faut un sexe, et nos Pokémon n'en ont pas"
+    "par": "objet",
+    "objet": "Pierre Aube",
+    "sexe": "m",
+    "objetId": 990089
    }
   ],
   "283": [
@@ -1818,7 +1791,7 @@
     "nom": "Milobellus",
     "par": "echange",
     "objet": "Météorite",
-    "objetId": null
+    "objetId": 990126
    }
   ],
   "353": [
@@ -1843,14 +1816,14 @@
     "nom": "Noctunoir",
     "par": "echange",
     "objet": "Tissu Fauche",
-    "objetId": null
+    "objetId": 990111
    },
    {
     "vers": 477,
     "nom": "Noctunoir",
     "par": "objet",
     "objet": "Tissu Fauche",
-    "objetId": null
+    "objetId": 990111
    }
   ],
   "360": [
@@ -1871,8 +1844,10 @@
    {
     "vers": 478,
     "nom": "Momartik",
-    "par": "special",
-    "pourquoi": "il faut un sexe, et nos Pokémon n'en ont pas"
+    "par": "objet",
+    "objet": "Pierre Aube",
+    "sexe": "f",
+    "objetId": 990089
    }
   ],
   "363": [
@@ -2057,22 +2032,25 @@
    {
     "vers": 413,
     "nom": "Cheniselle",
-    "par": "special",
-    "pourquoi": "il faut un sexe, et nos Pokémon n'en ont pas"
+    "par": "niveau",
+    "niveau": 20,
+    "sexe": "f"
    },
    {
     "vers": 414,
     "nom": "Papilord",
-    "par": "special",
-    "pourquoi": "il faut un sexe, et nos Pokémon n'en ont pas"
+    "par": "niveau",
+    "niveau": 20,
+    "sexe": "m"
    }
   ],
   "415": [
    {
     "vers": 416,
     "nom": "Apireine",
-    "par": "special",
-    "pourquoi": "il faut un sexe, et nos Pokémon n'en ont pas"
+    "par": "niveau",
+    "niveau": 21,
+    "sexe": "f"
    }
   ],
   "418": [
@@ -2174,7 +2152,7 @@
     "nom": "Leveinard",
     "par": "objet",
     "objet": "Pierre Ovale",
-    "objetId": null
+    "objetId": 990106
    }
   ],
   "443": [
@@ -2244,8 +2222,8 @@
    {
     "vers": 226,
     "nom": "Démanta",
-    "par": "special",
-    "pourquoi": "il faut un autre Pokémon dans l'équipe"
+    "par": "niveau",
+    "avecEspece": 223
    }
   ],
   "459": [
@@ -2511,7 +2489,7 @@
     "vers": 902,
     "nom": "Paragruel",
     "par": "special",
-    "pourquoi": "il faut un sexe, et nos Pokémon n'en ont pas"
+    "pourquoi": "la façon d'évoluer (recoil-damage) n'a pas d'équivalent ici"
    }
   ],
   "551": [
@@ -2995,16 +2973,25 @@
    {
     "vers": 675,
     "nom": "Pandarbare",
-    "par": "special",
-    "pourquoi": "il faut un autre Pokémon dans l'équipe"
+    "par": "niveau",
+    "niveau": 32,
+    "avecType": "Ténèbres"
    }
   ],
   "677": [
    {
     "vers": 678,
     "nom": "Mistigrix",
-    "par": "special",
-    "pourquoi": "il faut un sexe, et nos Pokémon n'en ont pas"
+    "par": "niveau",
+    "niveau": 25,
+    "sexe": "m"
+   },
+   {
+    "vers": 678,
+    "nom": "Mistigrix",
+    "par": "niveau",
+    "niveau": 25,
+    "sexe": "f"
    }
   ],
   "679": [
@@ -3030,7 +3017,7 @@
     "nom": "Cocotine",
     "par": "echange",
     "objet": "Sachet Senteur",
-    "objetId": null
+    "objetId": 990124
    }
   ],
   "684": [
@@ -3039,7 +3026,7 @@
     "nom": "Cupcanaille",
     "par": "echange",
     "objet": "Chantibonbon",
-    "objetId": null
+    "objetId": 990125
    }
   ],
   "686": [
@@ -3113,8 +3100,8 @@
    {
     "vers": 706,
     "nom": "Muplodocus",
-    "par": "special",
-    "pourquoi": "il faut qu'il pleuve, et la météo n'existe pas ici"
+    "par": "niveau",
+    "niveau": 50
    }
   ],
   "708": [
@@ -3343,8 +3330,9 @@
    {
     "vers": 758,
     "nom": "Malamandre",
-    "par": "special",
-    "pourquoi": "il faut un sexe, et nos Pokémon n'en ont pas"
+    "par": "niveau",
+    "niveau": 33,
+    "sexe": "f"
    }
   ],
   "759": [
@@ -3553,21 +3541,21 @@
     "nom": "Pomdrapi",
     "par": "objet",
     "objet": "Pomme Acidulée",
-    "objetId": null
+    "objetId": 990132
    },
    {
     "vers": 842,
     "nom": "Dratatin",
     "par": "objet",
     "objet": "Pomme Sucrée",
-    "objetId": null
+    "objetId": 990133
    },
    {
     "vers": 1011,
     "nom": "Pomdramour",
     "par": "objet",
     "objet": "Pomme Nectar",
-    "objetId": null
+    "objetId": 990134
    }
   ],
   "843": [
@@ -3590,8 +3578,8 @@
    {
     "vers": 849,
     "nom": "Salarsen",
-    "par": "special",
-    "pourquoi": "il faut une nature, une beauté ou une affection qu'on ne tient pas"
+    "par": "niveau",
+    "niveau": 30
    }
   ],
   "850": [
@@ -3616,14 +3604,14 @@
     "nom": "Polthégeist",
     "par": "objet",
     "objet": "Théière Fêlée",
-    "objetId": null
+    "objetId": 990135
    },
    {
     "vers": 855,
     "nom": "Polthégeist",
     "par": "objet",
     "objet": "Théière Ébréchée",
-    "objetId": null
+    "objetId": 990136
    }
   ],
   "856": [
@@ -3689,7 +3677,7 @@
     "nom": "Pondralugon",
     "par": "objet",
     "objet": "Métal Composite",
-    "objetId": null
+    "objetId": 990139
    }
   ],
   "885": [
@@ -3760,8 +3748,16 @@
    {
     "vers": 916,
     "nom": "Fragroin",
-    "par": "special",
-    "pourquoi": "il faut un sexe, et nos Pokémon n'en ont pas"
+    "par": "niveau",
+    "niveau": 18,
+    "sexe": "m"
+   },
+   {
+    "vers": 916,
+    "nom": "Fragroin",
+    "par": "niveau",
+    "niveau": 18,
+    "sexe": "f"
    }
   ],
   "917": [
@@ -3850,14 +3846,14 @@
     "nom": "Carmadura",
     "par": "objet",
     "objet": "Armure de la Fortune",
-    "objetId": null
+    "objetId": 990140
    },
    {
     "vers": 937,
     "nom": "Malvalame",
     "par": "objet",
     "objet": "Armure de la Rancune",
-    "objetId": null
+    "objetId": 990141
    }
   ],
   "938": [
@@ -4038,14 +4034,14 @@
     "nom": "Théffroyable",
     "par": "objet",
     "objet": "Bol Médiocre",
-    "objetId": null
+    "objetId": 990137
    },
    {
     "vers": 1013,
     "nom": "Théffroyable",
     "par": "objet",
     "objet": "Bol Exceptionnel",
-    "objetId": null
+    "objetId": 990138
    }
   ],
   "10091": [
@@ -4134,7 +4130,7 @@
     "nom": "Grolem d'Alola",
     "par": "objet",
     "objet": "Fil de Liaison",
-    "objetId": null
+    "objetId": 990127
    }
   ],
   "10112": [
@@ -4180,14 +4176,14 @@
     "nom": "Flagadoss de Galar",
     "par": "objet",
     "objet": "Bracelet Galanoa",
-    "objetId": null
+    "objetId": 990142
    },
    {
     "vers": 10172,
     "nom": "Roigada de Galar",
     "par": "objet",
     "objet": "Couronne Galanoa",
-    "objetId": null
+    "objetId": 990143
    }
   ],
   "10166": [

@@ -1018,6 +1018,18 @@ html:has(body.wm-sombre) {
   pointer-events: none;
 }
 
+html.wm-sombre #modernbb a#logo::after,
+html:has(body.wm-sombre) #modernbb a#logo::after {
+  height: 42%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--wm-fond-page) 35%, transparent) 35%,
+    color-mix(in srgb, var(--wm-fond-page) 75%, transparent) 65%,
+    var(--wm-fond-page) 100%
+  );
+}
+
 #modernbb #headerbar-top.is-sticky {
   padding: 0;
   top: auto;
@@ -26171,6 +26183,17 @@ body.wm-focus-visible #modernbb :focus-visible {
   #modernbb .wm-blocs__cote {
     margin-left: auto;
   }
+}
+
+#modernbb .wm-boites__tenu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 8px;
+}
+#modernbb .wm-boites__tenu .wm-boites__dit {
+  margin: 0;
 }
 
 #modernbb .wm-boites__evolution-liste {

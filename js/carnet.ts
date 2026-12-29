@@ -1084,6 +1084,19 @@ async function ouvrirLeCarnet(): Promise<void> {
         void relireLesEvolutions();
         return dit;
       },
+      tenir: async (pokemonId, objetId) => {
+        const r = await appelerAvecLeJeton(config, laissez.jeton, "tenir_un_objet", {
+          pokemonId,
+          objetId,
+        }).catch(() => null);
+        return r === null || !r.ok ? null : await r.json().catch(() => null);
+      },
+      reprendre: async (pokemonId) => {
+        const r = await appelerAvecLeJeton(config, laissez.jeton, "reprendre_l_objet", {
+          pokemonId,
+        }).catch(() => null);
+        return r === null || !r.ok ? null : await r.json().catch(() => null);
+      },
       utiliserUneCt: async (pokemonId, numero) => {
         const r = await appelerAvecLeJeton(config, laissez.jeton, "utiliser_une_ct", {
           pokemonId,

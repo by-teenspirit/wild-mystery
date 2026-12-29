@@ -3,7 +3,13 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { assertEquals } from "@std/assert";
-import { aptesALObjet, formesEnClair, lireLesEvolutions, pretsAEvoluer } from "./evolutions.ts";
+import {
+  aptesALObjet,
+  formesEnClair,
+  lireLesEvolutions,
+  objetsATenirPourLEchange,
+  pretsAEvoluer,
+} from "./evolutions.ts";
 
 //  LE DÉCOR SUIT LA FORME DU VRAI FICHIER, relevée dans
 //  `data/evolutions.json` : les clés sont des chaînes, parce que c'est
@@ -128,7 +134,7 @@ Deno.test("LES CHEMINS DE LA BASE se lisent, et une ligne bancale disparaît seu
   });
   assertEquals(lu.chemins.map((c) => c.vers), [26, 3]);
   assertEquals(lu.chemins[1].manque, null);
-  assertEquals(lireLesChemins(null), { empeche: null, chemins: [] });
+  assertEquals(lireLesChemins(null), { empeche: null, objetTenu: null, chemins: [] });
 });
 
 Deno.test("CE QU'IL FAUT, ET CE QUI MANQUE, en mots", () => {
@@ -140,6 +146,9 @@ Deno.test("CE QU'IL FAUT, ET CE QUI MANQUE, en mots", () => {
     attaque: null,
     attaqueDeType: null,
     moment: null,
+    sexe: null,
+    avecEspeceNom: null,
+    avecType: null,
     manque: null,
   } as const;
   assertEquals(conditionEnClair({ ...base, par: "niveau", niveau: 16 }), "Au niveau 16.");
@@ -153,8 +162,100 @@ Deno.test("CE QU'IL FAUT, ET CE QUI MANQUE, en mots", () => {
   );
   assertEquals(
     conditionEnClair({ ...base, par: "echange", objet: "Peau Métal" }),
-    "En changeant de dresseur au marché, avec Peau Métal dans le sac de celui qui l'envoie.",
+    "En changeant de dresseur au marché, en tenant Peau Métal.",
   );
   assertEquals(manqueEnClair("NIVEAU_DE_PLUS"), "Il lui faut encore un niveau.");
   assertEquals(manqueEnClair("ZUT"), "Pas encore (ZUT).");
+});
+
+Deno.test("LE SEXE ET LE COMPAGNON se disent en mots (0198)", () => {
+  const base = {
+    vers: 1,
+    nom: "X",
+    niveau: null,
+    objet: null,
+    attaque: null,
+    attaqueDeType: null,
+    moment: null,
+    sexe: null,
+    avecEspeceNom: null,
+    avecType: null,
+    manque: null,
+  } as const;
+  assertEquals(
+    conditionEnClair({ ...base, par: "niveau", niveau: 20, sexe: "f" }),
+    "Une femelle, au niveau 20.",
+  );
+  assertEquals(
+    conditionEnClair({ ...base, par: "objet", objet: "Pierre Aube", sexe: "m" }),
+    "Un mâle, avec Pierre Aube, pris dans ton sac.",
+  );
+  assertEquals(
+    conditionEnClair({ ...base, par: "niveau", avecEspeceNom: "Rémoraid" }),
+    "Avec un Rémoraid dans tes boîtes.",
+  );
+  assertEquals(
+    conditionEnClair({ ...base, par: "niveau", niveau: 32, avecType: "Ténèbres" }),
+    "Au niveau 32, avec un Pokémon de type Ténèbres dans tes boîtes.",
+  );
+  assertEquals(manqueEnClair("SEXE"), "Cette forme est pour l'autre sexe.");
+});
+
+Deno.test("L'OBJET TENU se lit, et un id bancal n'est rien (0198)", () => {
+  assertEquals(
+    lireLesChemins({ objetTenu: 990100, objetTenuNom: "Peau Métal", chemins: [] }).objetTenu,
+    { id: 990100, nom: "Peau Métal" },
+  );
+  assertEquals(lireLesChemins({ objetTenu: "990100", chemins: [] }).objetTenu, null);
+  assertEquals(
+    lireLesChemins({ chemins: [{ vers: 4, par: "niveau", sexe: "x", avecType: "Feu" }] })
+      .chemins[0].sexe,
+    null,
+  );
+});
+
+Deno.test("UN CHEMIN RÉSERVÉ À UN SEXE ne s'annonce pas à l'autre (0198)", () => {
+  const carte = lireLesEvolutions({
+    evolutions: {
+      "412": [
+        { vers: 413, nom: "Cheniselle", par: "niveau", niveau: 20, sexe: "f" },
+        { vers: 414, nom: "Papilord", par: "niveau", niveau: 20, sexe: "m" },
+      ],
+      "281": [{ vers: 475, nom: "Gallame", par: "objet", objetId: 990089, sexe: "m" }],
+      "674": [{
+        vers: 675,
+        nom: "Pandarbare",
+        par: "niveau",
+        niveau: 32,
+        avecType: "Ténèbres",
+      }],
+    },
+  });
+  const f = { especeId: 412, niveau: 20, sexe: "f" };
+  assertEquals(pretsAEvoluer([f], carte)[0].formes.map((e) => e.nom), ["Cheniselle"]);
+  assertEquals(aptesALObjet(990089, [{ especeId: 281, niveau: 5, sexe: "f" }], carte), []);
+  assertEquals(
+    aptesALObjet(990089, [{ especeId: 281, niveau: 5, sexe: "m" }], carte).length,
+    1,
+  );
+  assertEquals(pretsAEvoluer([{ especeId: 674, niveau: 40, sexe: "m" }], carte), []);
+});
+
+Deno.test("CE QU'IL GAGNERAIT À TENIR : l'utile, dans le sac, pas déjà tenu (0198)", () => {
+  const carte = lireLesEvolutions({
+    evolutions: {
+      "95": [{ vers: 208, nom: "Steelix", par: "echange", objetId: 990100 }],
+      "64": [{ vers: 65, nom: "Alakazam", par: "echange" }],
+    },
+  });
+  const onix = { especeId: 95, niveau: 30 };
+  const sac = [{ objetId: 990100, quantite: 1 }, { objetId: 990020, quantite: 3 }];
+  assertEquals(objetsATenirPourLEchange(onix, carte, sac, null), [990100]);
+  assertEquals(objetsATenirPourLEchange(onix, carte, sac, 990100), []);
+  assertEquals(
+    objetsATenirPourLEchange(onix, carte, [{ objetId: 990100, quantite: 0 }], null),
+    [],
+  );
+  assertEquals(objetsATenirPourLEchange({ especeId: 64, niveau: 30 }, carte, sac, null), []);
+  assertEquals(objetsATenirPourLEchange({ ...onix, obscur: true }, carte, sac, null), []);
 });

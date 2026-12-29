@@ -269,7 +269,7 @@
     },
     {
       "id": 990102,
-      "slug": "sweet-apple",
+      "slug": "flower-sweet",
       "nom": "Fleur Sucrée",
       "famille": "tenu",
       "prix": 3000,
@@ -281,6 +281,230 @@
       "nom": "Roche Royale",
       "famille": "tenu",
       "prix": 3000,
+      "enVente": true
+    },
+    {
+      "id": 990119,
+      "slug": "protector",
+      "nom": "Protecteur",
+      "famille": "tenu",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990120,
+      "slug": "electirizer",
+      "nom": "Électriseur",
+      "famille": "tenu",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990121,
+      "slug": "magmarizer",
+      "nom": "Magmariseur",
+      "famille": "tenu",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990122,
+      "slug": "up-grade",
+      "nom": "Améliorator",
+      "famille": "tenu",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990123,
+      "slug": "dubious-disc",
+      "nom": "CD Douteux",
+      "famille": "tenu",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990124,
+      "slug": "sachet",
+      "nom": "Sachet Senteur",
+      "famille": "tenu",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990125,
+      "slug": "whipped-dream",
+      "nom": "Chantibonbon",
+      "famille": "tenu",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990126,
+      "slug": "meteorite",
+      "nom": "Météorite",
+      "famille": "tenu",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990127,
+      "slug": "linking-cord",
+      "nom": "Fil de Liaison",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990128,
+      "slug": "razor-claw",
+      "nom": "Griffe Rasoir",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990129,
+      "slug": "razor-fang",
+      "nom": "Croc Rasoir",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990130,
+      "slug": "black-augurite",
+      "nom": "Obsidienne",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990131,
+      "slug": "peat-block",
+      "nom": "Bloc de Tourbe",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990132,
+      "slug": "tart-apple",
+      "nom": "Pomme Acidulée",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990133,
+      "slug": "sweet-apple",
+      "nom": "Pomme Sucrée",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990134,
+      "slug": "syrupy-apple",
+      "nom": "Pomme Nectar",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990135,
+      "slug": "cracked-pot",
+      "nom": "Théière Fêlée",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990136,
+      "slug": "chipped-pot",
+      "nom": "Théière Ébréchée",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990137,
+      "slug": "unremarkable-teacup",
+      "nom": "Bol Médiocre",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990138,
+      "slug": "masterpiece-teacup",
+      "nom": "Bol Exceptionnel",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990139,
+      "slug": "metal-alloy",
+      "nom": "Métal Composite",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990140,
+      "slug": "auspicious-armor",
+      "nom": "Armure de la Fortune",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990141,
+      "slug": "malicious-armor",
+      "nom": "Armure de la Rancune",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990142,
+      "slug": "galarica-cuff",
+      "nom": "Bracelet Galanoa",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990143,
+      "slug": "galarica-wreath",
+      "nom": "Couronne Galanoa",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990106,
+      "slug": "oval-stone",
+      "nom": "Pierre Ovale",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990108,
+      "slug": "dragon-scale",
+      "nom": "Écaille Draco",
+      "famille": "evolution",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
+      "id": 990111,
+      "slug": "spell-tag",
+      "nom": "Tissu Fauche",
+      "famille": "tenu",
+      "prix": 15000,
       "enVente": true
     }
   ],
@@ -302,25 +526,9 @@
       "enVente": false
     },
     {
-      "id": 990106,
-      "slug": "oval-stone",
-      "nom": "Pierre Ovale",
-      "famille": "evolution",
-      "prix": null,
-      "enVente": false
-    },
-    {
       "id": 990107,
       "slug": "everstone",
       "nom": "Pierre Stase",
-      "famille": "evolution",
-      "prix": null,
-      "enVente": false
-    },
-    {
-      "id": 990108,
-      "slug": "dragon-scale",
-      "nom": "Écaille Draco",
       "famille": "evolution",
       "prix": null,
       "enVente": false
@@ -337,14 +545,6 @@
       "id": 990110,
       "slug": "sharp-beak",
       "nom": "Bec Pointu",
-      "famille": "tenu",
-      "prix": null,
-      "enVente": false
-    },
-    {
-      "id": 990111,
-      "slug": "spell-tag",
-      "nom": "Tissu Fauche",
       "famille": "tenu",
       "prix": null,
       "enVente": false
@@ -406,5 +606,6 @@
       "enVente": false
     }
   ],
-  "horsBoutiqueLisezMoi": "Des objets que la table `objet` doit connaître parce qu'une récompense de médaille les verse dans un sac, mais qui ne sont PAS en vente : ils n'ont donc pas de prix, et le message du sujet de boutique ne les montre pas. Les cinq « bons » existent parce qu'une récompense comme « 1 objet rare au choix » ne se crédite pas toute seule : le bon tombe dans le sac, et il s'échange auprès du staff. `decerner()` n'a jamais à s'arrêter pour attendre un choix humain."
+  "horsBoutiqueLisezMoi": "Des objets que la table `objet` doit connaître parce qu'une récompense de médaille les verse dans un sac, mais qui ne sont PAS en vente : ils n'ont donc pas de prix, et le message du sujet de boutique ne les montre pas. Les cinq « bons » existent parce qu'une récompense comme « 1 objet rare au choix » ne se crédite pas toute seule : le bon tombe dans le sac, et il s'échange auprès du staff. `decerner()` n'a jamais à s'arrêter pour attendre un choix humain.",
+  "objetsDEvolutionLisezMoi": "29 décembre 2026 : « ajoute ces objets en vente mais mets-les très chers ». Les vingt-huit objets qu'une évolution demandait et qu'aucune boutique ne vendait sont en vente à 15 000 ₽ (cinq pierres d'évolution). Pierre Ovale, Écaille Draco et Tissu Fauche sortent de « horsBoutique » : ils gardent leur identifiant, une médaille les verse toujours."
 }

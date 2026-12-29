@@ -6491,6 +6491,19 @@
 /* ── ÉVOLUER, SUR LA FICHE D'UN POKÉMON (0189) ──────────────────────
    Une ligne par forme : son image à sa taille (jamais agrandie), ce
    qu'il faut, ce qui manque, et le bouton quand tout est réuni. */
+/* L'objet qu'il tient, et celui qu'on peut lui faire tenir pour
+   l'échange (0197) : une ligne, les boutons à la suite. */
+#modernbb .wm-boites__tenu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 8px;
+}
+#modernbb .wm-boites__tenu .wm-boites__dit {
+  margin: 0;
+}
+
 #modernbb .wm-boites__evolution-liste {
   display: flex;
   flex-direction: column;

@@ -145,6 +145,10 @@ EXCEPTIONS = {
     #  suivent pas ; Colimucus garde le niveau 50 des jeux.
     10235: [(903, "niveau", {"niveau": 40})],
     10241: [(10242, "niveau", {"niveau": 50})],
+    #  « Colimucus, on abandonne la pluie. Seulement à un certain
+    #  niveau » — 29 décembre. Le niveau 50 des jeux, comme sa forme de
+    #  Hisui.
+    705: [(706, "niveau", {"niveau": 50})],
     #  « Barpau : Évolution au niveau 40 avec l'objet Bel'Écaille. »
     366: [(367, "objet", {"objet": "Bel'Écaille", "niveau": 40})],
     #  « Escargaume et Carabing : Évolution au niveau 25. »
@@ -280,22 +284,33 @@ def construire():
         #  n'a pas — un lieu, un sexe, une nature, un Pokémon dans
         #  l'équipe.
         empeche = None
+        #  ── CE QUI SE VÉRIFIE DEPUIS LE 29 DÉCEMBRE ───────────────────
+        #
+        #  « Celles qui dépendent du sexe, automatise. Pareil pour la
+        #  nature. Debugant : oui, choix du joueur. Babimanta et
+        #  Pandespiègle, il faut juste que la personne ait dans ses boîtes
+        #  l'autre Pokémon. » Les Pokémon ont un sexe depuis la 0127 ; la
+        #  nature ne change que la FORME de Salarsen, que Rhode ne porte
+        #  pas, donc elle tombe ; les statistiques de Debugant aussi (les
+        #  trois voies restent, au choix) ; le compagnon se cherche dans
+        #  TOUT ce que le joueur possède, équipe et boîtes.
+        conditions = {}
+        if l["gender_id"]:
+            conditions["sexe"] = "f" if l["gender_id"] == "1" else "m"
+        if l["party_species_id"]:
+            conditions["avecEspece"] = int(l["party_species_id"])
+        if l["party_type_id"]:
+            conditions["avecType"] = types.get(l["party_type_id"], "?")
         if l["needs_overworld_rain"] == "1":
             empeche = "il faut qu'il pleuve, et la météo n'existe pas ici"
         elif l["location_id"]:
             empeche = "il faut être à un endroit précis, que Rhode ne porte pas"
-        elif l["gender_id"]:
-            empeche = "il faut un sexe, et nos Pokémon n'en ont pas"
-        elif l["party_species_id"] or l["party_type_id"]:
-            empeche = "il faut un autre Pokémon dans l'équipe"
-        elif l["nature_bitmask"] or l["minimum_beauty"] or l["minimum_affection"]:
-            empeche = "il faut une nature, une beauté ou une affection qu'on ne tient pas"
+        elif l["minimum_beauty"] or l["minimum_affection"]:
+            empeche = "il faut une beauté ou une affection qu'on ne tient pas"
         elif l["turn_upside_down"] == "1":
             empeche = "il faut retourner la console"
         elif l["needs_multiplayer"] == "1" or l["near_special_rock"] == "1":
             empeche = "il faut un autre joueur ou un rocher particulier"
-        elif l["relative_physical_stats"]:
-            empeche = "il faut comparer deux statistiques, que l'annexe laisse au choix"
         elif quoi not in ("level-up", "trade", "use-item"):
             empeche = f"la façon d'évoluer ({quoi}) n'a pas d'équivalent ici"
 
@@ -318,17 +333,17 @@ def construire():
             if l.get("trade_species_id"):
                 poser(source, cible, "niveau", {"niveau": NIVEAU_ECHANGE})
             elif tenu is not None:
-                poser(source, cible, "echange", {"objet": objets.get(str(tenu), "?")})
+                poser(source, cible, "echange", {"objet": objets.get(str(tenu), "?"), **conditions})
             else:
-                poser(source, cible, "echange")
+                poser(source, cible, "echange", conditions)
             continue
 
         if quoi == "use-item":
-            poser(source, cible, "objet", {"objet": objets.get(str(objet), "?")})
+            poser(source, cible, "objet", {"objet": objets.get(str(objet), "?"), **conditions})
             continue
 
         #  ── MONTÉE DE NIVEAU, ET SES TROIS VARIANTES ─────────────────
-        extra = {}
+        extra = dict(conditions)
         if moment is not None:
             extra["moment"] = "jour" if moment == "day" else "nuit"
         if attaque is not None:
@@ -342,6 +357,10 @@ def construire():
             continue
         if niveau is not None:
             poser(source, cible, "niveau", {"niveau": niveau, **extra})
+            continue
+        if "avecEspece" in extra or "avecType" in extra:
+            #  BABIMANTA : aucun niveau, il suffit d'avoir l'autre.
+            poser(source, cible, "niveau", extra)
             continue
         if extra.get("attaque") or extra.get("attaqueDeType"):
             #  « Si votre pokémon connaît l'attaque Roulade, il lui

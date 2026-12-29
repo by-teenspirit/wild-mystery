@@ -8,7 +8,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-select plan(43);
+select plan(45);
 
 insert into joueur (id, forum_user_id, pseudo, groupe, auth_id, pokedollars)
 values ('18618618-0000-0000-0000-000000000001', 918601, 'Staffeuse', 'hardi',
@@ -206,8 +206,14 @@ insert into pokemon (id, joueur_id, espece_id, niveau, emplacement, boite_no, po
   ('18618618-bbbb-0000-0000-000000000004', '18618618-0000-0000-0000-000000000002', 67, 30, 'boite', 1, 1),
   ('18618618-bbbb-0000-0000-000000000005', '18618618-0000-0000-0000-000000000002', 95, 30, 'boite', 1, 2),
   ('18618618-bbbb-0000-0000-000000000006', '18618618-0000-0000-0000-000000000002', 95, 30, 'boite', 1, 3);
+--  0197 : L'OBJET EST TENU, plus pris dans le sac. Le premier Onix
+--  tient la Peau Métal (donnée par `tenir_un_objet`, comme dans Mes
+--  boîtes) ; le second a une Peau Métal DANS LE SAC de son dresseur, et
+--  ne la tient pas.
 insert into sac (joueur_id, objet_id, quantite)
-values ('18618618-0000-0000-0000-000000000002', 990100, 1);
+values ('18618618-0000-0000-0000-000000000002', 990100, 2);
+update pokemon set objet_tenu = 990100 where id = '18618618-bbbb-0000-0000-000000000005';
+update sac set quantite = 1 where joueur_id = '18618618-0000-0000-0000-000000000002' and objet_id = 990100;
 update pokemon set joueur_id = '18618618-0000-0000-0000-000000000003', position = 11
  where id = '18618618-bbbb-0000-0000-000000000004';
 update pokemon set joueur_id = '18618618-0000-0000-0000-000000000003', position = 12
@@ -218,9 +224,13 @@ update pokemon set joueur_id = '18618618-0000-0000-0000-000000000003', position 
 select is((select espece_id from pokemon where id = '18618618-bbbb-0000-0000-000000000004'), 68,
           'MACHOPEUR ÉCHANGÉ DEVIENT MACKOGNEUR');
 select is((select espece_id from pokemon where id = '18618618-bbbb-0000-0000-000000000005'), 208,
-          'ONIX ÉCHANGÉ AVEC LA PEAU MÉTAL de son ancien dresseur devient Steelix');
+          'ONIX ÉCHANGÉ EN TENANT LA PEAU MÉTAL devient Steelix');
+select is((select objet_tenu from pokemon where id = '18618618-bbbb-0000-0000-000000000005'), null,
+          '… et la Peau Métal est consommée');
 select is((select espece_id from pokemon where id = '18618618-bbbb-0000-0000-000000000006'), 95,
-          'un second Onix, sans Peau Métal, arrive tel quel');
+          'UN ONIX QUI NE LA TIENT PAS arrive tel quel, même si elle est dans le sac');
+select is((select quantite from sac where joueur_id = '18618618-0000-0000-0000-000000000002' and objet_id = 990100), 1,
+          '… et le sac de l''ancien dresseur n''a rien perdu');
 select ok(exists (select 1 from pokedex where joueur_id = '18618618-0000-0000-0000-000000000003'
                    and espece_id = 208), 'le Pokédex du nouveau dresseur enregistre Steelix');
 

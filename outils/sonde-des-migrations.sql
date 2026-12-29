@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0197 ».
+--  ligne, « la base porte les 0001 à 0198 ».
 --
---  575 repères, tirés de 196 migrations.
+--  581 repères, tirés de 198 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -372,6 +372,8 @@ with attendu (migration, genre, nom, detail) as (values
   ('0196', 'fonction', 'staff_moi', ''),
   ('0196', 'fonction', 'valider_depuis_le_staff', ''),
   ('0197', 'fonction', 'joueur_note_la_validation', ''),
+  ('0198', 'fonction', 'reprendre_l_objet', ''),
+  ('0198', 'fonction', 'tenir_un_objet', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -480,6 +482,10 @@ with attendu (migration, genre, nom, detail) as (values
   ('0194', 'colonne', 'oeuf', 'region'),
   ('0196', 'colonne', 'joueur', 'appartement_de_logement'),
   ('0197', 'colonne', 'joueur', 'valide_le'),
+  ('0198', 'colonne', 'evolution_possible', 'avec_espece'),
+  ('0198', 'colonne', 'evolution_possible', 'avec_type'),
+  ('0198', 'colonne', 'evolution_possible', 'sexe'),
+  ('0198', 'colonne', 'pokemon', 'objet_tenu'),
   ('0001', 'table', 'analyse_fossile', ''),
   ('0001', 'table', 'cloture', ''),
   ('0001', 'table', 'commande', ''),
@@ -610,5 +616,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0197 — rien ne manque'
+  'la base porte les 0001 à 0198 — rien ne manque'
 ) as "où en est la base";

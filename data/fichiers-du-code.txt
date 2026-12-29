@@ -242,6 +242,7 @@ outils/recadrer-sprites.py
 outils/recette.js
 outils/recherche.mjs
 outils/recoller.py
+outils/referencement.py
 outils/refuge.mjs
 outils/repertoire.mjs
 outils/repertoire.py
@@ -1110,6 +1111,8 @@ supabase/migrations/0194_des_oeufs_dans_les_breches.sql
 supabase/migrations/0195_le_salon.sql
 supabase/migrations/0196_le_coin_du_staff.sql
 supabase/migrations/0197_la_bienvenue_a_la_validation.sql
+supabase/migrations/0198_l_objet_tenu_et_les_evolutions_qui_manquaient.sql
+supabase/migrations/0199_des_objectifs_plus_clairs.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1146,6 +1149,7 @@ supabase/tests/garanties-medailles.sql
 supabase/tests/garanties-miracle.sql
 supabase/tests/garanties-mise-en-page.sql
 supabase/tests/garanties-naitre-avec-ses-attaques.sql
+supabase/tests/garanties-objet-tenu.sql
 supabase/tests/garanties-offrir.sql
 supabase/tests/garanties-origine-et-tri.sql
 supabase/tests/garanties-paliers.sql

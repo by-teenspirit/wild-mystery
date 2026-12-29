@@ -47,6 +47,12 @@ export interface Evolution {
   /** L'objet à utiliser, pour `par: "objet"`. `null` s'il n'est pas au
    *  catalogue — et alors on ne peut pas le proposer dans le sac. */
   readonly objetId?: number | null;
+  /** Le chemin n'est ouvert qu'à une femelle ou à un mâle (0198). */
+  readonly sexe?: "m" | "f";
+  /** Il faut un Pokémon de cette espèce dans ses boîtes (Babimanta). */
+  readonly avecEspece?: number;
+  /** Il faut un Pokémon de ce type dans ses boîtes (Pandespiègle). */
+  readonly avecType?: string;
 }
 
 export type CarteDesEvolutions = ReadonlyMap<number, readonly Evolution[]>;
@@ -84,6 +90,11 @@ export function lireLesEvolutions(brut: unknown): CarteDesEvolutions {
         par,
         ...(typeof r.niveau === "number" ? { niveau: r.niveau } : {}),
         ...(typeof r.objetId === "number" ? { objetId: r.objetId } : {}),
+        ...(r.sexe === "m" || r.sexe === "f" ? { sexe: r.sexe } : {}),
+        ...(typeof r.avecEspece === "number" ? { avecEspece: r.avecEspece } : {}),
+        ...(typeof r.avecType === "string" && r.avecType !== ""
+          ? { avecType: r.avecType }
+          : {}),
       });
     }
     if (liste.length > 0) carte.set(de, liste);
@@ -98,7 +109,13 @@ export interface BeteQuiPeutEvoluer {
   /** Un pokémon obscur n'évolue pas : sa jauge est une conscience, et
    *  c'est la purification qui l'attend, pas une forme de plus. */
   readonly obscur?: boolean;
+  /** `m`, `f`, ou rien pour une espèce sans sexe. */
+  readonly sexe?: string | null;
 }
+
+/** Un chemin réservé à un sexe ne s'annonce pas à l'autre. */
+const bonSexe = (e: Evolution, b: BeteQuiPeutEvoluer): boolean =>
+  e.sexe === undefined || b.sexe === e.sexe;
 
 /** Une bête et les formes qu'elle peut prendre tout de suite. */
 export interface PretAEvoluer<T> {
@@ -124,8 +141,11 @@ export function pretsAEvoluer<T extends BeteQuiPeutEvoluer>(
   const sortie: PretAEvoluer<T>[] = [];
   for (const bete of betes) {
     if (bete.obscur === true) continue;
+    //  UN COMPAGNON NE SE DEVINE PAS ICI : ce repli ne voit pas les
+    //  types, et c'est la base (`mes_evolutions_pretes`) qui le dit.
     const formes = (carte.get(bete.especeId) ?? []).filter((e) =>
-      e.par === "niveau" && typeof e.niveau === "number" && bete.niveau >= e.niveau
+      e.par === "niveau" && typeof e.niveau === "number" && bete.niveau >= e.niveau &&
+      bonSexe(e, bete) && e.avecEspece === undefined && e.avecType === undefined
     );
     if (formes.length > 0) sortie.push({ bete, formes });
   }
@@ -152,7 +172,7 @@ export function aptesALObjet<T extends BeteQuiPeutEvoluer>(
   for (const bete of betes) {
     if (bete.obscur === true) continue;
     const formes = (carte.get(bete.especeId) ?? []).filter((e) =>
-      e.par === "objet" && e.objetId === objetId
+      e.par === "objet" && e.objetId === objetId && bonSexe(e, bete)
     );
     if (formes.length > 0) sortie.push({ bete, formes });
   }
@@ -185,6 +205,12 @@ export type Chemin = {
   readonly attaque: string | null;
   readonly attaqueDeType: string | null;
   readonly moment: "jour" | "nuit" | null;
+  /** Le chemin n'est ouvert qu'à une femelle (`f`) ou à un mâle (`m`). */
+  readonly sexe: "m" | "f" | null;
+  /** Il faut un Pokémon de cette espèce dans ses boîtes (Babimanta). */
+  readonly avecEspeceNom: string | null;
+  /** Il faut un Pokémon de ce type dans ses boîtes (Pandespiègle). */
+  readonly avecType: string | null;
   /** `null` : tout est réuni. Sinon, le code de la base. */
   readonly manque: string | null;
 };
@@ -192,6 +218,8 @@ export type Chemin = {
 export type CheminsDuPokemon = {
   /** Ce qui empêche le Pokémon lui-même, quel que soit le chemin. */
   readonly empeche: string | null;
+  /** L'objet qu'il tient (0198), pour l'échange. */
+  readonly objetTenu: { readonly id: number; readonly nom: string } | null;
   readonly chemins: readonly Chemin[];
 };
 
@@ -199,10 +227,20 @@ const texte = (v: unknown): string | null => typeof v === "string" && v !== "" ?
 
 /** La réponse de `evolutions_du_pokemon`, sans rien croire. */
 export function lireLesChemins(brut: unknown): CheminsDuPokemon {
-  const r = (brut ?? {}) as { empeche?: unknown; chemins?: unknown };
+  const r = (brut ?? {}) as {
+    empeche?: unknown;
+    chemins?: unknown;
+    objetTenu?: unknown;
+    objetTenuNom?: unknown;
+  };
   const chemins = Array.isArray(r.chemins) ? r.chemins : [];
+  const tenu =
+    typeof r.objetTenu === "number" && Number.isInteger(r.objetTenu) && r.objetTenu > 0
+      ? { id: r.objetTenu, nom: texte(r.objetTenuNom) ?? `objet n° ${r.objetTenu}` }
+      : null;
   return {
     empeche: texte(r.empeche),
+    objetTenu: tenu,
     chemins: chemins.flatMap((x): Chemin[] => {
       const c = (x ?? {}) as Record<string, unknown>;
       const par = typeof c.par === "string" && (PAR as readonly string[]).includes(c.par)
@@ -222,6 +260,9 @@ export function lireLesChemins(brut: unknown): CheminsDuPokemon {
         attaque: texte(c.attaque),
         attaqueDeType: texte(c.attaqueDeType),
         moment: c.moment === "jour" || c.moment === "nuit" ? c.moment : null,
+        sexe: c.sexe === "m" || c.sexe === "f" ? c.sexe : null,
+        avecEspeceNom: texte(c.avecEspeceNom),
+        avecType: texte(c.avecType),
         manque: texte(c.manque),
       }];
     }),
@@ -230,29 +271,46 @@ export function lireLesChemins(brut: unknown): CheminsDuPokemon {
 
 const MOMENT = { jour: " le jour (de 6 h à 20 h)", nuit: " la nuit (de 20 h à 6 h)" } as const;
 
+const SEXE = { f: "Une femelle", m: "Un mâle" } as const;
+
 /** Ce que le chemin demande, en une phrase. */
 export function conditionEnClair(c: Chemin): string {
   const quand = c.moment === null ? "" : MOMENT[c.moment];
-  switch (c.par) {
-    case "niveau":
-      return `Au niveau ${c.niveau ?? "?"}${quand}.`;
-    case "objet":
-      return `Avec ${c.objet ?? "un objet"}, pris dans ton sac${quand}.`;
-    case "bonheur":
-      return `Cinq étoiles de bonheur, puis un niveau de plus` +
-        (c.attaqueDeType === null
-          ? ""
-          : `, en connaissant une attaque de type ${c.attaqueDeType}`) +
-        `${quand}.`;
-    case "attaque":
-      return `En connaissant ${c.attaque ?? "une attaque"}, puis un niveau de plus${quand}.`;
-    case "echange":
-      return c.objet === null
-        ? "En changeant de dresseur, au marché des dresseurs."
-        : `En changeant de dresseur au marché, avec ${c.objet} dans le sac de celui qui l'envoie.`;
-    case "special":
-      return "D'une façon que le jeu ne vérifie pas : le staff tranche.";
-  }
+  const avec = c.avecEspeceNom !== null
+    ? `, avec un ${c.avecEspeceNom} dans tes boîtes`
+    : c.avecType !== null
+    ? `, avec un Pokémon de type ${c.avecType} dans tes boîtes`
+    : "";
+  const phrase = ((): string => {
+    switch (c.par) {
+      case "niveau":
+        return c.niveau === null
+          ? (avec === ""
+            ? `Quand tu veux${quand}`
+            : `${avec.charAt(2).toUpperCase()}${avec.slice(3)}${quand}`)
+          : `Au niveau ${c.niveau}${avec}${quand}`;
+      case "objet":
+        return `Avec ${c.objet ?? "un objet"}, pris dans ton sac${avec}${quand}`;
+      case "bonheur":
+        return `Cinq étoiles de bonheur, puis un niveau de plus` +
+          (c.attaqueDeType === null
+            ? ""
+            : `, en connaissant une attaque de type ${c.attaqueDeType}`) +
+          `${avec}${quand}`;
+      case "attaque":
+        return `En connaissant ${
+          c.attaque ?? "une attaque"
+        }, puis un niveau de plus${avec}${quand}`;
+      case "echange":
+        return c.objet === null
+          ? "En changeant de dresseur, au marché des dresseurs"
+          : `En changeant de dresseur au marché, en tenant ${c.objet}`;
+      case "special":
+        return "D'une façon que le jeu ne vérifie pas : le staff tranche";
+    }
+  })();
+  if (c.sexe === null) return `${phrase}.`;
+  return `${SEXE[c.sexe]}, ${phrase.charAt(0).toLowerCase()}${phrase.slice(1)}.`;
 }
 
 const MANQUES: Readonly<Record<string, string>> = {
@@ -266,6 +324,10 @@ const MANQUES: Readonly<Record<string, string>> = {
   NUIT: "Il faut attendre la nuit, à partir de 20 h.",
   JOUR: "Il faut attendre le jour, à partir de 6 h.",
   ECHANGE: "Ça se fait au marché des dresseurs, pas d'ici.",
+  SEXE: "Cette forme est pour l'autre sexe.",
+  COMPAGNON: "Il lui faut un compagnon de cette espèce dans tes boîtes.",
+  COMPAGNON_DE_TYPE: "Il te faut un Pokémon de ce type dans tes boîtes.",
+  PAS_DANS_LE_SAC: "Cet objet n'est pas dans ton sac.",
   SPECIAL: "Demande-le au staff.",
   PAS_CE_CHEMIN: "Cette forme n'est pas pour lui.",
   OBSCUR: "Un Pokémon obscur n'évolue pas : il attend d'être purifié.",
@@ -278,4 +340,26 @@ const MANQUES: Readonly<Record<string, string>> = {
  *  mieux vaut un mot laid qu'un silence. */
 export function manqueEnClair(code: string): string {
   return MANQUES[code] ?? `Pas encore (${code}).`;
+}
+
+/** Les objets que CE Pokémon gagnerait à tenir avant un échange, et
+ *  qu'on a dans le sac (0198).
+ *
+ *  « normalement faut mettre en place le fait qu'un pokémon puisse
+ *  tenir un objet pour que à l'échange […] il puisse évoluer » — 29
+ *  décembre. On ne propose que l'utile : un Onix se voit offrir la Peau
+ *  Métal, pas la Potion. L'objet déjà tenu n'est pas reproposé. */
+export function objetsATenirPourLEchange(
+  bete: BeteQuiPeutEvoluer,
+  carte: CarteDesEvolutions,
+  sac: readonly { readonly objetId: number; readonly quantite: number }[],
+  tenu: number | null,
+): number[] {
+  if (bete.obscur === true) return [];
+  const enSac = new Set(sac.filter((l) => l.quantite > 0).map((l) => l.objetId));
+  const ids = (carte.get(bete.especeId) ?? [])
+    .filter((e) => e.par === "echange" && typeof e.objetId === "number" && bonSexe(e, bete))
+    .map((e) => e.objetId as number)
+    .filter((id) => id !== tenu && enSac.has(id));
+  return [...new Set(ids)];
 }
