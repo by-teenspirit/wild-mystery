@@ -184,3 +184,72 @@ export function finEnClair(iso: string): string {
   if (Number.isNaN(d.getTime())) return "";
   return `jusqu'au ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`;
 }
+
+// ── chercher qui poser sur une place ────────────────────────────────
+//
+//  « Dans les rôles "qui" : permet de faire une recherche intuitive » —
+//  29 décembre. On cherche parmi les personnages validés du répertoire,
+//  SANS LES ACCENTS NI LES MAJUSCULES, par chaque mot tapé : « eri kav »
+//  trouve Erin Kavanagh. Le pseudo de la joueuse et le visage comptent
+//  aussi : on se souvient parfois de l'une ou de l'autre plutôt que du nom.
+
+export type MembreTrouve = {
+  readonly forumUserId: number;
+  readonly nom: string;
+  readonly avatar: string;
+  /** Ce qui a fait trouver, quand ce n'est pas le nom : « joué par Ekko ». */
+  readonly aussi: string;
+};
+
+type Cherchable = {
+  readonly forumUserId: number;
+  readonly nom: string;
+  readonly avatar: string;
+  readonly faceclaim: string;
+  readonly pseudoDeLaJoueuse: string;
+};
+
+const pli = (s: string): string =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Les huit meilleurs, le début du nom d'abord, puis le début d'un mot,
+ *  puis le reste. Une recherche de moins de deux lettres ne trouve rien. */
+export function chercherUnMembre(
+  recherche: string,
+  gens: readonly Cherchable[],
+  combien = 8,
+): readonly MembreTrouve[] {
+  const mots = pli(recherche).split(" ").filter((m) => m !== "");
+  if (mots.join("").length < 2) return [];
+  const notes: { m: MembreTrouve; note: number }[] = [];
+  for (const g of gens) {
+    if (g.forumUserId <= 0 || g.nom === "") continue;
+    const nom = pli(g.nom);
+    const joueuse = pli(g.pseudoDeLaJoueuse);
+    const visage = pli(g.faceclaim);
+    const tout = `${nom} ${joueuse} ${visage}`;
+    if (!mots.every((m) => tout.includes(m))) continue;
+    const debuts = nom.split(" ");
+    const note = nom.startsWith(mots[0])
+      ? 0
+      : mots.every((m) => debuts.some((d) => d.startsWith(m)))
+      ? 1
+      : mots.every((m) => nom.includes(m))
+      ? 2
+      : 3;
+    const aussi = note < 3
+      ? ""
+      : mots.every((m) => joueuse.includes(m)) && g.pseudoDeLaJoueuse !== ""
+      ? `joué par ${g.pseudoDeLaJoueuse}`
+      : g.faceclaim;
+    notes.push({
+      m: { forumUserId: g.forumUserId, nom: g.nom, avatar: g.avatar, aussi },
+      note,
+    });
+  }
+  return notes
+    .sort((a, b) => a.note - b.note || a.m.nom.localeCompare(b.m.nom, "fr"))
+    .slice(0, combien)
+    .map((x) => x.m);
+}

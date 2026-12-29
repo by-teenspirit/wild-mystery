@@ -64,7 +64,9 @@ import { messageDeValidation } from "../../navigateur/validation.ts";
 import { messageAPoster, messageDeBienvenue } from "../../navigateur/message-de-bienvenue.ts";
 import { SUJET_SIGNALEMENT } from "../../navigateur/signalement-bouton.ts";
 import { lireLesMessages } from "../forumactif/lecture.ts";
+import { type PersonnageDuRepertoire, personnagesDepuis } from "../../navigateur/repertoire.ts";
 import {
+  chercherUnMembre,
   finEnClair,
   refusDesRoles,
   type Role,
@@ -1271,6 +1273,75 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
   const { doc } = o;
   let roles: Role[] = [];
   let reserves: VisageReserve[] = [];
+  let gens: PersonnageDuRepertoire[] = [];
+
+  /*  ── « UNE RECHERCHE INTUITIVE » (29 décembre) ─────────────────────
+
+      Sous le champ, les personnages validés qui répondent à ce qu'on
+      tape, sans accents ni majuscules, mot par mot. Un clic, ou Entrée
+      sur la proposition, pose le nom ET le compte : le bottin fera le
+      lien vers le profil. On peut toujours écrire un pseudo à la main,
+      pour quelqu'un qui n'a pas encore de compte. Flèche vers le bas
+      pour descendre dans les propositions, Échap pour les fermer.  */
+  function chercheurDeMembre(champ_: HTMLInputElement): {
+    readonly propositions: HTMLElement;
+    readonly compte: () => number | null;
+  } {
+    let choisi: { nom: string; compte: number } | null = null;
+    const propositions = elt(doc, "div", "wm-cds__propositions");
+    propositions.setAttribute("role", "listbox");
+    propositions.setAttribute("aria-label", "Personnages trouvés");
+    champ_.setAttribute("autocomplete", "off");
+    const fermer = (): void => propositions.replaceChildren();
+    const montrer = (): void => {
+      fermer();
+      for (const m of chercherUnMembre(champ_.value, gens)) {
+        const b = bouton(
+          doc,
+          "wm-cds__proposition",
+          `${m.nom} · u${m.forumUserId}${m.aussi === "" ? "" : ` · ${m.aussi}`}`,
+        );
+        b.setAttribute("role", "option");
+        b.addEventListener("click", () => {
+          champ_.value = m.nom;
+          choisi = { nom: m.nom, compte: m.forumUserId };
+          fermer();
+          champ_.focus();
+        });
+        b.addEventListener("keydown", (ev) => {
+          const voisins = [...propositions.querySelectorAll<HTMLButtonElement>("button")];
+          const i = voisins.indexOf(b);
+          if (ev.key === "ArrowDown" || ev.key === "ArrowRight") {
+            ev.preventDefault();
+            voisins[Math.min(i + 1, voisins.length - 1)]?.focus();
+          } else if (ev.key === "ArrowUp" || ev.key === "ArrowLeft") {
+            ev.preventDefault();
+            (i === 0 ? champ_ : voisins[i - 1]).focus();
+          } else if (ev.key === "Escape") {
+            fermer();
+            champ_.focus();
+          }
+        });
+        propositions.append(b);
+      }
+    };
+    champ_.addEventListener("input", () => {
+      choisi = null;
+      montrer();
+    });
+    champ_.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        propositions.querySelector<HTMLButtonElement>("button")?.focus();
+      } else if (ev.key === "Escape") fermer();
+    });
+    return {
+      propositions,
+      //  LE COMPTE NE VAUT QUE POUR LE NOM CHOISI : un nom retouché
+      //  après le clic redevient un pseudo écrit à la main.
+      compte: () => choisi !== null && choisi.nom === champ_.value ? choisi.compte : null,
+    };
+  }
   const blocRoles = elt(doc, "section", "wm-cds__bloc");
   const blocVisages = elt(doc, "section", "wm-cds__bloc wm-cds__bloc--terre");
   const refus = (e: unknown): string => refusDesRoles(o.direLeRefus(e));
@@ -1308,7 +1379,8 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
     );
     const etat = menu(doc, [["joue", "Joué"], ["reserve", "Réservé"]], "joue");
     const qui = entree(doc);
-    qui.placeholder = "Jake Dalziel, ou un pseudo";
+    qui.placeholder = "Tape un nom, ou écris un pseudo";
+    const cherche = chercheurDeMembre(qui);
     const dit = elt(doc, "div", "wm-cds__dit");
     const poser = bouton(doc, "button1", "Enregistrer");
     poser.addEventListener("click", async () => {
@@ -1318,7 +1390,12 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
         return;
       }
       try {
-        await o.appeler("role_tenir", { cle: place.value, etat: etat.value, qui: qui.value });
+        await o.appeler("role_tenir", {
+          cle: place.value,
+          etat: etat.value,
+          qui: qui.value,
+          ...(cherche.compte() === null ? {} : { compte: cherche.compte() }),
+        });
         await charger();
       } catch (e) {
         dit.append(mot(doc, refus(e), true));
@@ -1328,7 +1405,7 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
     rang.append(champ(doc, "Place", place), champ(doc, "État", etat), champ(doc, "Qui", qui));
     const fin = elt(doc, "div", "wm-cds__rang wm-cds__rang--fin");
     fin.append(poser);
-    blocRoles.append(rang, fin, dit);
+    blocRoles.append(rang, cherche.propositions, fin, dit);
 
     const tenues = roles.flatMap((r) => r.tenus.map((t) => ({ r, t })));
     if (tenues.length === 0) {
@@ -1373,7 +1450,8 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
     const visage = entree(doc);
     visage.placeholder = "Florence Pugh";
     const pour = entree(doc);
-    pour.placeholder = "un membre ou un pseudo";
+    pour.placeholder = "Tape un nom, ou écris un pseudo";
+    const cherchePour = chercheurDeMembre(pour);
     const jours = entree(doc, "7", "number");
     jours.min = "1";
     jours.max = "365";
@@ -1393,6 +1471,7 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
         await o.appeler("visage_reserver", {
           faceclaim: visage.value,
           pour: pour.value,
+          ...(cherchePour.compte() === null ? {} : { compte: cherchePour.compte() }),
           jours: Number(jours.value) || 7,
           motif: motif.value,
         });
@@ -1407,7 +1486,7 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
     r2.append(champ(doc, "Jours", jours), champ(doc, "Motif", motif, "vu du staff"));
     const fin = elt(doc, "div", "wm-cds__rang wm-cds__rang--fin");
     fin.append(reserver);
-    blocVisages.append(r1, r2, fin, dit);
+    blocVisages.append(r1, cherchePour.propositions, r2, fin, dit);
 
     if (reserves.length === 0) blocVisages.append(mot(doc, "Aucun visage réservé."));
     for (const v of reserves) {
@@ -1441,12 +1520,16 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
 
   async function charger(): Promise<void> {
     try {
-      const [r, v] = await Promise.all([
+      const [r, v, g] = await Promise.all([
         o.appeler("les_roles", {}),
         o.appeler("visages_reserves_du_staff", {}),
+        //  LES PERSONNAGES VALIDÉS, pour la recherche : sans eux, on
+        //  écrit le nom à la main, comme avant.
+        o.appeler("repertoire", {}).catch(() => []),
       ]);
       roles = rolesDepuis(r);
       reserves = visagesReservesDepuis(v);
+      gens = personnagesDepuis(g);
     } catch (e) {
       blocRoles.replaceChildren(mot(doc, refus(e), true));
       return;

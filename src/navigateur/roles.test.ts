@@ -1,5 +1,6 @@
 import { assertEquals } from "@std/assert";
 import {
+  chercherUnMembre,
   etatDuRole,
   finEnClair,
   lignesDesRoles,
@@ -137,4 +138,52 @@ Deno.test("LES VISAGES RÉSERVÉS PAR LE STAFF SE LISENT, et une ligne sans visa
   assertEquals(v.map((x) => [x.id, x.faceclaim, x.pour]), [[3, "Florence Pugh", "lune"]]);
   assertEquals(finEnClair(v[0].jusquAu), "jusqu'au 5 janvier");
   assertEquals(finEnClair("pas une date"), "");
+});
+
+const GENS = [
+  {
+    forumUserId: 4,
+    nom: "Jake Dalziel",
+    avatar: "",
+    faceclaim: "Boyd Holbrook",
+    pseudoDeLaJoueuse: "teenspirit",
+  },
+  {
+    forumUserId: 5,
+    nom: "Erin Kavanagh",
+    avatar: "",
+    faceclaim: "Elizabeth Olsen",
+    pseudoDeLaJoueuse: "Plumtys",
+  },
+  {
+    forumUserId: 6,
+    nom: "Xaden Dalziel",
+    avatar: "",
+    faceclaim: "Andy Biersack",
+    pseudoDeLaJoueuse: "Ekko",
+  },
+  { forumUserId: 7, nom: "Élio Vasseur", avatar: "", faceclaim: "", pseudoDeLaJoueuse: "" },
+  { forumUserId: 0, nom: "Sans compte", avatar: "", faceclaim: "", pseudoDeLaJoueuse: "" },
+];
+const noms = (q: string) => chercherUnMembre(q, GENS).map((m) => m.nom);
+
+Deno.test("LA RECHERCHE DE QUI : sans accents, sans majuscules, mot par mot", () => {
+  assertEquals(noms("elio"), ["Élio Vasseur"]);
+  assertEquals(noms("ERI kav"), ["Erin Kavanagh"]);
+  assertEquals(noms("e"), []);
+});
+
+Deno.test("LE DÉBUT DU NOM PASSE AVANT LE DÉBUT D'UN MOT", () => {
+  assertEquals(noms("dal"), ["Jake Dalziel", "Xaden Dalziel"]);
+  assertEquals(noms("xa"), ["Xaden Dalziel"]);
+});
+
+Deno.test("LE PSEUDO DE LA JOUEUSE ET LE VISAGE TROUVENT AUSSI, et on dit pourquoi", () => {
+  const r = chercherUnMembre("plumtys", GENS);
+  assertEquals(r.map((m) => [m.nom, m.aussi]), [["Erin Kavanagh", "joué par Plumtys"]]);
+  assertEquals(chercherUnMembre("holbrook", GENS).map((m) => [m.nom, m.aussi]), [[
+    "Jake Dalziel",
+    "Boyd Holbrook",
+  ]]);
+  assertEquals(noms("sans"), []);
 });

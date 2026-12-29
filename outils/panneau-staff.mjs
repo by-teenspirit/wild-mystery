@@ -2644,25 +2644,43 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
       roles.lignes.some((t) => t.includes("Paul Mescal") && t.includes("pour lune")),
     roles,
   );
-  await p.fill('.wm-staff__panneau--roles input[placeholder^="Jake"]', "Jake Dalziel");
+  //  LA RECHERCHE INTUITIVE : « jak » sans majuscule propose Jake.
+  const QUI = '.wm-staff__panneau--roles input[placeholder^="Tape"] >> nth=0';
+  await p.fill(QUI, "jak");
+  await p.waitForTimeout(80);
+  const proposes = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-staff__panneau--roles .wm-cds__proposition")]
+      .map((b) => b.textContent)
+  );
+  ok(
+    "« jak » propose Jake Dalziel, avec son compte",
+    proposes.join() === "Jake Dalziel · u4",
+    proposes,
+  );
+  await p.press(QUI, "ArrowDown");
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(80);
   await p.click('.wm-staff__panneau--roles button:has-text("Enregistrer")');
   await p.waitForTimeout(300);
   const tenu = envois.findLast((e) => e.fonction === "role_tenir")?.p ?? null;
   ok(
-    "une place se donne",
+    "UN NOM CHOISI AU CLAVIER part avec son compte",
     tenu?.cle === "ombre:lieutenant-premier" && tenu?.qui === "Jake Dalziel" &&
-      tenu?.etat === "joue",
+      tenu?.compte === 4 && tenu?.etat === "joue",
     tenu,
   );
   await p.fill('.wm-staff__panneau--roles input[placeholder="Florence Pugh"]', "Ana de Armas");
-  await p.fill('.wm-staff__panneau--roles input[placeholder^="un membre"]', "Erin Kavanagh");
+  await p.fill(
+    '.wm-staff__panneau--roles input[placeholder^="Tape"] >> nth=1',
+    "Erin Kavanagh",
+  );
   await p.click('.wm-staff__panneau--roles button:has-text("Réserver")');
   await p.waitForTimeout(300);
   const garde = envois.find((e) => e.fonction === "visage_reserver")?.p ?? null;
   ok(
-    "UN VISAGE SE RÉSERVE, sept jours par défaut",
+    "UN VISAGE SE RÉSERVE, sept jours par défaut, et un pseudo tapé part sans compte",
     garde?.faceclaim === "Ana de Armas" &&
-      garde?.pour === "Erin Kavanagh" && garde?.jours === 7,
+      garde?.pour === "Erin Kavanagh" && garde?.jours === 7 && !("compte" in garde),
     garde,
   );
   const lever = '.wm-staff__panneau--roles .wm-cds__ligne:has-text("Paul Mescal") button';
