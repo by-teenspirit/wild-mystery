@@ -46,6 +46,7 @@ import {
   typesDeLaVille,
   villeDeLogement,
   villesHabitables,
+  visageEnClair,
 } from "../../navigateur/bottins.ts";
 import {
   adresseDe,
@@ -633,7 +634,7 @@ function pageDesMulticomptes(
         const mots = elt(doc, "div", "wm-bottin-rang__mots");
         mots.append(nomLie(doc, p.nom, p.forumUserId, "wm-bottin-rang__quoi"));
         if (p.faceclaim !== "") {
-          mots.append(elt(doc, "span", "wm-bottin-rang__qui", p.faceclaim));
+          mots.append(elt(doc, "span", "wm-bottin-rang__qui", visageEnClair(p.faceclaim)));
         }
         li.append(mots);
         const pastille = pastilleDuGroupe(doc, p, groupes);

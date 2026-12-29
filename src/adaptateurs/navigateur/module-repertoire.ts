@@ -40,7 +40,7 @@
 export { sujetsParCompte as presentationsParCompte } from "./sujets-par-compte.ts";
 import { sujetsParCompte } from "./sujets-par-compte.ts";
 import { poserLesBottins } from "./module-bottins.ts";
-import type { Savoir } from "../../navigateur/bottins.ts";
+import { type Savoir, visageEnClair } from "../../navigateur/bottins.ts";
 
 import {
   type Choix,
@@ -488,7 +488,7 @@ export function carteDuPersonnage(
 
   const dedans = elt(doc, "div", "wm-repertoire__dedans");
   if (p.faceclaim !== "") {
-    dedans.append(elt(doc, "p", "wm-repertoire__fc", p.faceclaim));
+    dedans.append(elt(doc, "p", "wm-repertoire__fc", visageEnClair(p.faceclaim)));
   }
 
   //  LE NOM MÈNE AU COMPTE — « si je clique sur le pseudo, je peux voir

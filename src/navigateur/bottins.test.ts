@@ -403,3 +403,33 @@ Deno.test("CHAQUE VILLE PERMET SES TYPES, et Ténèbra aucun", async () => {
   assertEquals(habitables.includes("Station Service"), true);
   assertEquals(habitables.includes("Île Ténèbra"), false);
 });
+
+Deno.test("UN VISAGE S'ÉCRIT PROPREMENT dans le bottin, sans toucher au profil", async () => {
+  const { visageEnClair } = await import("./bottins.ts");
+  const cas: readonly [string, string][] = [
+    ["boyd holbrook", "Boyd Holbrook"],
+    ["Boyd Holbrook.", "Boyd Holbrook"],
+    ["  florence   pugh , ", "Florence Pugh"],
+    ["ZENDAYA", "Zendaya"],
+    ["jean-luc picard", "Jean-Luc Picard"],
+    ["dylan o'brien", "Dylan O'Brien"],
+    ["leonardo DiCaprio", "Leonardo DiCaprio"],
+    ["james McAvoy", "James McAvoy"],
+    ["ana de armas", "Ana de Armas"],
+    ["dick van dyke", "Dick van Dyke"],
+    ["de niro", "De Niro"],
+    ["élodie yung", "Élodie Yung"],
+    ["", ""],
+  ];
+  for (const [brut, attendu] of cas) assertEquals(visageEnClair(brut), attendu, brut);
+});
+
+Deno.test("LE BOTTIN DES VISAGES MONTRE LA FORME HARMONISÉE", () => {
+  const lignes = bottinDesVisages({
+    ...SAVOIR,
+    personnages: [{ ...SAVOIR.personnages[0], faceclaim: "florence pugh." }],
+    retenus: [],
+    reservations: [],
+  });
+  assertEquals(lignes.map((l) => l.quoi), ["Florence Pugh"]);
+});

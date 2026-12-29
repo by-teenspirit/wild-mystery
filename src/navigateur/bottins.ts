@@ -214,6 +214,64 @@ export function cleDuNom(nom: string): string {
   return sansAccent(nom).replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+// ── un visage écrit proprement ─────────────────────────────────────
+//
+//  « Parfois, ils oublient les majuscules ou mettent un point à la fin »
+//  — 29 décembre. Le bottin montre donc chaque visage harmonisé, sans
+//  toucher à ce que le joueur a écrit sur son profil.
+//
+//  · les espaces en trop et la ponctuation en bout (« . », « , », « ; »…)
+//    s'en vont ;
+//  · UN MOT TOUT EN MINUSCULES OU TOUT EN MAJUSCULES prend une capitale,
+//    y compris après un trait d'union ou une apostrophe (« jean-luc » →
+//    « Jean-Luc », « o'brien » → « O'Brien ») ;
+//  · UN MOT DÉJÀ MÊLÉ reste tel quel : « DiCaprio », « McAvoy » sont
+//    justes, et une règle ne saurait pas les refaire ;
+//  · LES PARTICULES restent en minuscules au milieu d'un nom (« Ana de
+//    Armas », « Dick van Dyke »), jamais en tête.
+
+const PARTICULES = new Set([
+  "de",
+  "du",
+  "des",
+  "d",
+  "la",
+  "le",
+  "van",
+  "von",
+  "der",
+  "den",
+  "da",
+  "di",
+  "del",
+  "della",
+  "dos",
+  "das",
+  "y",
+  "e",
+]);
+
+const capitale = (m: string) => m === "" ? m : m[0].toLocaleUpperCase("fr") + m.slice(1);
+
+function motEnClair(mot: string, enTete: boolean): string {
+  const bas = mot.toLocaleLowerCase("fr");
+  const toutBas = mot === bas;
+  const toutHaut = mot === mot.toLocaleUpperCase("fr") && /\p{L}/u.test(mot);
+  if (!toutBas && !toutHaut) return mot;
+  if (!enTete && PARTICULES.has(bas)) return bas;
+  return bas.split(/([-'’])/).map((morceau) =>
+    /^[-'’]$/.test(morceau) ? morceau : capitale(morceau)
+  ).join("");
+}
+
+export function visageEnClair(brut: string): string {
+  const net = brut.replace(/\s+/g, " ").trim().replace(/[\s.,;:!?…·\-–—]+$/u, "").replace(
+    /^[\s.,;:!?…·\-–—]+/u,
+    "",
+  );
+  return net.split(" ").map((m, i) => motEnClair(m, i === 0)).join(" ");
+}
+
 /** Tous les mots cherchés sont-ils dans l'un de ces textes ? */
 export function repond(recherche: string, ...textes: readonly string[]): boolean {
   const dans = cleDuNom(textes.join(" "));
@@ -323,7 +381,7 @@ export function bottinDesVisages(s: Savoir): readonly LigneDeVisage[] {
     const cle = cleDuNom(p.faceclaim);
     if (cle === "" || lignes.has(cle)) continue;
     lignes.set(cle, {
-      quoi: p.faceclaim,
+      quoi: visageEnClair(p.faceclaim),
       qui: p.nom,
       compte: p.forumUserId,
       etat: "joue",
@@ -336,7 +394,7 @@ export function bottinDesVisages(s: Savoir): readonly LigneDeVisage[] {
     if (cle === "" || lignes.has(cle)) continue;
     const jour = jourEnClair(r.jusquAu);
     lignes.set(cle, {
-      quoi: r.faceclaim,
+      quoi: visageEnClair(r.faceclaim),
       qui: [
         r.personnage || "présentation postée",
         jour === "" ? "" : `jusqu'au ${jour}`,
@@ -349,7 +407,7 @@ export function bottinDesVisages(s: Savoir): readonly LigneDeVisage[] {
   for (const [cle, r] of gardes) {
     if (cle === "" || lignes.has(cle)) continue;
     lignes.set(cle, {
-      quoi: r.faceclaim,
+      quoi: visageEnClair(r.faceclaim),
       qui: r.pseudo === "" ? "gardé" : `gardé pour ${r.pseudo}`,
       compte: 0,
       etat: "reserve",
