@@ -2,7 +2,7 @@
    77 · LE BOTTIN DES RÔLES — la page « Les rôles » du répertoire (0201)
 
    « Un bottin des rôles pris qui marquent les champions, les personnages
-   jouables, les pré-liens du contexte & les rôles de la team ombre (avec
+   jouables, les pré-liens du contexte & les rôles du Groupe Ombre (avec
    l'organigramme, ce serait plus propre). » — 29 décembre 2026.
 
    Les cartes et les pastilles reprennent celles des autres bottins
@@ -114,7 +114,7 @@
   font-size: var(--wm-taille-petit, 11.5px);
 }
 
-/* ── 4 · l'organigramme de la Team Ombre ─────────────────────────── */
+/* ── 4 · l'organigramme du Groupe Ombre ─────────────────────────── */
 
 #modernbb .wm-roles__organigramme {
   display: flex;

@@ -5,7 +5,7 @@ PREMIER MESSAGE de son sujet, à coller en mode source.
 
 ## f11 · La poké-thèque — 8 sujets
 
-- `979-le-pokedex-alphabetique.a-coller.min.html` → [t979 Le pokédex alphabétique](https://mysteryinrhode.forumactif.com/t979-le-pokedex-alphabetique)
+- `979-le-pokedex-alphabetique.a-coller.min.html` → [t979 Le Pokédex alphabétique](https://mysteryinrhode.forumactif.com/t979-le-pokedex-alphabetique)
 - `980-je-te-choisis.a-coller.min.html` → [t980 ... Je te choisis !](https://mysteryinrhode.forumactif.com/t980-je-te-choisis)
 - `981-tu-preferes.a-coller.min.html` → [t981 Tu préfères ?](https://mysteryinrhode.forumactif.com/t981-tu-preferes)
 - `982-les-colocataires.a-coller.min.html` → [t982 Les colocataires](https://mysteryinrhode.forumactif.com/t982-les-colocataires)
@@ -22,8 +22,8 @@ PREMIER MESSAGE de son sujet, à coller en mode source.
 
 ## f41 · L'espace rondoudou — 5 sujets
 
-- `990-le-centre-pokemon.a-coller.min.html` → [t990 Le centre pokemon](https://mysteryinrhode.forumactif.com/t990-le-centre-pokemon)
+- `990-le-centre-pokemon.a-coller.min.html` → [t990 Le Centre Pokémon](https://mysteryinrhode.forumactif.com/t990-le-centre-pokemon)
 - `991-qu-est-ce-que-t-as-regarde-en-dernier.a-coller.min.html` → [t991 Qu'est-ce que t'as regardé en dernier ?](https://mysteryinrhode.forumactif.com/t991-qu-est-ce-que-t-as-regarde-en-dernier)
 - `992-les-images-du-quotidien.a-coller.min.html` → [t992 Les images du quotidien](https://mysteryinrhode.forumactif.com/t992-les-images-du-quotidien)
 - `993-douces-symphonies.a-coller.min.html` → [t993 Douces symphonies](https://mysteryinrhode.forumactif.com/t993-douces-symphonies)
-- `994-l-univers-pokemon.a-coller.min.html` → [t994 L'univers pokemon](https://mysteryinrhode.forumactif.com/t994-l-univers-pokemon)
+- `994-l-univers-pokemon.a-coller.min.html` → [t994 L'univers Pokémon](https://mysteryinrhode.forumactif.com/t994-l-univers-pokemon)

@@ -415,7 +415,7 @@ const nav = await ouvrirChromium(chromium);
   //
   //  « Oui, dragon, ténèbres et elec », le dernier de chaque équipe
   //  (10 nov.) ; depuis le 29 décembre, seulement les deux derniers de
-  //  Ténébra. LE COMPTE VIENT DES DONNÉES : retirer ou ajouter un obscur
+  //  Ténèbra. LE COMPTE VIENT DES DONNÉES : retirer ou ajouter un obscur
   //  ne doit pas casser le banc, seulement changer ce qu'il attend.
   //  Ici la bulle est montée par `module-equipe.ts`, qui
   //  lit la classe de la case : le contrôle vérifie donc les DEUX

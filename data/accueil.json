@@ -6,9 +6,9 @@
  "_cequiManque": "Les URL vides sont VOLONTAIREMENT vides : je ne les invente pas. Une entrée sans URL s'affiche en gris et ne clique pas, ce qui se voit — c'est préférable à un lien qui mène dans le vide. Les images aussi : sans URL, pas de balise `img`, et le bloc tient quand même.",
  "contexte": {
   "titre": "Contexte",
-  "chapo": "10 ans après la chute de la Team Ombre, la région de Rhode se reconstruit.",
+  "chapo": "Seize ans après la chute du Groupe Ombre, la région de Rhode se reconstruit.",
   "paragraphes": [
-   "Pendant longtemps, la Région de Rhode était connue pour son inhospitalité et son hostilité. Abandonnée par les Pokémon sauvages et les humains, elle était en proie aux méfaits d'un groupe, la Team Ombre.",
+   "Pendant longtemps, la Région de Rhode était connue pour son inhospitalité et son hostilité. Abandonnée par les Pokémon sauvages et les humains, elle était en proie aux méfaits d'un groupe, le Groupe Ombre.",
    "Heureusement, les temps ont changé. La TO est tombée et la région est de nouveau peuplée. Mais il se murmure que certains membres seraient encore en vie et s'en prendraient toujours aux Pokémon sauvages…"
   ],
   "lien": {
@@ -21,7 +21,7 @@
  "decouvrir": {
   "surtitre": "Tout l'univers du forum",
   "titre": "Les annexes",
-  "texte": "La région et ses dix-sept zones, les arènes et la Ligue, les six groupes, le combat, la Team Ombre : tout ce qui fait Rhode est rassemblé là, en treize pages.",
+  "texte": "La région et ses dix-sept zones, les arènes et la Ligue, les six groupes, le combat, le Groupe Ombre : tout ce qui fait Rhode est rassemblé là, en treize pages.",
   "image": "https://by-teenspirit.github.io/wild-mystery/img/accueil/annexes.png",
   "lien": {
    "texte": "Par où commencer",
@@ -237,7 +237,7 @@
    {
     "personnage": "Angéline",
     "avatar": "https://i.pinimg.com/originals/82/c0/9f/82c09fdebd98d3622148b5ee7cddb374.gif",
-    "lienAttendu": "Célébrité jouable — Ex-Admin de la Team Ombre.",
+    "lienAttendu": "Célébrité jouable — Ex-Admin du Groupe Ombre.",
     "auteur": "Le staff",
     "url": "https://mysteryinrhode.forumactif.com/h6-personnages-jouables-champions-celebrites"
    },

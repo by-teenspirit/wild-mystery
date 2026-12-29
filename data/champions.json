@@ -1,6 +1,6 @@
 {
  "_": "LES DEUX MESSAGES DE t1002 « Les Champions ». Le premier annonce les onze postes, le second est le lexique des caractères. Les deux étaient écrits à la main dans l'éditeur du forum ; ils sont générés depuis ici le 10 novembre 2026, comme tout le reste.",
- "_textes": "LES TEXTES SONT CEUX DE CALLISTA, mot pour mot, relevés sur le forum le 10 novembre. Rien n'a été réécrit — ni une tournure, ni une virgule. Les écarts d'orthographe d'un même lieu d'une ligne à l'autre (« Port-Amarée » et « Port Amarée », « Station-Service » et « Station Service ») sont les siens et restent tels quels : les corriger serait réécrire son forum.",
+ "_textes": "LES TEXTES SONT CEUX DE CALLISTA, mot pour mot, relevés sur le forum le 10 novembre. Rien n'a été réécrit — ni une tournure, ni une virgule. Les écarts d'orthographe d'un même lieu d'une ligne à l'autre (« Port-Amarée » et « Port-Amarée », « Station-Service » et « Station-Service ») sont les siens et restent tels quels : les corriger serait réécrire son forum.",
  "_jointure": "Le reste — nom de type, ville, niveau, palier, adresse du défi — vient de `data/arenes.json` par le `slug`, et n'est PAS recopié ici. Deux fichiers qui portent le niveau d'une arène finissent par ne plus être d'accord.",
  "_deuxNoms": "UNE MÊME ARÈNE PORTE DEUX NOMS SUR CE SUJET : « Arène Eau » dans le premier message, « Arène de Port-Amarée » dans le second. Les deux sont de Callista, et les deux restent — mais la fiche du lexique affiche désormais aussi la pastille de type et le niveau, pour qu'on voie d'un coup d'œil que les deux désignent la même arène.",
  "intro": "Les champions de Rhode sont interprétables sous certaines conditions : ils sont importants pour le bon déroulement du forum et pour la progression des joueurs. Tu es totalement libre de débarquer avec ton propre personnage pour prendre le poste. Si le personnage n'est pas encore joué, un PNJ vient le remplacer le temps du combat quand un joueur se lance dans son arène.",
@@ -15,7 +15,7 @@
   },
   {
    "titre": "Une affinité avec le type de l'arène.",
-   "texte": "Chaque champion en possède une. L'affiliation à la Team Ombre est en revanche totalement libre — sauf pour le champion de l'Île Ténèbra, qui lui est affilié."
+   "texte": "Chaque champion en possède une. L'affiliation au Groupe Ombre est en revanche totalement libre — sauf pour le champion de l'Île Ténèbra, qui lui est affilié."
   },
   {
    "titre": "Le poste se rend.",
@@ -63,7 +63,7 @@
    "age": "Entre 25 et 40 ans.",
    "traits": "Patient, bienveillant, réfléchi, protecteur, persévérant.",
    "affinites": "Colosseum de Targare et Arène de Pyrite.",
-   "rivalites": "Colosseum de Phenacit et Arène de la Tour Titanite."
+   "rivalites": "Colosseum de Phénacit et Arène de la Tour Titanite."
   },
   "roche": {
    "nomDuPoste": "Arène de Pyrite",
@@ -80,7 +80,7 @@
    "statut": "libre",
    "age": "Entre 20 et 40 ans.",
    "traits": "Rigoureux, discipliné, méthodique, loyal, perfectionniste",
-   "affinites": "Arène de Port Amarée et Arène de la Station Service.",
+   "affinites": "Arène de Port-Amarée et Arène de la Station-Service.",
    "rivalites": "Colosseum de Titanite et Arène de l'Île Ténèbra."
   },
   "spectre": {
@@ -90,7 +90,7 @@
    "age": "Entre 30 et 50 ans.",
    "traits": "Énigmatique, solitaire, lunatique, observateur, excentrique",
    "affinites": "Arène de Suerebe et Arène de Port-Amarée.",
-   "rivalites": "Arène de la Station Service et Arène de l'Île Ténèbra."
+   "rivalites": "Arène de la Station-Service et Arène de l'Île Ténèbra."
   },
   "fee": {
    "nomDuPoste": "Colosseum de Rhode",
@@ -127,7 +127,7 @@
    "reservePar": "teenspirit",
    "age": "Entre 35 et 55 ans.",
    "traits": "Fier, ambitieux, autoritaire, courageux, exigeant",
-   "affinites": "Arène de la Tour Titanite et Colosseum de Phenacit.",
+   "affinites": "Arène de la Tour Titanite et Colosseum de Phénacit.",
    "rivalites": "Arène de Pyrite et Colosseum de Targare."
   }
  }

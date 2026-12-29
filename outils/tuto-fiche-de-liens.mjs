@@ -23,12 +23,12 @@ const PAGES = "https://by-teenspirit.github.io/wild-mystery/";
 /*  SON TEXTE, tel qu'il est dans le message 335 le 23 décembre. Chaque
     phrase doit se retrouver telle quelle dans le sujet. */
 const SON_TEXTE = [
-  "Bonjour à tous et bienvenue dans cette section",
+  "Bonjour à tous et bienvenue dans cette section !",
   "À quoi serviraient nos personnages s'ils ne pouvaient pas avoir de liens, me direz-vous ?",
-  "Bon, vous connaissez tous cette fonctionnalité : les fiches de liens/répertoire/rps. Bref, là où on a toutes les informations de nos personnages et où les autres membres passent pour demander des liens.",
+  "Bon, vous connaissez tous cette fonctionnalité : les fiches de liens, répertoires et RP. Bref, là où on a toutes les informations de nos personnages et où les autres membres passent pour demander des liens.",
   "Sur Wild Mystery, il y a 2 façons de procéder :",
-  "- Soit vous allez dans votre Carnet de bord (après avoir lié votre compte, si vous avez un problème, n'hésitez pas à nous le signaler dans les demandes), dans l'onglet \"Ma fiche de liens\". Ici, vous publiez une première fois votre fiche et chaque fois que vous actualisez les informations de cette section, la fiche se met à jour automatiquement. Si vous avez reçu une réponse sur votre fiche, elle s'affichera ici aussi. Vous êtes relativement libre de manoeuvre sur cette fiche et si vous souhaitez que l'on ajoute des sections, des fonctionnalités, il ne faut pas hésiter à les demander ! On les mettra en place le plus rapidement possible pour votre confort de jeu",
-  "- Vous n'aimez pas cette façon de procéder et vous préférez gérer votre fiche autrement ? Pas de soucis ! Vous pouvez créer votre propre sujet, le construire/remplir comme vous le souhaitez. Sachez cependant que vous devrez tenir seul le suivi des rps par exemple (qui est automatique sur le forum, en fonction de la page \"Mes Rps\".",
+  "- Soit vous allez dans votre Carnet de bord (après avoir lié votre compte, si vous avez un problème, n'hésitez pas à nous le signaler dans les demandes), dans l'onglet \"Ma fiche de liens\". Ici, vous publiez une première fois votre fiche et chaque fois que vous actualisez les informations de cette section, la fiche se met à jour automatiquement. Si vous avez reçu une réponse sur votre fiche, elle s'affichera ici aussi. Vous êtes relativement libre de manœuvre sur cette fiche et si vous souhaitez que l'on ajoute des sections, des fonctionnalités, il ne faut pas hésiter à les demander ! On les mettra en place le plus rapidement possible pour votre confort de jeu.",
+  "- Vous n'aimez pas cette façon de procéder et vous préférez gérer votre fiche autrement ? Pas de soucis ! Vous pouvez créer votre propre sujet, le construire/remplir comme vous le souhaitez. Sachez cependant que vous devrez tenir seul le suivi des RP, par exemple (il est automatique sur le forum, grâce à la page « Mes RP »).",
   "Profitez bien !",
 ];
 

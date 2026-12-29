@@ -753,7 +753,7 @@ const TITRES_DES_FAMILLES: Record<Famille, string> = {
   champion: "Les champions",
   jouable: "Les personnages jouables",
   "pre-lien": "Les pré-liens du contexte",
-  ombre: "La Team Ombre",
+  ombre: "Le Groupe Ombre",
 };
 
 /** Une place : son nom, ce qu'elle est, son état, et qui la tient. */

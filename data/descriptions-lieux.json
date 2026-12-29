@@ -2,309 +2,309 @@
   "_": "Relevé le 8 décembre 2026 sur le forum. CE SONT LES TEXTES DE CALLISTA, recopiés mot pour mot — rien n'est réécrit, rien n'est résumé. Les villes et les sous-forums viennent des descriptions de forum (index et pages de ville) ; les lieux viennent des sujets t1004 à t1011, un par ville. Pour mettre à jour : relire ces pages, pas réécrire d'ici.",
   "_quoi": "villes : par nom de ville. forums : par adresse de sous-forum. lieux : par ville, puis par nom de lieu, avec son genre tel qu'il est écrit dans le sujet. zones : les dix-sept zones sauvages et le Mont Bataille, par nom. paliers : les trois sections de zones sauvages.",
   "villes": {
-    "Pyrite": "Pyrite est la grande ville de Rhode, située au sud-ouest. Autrefois mal famée, peuplée de voleurs et relativement décharnée, elle s’est offert un nouveau look ces dix dernières années. Vous trouverez désormais de belles boutiques, de grands magasins et à la place de son Colisée fumeux, une splendide arène toute neuve. La ville désertique s’offre une nouvelle chance.",
-    "Tour Titanite": "La Tour Titanite est une immense tour située au milieu du désert de Rhode, entre Phenacit et Pyrite. Vous y trouverez de nombreuses boutiques, un Collosseum et une arène de type Vol. Ici, pas de Pokémon sauvages, mais de quoi vous entraîner pour devenir le meilleur.",
-    "Phenacit": "Phenacit est une jolie bourgade du sud entourée d’un mur haut pour se protéger des vents brûlants du désert. Située tout près d’un Oasis, au milieu du Désert de Rhode, la ville est relativement propre et moderne. Le maire en prend soin, et vous trouverez tout en haut de cette dernière son fabuleux Colisée. La vie se fait belle à Phenacit, malgré les températures élevées.",
-    "Suerebe": "Suerebe est une ville souterraine construire en dessous de Pyrite. Abandonnée par ses habitants après la dissolution de la Team Ombre, elle est longtemps restée inactive. Depuis trois ans, la ville semble récupérer des habitants, certainement grâce à son métro, ses magasins et son arène de type acier. Vous y trouverez aussi le très connu Colisée de Targare.",
-    "Port-Amarée": "Port-Amarée est la fraîcheur de Rhode. Ville portuaire, l’air marin y fait bon vivre. Ville animée avec son Bar Krabby, son immense Phare, ses boutiques à n’en plus finir ou encore son herboristerie, vous aurez bien de quoi vous amuser et vous détendre dans ce palais touristique.",
-    "Île Ténèbra": "Au large de Port-Amarée se trouve l’île Ténébra, ancien repaire du Groupe Ombre. Traversée de parts en parts par un volcan, elle est la grande oubliée du renouveau de Rhode. L'ancienne arène sphérique qui s'y trouvait à été reconstruire pour y accueillir une championne, et on raconte qu'un laboratoire secret s'y cacherait. Certainement l'ancien repaire de l'organisation, allez savoir. Plutôt mystérieuse, elle est rarement visitée, et son volcan semble effrayer la population.",
-    "Samaragd": "Samaragd, la ville verte, se place au nord-ouest de Rhode. Située au coeur des montagnes de Rhode et de sa luxuriante forêt, la ville est paisible et connue pour son lieu de retraite. Il y a encore dix ans, les combats de Pokémon étaient rares à Samaragd, mais depuis qu’une arène Plante y a ouvert, de nombreux dresseurs s’y rendent dans l’espoir de conquérir ce badge.",
-    "Station Service": "La Station Service est le magasin référence de Rhode. Vous y trouverez de nombreuses choses, ainsi qu’un hôtel. Autrefois une vieille locomotive au milieu du désert de Rhode, la Station Service a certes conservé son nom, mais se trouve être un véritable complexe. Vous y trouverez forcément votre bonheur. Une arène vient même d’y ouvrir !"
+    "Pyrite": "Pyrite est la grande ville de Rhode, située au sud-ouest. Autrefois mal famée, peuplée de voleurs et relativement décharnée, elle s’est offert un nouveau look ces dix dernières années. Vous trouverez désormais de belles boutiques, de grands magasins et à la place de son Colosseum fumeux, une splendide arène toute neuve. La ville désertique s’offre une nouvelle chance.",
+    "Tour Titanite": "La Tour Titanite est une immense tour située au milieu du désert de Rhode, entre Phénacit et Pyrite. Vous y trouverez de nombreuses boutiques, un Colosseum et une arène de type Vol. Ici, pas de Pokémon sauvages, mais de quoi vous entraîner pour devenir le meilleur.",
+    "Phenacit": "Phénacit est une jolie bourgade du sud entourée d’un mur haut pour se protéger des vents brûlants du désert. Située tout près d’une oasis, au milieu du Désert de Rhode, la ville est relativement propre et moderne. Le maire en prend soin, et vous trouverez tout en haut de cette dernière son fabuleux Colosseum. La vie se fait belle à Phénacit, malgré les températures élevées.",
+    "Suerebe": "Suerebe est une ville souterraine construite en dessous de Pyrite. Abandonnée par ses habitants après la dissolution du Groupe Ombre, elle est longtemps restée inactive. Depuis trois ans, la ville semble récupérer des habitants, certainement grâce à son métro, ses magasins et son arène de type acier. Vous y trouverez aussi le très connu Colosseum de Targare.",
+    "Port-Amarée": "Port-Amarée est la fraîcheur de Rhode. Ville portuaire, l’air marin y fait bon vivre. Ville animée avec son Club Krabby, son immense Phare, ses boutiques à n’en plus finir ou encore son Odyssée Bleue, vous aurez bien de quoi vous amuser et vous détendre dans ce palais touristique.",
+    "Île Ténèbra": "Au large de Port-Amarée se trouve l’île Ténèbra. Traversée de part en part par un volcan, elle est la grande oubliée du renouveau de Rhode. L'ancienne arène sphérique qui s'y trouvait a été reconstruite pour accueillir un nouveau champion. En juin 2026, un couple de rangers y a découvert un laboratoire secret, et beaucoup murmurent que le Groupe Ombre se cache désormais sous l'arène. Plutôt mystérieuse, l'île est rarement visitée, et son volcan semble effrayer la population.",
+    "Samaragd": "Samaragd, la ville verte, se place au nord-ouest de Rhode. Située au cœur des montagnes de Rhode et de sa luxuriante forêt, la ville est paisible et connue pour son lieu de retraite. Il y a encore dix ans, les combats de Pokémon étaient rares à Samaragd, mais depuis qu’une arène Plante y a ouvert, de nombreux dresseurs s’y rendent dans l’espoir de conquérir ce badge.",
+    "Station Service": "La Station-Service est le magasin référence de Rhode. Vous y trouverez de nombreuses choses, ainsi qu’un hôtel. Autrefois une vieille locomotive au milieu du désert de Rhode, la Station-Service a certes conservé son nom, mais se trouve être un véritable complexe. Vous y trouverez forcément votre bonheur. Elle accueille même, depuis bientôt deux ans, la première arène de la région !"
   },
   "forums": {
-    "/f29-arene-roche": "Cinquième arène programmée dans le Tour de Rhode, le champion qui s'y trouve saura vous surprendre. Spécialisé dans le type Roche, il se situe à la place de l'ancien Colisée de Pyrite qui n'existe plus aujourd'hui. En effet, lorsque la ville a été entièrement refaite, le choix a été fait de placer une arène à la place de ce dernier, en trop piteux état. Ouverte depuis bientôt deux ans, l'arène saura se montrer à la hauteur de vos attentes.",
+    "/f29-arene-roche": "Quatrième arène programmée dans le Tour de Rhode, son champion saura vous surprendre. Spécialisée dans le type Roche, elle se situe à la place de l'ancien Colosseum de Pyrite qui n'existe plus aujourd'hui. En effet, lorsque la ville a été entièrement refaite, le choix a été fait de placer une arène à la place de ce dernier, en trop piteux état. Ouverte depuis bientôt deux ans, l'arène saura se montrer à la hauteur de vos attentes.",
     "/f69-garage-mecanique": "Le garage mécanique de Pyrite est l'un des plus renommés de la région. S'occupant régulièrement des monoplaces du Grand Prix de Rhode, il est là aussi pour réparer les véhicules des habitants de la région désertique. Les tarifs ne sont pas excessifs, et le gérant est plutôt sympathique, en tant que grand passionné.",
-    "/f21-arene-vol": "En sixième position dans l'ordre des arènes du tour de Rhode, l'arène de la Tour Titanite n'est ouverte que depuis quelques mois. En effet, la championne de type vol vous y accueillera avec ses Pokémon bien entraînés, alors soyez certains d'être prêts avant de venir vous frotter à elle. Relativement récente, elle se dresse tout en haut de la Tour Titanite.",
-    "/f22-colosseum-de-titanite": "C'est au sommet de la Tour Titanite que se dresse le champion de type dragon. Dernier de la liste des Colisées, et avant-dernier du tour de Rhode, ce champion est connu pour être redoutable, tout comme ses Pokémon dragons. Ancien quartier général du Groupe Ombre, le Colisée n'est rouvert que depuis une année, mais pour autant il accueille du monde. La ligue se rapproche, cher dresseur !",
-    "/f30-colosseum-de-phenacit": "Bien que le Colisée de Phenacit était autrefois le premier dans l'ordre du tour de Rhode, il est maintenant placé second. Accueillant son champion depuis bientôt un an, vous y trouverez principalement des Pokémon du type spectre. Eh oui, étonnant quand on voit la ville située au bord d'un oasis, mais pourtant les Pokémon redoutables du champion ne vous feront pas de cadeaux. Soyez prêts !",
-    "/f42-complexe-de-protection-des-pokemons": "Le Complexe de Protection des Pokémon vient récemment d'être inauguré par le maire de la ville de Phénacit. Il comprend plusieurs sections dont un commissariat, un hôpital et une base ranger. C'est ici que la plupart des protecteurs de Pokémon travaillent mais le lieu accueille aussi beaucoup de patients et de clients. Le Complexe vise à faire prospérer Phénacit du mieux possible et d'offrir à ses habitants tous les soins nécessaires.",
-    "/f27-arene-acier": "C'est dans les sous-terrains de Suerebe, non loin de son Colisée que s'est érigée la sublime arène de type Acier. Ouverte depuis une bonne année, son champion se trouve être le quatrième dans la liste du Tour de Rhode. Armé de ses Pokémon de type acier, il est là pour vous offrir un match mémorable dont vous vous souviendrez, et qui vous aidera à progresser dans votre conquête. Entrainez-vous bien, il ne vous fera cependant pas de cadeaux.",
-    "/f28-colosseum-de-targare": "Autrefois connu comme le dernier et le plus difficile des Colisées du tour de Rhode, le Colosseum de Targare ne vous fera pas de cadeaux. Construit par le Groupe Ombre il y a bientôt vingt ans de cela, il a été longtemps abandonné après la dissolution de ce dernier, mais le renouveau de Suerebe lui a donné une nouvelle chance. La championne qui s'y trouve saura vous ravir, avec ses Pokémon électrik. N'hésitez pas à vous entraîner, elle est terrible !",
-    "/f23-arene-eau": "Ouverte depuis moins d'un an, l'arène de type eau de la région accueille la redoutable championne de Port-Amarée. En troisième position dans la liste des champions, la jeune femme est tenace et sera prête à vous offrir un combat mémorable pour vous faire progresser. Ses Pokémon aquatiques sont pleins de surprises.",
-    "/f24-colosseum-de-rhode": "Autrefois qualifié comme le Colosseum le plus puissant de la région de Rhode, où les plus redoutables dresseurs s'y retrouvaient dans l'attente d'un adversaire à leur taille. Aujourd'hui, l'antique et mystérieux Colosseum accueille la championne de type fée, prête à en découvre avec ceux qui viennent se mesurer à elle.",
-    "/f68-aquarium-de-rhode": "L'Aquarium de Port Amarée se présente sous la forme d'un immense bâtiment dernier cri. Il n'est ouvert que depuis trois petites années et semble attirer un nombre incalculable de curieux, petits et grands. L'aquarium est immense et dispose de deux buvettes ainsi que d'un petit restaurant pour les grands gourmands. C'est un endroit où il fait bon vivre et où aucun détail ne semble être mis sur le côté.",
-    "/f20-arene-tenebres": "Dernière du Tour de Rhode, l'arène de type ténèbres est la plus redoutable de la région. La championne qui s'y trouve ne vous fera pas de cadeaux. Prête à tout pour vous offrir le match le plus mémorable de votre vie, ses Pokémon ténèbres sont redoutables, alors soyez sur vos gardes. Elle est la dernière étape avant la Ligue Finale de Rhode, et l'arène est probablement la seule raison de votre venue sur cette île si mystérieuse.",
-    "/f25-laboratoire": "Le Laboratoire du Professeur Syrus est un endroit ouvert aux jeunes dresseurs souhaitant réaliser leur tour de la région de Rhode. C'est ici que vous vous verrez confier votre premier Pokémon. Relativement grand et moderne, c'est dans ce laboratoire que sont formés les futurs scientifiques et où travaillent ceux qui souhaitent améliorer le quotidien de la vie de Rhode. Vous pourrez même y faire revenir à la vie vos fossiles !",
-    "/f26-arene-plante": "Seconde championne sur votre liste, la fabuleuse dresseuse de l'arène de Samaragd est là pour vous aider à progresser. Cependant, elle ne vous fera pas de cadeau, étant redoutable avec ses Pokémon de type plante. Si vous souhaitez repartir avec le badge de Samaragd, il va falloir vous montrer à la hauteur.",
-    "/f19-arene-feu": "L'arène de type feu est la première de votre liste. Construite il y a bientôt deux ans, elle fut la première arène à s'implanter dans la région de Rhode, et son champion était tout trouvé. Natif de Pyrite, le trentenaire est un dresseur vaillant à qui la Station Service tenait à cœur, et il saura vous donner un match à la hauteur. Entraînez-vous bien !"
+    "/f21-arene-vol": "En sixième position dans l'ordre des arènes du tour de Rhode, l'arène de la Tour Titanite n'est ouverte que depuis quelques mois. Son champion de type Vol vous y accueillera avec ses Pokémon bien entraînés, alors soyez certains d'être prêts avant de venir vous y frotter. Relativement récente, elle se dresse tout en haut de la Tour Titanite.",
+    "/f22-colosseum-de-titanite": "C'est au sommet de la Tour Titanite que se dresse le champion de type Dragon. Dernier de la liste des Colosseums, et avant-dernier du tour de Rhode, ce champion est connu pour être redoutable, tout comme ses Pokémon Dragon. Longtemps fermé, le Colosseum n'est rouvert que depuis une année, mais pour autant il accueille du monde. La Ligue se rapproche, cher dresseur !",
+    "/f30-colosseum-de-phenacit": "Bien que le Colosseum de Phénacit ait autrefois été le premier dans l'ordre du tour de Rhode, il est maintenant placé second. Accueillant son champion depuis bientôt un an, vous y trouverez principalement des Pokémon du type Spectre. Eh oui, étonnant quand on voit la ville située au bord d'une oasis, mais pourtant les Pokémon redoutables du champion ne vous feront pas de cadeaux. Soyez prêts !",
+    "/f42-complexe-de-protection-des-pokemons": "Le Complexe de Protection des Pokémon vient récemment d'être inauguré par le maire de la ville de Phénacit. Il comprend plusieurs sections dont un commissariat, un hôpital et une base ranger. C'est ici que la plupart des protecteurs de Pokémon travaillent, mais le lieu accueille aussi beaucoup de patients et de clients. Le Complexe vise à faire prospérer Phénacit du mieux possible et à offrir à ses habitants tous les soins nécessaires.",
+    "/f27-arene-acier": "C'est dans les souterrains de Suerebe, non loin de son Colosseum, que s'est érigée la sublime arène de type Acier. Ouverte depuis une bonne année, son champion se trouve être le cinquième dans la liste du Tour de Rhode. Armé de ses Pokémon de type Acier, il est là pour vous offrir un match mémorable dont vous vous souviendrez, et qui vous aidera à progresser dans votre conquête. Entraînez-vous bien, il ne vous fera cependant pas de cadeaux.",
+    "/f28-colosseum-de-targare": "Autrefois connu comme le dernier et le plus difficile des Colosseums du Tour de Rhode, le Colosseum de Targare ne vous fera pas de cadeaux. Construit par le Groupe Ombre il y a plus de vingt ans, il a été longtemps abandonné après la chute de ce dernier, mais le renouveau de Suerebe lui a donné une nouvelle chance. Son champion saura vous ravir, avec ses Pokémon Électrik. N'hésitez pas à vous entraîner, le combat est terrible !",
+    "/f23-arene-eau": "Ouverte depuis moins d'un an, l'arène de type Eau de la région accueille le redoutable champion de Port-Amarée. Première de la liste du Tour de Rhode, elle vous offrira un combat mémorable pour vous faire progresser. Ses Pokémon aquatiques sont pleins de surprises.",
+    "/f24-colosseum-de-rhode": "Autrefois qualifié de Colosseum le plus puissant de la région de Rhode, il voyait les plus redoutables dresseurs y attendre un adversaire à leur taille. Aujourd'hui, l'antique et mystérieux Colosseum accueille le champion de type Fée, prêt à en découdre avec ceux qui viennent se mesurer à lui.",
+    "/f68-aquarium-de-rhode": "L'Aquarium de Port-Amarée, l'Odyssée Bleue, se présente sous la forme d'un immense bâtiment dernier cri. Il n'est ouvert que depuis trois petites années et semble attirer un nombre incalculable de curieux, petits et grands. L'aquarium est immense et dispose de deux buvettes ainsi que d'un petit restaurant pour les grands gourmands. C'est un endroit où il fait bon vivre et où aucun détail ne semble être laissé de côté.",
+    "/f20-arene-tenebres": "Dernière du Tour de Rhode, l'arène de type Ténèbres est la plus redoutable de la région. Son champion ne vous fera pas de cadeaux : prêt à tout pour vous offrir le match le plus mémorable de votre vie, il compte sur des Pokémon Ténèbres redoutables, alors soyez sur vos gardes. C'est la dernière étape avant la Ligue Finale de Rhode, et l'arène est probablement la seule raison de votre venue sur cette île si mystérieuse.",
+    "/f25-laboratoire": "Le Laboratoire de Rhode, celui du Professeur Syrus, est un endroit ouvert aux jeunes dresseurs souhaitant réaliser leur tour de la région de Rhode. C'est ici que vous vous verrez confier votre premier Pokémon. Relativement grand et moderne, c'est dans ce laboratoire que sont formés les futurs scientifiques et où travaillent ceux qui souhaitent améliorer le quotidien de Rhode. Vous pourrez même y faire revenir à la vie vos fossiles !",
+    "/f26-arene-plante": "Troisième arène sur votre liste, l'arène de Samaragd et son champion sont là pour vous aider à progresser. Cependant, ne vous attendez pas à un cadeau : ses Pokémon de type Plante sont redoutables. Si vous souhaitez repartir avec le badge de Samaragd, il va falloir vous montrer à la hauteur.",
+    "/f19-arene-feu": "L'arène de type Feu est la deuxième de votre liste. Construite il y a bientôt deux ans, elle fut la première arène à s'implanter dans la région de Rhode, et la Station-Service tenait à ce que son champion soit un dresseur vaillant. Il saura vous donner un match à la hauteur. Entraînez-vous bien !"
   },
   "lieux": {
     "Pyrite": [
       {
         "nom": "Le Galopa Doré",
-        "genre": "Saloon",
-        "dit": "vieux saloon western des vieilles années de rhode. entièrement remis à neuf, il est devenu le lieu phare des soirées animées de la ville."
+        "genre": "saloon",
+        "dit": "Vieux saloon western des premières années de Rhode. Entièrement remis à neuf, il est devenu le lieu phare des soirées animées de la ville."
       },
       {
         "nom": "Le Garage des Dunes",
-        "genre": "GARAGE MÉCANIQUE",
-        "dit": "c'est l'endroit le plus populaire en matière de réparations de véhicules motorisées. leur spécialité ? les voitures sportives, mais ils seront tout aussi habiles de leurs doigts pour s'occuper de votre petite citadine."
+        "genre": "garage mécanique",
+        "dit": "C'est l'endroit le plus populaire en matière de réparations de véhicules motorisés. Leur spécialité ? Les voitures sportives, mais ils seront tout aussi habiles de leurs doigts pour s'occuper de votre petite citadine."
       },
       {
         "nom": "Le Ronflex Resort",
-        "genre": "HOTEL",
-        "dit": "ronflex resort est une chaîne d'hôtel très connue à rhode. elle accueille nombreux voyageurs venus d'ailleurs. le prix des chambres varient selon le besoin ou l'envie. on y trouve des dortoirs, mais également des suites au dernier étage offrant une vue à couper le souffle."
+        "genre": "hôtel",
+        "dit": "Le Ronflex Resort est une chaîne d'hôtels très connue à Rhode. Elle accueille de nombreux voyageurs venus d'ailleurs. Le prix des chambres varie selon le besoin ou l'envie. On y trouve des dortoirs, mais également des suites au dernier étage offrant une vue à couper le souffle."
       },
       {
         "nom": "Les Galeries Leuphorie",
         "genre": "centre commercial",
-        "dit": "célèbre chaîne de centres commerciaux implantés à rhode depuis quatre ans. il y en a seulement trois au total sur la région. on y retrouve nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollards. en général, ils sont ouverts du lundi au samedi. certains font des ouvertures exceptionnels les dimanches lors de grands évènements."
+        "dit": "Célèbre chaîne de centres commerciaux implantés à Rhode depuis quatre ans. Il y en a seulement quatre au total sur la région. On y retrouve de nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollars. En général, ils sont ouverts du lundi au samedi. Certains font des ouvertures exceptionnelles les dimanches lors de grands évènements."
       },
       {
         "nom": "La Mine de Pyrite",
         "genre": "mine désaffectée",
-        "dit": "ancienne mine de Pyrite, désormais abandonnée et interdite au public. il arrive pourtant que de petits malins s’y aventurent malgré les rumeurs effroyables que l’on peut entendre à son sujet. la plus connue ;; cette mine serait hantée par un pokemon inconnu.. ou par les âmes d’anciens miniers qui auraient péris durant le dernier effondrement…"
+        "dit": "Ancienne mine de Pyrite, désormais abandonnée et interdite au public. Il arrive pourtant que de petits malins s’y aventurent malgré les rumeurs effroyables que l’on peut entendre à son sujet. La plus connue : cette mine serait hantée par un Pokémon inconnu… ou par les âmes d’anciens mineurs qui auraient péri durant le dernier effondrement…"
       },
       {
         "nom": "Le Métang Fumé",
         "genre": "restaurant miteux",
-        "dit": "ancienne cantine ouvrière, la cuisine servie ici est généreuse et grasses. la carte propose plusieurs plats, laissant penser que tout ce qui est servi ici n'est pas si frais qu'on pourrait le prétendre. mais quand on veut manger sur le pouce ou qu'on n'a pas un gros budget, c'est l'endroit idéal pour se remplir la panse."
+        "dit": "Ancienne cantine ouvrière, la cuisine servie ici est généreuse et grasse. La carte propose plusieurs plats, laissant penser que tout ce qui est servi ici n'est pas si frais qu'on pourrait le prétendre. Mais quand on veut manger sur le pouce ou qu'on n'a pas un gros budget, c'est l'endroit idéal pour se remplir la panse."
       },
       {
         "nom": "Le Jackpot de Ténéfix",
         "genre": "grand casino",
-        "dit": "célèbre à pyrite depuis bien des années. il avait fermé après l’arrestation de la team ombre et à récemment rouvert ses portes, racheté par une famille très connue de la région. désormais, les habitants peuvent reprendre de vieilles habitudes perdues … notamment celle de perdre quelques billets en jouant aux machines à sous.."
+        "dit": "Célèbre à Pyrite depuis bien des années. Il avait fermé après l’arrestation du Groupe Ombre et a récemment rouvert ses portes, racheté par une famille très connue de la région. Désormais, les habitants peuvent reprendre de vieilles habitudes perdues… notamment celle de perdre quelques billets en jouant aux machines à sous…"
       },
       {
         "nom": "La Station Pharamp",
         "genre": "station électrique",
-        "dit": "cette station électrique produit l’électricité de toute la ville et d’une grande partie de la région. basée à quelques kilomètres de la ville, une navette propose d’y amener les habitants y travaillant à des heures différentes de la journée."
+        "dit": "Cette station électrique produit l’électricité de toute la ville et d’une grande partie de la région. Basée à quelques kilomètres de la ville, une navette propose d’y amener les habitants y travaillant à des heures différentes de la journée."
       }
     ],
     "Tour Titanite": [
       {
         "nom": "Le Titanite Palace",
         "genre": "hôtel de prestige",
-        "dit": "très connu à rhode, il s’agit d’un hôtel prestigieux, réservé à l’élite. il accueille les plus grandes célébrités de la région et se base sur plusieurs étages de la tour titanite et offre une qualité de services inimaginables ou chaque option ajoutée fait monter la note finale."
+        "dit": "Très connu à Rhode, il s’agit d’un hôtel prestigieux, réservé à l’élite. Il accueille les plus grandes célébrités de la région et s’étend sur plusieurs étages de la Tour Titanite et offre une qualité de services inimaginables, où chaque option ajoutée fait monter la note finale."
       },
       {
         "nom": "La Tour Porygon",
         "genre": "centre de recherches technologiques",
-        "dit": "basée sur le côté ouest, la tour porygon est un centre technologique immense où les employés sont liés aux plus grandes innovations technologiques et pokemon de la région. la sécurité a récemment été renforcée depuis que le potentiel retour de la team ombre a été évoqué."
+        "dit": "Basée sur le côté ouest, la Tour Porygon est un centre technologique immense où les employés sont liés aux plus grandes innovations technologiques et Pokémon de la région. La sécurité a récemment été renforcée depuis que le potentiel retour du Groupe Ombre a été évoqué."
       },
       {
         "nom": "Le Kraknoix Gourmand",
         "genre": "restaurant gastronomique",
-        "dit": "ce restaurant étoilé a récemment été ouvert par un célèbre cuisinier très tendance sur pokétok. il n’y a que deux menus proposés à la carte. l’un en trois temps, le second en cinq temps. difficile de faire la fine bouche, les mets que l’on peut y déguster sauront ravir toutes les papilles … même les plus rigides."
+        "dit": "Ce restaurant étoilé a récemment été ouvert par un célèbre cuisinier très tendance sur PokéTok. Il n’y a que deux menus proposés à la carte. L’un en trois temps, le second en cinq temps. Difficile de faire la fine bouche, les mets que l’on peut y déguster sauront ravir toutes les papilles… même les plus rigides."
       },
       {
         "nom": "L'Arceus Boulevard",
         "genre": "galeries marchandes",
-        "dit": "ces petites galeries luxueuses appellent à la dérision. les prix sont exorbitants et même le petit café tout au bout de l'allée fera blêmir les plus petites fortunes de la tour titanite. une chose est sûre ; ce qui se vend ici vaut de l'argent et ne se revend pas facilement sur les brocantes de suerebe."
+        "dit": "Ces petites galeries luxueuses prêtent à sourire. Les prix sont exorbitants et même le petit café tout au bout de l'allée fera blêmir les plus petites fortunes de la Tour Titanite. Une chose est sûre : ce qui se vend ici vaut de l'argent et ne se revend pas facilement sur les brocantes de Suerebe."
       },
       {
         "nom": "La Source de Vie",
         "genre": "centre de bien-être et sportif",
-        "dit": "il arrive parfois d'avoir besoin de souffler un peu. de s'éloigner des entraînements pokemon ou de son travail. le source de vie propose spa, massages, piscine intérieure et même salle de sport. plusieurs abonnements sont proposés, à la semaine, au mois, à l'année. les entrées journalières sont également vendues chaque jour à l'accueil. c'est l'un des lieux les plus prisés de toute la région."
+        "dit": "Il arrive parfois d'avoir besoin de souffler un peu. De s'éloigner des entraînements Pokémon ou de son travail. La Source de Vie propose spa, massages, piscine intérieure et même salle de sport. Plusieurs abonnements sont proposés, à la semaine, au mois ou à l'année. Les entrées journalières sont également vendues chaque jour à l'accueil. C'est l'un des lieux les plus prisés de toute la région."
       },
       {
         "nom": "Le Noctali Sky Lounge",
         "genre": "bar panoramique",
-        "dit": "implanté à l’avant dernier étage de la tour titanite, ce bar offre une vue imprenable sur les alentours. l’ambiance y est calme et raffinée. les cocktails servies ici sont travaillés des mois à l’avance et la carte proposée pour les collations est certainement bien trop raffinée pour un simple bar. musiques douces, décoration cosy avec des fauteuils flottants. il est agréable de s’y arrêter quand on en a les moyens."
+        "dit": "Implanté à l’avant-dernier étage de la Tour Titanite, ce bar offre une vue imprenable sur les alentours. L’ambiance y est calme et raffinée. Les cocktails servis ici sont travaillés des mois à l’avance et la carte proposée pour les collations est certainement bien trop raffinée pour un simple bar. Musiques douces, décoration cosy avec des fauteuils flottants. Il est agréable de s’y arrêter quand on en a les moyens."
       },
       {
         "nom": "L'Arcade Motisma",
-        "genre": "espace jeux vidéos",
-        "dit": "cette salle de jeux vidéos et réalité virtuelle est très prisée par la nouvelle génération et les fans de nouveautés technologiques. on y retrouve parfois des évènements liés aux nouvelles sorties, mais également des championnats régionaux très prisés par les communautés internets."
+        "genre": "espace jeux vidéo",
+        "dit": "Cette salle de jeux vidéo et réalité virtuelle est très prisée par la nouvelle génération et les fans de nouveautés technologiques. On y retrouve parfois des évènements liés aux nouvelles sorties, mais également des championnats régionaux très prisés par les communautés en ligne."
       },
       {
         "nom": "Le Palais des Cristaux",
         "genre": "musée artistique",
-        "dit": "immense galerie d'art au sein même de la tour titanite. ouverte il y a moins d'un an et déjà très prisée par les amateurs d'arts. plusieurs conférences ont déjà eu lieu et à chaque changement de saison, de nouvelles ailes s'ouvrent pour inciter d'anciens visiteurs à venir découvrir les nouveautés."
+        "dit": "Immense galerie d'art au sein même de la Tour Titanite. Ouverte il y a moins d'un an et déjà très prisée par les amateurs d'art. Plusieurs conférences ont déjà eu lieu et à chaque changement de saison, de nouvelles ailes s'ouvrent pour inciter d'anciens visiteurs à venir découvrir les nouveautés."
       }
     ],
     "Phenacit": [
       {
         "nom": "La Grande Oasis",
         "genre": "lieu de détente",
-        "dit": "agrandit, entièrement réaménagée récemment, elle est devenue un lieu incontournable pour se ressourcer ou rencontrer de nouvelles personnes. petit bar sous les arbres, food-truck installé quasiment tous les jours jusqu’à la tombée de la nuit. la grande oasis est devenue un lieu de rassemblement, de joie et il n’est pas rare que de petits évènements festifs s’y déroulent."
+        "dit": "Agrandie et entièrement réaménagée récemment, elle est devenue un lieu incontournable pour se ressourcer ou rencontrer de nouvelles personnes. Petit bar sous les arbres, food-truck installé quasiment tous les jours jusqu’à la tombée de la nuit. La Grande Oasis est devenue un lieu de rassemblement, de joie et il n’est pas rare que de petits évènements festifs s’y déroulent."
       },
       {
         "nom": "Le Jardin des Mirages",
         "genre": "jardin botanique",
-        "dit": "immense jardin botanique où vivent toutes les espèces de la région et bien plus encore. c’est un lieu culte lorsque l’on passe par phenacit. le jardin aspire la paix. c’est un lieu calme et bien entretenu. l’entrée est gratuite pour les habitants de la ville. dans le cas contraire, les petits curieux devront payer la modique somme d’un simple pokédollar pour avoir le droit de visiter cette pépite de rhode."
+        "dit": "Immense jardin botanique où vivent toutes les espèces de la région et bien plus encore. C’est un lieu culte lorsque l’on passe par Phénacit. Le jardin inspire la paix. C’est un lieu calme et bien entretenu. L’entrée est gratuite pour les habitants de la ville. Dans le cas contraire, les petits curieux devront payer la modique somme d’un simple pokédollar pour avoir le droit de visiter cette pépite de Rhode."
       },
       {
         "nom": "Les Galeries Leuphorie",
         "genre": "centre commercial",
-        "dit": "célèbre chaîne de centres commerciaux implantés à rhode depuis quatre ans. il y en a seulement trois au total sur la région. on y retrouve nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollards. en général, ils sont ouverts du lundi au samedi. certains font des ouvertures exceptionnels les dimanches lors de grands évènements."
+        "dit": "Célèbre chaîne de centres commerciaux implantés à Rhode depuis quatre ans. Il y en a seulement quatre au total sur la région. On y retrouve de nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollars. En général, ils sont ouverts du lundi au samedi. Certains font des ouvertures exceptionnelles les dimanches lors de grands évènements."
       },
       {
         "nom": "Le Musée de Rhode",
         "genre": "musée historique",
-        "dit": "ce musée se consacre entièrement à l’histoire de la région ainsi qu’à la chute de la team ombre. récemment, il a été pris pour cible par des vauriens et des graffitis ont été faits à l’extérieur, sur tous les murs de l’immense bâtisse. la sécurité y a été renforcée, les entrées sont encore autorisées, mais les temps se font durs pour ce genre d’endroits. les rumeurs s’intensifient à cause de cela."
+        "dit": "Ce musée se consacre entièrement à l’histoire de la région ainsi qu’à la chute du Groupe Ombre. Récemment, il a été pris pour cible par des vauriens et des graffitis ont été faits à l’extérieur, sur tous les murs de l’immense bâtisse. La sécurité y a été renforcée, les entrées sont encore autorisées, mais les temps se font durs pour ce genre d’endroits. Les rumeurs s’intensifient à cause de cela."
       },
       {
         "nom": "Le Tropicoco",
         "genre": "restaurant familial",
-        "dit": "restaurant les pieds dans l'eau, ludique et amusant, notamment pour les enfants. c’est un lieu familial, coloré, au milieu d’une jungle vivante. on y mange bien, toutes sortes de petits plats aux diverses couleurs. la carte ne change jamais, fidèle à ce qu’on attend de la ville de phenacit."
+        "dit": "Restaurant les pieds dans l'eau, ludique et amusant, notamment pour les enfants. C’est un lieu familial, coloré, au milieu d’une jungle vivante. On y mange bien, toutes sortes de petits plats aux diverses couleurs. La carte ne change jamais, fidèle à ce qu’on attend de la ville de Phénacit."
       },
       {
         "nom": "Le Ranch Tiboudet",
         "genre": "ranch équestre",
-        "dit": "vieux ranch ayant survécu toutes ces années. la famille qui gère cet endroit est originaire de rhode et c’est de père en fils que le ranch prospère. de génération en génération, le ranch tiboudet a su élever des Pokémon équins et proposer des balades à nombreux touristes venus découvrir le désert de rhode. aujourd’hui, l’activité a bien repris et les demandes se bousculent."
+        "dit": "Vieux ranch ayant survécu toutes ces années. La famille qui gère cet endroit est originaire de Rhode et c’est de père en fils que le ranch prospère. De génération en génération, le ranch Tiboudet a su élever des Pokémon équins et proposer des balades à de nombreux touristes venus découvrir le désert de Rhode. Aujourd’hui, l’activité a bien repris et les demandes se bousculent."
       },
       {
         "nom": "Le Bazar de Miaouss",
         "genre": "marché hebdomadaire",
-        "dit": "marché qui a lieu tous les jeudis matins au centre de la ville. on y retrouve de tout. débarras, brocantanteurs de pacotille, éleveurs, pâtissiers, maraîchers. des fruits, des légumes, de la bonne viande et même du miel. il y en a pour tous les goûts."
+        "dit": "Marché qui a lieu tous les jeudis matins au centre de la ville. On y retrouve de tout. Débarras, brocanteurs de pacotille, éleveurs, pâtissiers, maraîchers. Des fruits, des légumes, de la bonne viande et même du miel. Il y en a pour tous les goûts."
       },
       {
         "nom": "Le Ronflex Resort",
         "genre": "hôtel",
-        "dit": "ronflex resort est une chaîne d'hôtel très connue à rhode. elle accueille nombreux voyageurs venus d'ailleurs. le prix des chambres varient selon le besoin ou l'envie. on y trouve des dortoirs, mais également des suites au dernier étage offrant une vue à couper le souffle."
+        "dit": "Le Ronflex Resort est une chaîne d'hôtels très connue à Rhode. Elle accueille de nombreux voyageurs venus d'ailleurs. Le prix des chambres varie selon le besoin ou l'envie. On y trouve des dortoirs, mais également des suites au dernier étage offrant une vue à couper le souffle."
       }
     ],
     "Suerebe": [
       {
         "nom": "L’herboristerie",
         "genre": "boutique spécialisée",
-        "dit": "elle est là depuis le tout début de rhode. unique dans le coin, elle vend nombreuses herbes médicinales et mélanges étranges aux effets divers et variés. les prix ne sont jamais les mêmes, sûrement dépendent-ils de chaque client, de chaque demande spécifique. en tout cas, une chose est sûre, quoi que vous cherchiez .. vous le trouverez ici."
+        "dit": "Elle est là depuis le tout début de Rhode. Unique dans le coin, elle vend de nombreuses herbes médicinales et mélanges étranges aux effets divers et variés. Les prix ne sont jamais les mêmes, sûrement dépendent-ils de chaque client, de chaque demande spécifique. En tout cas, une chose est sûre, quoi que vous cherchiez… vous le trouverez ici."
       },
       {
         "nom": "Le Studio TV",
-        "genre": "studio tv, plateau de tournages",
-        "dit": "c’est là que sont tournées presque toutes les émissions de la région. il n’est pas rare de voir des célébrités traîner dans le coin après une interview ou un podcast. la sécurité tourne énormément. il faut avouer que les médias ne sont pas toujours appréciés du grand public."
+        "genre": "studio TV, plateau de tournage",
+        "dit": "C’est là que sont tournées presque toutes les émissions de la région. Il n’est pas rare de voir des célébrités traîner dans le coin après une interview ou un podcast. La sécurité tourne énormément. Il faut avouer que les médias ne sont pas toujours appréciés du grand public."
       },
       {
         "nom": "La Projection Spectrum",
         "genre": "cinéma plein air",
-        "dit": "spot très connu où sont projetés des films sur grand écran, très prisé par la jeunesse de suerebe. il faut admettre une chose ; leur popcorn est à couper le souffle. ils se situent loin des points de dépôt de la navette, mais le bouche à oreille a fait son travail pour le faire connaître."
+        "dit": "Lieu très connu où sont projetés des films sur grand écran, très prisé par la jeunesse de Suerebe. Il faut admettre une chose : leur popcorn est à couper le souffle. Il se situe loin des points de dépôt de la navette, mais le bouche à oreille a fait son travail pour le faire connaître."
       },
       {
         "nom": "Les Bains de Charmina",
         "genre": "bains thermaux",
-        "dit": "ils sont alimentés par les conduites d’eau chaude de la ville. c’est un endroit assez prisé à suerebe lorsque l’on veut se détendre et profiter d’un moment loin des bas quartiers. à l’écart du centre même de la ville souterraine, on dirait presque un lieu imaginaire."
+        "dit": "Ils sont alimentés par les conduites d’eau chaude de la ville. C’est un endroit assez prisé à Suerebe lorsque l’on veut se détendre et profiter d’un moment loin des bas quartiers. À l’écart du centre même de la ville souterraine, on dirait presque un lieu imaginaire."
       },
       {
         "nom": "Le Bouillon Noir",
         "genre": "restaurant",
-        "dit": "âmes égarées, passants étranges ou simples fidèles à ce restaurant ; tous se retrouvent en ce lieu avec une seule idée en tête. profiter du repas chaud servi sans se plaindre. le bouillon noir, c’est le restaurant idéal pour glaner quelques rumeurs, à condition d’être capable de tenir sa langue et de ne pas trop se faire remarquer. la spécialité de la carte ? une tourte chaude qui semble faire fureur même si personne n’a eu vent de l’ingrédient secret de la recette."
+        "dit": "Âmes égarées, passants étranges ou simples fidèles à ce restaurant ; tous se retrouvent en ce lieu avec une seule idée en tête. Profiter du repas chaud servi sans se plaindre. Le Bouillon Noir, c’est le restaurant idéal pour glaner quelques rumeurs, à condition d’être capable de tenir sa langue et de ne pas trop se faire remarquer. La spécialité de la carte ? Une tourte chaude qui semble faire fureur même si personne n’a eu vent de l’ingrédient secret de la recette."
       },
       {
         "nom": "La Soupape",
         "genre": "hôtel",
-        "dit": "ancien hôtel miteux se trouvant au fond d’un cul de sac. les néons rouges vieillissants clignotent. une légère odeur d’huiles de mécanique se fait sentir dès qu’on passe le seuil de la porte. le prix d’une chambre est plus qu’accessible, mais il ne faut pas venir ici en pensant bien dormir. entre les rats et les matelas troués, ce n’est clairement pas l’endroit rêvé."
+        "dit": "Ancien hôtel miteux se trouvant au fond d’un cul-de-sac. Les néons rouges vieillissants clignotent. Une légère odeur d’huile de mécanique se fait sentir dès qu’on passe le seuil de la porte. Le prix d’une chambre est plus qu’accessible, mais il ne faut pas venir ici en pensant bien dormir. Entre les rats et les matelas troués, ce n’est clairement pas l’endroit rêvé."
       },
       {
         "nom": "Le Purgatoire",
         "genre": "discothèque & sous-sol illégal",
-        "dit": "lieu de fêtes peu éclairé où la sélection se fait dès l’entrée. pas besoin de venir vêtu d’un joli costume ou d’une robe à paillette. ici, plus tu fais misérable, plus t’as de chances de passer. la musique que l’on passe ici est tendance - aussi étrange cela puisse paraître. et au sous-sol se cache le véritable purgatoire. combats pokemon illégaux font rages, gérés par cesare santini, connu sous le pseudonyme de rocco."
+        "dit": "Lieu de fêtes peu éclairé où la sélection se fait dès l’entrée. Pas besoin de venir vêtu d’un joli costume ou d’une robe à paillettes. Ici, plus tu fais misérable, plus t’as de chances de passer. La musique que l’on passe ici est tendance - aussi étrange cela puisse paraître. Et au sous-sol se cache le véritable purgatoire. Des combats Pokémon illégaux font rage, gérés par Cesare Santini, connu sous le pseudonyme de Rocco."
       },
       {
         "nom": "Le Smogogo",
         "genre": "bar",
-        "dit": "bar enfumé, repaire officieux du clan de la nuit. l’ambiance est industrielle, sombre et nombreux néons rouges et verts alimentent l’endroit en lumière. il arrive très souvent que le logo extérieur saute et que cela plonge les alentours du bar dans le noir. endroit malfamé, pas fait pour les faibles d’esprit."
+        "dit": "Bar enfumé, repaire officieux du Clan de la Nuit. L’ambiance est industrielle, sombre et de nombreux néons rouges et verts alimentent l’endroit en lumière. Il arrive très souvent que le logo extérieur saute et que cela plonge les alentours du bar dans le noir. Endroit malfamé, pas fait pour les faibles d’esprit."
       }
     ],
     "Port-Amarée": [
       {
         "nom": "Le Club Krabby",
-        "genre": "Bar",
-        "dit": "ancien bar de marins remis à neuf il y a trois ans. le nouveau propriétaire à gardé la décoration d’antan, mais il faut admettre qu’il paraît bien mieux entretenu qu’autrefois. nombreux clients poussent la porte de cet endroit dans l’espoir de siroter une bonne bière, parce que oui, juste à côté du club krabby, on retrouve la célèbre brasseur qui fournit plusieurs bars de la région."
+        "genre": "bar",
+        "dit": "Ancien bar de marins remis à neuf il y a trois ans. Le nouveau propriétaire a gardé la décoration d’antan, mais il faut admettre qu’il paraît bien mieux entretenu qu’autrefois. De nombreux clients poussent la porte de cet endroit dans l’espoir de siroter une bonne bière, parce que oui, juste à côté du Club Krabby, on retrouve la célèbre brasserie qui fournit plusieurs bars de la région."
       },
       {
         "nom": "Le Phare",
         "genre": "grand phare touristique",
-        "dit": "situé tout au nord de la ville, le phare est très prisée des passants et des habitants désireux de profiter d’une vue dégagée sur les alentours. l’ascenseur qui mène au dernier étage fonctionne presque toujours, quelques malchanceux doivent pourtant parfois utiliser les escaliers pour monter ou descendre."
+        "dit": "Situé tout au nord de la ville, le phare est très prisé des passants et des habitants désireux de profiter d’une vue dégagée sur les alentours. L’ascenseur qui mène au dernier étage fonctionne presque toujours, quelques malchanceux doivent pourtant parfois utiliser les escaliers pour monter ou descendre."
       },
       {
         "nom": "Le Vieux Chalutier",
         "genre": "restaurant spécialisé",
-        "dit": "restaurant de fruits de mers et de poissons très célèbre. tout le monde en parle - ou presque. nombreux marins viennent y vendent leurs pêches du jour à des prix intéressants. ici, au moins, vous êtes sûrs de consommer quelque chose de local et de frais ! et il paraît que leurs pâtes aux fruits de mer sont délicieuses."
+        "dit": "Restaurant de fruits de mer et de poissons très célèbre. Tout le monde en parle - ou presque. De nombreux marins viennent y vendre leurs pêches du jour à des prix intéressants. Ici, au moins, vous êtes sûrs de consommer quelque chose de local et de frais ! Et il paraît que leurs pâtes aux fruits de mer sont délicieuses."
       },
       {
         "nom": "Les Galeries Leuphorie",
         "genre": "centre commercial",
-        "dit": "célèbre chaîne de centres commerciaux implantés à rhode depuis quatre ans. il y en a seulement trois au total sur la région. on y retrouve nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollards. en général, ils sont ouverts du lundi au samedi. certains font des ouvertures exceptionnels les dimanches lors de grands évènements."
+        "dit": "Célèbre chaîne de centres commerciaux implantés à Rhode depuis quatre ans. Il y en a seulement quatre au total sur la région. On y retrouve de nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollars. En général, ils sont ouverts du lundi au samedi. Certains font des ouvertures exceptionnelles les dimanches lors de grands évènements."
       },
       {
         "nom": "L'Odyssée Bleue",
         "genre": "grand aquarium",
-        "dit": "aquarium répertoriant toutes les créatures aquatiques vivant à rhode. on peut également y retrouver des espèces venues d’autres régions, ce qui attire parfois des passants curieux désireux de voir des pokemon qu’ils n’ont encore jamais vu de leurs propres yeux."
+        "dit": "Aquarium répertoriant toutes les créatures aquatiques vivant à Rhode. On peut également y retrouver des espèces venues d’autres régions, ce qui attire parfois des passants curieux désireux de voir des Pokémon qu’ils n’ont encore jamais vus de leurs propres yeux."
       },
       {
-        "nom": "Le Jetée Des Retrouvailles",
+        "nom": "La Jetée des Retrouvailles",
         "genre": "balade populaire",
-        "dit": "splendide longue jetée où les passants aiment se retrouver pour se balader et observer les nombreux bateaux prenant le large. paraît-il qu’il y a un petit passage secret menant à une grotte qui n’est accessible qu’à marée basse. attention à ne pas vous faire avoir par cette dernière. il serait dommage de rester coincé dans un tel endroit."
+        "dit": "Splendide longue jetée où les passants aiment se retrouver pour se balader et observer les nombreux bateaux prenant le large. Paraît-il qu’il y a un petit passage secret menant à une grotte qui n’est accessible qu’à marée basse. Attention à ne pas vous faire avoir par cette dernière. Il serait dommage de rester coincé dans un tel endroit."
       },
       {
         "nom": "L'Anse Dorée",
         "genre": "plage de sable fin",
-        "dit": "célèbre plage pour son sable dorée et ses nombreux coquillages. elle est un lieu prisée lorsque le temps permet de se baigner sans prendre le risque de tomber malade. au loin, on peut même appercevoir le rocher lockhlass, une formation rocheuse ayant pris la forme du fameux pokemon avec le temps. ou peut-être est-ce un artiste qui l’a crée et n’a jamais osé l’avouer ?"
+        "dit": "Célèbre plage pour son sable doré et ses nombreux coquillages. Elle est un lieu prisé lorsque le temps permet de se baigner sans prendre le risque de tomber malade. Au loin, on peut même apercevoir le rocher Lokhlass, une formation rocheuse ayant pris la forme du fameux Pokémon avec le temps. Ou peut-être est-ce un artiste qui l’a créé et n’a jamais osé l’avouer ?"
       },
       {
-        "nom": "L'Auberge Du P'tit Matelos",
+        "nom": "L'Auberge du P'tit Matelot",
         "genre": "auberge ancienne",
-        "dit": "fidèle à ce dont on peut se souvenir, cette auberge chaleureuse permet de se ressourcer près de l'eau et de se reposer sans avoir peur des bruits citadins incessants. chaque fenêtre de chambre offre une jolie vue sur la jetée puisqu'elle se situe à cheval sur une falaise pentue."
+        "dit": "Fidèle à ce dont on peut se souvenir, cette auberge chaleureuse permet de se ressourcer près de l'eau et de se reposer sans avoir peur des bruits citadins incessants. Chaque fenêtre de chambre offre une jolie vue sur la jetée puisqu'elle se situe à cheval sur une falaise pentue."
       }
     ],
     "Samaragd": [
       {
-        "nom": "L'Atelier Des Poké Balls",
-        "genre": "Saloon",
-        "dit": "artisan spécialisé dans la réparation et la personnalisation des poké balls en tout genre. plutôt connu à rhode, il lui arrive même de faire des envoies pour d’autres régions lorsqu’on lui fait des commandes spéciales. en règle générale, cet artisan travaille avec nombreux matériaux naturels, ce qui plaît grandement au public."
+        "nom": "L'Atelier des Poké Balls",
+        "genre": "artisan",
+        "dit": "Artisan spécialisé dans la réparation et la personnalisation des Poké Balls en tout genre. Plutôt connu à Rhode, il lui arrive même de faire des envois pour d’autres régions lorsqu’on lui fait des commandes spéciales. En règle générale, cet artisan travaille avec de nombreux matériaux naturels, ce qui plaît grandement au public."
       },
       {
-        "nom": "La Table Des Baies",
+        "nom": "La Table des Baies",
         "genre": "restaurant fleuri",
-        "dit": "restaurant convivial avec une immense terrasse et même une petite fontaine en son centre. c’est un endroit coloré  à l’ambiance chaleureuse qui vous donnera sûrement envie de revenir. tables en fer forgé, les légumes qu’on vous proposera à la carte seront tous ceux récoltés dans les alentours de la ville."
+        "dit": "Restaurant convivial avec une immense terrasse et même une petite fontaine en son centre. C’est un endroit coloré à l’ambiance chaleureuse qui vous donnera sûrement envie de revenir. Tables en fer forgé, les légumes qu’on vous proposera à la carte seront tous ceux récoltés dans les alentours de la ville."
       },
       {
         "nom": "Le Ronflex Resort",
-        "genre": "HOTEL",
-        "dit": "ronflex resort est une chaîne d'hôtel très connue à rhode. elle accueille nombreux voyageurs venus d'ailleurs. le prix des chambres varient selon le besoin ou l'envie. on y trouve des dortoirs, mais également des suites au dernier étage offrant une vue à couper le souffle."
+        "genre": "hôtel",
+        "dit": "Le Ronflex Resort est une chaîne d'hôtels très connue à Rhode. Elle accueille de nombreux voyageurs venus d'ailleurs. Le prix des chambres varie selon le besoin ou l'envie. On y trouve des dortoirs, mais également des suites au dernier étage offrant une vue à couper le souffle."
       },
       {
         "nom": "Les Galeries Leuphorie",
         "genre": "centre commercial",
-        "dit": "célèbre chaîne de centres commerciaux implantés à rhode depuis quatre ans. il y en a seulement trois au total sur la région. on y retrouve nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollards. en général, ils sont ouverts du lundi au samedi. certains font des ouvertures exceptionnels les dimanches lors de grands évènements."
+        "dit": "Célèbre chaîne de centres commerciaux implantés à Rhode depuis quatre ans. Il y en a seulement quatre au total sur la région. On y retrouve de nombreuses boutiques et petits fast-foods dans lesquels dépenser ses pokédollars. En général, ils sont ouverts du lundi au samedi. Certains font des ouvertures exceptionnelles les dimanches lors de grands évènements."
       },
       {
-        "nom": "Le Refuge De Lugia",
+        "nom": "Le Refuge de Lugia",
         "genre": "refuge Pokémon",
-        "dit": "refuge ayant ouvert ses portes peu avant la chute de la team ombre. toujours présent pour aider et prendre soin des pokemon abandonnés ou blessés. il arrive parfois que ce refuge propose à l’adoption des créatures jugées aptes à retourner à la vie aux côtés des humains, mais ces cas sont rares. toutes les personnes que vous pourrez voir oeuvrer en ces lieux sont bénévoles, en dehors de la présidente de l’association."
+        "dit": "Refuge ayant ouvert ses portes peu avant la chute du Groupe Ombre. Toujours présent pour aider et prendre soin des Pokémon abandonnés ou blessés. Il arrive parfois que ce refuge propose à l’adoption des créatures jugées aptes à retourner à la vie aux côtés des humains, mais ces cas sont rares. Toutes les personnes que vous pourrez voir œuvrer en ces lieux sont bénévoles, en dehors de la présidente de l’association."
       },
       {
-        "nom": "Le Théâtre Des Emeraudes",
+        "nom": "Le Théâtre des Émeraudes",
         "genre": "théâtre populaire",
-        "dit": "vieux théâtres à l’architecture hors du commun ouvre toujours ses deux salles de spectacles pour des représentations, des concerts et même parfois des concours de coordination pokemon. il n’est pas rare de voir les touristes s’amasser dans la ville lorsqu’une célébrité chantante bloque une date pour un concert dans ce lieu magique."
+        "dit": "Ce vieux théâtre à l’architecture hors du commun ouvre toujours ses deux salles de spectacles pour des représentations, des concerts et même parfois des concours de coordination Pokémon. Il n’est pas rare de voir les touristes s’amasser dans la ville lorsqu’une célébrité chantante bloque une date pour un concert dans ce lieu magique."
       },
       {
         "nom": "Le Pain Doré",
         "genre": "boulangerie-pâtisserie",
-        "dit": "elle a été rendue célèbre grâce aux nombreuses vidéos postées sur pokétok par son propriétaire. il faut dire que son physique avantageux a d’abord attiré les p’tits dames avant que tous ne se rendent réellement compte de son talent pour la nourriture. désormais, le pain doré est une boutique incontournable de samaragd."
+        "dit": "Elle a été rendue célèbre grâce aux nombreuses vidéos postées sur PokéTok par son propriétaire. Il faut dire que son physique avantageux a d’abord attiré les p’tites dames avant que tous ne se rendent réellement compte de son talent pour la nourriture. Désormais, le Pain Doré est une boutique incontournable de Samaragd."
       },
       {
-        "nom": "Le Pont Des Amours",
+        "nom": "Le Pont des Amours",
         "genre": "pont animé",
-        "dit": "particulièrement prisé par la nouvelle génération, ce petit pont au milieu d’un étang dans le parc de la ville est souvent pris d’assaut lors de la fête des amours. on peut y voir nombreux rubans accrochés, nouvelle tradition depuis quelques années. le pont des amours offre l’espoir d’une relation éternelle, capable de résister à toutes les tempêtes."
+        "dit": "Particulièrement prisé par la nouvelle génération, ce petit pont au milieu d’un étang dans le parc de la ville est souvent pris d’assaut lors de la fête des amours. On peut y voir de nombreux rubans accrochés, nouvelle tradition depuis quelques années. Le pont des Amours offre l’espoir d’une relation éternelle, capable de résister à toutes les tempêtes."
       }
     ]
   },
   "zones": {
     "Forêt Marécageuse": "La Forêt se situant à côté de Samaragd est une zone verte, humide et luxuriante et probablement la seule dans la région de Rhode. De nombreux Pokémon sont ravis d’y vivre, sous la fraîcheur presque tropicale. Facile d’accès, cette zone est parfaite pour les dresseurs souhaitant se constituer une équipe ou s’entraîner.",
-    "Montagnes Embrumées": "Les Montagnes Embrumées de Rhode sont un terrain d’entraînement parfait pour tout dresseur qui se respecte. Son terrain d’entraînement varié en ravira plus d’un, surtout grâce à ses Pokémon sauvages qui sont on ne peut plus intéressants.",
-    "Lande Broussailleuse": "Située au pied du Volcan Nuageux, s'étendant sur toute la partie nord de Rhode, la Lande Broussailleuse porte son curieux nom en rapport aux deux types de terrains que vous pouvez trouver ici. En effet, le désert de la région laisse doucement place à une plaine verdoyante, et à quelques arbres à baies. De nombreux Pokémon ont trouvé refuge dans ce coin certes tempéré, mais tout de même relativement chaud dû à la présence du Volcan.",
-    "Fleuve Paisible": "Cet endroit singulier borde à l'est une plaine et le début de la Forêt Marécageuse, et à l'ouest une partie de la Plage Grain de Sel et de l'aride Désert de Rhode. Au nord, elle rencontre le pied du Volcan Nuageux, et s'écoule dans l'Océan au sud. Cette diversité permet à de nombreux Pokémon de venir s'y épanouir, dans l'attente qu'un dresseur viennent les rencontrer.",
+    "Montagnes Embrumées": "Les Montagnes Embrumées de Rhode sont un terrain d’entraînement parfait pour tout dresseur qui se respecte. Leur terrain varié en ravira plus d’un, surtout grâce à ses Pokémon sauvages qui sont on ne peut plus intéressants.",
+    "Lande Broussailleuse": "Située au pied du Volcan Nuageux, s'étendant sur toute la partie nord de Rhode, la Lande Broussailleuse porte son curieux nom en rapport avec les deux types de terrains que vous pouvez trouver ici. En effet, le désert de la région laisse doucement place à une plaine verdoyante, et à quelques arbres à baies. De nombreux Pokémon ont trouvé refuge dans ce coin certes tempéré, mais tout de même relativement chaud du fait de la présence du Volcan.",
+    "Fleuve Paisible": "Cet endroit singulier borde à l'est une plaine et le début de la Forêt Marécageuse, et à l'ouest une partie de la Plage Grain de Sel et de l'aride Désert de Rhode. Au nord, il rencontre le pied du Volcan Nuageux, et s'écoule dans l'Océan au sud. Cette diversité permet à de nombreux Pokémon de venir s'y épanouir, dans l'attente qu'un dresseur vienne les rencontrer.",
     "Plage Grain de Sel": "La Plage jouxtant Port-Amarée attire de nombreux dresseurs et touristes chaque année, depuis le renouvellement de Rhode. Des centaines de Pokémon viennent s’y reposer, se reproduire ou tout simplement chercher un dresseur digne d’eux. Facile d’accès, la zone regorge de Pokémon intéressants.",
-    "Steppes Arides": "Le désert de Rhode est une étendue aride, sèche et, on pourrait le croire, hostile. Pourtant certains Pokémon ont décidé de s’y installer, bravant les températures élevées et le manque d’ombre. Après tout, les Oasis sont là pour les rafraîchir. Vous y trouverez certainement votre bonheur",
-    "Manoir Barjok": "Le Manoir Barjok se situe non loin de Samaragd, dans la luxuriante forêt de Rhode. Considéré comme hanté, il était la propriété du scientifique Dr. Barjok. Cependant, après les évènements d’il y a dix ans, le scientifique a abandonné son manoir pour rejoindre Suerebe, laissant alors la possibilité à d’étranges Pokémon d’y vivre, mais il vous est recommandé d’avoir une équipe solide.",
-    "Usine Désaffectée": "L’Usine désaffectée est l’ancien repaire de la Team Ombre. Désertée depuis ces dix dernières années, elle a permit à certains Pokémon de s’y établir. Toutes les machines sont désormais hors service, et vous n’y trouverez que peu de choses intéressantes.. Si ce n’est des Pokémon fort intrigants, du moment que vous aurez le niveau pour les combattre.",
+    "Steppes Arides": "Le désert de Rhode est une étendue aride, sèche et, on pourrait le croire, hostile. Pourtant certains Pokémon ont décidé de s’y installer, bravant les températures élevées et le manque d’ombre. Après tout, les oasis sont là pour les rafraîchir. Vous y trouverez certainement votre bonheur.",
+    "Manoir Barjok": "Le Manoir Barjok se situe non loin de Samaragd, dans la luxuriante forêt de Rhode. Considéré comme hanté, il était la propriété du scientifique Dr. Barjok. Cependant, après les événements d’il y a seize ans, le scientifique a abandonné son manoir pour rejoindre Suerebe, laissant alors la possibilité à d’étranges Pokémon d’y vivre, mais il vous est recommandé d’avoir une équipe solide.",
+    "Usine Désaffectée": "L’Usine désaffectée est l’ancien repaire du Groupe Ombre : il s’y cachait déjà à la chute de la Team Snatch, en 2005, et jusqu’à sa propre chute, en 2010. Désertée depuis seize ans, elle a permis à certains Pokémon de s’y établir. Toutes les machines sont désormais hors service, et vous n’y trouverez que peu de choses intéressantes… si ce n’est des Pokémon fort intrigants, du moment que vous aurez le niveau pour les combattre.",
     "Volcan Nuageux": "Le Volcan Nuageux a fait rêver de nombreux dresseurs de la région. Accueillant en son sommet le mythique Mont Bataille et sa Ligue Pokémon, il abrite cependant le long du sentier de nombreux Pokémon sauvages. Tous ne sont pas si commodes, il est recommandé d'avoir une équipe solide pour gravir les échelons, et peut-être vous aventurer le long des sentiers rocailleux. Prenez garde, la chaleur est terrible lorsque vous grimpez.",
-    "Libra Échoué": "Le Libra échoué est un bâteau qui fut détourné par la Team Ombre il y a une décennie de ça. Le cargo était rempli de Pokémon importés d’autres régions, et bien que la plupart aient été capturés pour être transformés en Pokémon obscurs, certains y vivent toujours. Désormais considéré comme une zone sauvage, les dresseurs les plus aguerris peuvent s’y rendre.",
-    "Canyon Lekro": "Le Canyon Lekro est une zone désertique réputée difficile d’accès. Suite à la réintroduction de Pokémon sauvages par ce Michael, certains sont venu prendre place dans cette zone tranquille et peu visitée. Cependant, cela n’arrête pas les meilleurs dresseurs, venus pour rencontrer des Pokémon extraordinaires. On dit que l'ancienne planque de la Team Snatch se cache dans les recoins du Canyon.",
-    "Oasis Perdue": "Située au cœur du Désert de Rhode, cette Oasis a permis la construction de la station balnéaire Phenacit qui se trouve en son nord. De taille plutôt grande, elle a longtemps été assimilée à un lac. Les Pokémon qui s'abritent ici peuvent ainsi se rafraîchir de la chaleur du désert, mais ne vous fiez pas à ce recoin tranquille. Ils sont tenaces et une bonne équipe sera nécessaire pour vous y rendre.",
+    "Libra Échoué": "Le Libra échoué est un bateau qui fut détourné par le Groupe Ombre il y a seize ans. Le cargo était rempli de Pokémon importés d’autres régions, et bien que la plupart aient été capturés pour être transformés en Pokémon obscurs, certains y vivent toujours. Désormais considéré comme une zone sauvage, il accueille les dresseurs les plus aguerris.",
+    "Canyon Lekro": "Le Canyon Lekro est une zone désertique réputée difficile d’accès. Suite à la réintroduction de Pokémon sauvages par Michael, certains sont venus prendre place dans cette zone tranquille et peu visitée. Cependant, cela n’arrête pas les meilleurs dresseurs, venus pour rencontrer des Pokémon extraordinaires. On dit que l'ancienne planque de la Team Snatch se cache dans les recoins du Canyon.",
+    "Oasis Perdue": "Située au cœur du Désert de Rhode, cette oasis a permis la construction de la station balnéaire de Phénacit qui se trouve en son nord. De taille plutôt grande, elle a longtemps été assimilée à un lac. Les Pokémon qui s'abritent ici peuvent ainsi se rafraîchir de la chaleur du désert, mais ne vous fiez pas à ce recoin tranquille. Ils sont tenaces et une bonne équipe sera nécessaire pour vous y rendre.",
     "Planque Snatch": "Cachée au fin fond du Canyon Lekro, creusée dans le Volcan du Mont Bataille, la Planque Snatch abritait autrefois la Team du même nom. On dit que certaines machines hors d'usage s'y trouvent encore, mais peu de dresseurs sont assez aguerris pour s'y rendre. Il faut dire que l'endroit est terrifiant, et qu'il abrite des Pokémon si féroces qu'il est recommandé d'être très bien accompagné pour les déranger.",
-    "Monts Enneigés": "Aux sommets des Montagnes Embrumées, au delà de l'Usine Désaffectée se trouve les Monts Enneigés de Rhode. Peu importe la période de l'année, vous êtes certains de trouver de la neige ici, et un froid glacial contrastant avec la vallée désertique si chaude peu importe le mois. Les Pokémon qui s'abritent ici ont rarement été observés, ils se cachent entre les arbres et on dit d'eux qu'ils sont redoutables. Dresseurs, armez vous bien !",
-    "Relique Sacrée": "Une roche d'un vert scintillant, dont le sommet dépasse la cime des arbres de la Forêt. Cette Relique Sacrée, accessible par une grotte passant sous Samaragd, était autrefois utilisée pour purifier des Pokémon Obscurs grâce à son autel en l'honneur de Célébi. Il est raconté que le Pokémon venait en aide aux Pokémon Obscurs lorsqu'il était appelé avec une flute. Désormais devenu un simple lieu de culte et de remerciement, vous y trouverez, si vous avez de la chance, des Pokémon exceptionnels.",
-    "Océan Mystérieux": "Au loin de la Plage Grain de Sel, bordé au nord par la cime de la Forêt Marécageuse, et au sud par l'Île Ténébra se trouve l'Océan Mystérieux. Comme son nom l'indique, rares sont les Pokémon ayant été observés ici, pourtant ils existent et sont réputés pour être dangereux et majestueux à la fois. Dresseurs prenez garde, il vous faudra être entraînés pour quitter l'embarcadère, et rejoindre l'Océan par votre propres moyens.",
-    "Volcan Sombre": "Situé à l'Est de l'Île Ténèbra, ce volcan encore en activité est source de nombreux mythes et légendes. On raconte que les Pokémon qui se trouvent ici sont tous obscurs, des libérés de la dissolution du Groupe Ombre qui n'auraient pas été purifiés. Que ce soit vrai ou non, dresseur, il vous est conseillé de vous armer d'une équipe solide, et de beaucoup d'entraînements pour venir à bout du Volcan Sombre.",
-    "Mont Bataille": "La Ligue Finale de Rhode est l'équivalent de la Ligue Pokémon dans les autres régions. C'est le défi ultime, celui qu'on se lance quand on est enfant et jeune dresseur, rêvant un jour d'aller défier le Champion de Rhode et les challengers qui nous sont imposés. Vous ne pourrez y avoir accès qu'une fois arrivé au Palier 3, quand vous aurez tous les badges en poche. Alors, entraînez vous bien !"
+    "Monts Enneigés": "Aux sommets des Montagnes Embrumées, au-delà de l'Usine Désaffectée, se trouvent les Monts Enneigés de Rhode. Peu importe la période de l'année, vous êtes certains de trouver de la neige ici, et un froid glacial contrastant avec la vallée désertique si chaude peu importe le mois. Les Pokémon qui s'abritent ici ont rarement été observés, ils se cachent entre les arbres et on dit d'eux qu'ils sont redoutables. Dresseurs, armez-vous bien !",
+    "Relique Sacrée": "Une roche d'un vert scintillant, dont le sommet dépasse la cime des arbres de la Forêt. Cette Relique Sacrée, accessible par une grotte passant sous Samaragd, était autrefois utilisée pour purifier des Pokémon Obscurs grâce à son autel en l'honneur de Célébi. Il est raconté que le Pokémon venait en aide aux Pokémon Obscurs lorsqu'il était appelé avec une flûte. Devenue un simple lieu de culte et de remerciement, elle vous réserve, si vous avez de la chance, des Pokémon exceptionnels.",
+    "Océan Mystérieux": "Au loin de la Plage Grain de Sel, bordé au nord par la cime de la Forêt Marécageuse, et au sud par l'Île Ténèbra, se trouve l'Océan Mystérieux. Comme son nom l'indique, rares sont les Pokémon ayant été observés ici, pourtant ils existent et sont réputés pour être dangereux et majestueux à la fois. Dresseurs, prenez garde, il vous faudra être entraînés pour quitter l'embarcadère, et rejoindre l'Océan par vos propres moyens.",
+    "Volcan Sombre": "Situé à l'Est de l'Île Ténèbra, ce volcan encore en activité est source de nombreux mythes et légendes. On raconte que les Pokémon qui se trouvent ici sont tous obscurs, libérés lors de la dissolution du Groupe Ombre qui n'auraient pas été purifiés. Que ce soit vrai ou non, dresseur, il vous est conseillé de vous armer d'une équipe solide, et de beaucoup d'entraînements pour venir à bout du Volcan Sombre.",
+    "Mont Bataille": "La Ligue Finale de Rhode est l'équivalent de la Ligue Pokémon dans les autres régions. C'est le défi ultime, celui qu'on se lance quand on est enfant et jeune dresseur, en rêvant d'aller un jour défier le Conseil 4 et Michael, le Champion de Rhode. Vous ne pourrez y avoir accès qu'une fois arrivé au Palier 3, quand vous aurez tous les badges en poche. Alors, entraînez-vous bien !"
   },
   "paliers": {
     "Zones Palier 1": "Les zones accessibles de Rhode sont ouvertes à la totalité des habitants de la région. Ici, des Pokémon vivent paisiblement et c'est sans danger que vous pouvez aller les rencontrer, en possédant un ou plusieurs Pokémon. Si vous n'êtes pas obligés de les combattre, sachez que ceux qui vivent ici oscillent entre le niveau un et vingt.",
-    "Zones Palier 2": "Les zones expérimentées de Rhode demandent déjà un peu plus de savoir faire, et sont donc gardées tout au long de l'année, afin d'éviter que des dresseurs trop peu entraînés s'y rendent et se mettent en danger. Les Pokémon qui se trouvent ici sont déjà bien plus fort que ceux des zones accessibles, nous vous demandons donc d'avoir au minimum le Palier 2 pour vous y rendre, puisque leurs niveaux vont de 20 à 40.",
-    "Zones Palier 3": "Les zones ultimes de Rhode sont autorisées à très peu de dresseurs. En effet, les Pokémon qui se trouvent ici sont redoutables, et ils ont été rarement approchés et sont donc bien plus sauvages que ceux des autres zones sauvages de la région. Leurs niveaux s'étendent de 30 à 50 en moyenne, et leurs frontières bien gardées. Il vous faudra du courage et de l'expérience pour venir ici."
+    "Zones Palier 2": "Les zones expérimentées de Rhode demandent déjà un peu plus de savoir-faire, et sont donc gardées tout au long de l'année, afin d'éviter que des dresseurs trop peu entraînés s'y rendent et se mettent en danger. Les Pokémon qui se trouvent ici sont déjà bien plus forts que ceux des zones accessibles, nous vous demandons donc d'avoir au minimum le Palier 2 pour vous y rendre, puisque leurs niveaux vont de 15 à 40.",
+    "Zones Palier 3": "Les zones ultimes de Rhode sont autorisées à très peu de dresseurs. En effet, les Pokémon qui se trouvent ici sont redoutables, et ils ont été rarement approchés et sont donc bien plus sauvages que ceux des autres zones sauvages de la région. Leurs niveaux commencent à 35, et leurs frontières sont bien gardées. Il vous faudra du courage et de l'expérience pour venir ici."
   }
 }

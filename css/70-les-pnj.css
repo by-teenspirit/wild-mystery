@@ -6,7 +6,7 @@
 
    UNE COULEUR PAR PNJ, PRISE AUX JETONS DE TYPE : le laboratoire est
    Eau, la pension Plante, le refuge Fée, la Ligue Électrik, et un
-   gardien porte le type de son arène. La Team Ombre seule a sa teinte,
+   gardien porte le type de son arène. Le Groupe Ombre seule a sa teinte,
    celle des Pokémon Obscurs. Les jetons existent en clair et en
    sombre : rien à redéclarer.
    ════════════════════════════════════════════════════════════════════ */
@@ -128,7 +128,7 @@
   --pnj-encre: var(--wm-type-fee-texte);
 }
 
-/*  LA TEAM OMBRE, aux couleurs des Pokémon Obscurs. */
+/*  LE GROUPE OMBRE, aux couleurs des Pokémon Obscurs. */
 #modernbb .wm-pnj--ombre {
   --pnj-fond: var(--wm-type-spectre-fond);
   --pnj-encre: var(--wm-type-spectre-texte);

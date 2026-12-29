@@ -3,16 +3,16 @@
  "_pourquoiIci": "LE SUJET RESTE LA SOURCE, ET CE FICHIER EN EST LA COPIE LISIBLE PAR LE CODE. Deux choses s'en servent : le bottin des métiers du répertoire, qui range les personnages par ville puis par lieu de travail, et le formulaire de validation, où le lieu du métier se CHOISIT dans cette liste au lieu de se taper. Un lieu tapé à la main donnerait « Galeries Leuphorie », « Les Galeries Leuphorie » et « galeries leuphorie » dans trois fiches, et aucun regroupement ne tiendrait.",
  "_commentMettreAJour": "Ajouter un lieu = l'ajouter DANS LE SUJET DE SA VILLE sur le forum, puis `python3 outils/lieux.py --verifier` dit si ce fichier a pris du retard. Le texte des sujets appartient à Callista : cet outil ne le réécrit pas, il le relève.",
  "_leTexteNEstPasRecopie": "SEULS LE NOM ET LE GENRE SONT ICI. La description de chaque lieu reste dans le sujet du forum, qui est le texte de Callista : la recopier en ferait une seconde version à tenir d'accord, et c'est exactement la faute que les bottins viennent de payer.",
- "_aSignaler": "« L'Atelier Des Poké Balls » de Samaragd porte le genre « Saloon », comme « Le Galopa Doré » de Pyrite. C'est relevé tel quel, sans correction : le texte du sujet est celui de Callista, et un atelier étiqueté saloon est peut-être voulu.",
+ "_aSignaler": "« L'Atelier des Poké Balls » de Samaragd porte le genre « Saloon », comme « Le Galopa Doré » de Pyrite. C'est relevé tel quel, sans correction : le texte du sujet est celui de Callista, et un atelier étiqueté saloon est peut-être voulu.",
  "_ecuries": "LES SIX ÉCURIES DU GRAND PRIX sont aussi des lieux, depuis le 28 décembre 2026 : « ajoute ces métiers possibles dans le bottin des métiers ». Elles ne viennent pas d'un sujet « Liste des commerces et lieux » mais de `data/region.json`, où chaque écurie dit sa ville. Ce sont les seuls lieux qui portent `metiers` : les métiers possibles, que le bottin affiche même quand personne n'y travaille.",
  "villes": [
   {
    "nom": "Pyrite",
    "sujet": "/t1004-liste-des-commerces-et-lieux",
    "lieux": [
-    { "nom": "Le Galopa Doré", "genre": "Saloon" },
-    { "nom": "Le Garage des Dunes", "genre": "GARAGE MÉCANIQUE" },
-    { "nom": "Le Ronflex Resort", "genre": "HOTEL" },
+    { "nom": "Le Galopa Doré", "genre": "saloon" },
+    { "nom": "Le Garage des Dunes", "genre": "garage mécanique" },
+    { "nom": "Le Ronflex Resort", "genre": "hôtel" },
     { "nom": "Les Galeries Leuphorie", "genre": "centre commercial" },
     { "nom": "La Mine de Pyrite", "genre": "mine désaffectée" },
     { "nom": "Le Métang Fumé", "genre": "restaurant miteux" },
@@ -70,14 +70,14 @@
    "nom": "Port-Amarée",
    "sujet": "/t1008-liste-des-commerces-et-lieux",
    "lieux": [
-    { "nom": "Le Club Krabby", "genre": "Bar" },
+    { "nom": "Le Club Krabby", "genre": "bar" },
     { "nom": "Le Phare", "genre": "grand phare touristique" },
     { "nom": "Le Vieux Chalutier", "genre": "restaurant spécialisé" },
     { "nom": "Les Galeries Leuphorie", "genre": "centre commercial" },
     { "nom": "L'Odyssée Bleue", "genre": "grand aquarium" },
-    { "nom": "Le Jetée Des Retrouvailles", "genre": "balade populaire" },
+    { "nom": "La Jetée des Retrouvailles", "genre": "balade populaire" },
     { "nom": "L'Anse Dorée", "genre": "plage de sable fin" },
-    { "nom": "L'Auberge Du P'tit Matelos", "genre": "auberge ancienne" },
+    { "nom": "L'Auberge du P'tit Matelot", "genre": "auberge ancienne" },
     { "nom": "Écurie Suicune", "genre": "écurie de monoplace", "metiers": ["Pilote", "Coach de performance / kiné", "Coach mental", "Ingénieur de course / simulateur"] }
    ]
   },
@@ -85,14 +85,14 @@
    "nom": "Samaragd",
    "sujet": "/t1011-liste-des-commerces-et-lieux",
    "lieux": [
-    { "nom": "L'Atelier Des Poké Balls", "genre": "Saloon" },
-    { "nom": "La Table Des Baies", "genre": "restaurant fleuri" },
-    { "nom": "Le Ronflex Resort", "genre": "HOTEL" },
+    { "nom": "L'Atelier des Poké Balls", "genre": "artisan" },
+    { "nom": "La Table des Baies", "genre": "restaurant fleuri" },
+    { "nom": "Le Ronflex Resort", "genre": "hôtel" },
     { "nom": "Les Galeries Leuphorie", "genre": "centre commercial" },
-    { "nom": "Le Refuge De Lugia", "genre": "refuge Pokémon" },
-    { "nom": "Le Théâtre Des Emeraudes", "genre": "théâtre populaire" },
+    { "nom": "Le Refuge de Lugia", "genre": "refuge Pokémon" },
+    { "nom": "Le Théâtre des Émeraudes", "genre": "théâtre populaire" },
     { "nom": "Le Pain Doré", "genre": "boulangerie-pâtisserie" },
-    { "nom": "Le Pont Des Amours", "genre": "pont animé" },
+    { "nom": "Le Pont des Amours", "genre": "pont animé" },
     { "nom": "Écurie Démétéros", "genre": "écurie de moto", "metiers": ["Pilote", "Préparateur physique", "Préparateur mental", "Coach de pilotage / performance"] }
    ]
   }

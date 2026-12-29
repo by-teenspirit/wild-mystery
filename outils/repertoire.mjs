@@ -1620,8 +1620,8 @@ console.log("\n── les bottins ──");
     };
   });
   ok(
-    "LE BOTTIN DES RÔLES montre les champions et la Team Ombre",
-    vu.visible && vu.familles.join() === "Les champions,La Team Ombre",
+    "LE BOTTIN DES RÔLES montre les champions et le Groupe Ombre",
+    vu.visible && vu.familles.join() === "Les champions,Le Groupe Ombre",
     vu.familles,
   );
   ok(

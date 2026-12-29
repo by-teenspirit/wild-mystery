@@ -638,7 +638,7 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
     //
     //  « Dans valider et lier aussi tu permets le fait de donner un
     //  rôle ? » — 29 décembre. Facultatif : un champion, une célébrité,
-    //  un pré-lien, une place de la Team Ombre. Il est posé « joué »,
+    //  un pré-lien, une place du Groupe Ombre. Il est posé « joué »,
     //  au nom du personnage, une fois la validation passée.
     const blocDuRole = elt(doc, "div", "wm-cds__bloc");
     fiche.append(blocDuRole);
@@ -2111,10 +2111,10 @@ export function poserLeSalonDuStaff(hote: HTMLElement, o: OutilsDuCoin): () => v
 
 /** Le rôle de chaque PNJ, dans les mots du 28 décembre : « c'est le
  *  Professeur Syrus qui va donner les missions (sauf pour les missions
- *  de la Team Ombre) ». Les gardiens et le Conseil 4 se disent par
+ *  du Groupe Ombre) ». Les gardiens et le Conseil 4 se disent par
  *  leur sorte. */
 const ROLES_DES_PNJ: Readonly<Record<string, string>> = {
-  boss: "les missions de la Team Ombre, les apparitions d'Obscurs",
+  boss: "les missions du Groupe Ombre, les apparitions d'Obscurs",
   michael: "les annonces officielles, la Ligue",
   syrus: "les missions, les fossiles, la purification",
   aulne: "la pension et les œufs",

@@ -37,7 +37,7 @@ const REPLI = readFileSync(R + "pages/accueil-repli.html", "utf8");
 const DONNEES = {
   contexte: {
     titre: "Contexte",
-    chapo: "10 ans après la chute de la Team Ombre.",
+    chapo: "Seize ans après la chute du Groupe Ombre.",
     paragraphes: ["Un premier paragraphe.", "Un second."],
     lien: { texte: "Lire le contexte", url: "/t1-contexte" },
   },

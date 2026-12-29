@@ -1137,6 +1137,7 @@ supabase/migrations/0199_des_objectifs_plus_clairs.sql
 supabase/migrations/0200_les_formes.sql
 supabase/migrations/0201_le_bottin_des_roles_et_les_visages_reserves.sql
 supabase/migrations/0202_changer_de_groupe.sql
+supabase/migrations/0203_le_groupe_ombre.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

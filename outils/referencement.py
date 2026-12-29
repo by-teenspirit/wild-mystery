@@ -87,7 +87,7 @@ def le_forum():
         m = re.search(re.escape(debut) + r'[^"]*', texte)
         return m.group(0) if m else ""
     return {
-        "accroche": cherche("10 ans après la chute de la Team Ombre"),
+        "accroche": cherche("Seize ans après la chute du Groupe Ombre"),
         "contexte": cherche("Pendant longtemps, la Région de Rhode"),
         "suite": cherche("Heureusement, les temps ont changé"),
         "v2": cherche("Ouverture de la V2"),

@@ -3,7 +3,7 @@
 //
 //  « Est-ce que dans le répertoire des personnages, on peut avoir un
 //  bottin des rôles pris qui marquent les champions, les personnages
-//  jouables, les pré-liens du contexte & les rôles de la team ombre (avec
+//  jouables, les pré-liens du contexte & les rôles du Groupe Ombre (avec
 //  l'organigramme, ce serait plus propre). » — Callista, 29 décembre.
 //
 //  Les places sont écrites par `outils/roles.py` (0201) ; qui les tient,

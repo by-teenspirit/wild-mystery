@@ -480,7 +480,7 @@ AULNE = {
     #  le vrai texte sur le forum, et recoller le bloc le lui aurait
     #  effacé. Les `<strong>` sont les siens.
     "conditions":
-        "La Pension de Aulne est une pension commune, qui peut servir "
+        "La pension d'Aulne est une pension commune, qui peut servir "
         "à tout le monde. On y dépose des Pokémon de <strong>tous "
         "types</strong>. Elle permet de gagner <strong>1 niveau</strong> "
         "tous les <strong>10 jours.</strong> On peut y déposer "

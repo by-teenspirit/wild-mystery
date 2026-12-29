@@ -127,7 +127,7 @@ def construire():
     o.append(bloc_de_code(
         "4 · Une mission",
         '<div data-wm-pnj="syrus"><div data-wm-mission="014" data-wm-pour="Le personnage" data-wm-ou="Le lieu" data-wm-avant="La date" data-wm-gain="Ce que ça rapporte">Votre texte.</div></div>',
-        "Le Prof. Syrus donne les missions ; le Boss (« boss ») donne celles de la Team Ombre. Une ligne laissée vide ne s'affiche pas.",
+        "Le Prof. Syrus donne les missions ; le Boss (« boss ») donne celles du Groupe Ombre. Une ligne laissée vide ne s'affiche pas.",
     ))
     o.append("  </ul>\n\n")
     o.append('  <p class="wm-annonce__soustitre">Les PNJ</p>\n')

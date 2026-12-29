@@ -7,7 +7,7 @@
 //  même jour garde quatre affichages : le profil devient le PNJ,
 //  l'annonce officielle, l'apparition d'un Pokémon Obscur, le gardien
 //  d'arène. Les missions sont données par le Prof. Syrus, sauf celles
-//  de la Team Ombre, qui viennent du Boss.
+//  du Groupe Ombre, qui viennent du Boss.
 //
 //  ── POURQUOI C'EST ICI ET PAS DANS LE MODULE ────────────────────────
 //

@@ -279,7 +279,7 @@ dire(
   m1.classes,
 );
 dire("la pastille dit PNJ et le titre", m1.pastille === `PNJ · ${syrus.titre}`, m1.pastille);
-dire("le Boss a la teinte de la Team Ombre", m2.classes.includes("wm-pnj--ombre"));
+dire("le Boss a la teinte du Groupe Ombre", m2.classes.includes("wm-pnj--ombre"));
 dire("Michael parle depuis le compte du staff", m4.carte === michael.nom, m4.carte);
 dire(
   "une clé inconnue ne change pas le profil",

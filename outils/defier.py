@@ -202,7 +202,7 @@ def case(m):
     #
     #  « On a des champions avec des obscurs ? » — « Oui, dragon,
     #  ténèbres et elec », le dernier de chaque équipe (Plumyts, 10
-    #  novembre). Depuis le 29 décembre, seule l'arène de Ténébra en a,
+    #  novembre). Depuis le 29 décembre, seule l'arène de Ténèbra en a,
     #  et deux : « pour ne pas forcer les membres à être liés au groupe
     #  ombre », Targare et Titanite n'en ont plus.
     #
@@ -480,16 +480,16 @@ def main():
     for para in (
         "Alors ça y est, tu te sens enfin d'attaque pour défier notre Ligue "
         "Finale ? Tu as obtenu tous les badges de la région et vaincu tous "
-        "les Colosseums ? Nous voilà impressionné mon mignon ! Te voici donc "
+        "les Colosseums ? Nous voilà impressionnés, mon mignon ! Te voici donc "
         "au bon endroit !",
-        "Avant de pouvoir lancer un rp de folie, il te faut passer par le "
-        "remplissage du formulaire que tu trouveras un peu plus bas. Cela "
+        "Avant de pouvoir lancer un RP de folie, il te faut remplir le "
+        "formulaire que tu trouveras un peu plus bas. Cela "
         "permettra aux membres du Staff d'être mis au courant que quelqu'un "
         "vient défier le grand Michael et son Conseil 4. Il te faudra "
-        "simplement attendre que le PNJ Michael poste votre sujet.",
+        "simplement attendre que le PNJ Michael ouvre ton sujet.",
         "Évidemment, le challenger est le premier à lancer une attaque et ce "
         "sera ensuite le plus merveilleux et le plus dur de tous les combats "
-        "auxquels tu auras pu participer ! Faites de votre mieux, ton équipe "
+        "auxquels tu auras pu participer ! Fais de ton mieux, ton équipe "
         "et toi.",
     ):
         w(f'  <p class="wm-annonce__texte">{e(para)}</p>')

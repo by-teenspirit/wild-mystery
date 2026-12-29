@@ -7,7 +7,7 @@
 #
 #  « Est-ce que dans le répertoire des personnages, on peut avoir un
 #  bottin des rôles pris qui marquent les champions, les personnages
-#  jouables, les pré-liens du contexte & les rôles de la team ombre (avec
+#  jouables, les pré-liens du contexte & les rôles du Groupe Ombre (avec
 #  l'organigramme, ce serait plus propre). » — Callista, 29 décembre.
 #
 #  LES PLACES VIENNENT DES DONNÉES QUI ÉCRIVENT DÉJÀ LES ANNEXES :
@@ -16,7 +16,7 @@
 #    · data/personnages.json   les célébrités de l'annexe 06, jouables
 #                              ou PNJ ;
 #    · data/pre-liens.json     les rôles des pré-liens du contexte (t1009) ;
-#    · data/groupe-ombre.json  les places de la Team Ombre (annexe 07),
+#    · data/groupe-ombre.json  les places du Groupe Ombre (annexe 07),
 #                              et le Boss, qui ne se joue pas.
 #
 #  QUI TIENT UNE PLACE N'EST PAS ICI : c'est le staff qui l'écrit, depuis
@@ -72,7 +72,7 @@ def places():
             p.append((f"pre-lien:{cle(intrigue['titre'])}:{cle(role[0])}", "pre-lien",
                       intrigue["titre"], role[0], role[1], n, False, True))
             n += 1
-    #  LA TEAM OMBRE, du Boss aux sbires.
+    #  LE GROUPE OMBRE, du Boss aux sbires.
     p.append(("ombre:boss", "ombre", "Boss", "Boss", "Identité inconnue", 0, True, False))
     vus = set()
     for i, pl in enumerate(lire("groupe-ombre.json")["places"], start=1):

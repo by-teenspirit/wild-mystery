@@ -2138,7 +2138,7 @@ body:has(#modernbb .wm-carnet) {
 /*  ── LA BARRE DU SECOND NIVEAU ────────────────────────────────────
 
     L'annexe 13 porte des onglets DANS un onglet : « Les organisations »
-    contient la Team Ombre, les Fidèles de Michael et le Clan de la
+    contient le Groupe Ombre, les Fidèles de Michael et le Clan de la
     Nuit. Le module sait déjà imbriquer deux groupes — il filtre ses
     sections par `closest` — mais les deux barres sortaient identiques,
     et on ne voyait plus laquelle commandait l'autre.
@@ -2338,7 +2338,7 @@ body:has(#modernbb .wm-carnet) {
 
     « On a des champions avec des obscurs ? » — « Oui, dragon,
     ténèbres et elec », le dernier de chaque équipe. Deux colosseums
-    et une arène tenus par la Team Ombre.
+    et une arène tenus par le Groupe Ombre.
 
     L'infobulle le disait déjà, en passant du vert au violet. Mais il
     fallait survoler les six cases pour trouver laquelle, et on ne

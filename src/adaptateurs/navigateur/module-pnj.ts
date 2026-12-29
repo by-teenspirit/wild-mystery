@@ -17,7 +17,7 @@
 //        → un Pokémon Obscur apparaît ;
 //    <div data-wm-mission="014" data-wm-pour="…" data-wm-ou="…"
 //         data-wm-avant="…" data-wm-gain="…"> … </div>
-//        → la mission du PNJ (Syrus, ou le Boss pour la Team Ombre).
+//        → la mission du PNJ (Syrus, ou le Boss pour le Groupe Ombre).
 //
 //  Les attributs `data-wm-*` passent la liste blanche des messages :
 //  la boutique et les défis s'en servent déjà.

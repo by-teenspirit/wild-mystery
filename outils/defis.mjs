@@ -554,7 +554,7 @@ dire(
 //
 //  « On a des champions avec des obscurs ? » — « Oui, dragon,
 //  ténèbres et elec », le dernier de chaque équipe (10 nov.). Depuis
-//  le 29 décembre, seulement les deux derniers de Ténébra : Targare et
+//  le 29 décembre, seulement les deux derniers de Ténèbra : Targare et
 //  Titanite n'en ont plus, « pour ne pas forcer les membres à être liés
 //  au groupe ombre ».
 //
