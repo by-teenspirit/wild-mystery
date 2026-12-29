@@ -573,7 +573,7 @@ function listeDeLaZone(
  * d'alors — « est-ce que X est dans cette zone ? » — et la mauvaise à
  * celle-ci : un objet ne se rencontre pas, il se ramasse. Il n'a ni
  * niveau, ni type, ni numéro de dex, et sa chance ne se compare pas à
- * celle d'un pokémon — les 25 % d'« un objet » se partagent entre les
+ * celle d'un Pokémon — les 25 % d'« un objet » se partagent entre les
  * objets de la zone, les pourcentages des espèces font cent à eux
  * seuls. Deux échelles dans une grille, c'était une grille qui mentait.
  *

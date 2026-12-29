@@ -126,7 +126,7 @@ function plat(s: string): string {
 /** Une case répond-elle à la recherche ?
  *
  *  UN NUMÉRO TROUVE TOUTES LES ESPÈCES, UN NOM SEULEMENT CELLES QU'ON A
- *  VUES. « Tant que je n'ai pas rencontré le pokémon, je n'ai que son
+ *  VUES. « Tant que je n'ai pas rencontré le Pokémon, je n'ai que son
  *  numéro » — 3 décembre. Chercher « Absol » et voir une ombre
  *  s'allumer, ce serait lire son nom par un autre chemin. */
 export function repondALaRecherche(k: CaseDePokedex, texte: string): boolean {

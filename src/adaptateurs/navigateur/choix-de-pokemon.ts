@@ -11,7 +11,7 @@
 //  Pokémon une recherche par nom ou par espèce : chercher passe outre
 //  l'onglet, vider la recherche y revient.
 //
-//  « là j'ai pas beaucoup de pokémons, mais si j'en ai plus de 100 ? »
+//  « là j'ai pas beaucoup de Pokémon, mais si j'en ai plus de 100 ? »
 //  — 23 décembre 2026. Le marché avait déjà tout ça ; l'échange miracle
 //  montrait une seule grille. Les deux guichets partagent ce choix.
 //

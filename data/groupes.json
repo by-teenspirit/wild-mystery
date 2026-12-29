@@ -13,7 +13,7 @@
    "embleme": "Keldeo",
    "emblemeId": 647,
    "espece": "Keldeo",
-   "question": "Et vous… ? Êtes-vous comme Keldeo ?",
+   "question": "Et toi… ? Es-tu comme Keldeo ?",
    "qualites": "obstiné · endurant · bon perdant · franc sur ses échecs · fidèle aux causes perdues · sans orgueil mal placé · increvable",
    "defauts": "têtu · incapable de lâcher · revient là où il n'est plus attendu · prend un refus pour une étape · s'épuise et épuise les autres",
    "dAbord": "il recommence.",
@@ -29,7 +29,7 @@
    "emblemeId": 480,
    "espece": "Créhelf",
    "especeEn": "Uxie",
-   "question": "Est-ce que vous vous voyez dans Uxie ?",
+   "question": "Est-ce que tu te vois dans Uxie ?",
    "qualites": "observateur · précis · mémoire des dates · intègre · difficile à manipuler · ne flatte jamais · fiable",
    "defauts": "rigide · blessant sans le vouloir · toujours le mauvais moment · méfiant · tient des comptes",
    "dAbord": "il vérifie.",
@@ -44,7 +44,7 @@
    "embleme": "Hoopa",
    "emblemeId": 720,
    "espece": "Hoopa",
-   "question": "Et vous… ? Êtes-vous comme Hoopa ?",
+   "question": "Et toi… ? Es-tu comme Hoopa ?",
    "qualites": "débrouillard · rapide · inventif · bon négociateur · lit les règles mieux que ceux qui les écrivent · jamais à court",
    "defauts": "inconstant · s'ennuie vite · contourne au lieu d'affronter · promet large · difficile à tenir",
    "dAbord": "il cherche une autre porte.",
@@ -59,7 +59,7 @@
    "embleme": "Shaymin",
    "emblemeId": 492,
    "espece": "Shaymin",
-   "question": "Et vous… ? Êtes-vous comme Shaymin ?",
+   "question": "Et toi… ? Es-tu comme Shaymin ?",
    "qualites": "attentif · patient · généreux · remarque qui n'a pas parlé · apaise · réconcilie",
    "defauts": "se fait avoir, régulièrement · s'efface trop · dit oui trop vite · s'oublie · rancune tardive",
    "dAbord": "il demande comment va l'autre.",
@@ -69,12 +69,12 @@
    "cle": "brave",
    "nom": "Brave",
    "description": "On dit que Cresselia est le Pokémon Lunaire, celui qui veille sur les rêves et chasse les cauchemars. Symbole de protection et de courage, il nous rappelle qu'il faut parfois savoir se tenir devant les autres pour leur offrir un refuge, même lorsque le danger ne nous concerne pas directement. Car être brave, ce n'est pas seulement affronter ses propres peurs, c'est aussi trouver la force de défendre ceux qui ne peuvent pas toujours se défendre eux-mêmes. Après tout, protéger les autres, c'est parfois accepter de faire face à ce qui nous effraie !",
-   "avantage": "Une fois par sujet, un pokémon de son équipe mis K.O. tient un tour de plus.",
+   "avantage": "Une fois par sujet, un Pokémon de son équipe mis K.O. tient un tour de plus.",
    "pokemons": [],
    "embleme": "Cresselia",
    "emblemeId": 488,
    "espece": "Cresselia",
-   "question": "Et vous… ? Êtes-vous comme Cresselia ?",
+   "question": "Et toi… ? Es-tu comme Cresselia ?",
    "qualites": "fiable · courageux sans goût de la bagarre · protecteur · tient ses délais · couvre les absents · prend les corvées",
    "defauts": "se met en danger sans qu'on le lui demande · paternaliste · le reproche ensuite · ne délègue pas · dort mal",
    "dAbord": "il se place entre.",
@@ -89,7 +89,7 @@
    "embleme": "Celebi",
    "emblemeId": 251,
    "espece": "Celebi",
-   "question": "Et vous… ? Êtes-vous comme Celebi ?",
+   "question": "Et toi… ? Es-tu comme Celebi ?",
    "qualites": "curieux · enthousiaste · sans peur du nouveau · pose les questions qu'on n'ose pas · bon public · optimiste",
    "defauts": "imprudent · dispersé · fauché · indiscret · ouvre ce qu'il valait mieux laisser fermé",
    "dAbord": "il ouvre.",
@@ -103,7 +103,7 @@
  "_avantages": "Les six avantages sont actés. Le JOVIAL a été tranché le 18 novembre : le doublement des fossiles, pas la variante. Le SÉRIEUX disait « 19 % contre 10 % » — c'était le premier jet, et la simulation du 4 novembre (deno task natures, vingt mille sujets par zone contre les dix-sept tables réelles) a mesuré 5,23 % → 10,17 %. La mécanique double bien la rareté ; c'est le chiffre de départ qui était faux. Corrigé ici le 18 novembre, avant publication. Les autres nombres sont mesurés : Hardi +19,84 % de ₽, Doux +15 %, Jovial morceau 10,34 → 20,16 % et entier 0,18 → 0,35 %. Brave n'est pas mesuré.",
  "questionnaire": [
   {
-   "situation": "Une tempête de sable se lève. Un dresseur est à terre un peu plus loin et son pokémon est blessé. La ville la plus proche est à deux heures de marche. Que fais-tu ?",
+   "situation": "Une tempête de sable se lève. Un dresseur est à terre un peu plus loin et son Pokémon est blessé. La ville la plus proche est à deux heures de marche. Que fais-tu ?",
    "reponses": [
     {
      "dit": "Je le porte moi-même, pour les mettre à l'abri avec moi. Quels que soient les risques.",
@@ -111,7 +111,7 @@
      "second": "hardi"
     },
     {
-     "dit": "Je soigne son pokémon d'abord. On verra le reste après.",
+     "dit": "Je soigne son Pokémon d'abord. On verra le reste après.",
      "premier": "doux",
      "second": "serieux"
     },
@@ -153,7 +153,7 @@
    ]
   },
   {
-   "situation": "Ton pokémon échoue pour la troisième fois à la même épreuve.",
+   "situation": "Ton Pokémon échoue pour la troisième fois à la même épreuve.",
    "reponses": [
     {
      "dit": "On recommence. Une quatrième fois ou une cinquième fois s'il le faut.",
@@ -203,7 +203,7 @@
    ]
   },
   {
-   "situation": "Un pokémon obscur refuse de te suivre. Il gronde dès que tu approches.",
+   "situation": "Un Pokémon obscur refuse de te suivre. Il gronde dès que tu approches.",
    "reponses": [
     {
      "dit": "Je reste là. Chaque jour, le temps qu'il faudra.",

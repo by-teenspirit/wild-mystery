@@ -17,7 +17,7 @@
    "type": "zone",
    "palier": 3,
    "niveau": "Niveaux 35 et plus",
-   "description": "Au-dessus de la limite des arbres. Le froid y est le vrai adversaire, bien avant les pokémons.",
+   "description": "Au-dessus de la limite des arbres. Le froid y est le vrai adversaire, bien avant les Pokémon.",
    "ancre": {
     "x": 307,
     "y": 97
@@ -31,7 +31,7 @@
    "type": "zone",
    "palier": 1,
    "niveau": "Niveaux 1 à 20",
-   "description": "De l'herbe sèche à perte de vue. Rien pour se cacher, ni pour les dresseurs ni pour les pokémons.",
+   "description": "De l'herbe sèche à perte de vue. Rien pour se cacher, ni pour les dresseurs ni pour les Pokémon.",
    "ancre": {
     "x": 508,
     "y": 600
@@ -324,7 +324,7 @@
    "nom": "Phenacit",
    "type": "ville",
    "niveau": "Pas de rencontre sauvage",
-   "description": "Le centre administratif de Rhode. Colosseum et complexe de protection des pokémons.",
+   "description": "Le centre administratif de Rhode. Colosseum et complexe de protection des Pokémon.",
    "ancre": {
     "x": 650,
     "y": 455

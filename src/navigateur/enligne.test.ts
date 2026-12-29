@@ -67,7 +67,7 @@ Deno.test("un avantage manquant, en revanche, ne l'empêche pas", () => {
   assertEquals(groupeDepuis({ ...HO_OH, avantage: "" })?.avantage, "");
 });
 
-Deno.test("les numéros de pokémon se filtrent", () => {
+Deno.test("les numéros de Pokémon se filtrent", () => {
   //  Un zéro, un nombre à virgule ou une chaîne viendraient d'une
   //  faute de saisie dans `data/groupes.json` — et donneraient une case
   //  vide dans la bande de sprites.

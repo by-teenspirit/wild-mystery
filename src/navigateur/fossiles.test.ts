@@ -390,7 +390,7 @@ Deno.test("UNE SEULE DEMANDE GARDE LA PHRASE D'HIER", () => {
     m.split("\n")[0],
     "Je souhaite ramener Ptéra à la vie avec mes 3 Morceaux de Vieil Ambre.",
   );
-  assertEquals(m.includes("pokémons à la vie"), false);
+  assertEquals(m.includes("Pokémon à la vie"), false);
 });
 
 Deno.test("PLUSIEURS DEMANDES DONNENT UNE LISTE, ET LE NOMBRE EN TÊTE", () => {
@@ -399,7 +399,7 @@ Deno.test("PLUSIEURS DEMANDES DONNENT UNE LISTE, ET LE NOMBRE EN TÊTE", () => {
     3,
   );
   const lignes = m.split("\n");
-  assertEquals(lignes[0], "Je souhaite ramener 2 pokémons à la vie :");
+  assertEquals(lignes[0], "Je souhaite ramener 2 Pokémon à la vie :");
   assertEquals(lignes[1].startsWith("— Ptéra, avec mes 3 Morceaux de Vieil Ambre."), true);
   assertEquals(lignes[2].startsWith("— "), true);
 });

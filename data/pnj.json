@@ -49,7 +49,7 @@
     },
     {
       "cle": "aulne",
-      "nom": "Mr. Aulne",
+      "nom": "Aulne",
       "titre": "Gérant de pension",
       "lieu": "Pension d'Aulne",
       "theme": "pension",
@@ -58,7 +58,7 @@
       ],
       "portrait": null,
       "decor": null,
-      "signature": "Mr. Aulne"
+      "signature": "Aulne"
     },
     {
       "cle": "refuge",

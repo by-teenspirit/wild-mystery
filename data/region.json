@@ -1,5 +1,5 @@
 {
-  "_": "La présentation de la région de Rhode. Source : le texte de Callista du 4 novembre 2026, repris mot pour mot. Lue par `outils/annexe-carte.py` (annexe 06, onglet « La région de Rhode ») et recoupée à la main dans `pages/carnet.html`, onglet « Mon Pokédex », où seuls les deux paragraphes qui expliquent POURQUOI il y a des pokémon sauvages à Rhode sont repris — le reste est à un lien de là.",
+  "_": "La présentation de la région de Rhode. Source : le texte de Callista du 4 novembre 2026, repris mot pour mot. Lue par `outils/annexe-carte.py` (annexe 06, onglet « La région de Rhode ») et recoupée à la main dans `pages/carnet.html`, onglet « Mon Pokédex », où seuls les deux paragraphes qui expliquent POURQUOI il y a des Pokémon sauvages à Rhode sont repris — le reste est à un lien de là.",
   "_dates": "LES DATES SONT CELLES DU TEXTE SOURCE, qui compte depuis 2021 : « jusqu'en 2005 » pour la Team Snatch, « il y a dix ans » pour le naufrage du S.S Libra, « depuis 2015 » pour les courses, « L'édition 2021 ». Le forum, lui, est en 2026 : il manque cinq ans partout, et « l'édition 2021 » se lira comme une vieille nouvelle. RIEN N'A ÉTÉ DÉCALÉ ICI — décaler des dates sans qu'on me le demande serait réécrire l'histoire de la région. Même arbitrage en attente que dans `data/personnages.json` et sur la planche 78.",
   "_soutien": "Le texte source écrit « Parti de Soutient à Michael ». Gardé en « Soutien », comme dans `data/personnages.json` : le reste du dépôt l'écrit déjà comme ça, et deux orthographes dans deux annexes se verraient.",
   "titre": "La région de Rhode",
@@ -12,8 +12,8 @@
   ],
   "presentation": [
     "La région de Rhode est connue pour être peu accueillante en terme de climat. Particulièrement aride du fait de son immense désert, elle est cependant vallonnée au Nord-Ouest grâce aux montagnes et à la forêt, ainsi qu'à son volcan endormi depuis des décennies. Les villes ne sont pas nombreuses à Rhode, principalement à cause du climat, mais en dix ans, Michael a su faire changer les choses. Des routes ont vu le jour, liant les villes entre elles et même un passage souterrain pour relier Suerebe à Pyrite ou à l'Embarcadère. Seule l'Île Ténèbra semble avoir été oubliée du président, certainement du fait de sa dangerosité, mais les choses peuvent toujours changer.",
-    "Tout au long de son existence, Rhode a souffert d'un fort climat d'insécurité, provoquant sa réputation de région mal famée et attirant alors peu de nouveaux habitants et de touristes, n'ayant, de plus, aucun pokémon sauvage. Jusqu'en 2005 existait la Team Snatch, une organisation dont le rôle était de voler des pokémons à leur dresseur au moyen d'un snatcheur, appareil servant à transformer n'importe quelle ball en Snatchball et permettant alors de dérober un pokémon à son dresseur. Jusque là membre de la Team Snatch, Michael les a trahi en apprenant leur alliance avec la Team Ombre, avant de détruire leur usine et de leur voler le Snatcheur, qui est aujourd'hui gardé précieusement dans un endroit secret. Suite à sa défaite contre Michael, la Team Snatch n'a plus jamais fait parler d'elle et a totalement disparue de la surface de Rhode.",
-    "Il y a dix ans, un navire du nom de S.S Libra était censé accoster à Port-Amarée, contenant des pokémons importés par la Team Ombre afin de pouvoir les obscuriser. Cependant suite à un naufrage causé par le Lugia Obscur de la Team Ombre, quelques pokémons se sont enfuis dans le désert, échappant aux griffes de la terrible organisation. Ces pokémons ont commencé à se reproduire et à envahir les zones sauvages de Rhode, jusque là dépeuplées de pokémons sauvages. Donnant alors une idée à Michael, le président de la région a fait importer des pokémons venus de toutes les régions de Pokémon Island après la dissolution de la Team Ombre, afin d'attirer de potentiels dresseurs désirant découvrir cette région si souvent oubliée. Aujourd'hui la région compte de nombreuses zones sauvages, et des pokémons de tous les horizons."
+    "Tout au long de son existence, Rhode a souffert d'un fort climat d'insécurité, provoquant sa réputation de région mal famée et attirant alors peu de nouveaux habitants et de touristes, n'ayant, de plus, aucun Pokémon sauvage. Jusqu'en 2005 existait la Team Snatch, une organisation dont le rôle était de voler des Pokémon à leur dresseur au moyen d'un snatcheur, appareil servant à transformer n'importe quelle ball en Snatchball et permettant alors de dérober un Pokémon à son dresseur. Jusque là membre de la Team Snatch, Michael les a trahi en apprenant leur alliance avec la Team Ombre, avant de détruire leur usine et de leur voler le Snatcheur, qui est aujourd'hui gardé précieusement dans un endroit secret. Suite à sa défaite contre Michael, la Team Snatch n'a plus jamais fait parler d'elle et a totalement disparue de la surface de Rhode.",
+    "Il y a dix ans, un navire du nom de S.S Libra était censé accoster à Port-Amarée, contenant des Pokémon importés par la Team Ombre afin de pouvoir les obscuriser. Cependant suite à un naufrage causé par le Lugia Obscur de la Team Ombre, quelques Pokémon se sont enfuis dans le désert, échappant aux griffes de la terrible organisation. Ces Pokémon ont commencé à se reproduire et à envahir les zones sauvages de Rhode, jusque là dépeuplées de Pokémon sauvages. Donnant alors une idée à Michael, le président de la région a fait importer des Pokémon venus de toutes les régions de Pokémon Island après la dissolution de la Team Ombre, afin d'attirer de potentiels dresseurs désirant découvrir cette région si souvent oubliée. Aujourd'hui la région compte de nombreuses zones sauvages, et des Pokémon de tous les horizons."
   ],
   "_pokedex": "Les deux index ci-dessous sont les paragraphes de `presentation` repris dans l'onglet « Mon Pokédex » du carnet : le naufrage du S.S Libra est l'origine du pokédex lui-même, et le climat dit pourquoi les zones sont ce qu'elles sont. Les index, et pas une copie du texte : une copie dériverait.",
   "pourLePokedex": [
@@ -23,7 +23,7 @@
   "evenements": {
     "titre": "Les évènements de Rhode",
     "intro": [
-      "La vie au sein de Rhode peut être assez mouvementée. Les tempêtes de sable sont assez communes et touchent principalement les villes de Pyrite, Phenacit, la Tour Titanite ainsi que la Station Service. Les maisons et les villes sont étudiées pour y résister, aussi les problèmes sont relativement rares malgré les tempêtes parfois un peu fortes. Le Pokémon Légendaire emblématique de la région est Lugia, les habitants honorant le pokémon un jour capturé et torturé par la Team Ombre, afin qu'il les protège depuis que sa liberté lui a été rendue par Michael et Florent."
+      "La vie au sein de Rhode peut être assez mouvementée. Les tempêtes de sable sont assez communes et touchent principalement les villes de Pyrite, Phenacit, la Tour Titanite ainsi que la Station Service. Les maisons et les villes sont étudiées pour y résister, aussi les problèmes sont relativement rares malgré les tempêtes parfois un peu fortes. Le Pokémon Légendaire emblématique de la région est Lugia, les habitants honorant le Pokémon un jour capturé et torturé par la Team Ombre, afin qu'il les protège depuis que sa liberté lui a été rendue par Michael et Florent."
     ],
     "blocs": [
       {
@@ -50,7 +50,7 @@
         "_ordre": "Les neuf Grand Prix dans l'ordre imposé du texte source. L'Île Ténèbra termine le championnat et est « connu pour être le circuit le plus difficile ».",
         "titreDeLOrdre": "La ligue des circuits",
         "titreDesEquipes": "Les équipes",
-        "_disciplines": "DEUX DISCIPLINES depuis le 8 novembre 2026, monoplace et moto. Le 28 décembre 2026, Callista donne à la moto ses propres écuries, « avec un trio de pokémon différent » : Boréas, Fulguris et Démétéros, quand la monoplace garde Entei, Raikou et Suicune. Le même jour, chaque écurie reçoit trois rôles en plus de ses deux pilotes — moto : préparateur physique, préparateur mental, coach de pilotage / performance ; monoplace : coach de performance / kiné, coach mental, ingénieur de course / simulateur. ATTENTION : le texte de Callista du 4 novembre ne parle QUE de monoplaces ; la moto n'a pas encore sa phrase, et ce n'est pas à moi de l'écrire.",
+        "_disciplines": "DEUX DISCIPLINES depuis le 8 novembre 2026, monoplace et moto. Le 28 décembre 2026, Callista donne à la moto ses propres écuries, « avec un trio de Pokémon différent » : Boréas, Fulguris et Démétéros, quand la monoplace garde Entei, Raikou et Suicune. Le même jour, chaque écurie reçoit trois rôles en plus de ses deux pilotes — moto : préparateur physique, préparateur mental, coach de pilotage / performance ; monoplace : coach de performance / kiné, coach mental, ingénieur de course / simulateur. ATTENTION : le texte de Callista du 4 novembre ne parle QUE de monoplaces ; la moto n'a pas encore sa phrase, et ce n'est pas à moi de l'écrire.",
         "disciplines": [
           {
             "nom": "Monoplace",
@@ -239,14 +239,14 @@
       {
         "nom": "Le Festival du Soleil",
         "paragraphes": [
-          "C'est au courant de l'été de Rhode que se déroule le Festival du Soleil. Grand événement apprécié des habitants, il célèbre la chute de la Team Ombre et l'élection de Michael en tant que président de la région. Principalement situé au sein du Désert, entre Phenacit et Pyrite, le Festival réunit un grand nombre d'habitants autour de stands de jeux, fêtes foraines, marchés nocturnes et grandes célébrations. Une statue de Lugia est érigée chaque année, et de nombreuses danses sont exécutées pour honorer le pokémon légendaire."
+          "C'est au courant de l'été de Rhode que se déroule le Festival du Soleil. Grand événement apprécié des habitants, il célèbre la chute de la Team Ombre et l'élection de Michael en tant que président de la région. Principalement situé au sein du Désert, entre Phenacit et Pyrite, le Festival réunit un grand nombre d'habitants autour de stands de jeux, fêtes foraines, marchés nocturnes et grandes célébrations. Une statue de Lugia est érigée chaque année, et de nombreuses danses sont exécutées pour honorer le Pokémon légendaire."
         ],
         "icone": "soleil"
       },
       {
         "nom": "Le Clan de la Nuit",
         "paragraphes": [
-          "Cette organisation, que l'on pourrait qualifier de petite secte, prône depuis deux années le retour de la Team Ombre. Ils ne sont pas liés à l'organisation d'une quelconque manière, ce sont simplement des fanatiques qui rêveraient de voir les pokémons obscurs et la Team Ombre revenir au grand jour. Massivement surveillés par Michael et les forces de l'ordre, les partisans de cette petite secte se reconnaissent par leur tatouage d'un petit Lugia noir à l'intérieur du poignet. Ils n'ont aujourd'hui fait aucune action hors la loi, se réunissant simplement parfois dans certaines villes de la région, afin de proclamer leur amour des pokémons obscurs."
+          "Cette organisation, que l'on pourrait qualifier de petite secte, prône depuis deux années le retour de la Team Ombre. Ils ne sont pas liés à l'organisation d'une quelconque manière, ce sont simplement des fanatiques qui rêveraient de voir les Pokémon obscurs et la Team Ombre revenir au grand jour. Massivement surveillés par Michael et les forces de l'ordre, les partisans de cette petite secte se reconnaissent par leur tatouage d'un petit Lugia noir à l'intérieur du poignet. Ils n'ont aujourd'hui fait aucune action hors la loi, se réunissant simplement parfois dans certaines villes de la région, afin de proclamer leur amour des Pokémon obscurs."
         ],
         "icone": "lune"
       },
@@ -267,21 +267,21 @@
     {
       "ton": "paisible",
       "etiquette": "La météo et l'heure",
-      "texte": "Pour le moment, la météo et l'heure n'ont aucun effet sur les pokémons que tu peux rencontrer. Cela pourra être amené à changer s'il y a des demandes des membres."
+      "texte": "Pour le moment, la météo et l'heure n'ont aucun effet sur les Pokémon que tu peux rencontrer. Cela pourra être amené à changer s'il y a des demandes des membres."
     },
     {
       "ton": "terre",
-      "etiquette": "Validation d'un pokémon.",
-      "texte": "Un pokémon se retrouve dans ta boîte une fois le sujet clôturé et pas avant. De même pour les objets trouvés."
+      "etiquette": "Validation d'un Pokémon.",
+      "texte": "Un Pokémon se retrouve dans ta boîte une fois le sujet clôturé et pas avant. De même pour les objets trouvés."
     }
   ],
   "_encarts": "encartsDeLaCarte : les deux encarts du bas de l'onglet de la carte. Écrits par Callista le 5 novembre, en remplacement de deux sections d'explication du tirage et de la météo qu'elle a jugées de trop. `ton` vaut paisible ou terre, comme la classe wm-encart--*.",
   "_icones": "icone : le nom d'un dessin de outils/icones.py, posé dans le titre de l'évènement et recopié dans son onglet par module-annexes.ts.",
   "breches": {
-    "_": "LE TEXTE EST PROVISOIRE, écrit d'après les mots de Callista le 6 novembre : « Brèche interdimensionnelle qui permettent de capturer dans une nouvelle zone sauvage dans un temps imparti des pokémons d'une autre région / sa forme d'une autre région. » Elle a dit « j'expliquerai plus tard le phénomène » — c'est donc ici qu'on remplace, et nulle part dans le code.",
+    "_": "LE TEXTE EST PROVISOIRE, écrit d'après les mots de Callista le 6 novembre : « Brèche interdimensionnelle qui permettent de capturer dans une nouvelle zone sauvage dans un temps imparti des Pokémon d'une autre région / sa forme d'une autre région. » Elle a dit « j'expliquerai plus tard le phénomène » — c'est donc ici qu'on remplace, et nulle part dans le code.",
     "titre": "Les brèches interdimensionnelles",
     "presentation": [
-      "Il arrive qu'une brèche s'ouvre quelque part dans Rhode. Le temps qu'elle reste ouverte, une zone sauvage inédite apparaît derrière elle — et on y croise des pokémon d'une autre région, ou la forme qu'ils y ont prise.",
+      "Il arrive qu'une brèche s'ouvre quelque part dans Rhode. Le temps qu'elle reste ouverte, une zone sauvage inédite apparaît derrière elle — et on y croise des Pokémon d'une autre région, ou la forme qu'ils y ont prise.",
       "C'est le seul endroit où on les rencontre : aucune de ces formes ne vit dans les zones de Rhode. Quand la brèche se referme, ce qui n'a pas été attrapé repart avec elle."
     ],
     "note": "Le phénomène sera expliqué plus en détail. Pour l'instant, voici ce qui passe par une brèche."

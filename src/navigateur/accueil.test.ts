@@ -305,7 +305,7 @@ Deno.test("LE VRAI FICHIER PORTE SA MASCOTTE, ET PLUS DE BANDEAU", async () => {
 
 // ── le gros bloc des annexes ────────────────────────────────────────
 
-Deno.test("le pokémon du gros bloc passe par le filtre des adresses", () => {
+Deno.test("le Pokémon du gros bloc passe par le filtre des adresses", () => {
   const propre = accueilDepuis({
     decouvrir: { titre: "Les annexes", image: "https://i.test/milobellus.png" },
   });

@@ -8,8 +8,8 @@
   "titre": "Contexte",
   "chapo": "10 ans après la chute de la Team Ombre, la région de Rhode se reconstruit.",
   "paragraphes": [
-   "Pendant longtemps, la Région de Rhode était connue pour son inhospitalité et son hostilité. Abandonnée par les pokémons sauvages et les humains, elle était en proie aux méfaits d'un groupe, la Team Ombre.",
-   "Heureusement, les temps ont changé. La TO est tombée et la région est de nouveau peuplée. Mais il se murmure que certains membres seraient encore en vie et s'en prendraient toujours aux pokémons sauvages…"
+   "Pendant longtemps, la Région de Rhode était connue pour son inhospitalité et son hostilité. Abandonnée par les Pokémon sauvages et les humains, elle était en proie aux méfaits d'un groupe, la Team Ombre.",
+   "Heureusement, les temps ont changé. La TO est tombée et la région est de nouveau peuplée. Mais il se murmure que certains membres seraient encore en vie et s'en prendraient toujours aux Pokémon sauvages…"
   ],
   "lien": {
    "texte": "Lire le contexte",
@@ -17,7 +17,7 @@
   }
  },
  "_decouvrir": "LE GROS BLOC DE L'ACCUEIL, demandé le 9 novembre 2026 : « un gros bloc qui contient un lien vers les annexes : c'est là que la personne va pouvoir découvrir tout l'univers du forum, donc faut le pousser à aller cliquer dessus ». Il remplace trois liens rapides — Contexte, Règlement, Annexes — qui pesaient le même poids que « Bottin » alors qu'ils ouvrent le forum entier. L'adresse est celle de l'annexe 01, la porte d'entrée du sommaire. ⚠ SON CORPS EST ENCORE LE REMPLISSAGE DU GABARIT : le bloc pousse vers une page qui n'est pas écrite.",
- "_decouvrirImage": "LE POKÉMON EN TRANSPARENCE, demandé le 9 novembre : « mets un pokémon en transparence tout à droite pour remplir un peu le cadre des annexes ». C'est Milobellus, du dex de Rhode — choisi pour sa silhouette haute et pâle, qui se lit encore à 14 % sur un panneau sombre, là où un Noctali disparaîtrait. DÉCORATIF : le module le pose en `aria-hidden` avec un `alt` vide, et le CSS le masque sous 860 px plutôt que de le laisser passer derrière le texte. Pour en changer : remplacer `img/accueil/annexes.png` et pousser, l'adresse ne bouge pas.",
+ "_decouvrirImage": "LE POKÉMON EN TRANSPARENCE, demandé le 9 novembre : « mets un Pokémon en transparence tout à droite pour remplir un peu le cadre des annexes ». C'est Milobellus, du dex de Rhode — choisi pour sa silhouette haute et pâle, qui se lit encore à 14 % sur un panneau sombre, là où un Noctali disparaîtrait. DÉCORATIF : le module le pose en `aria-hidden` avec un `alt` vide, et le CSS le masque sous 860 px plutôt que de le laisser passer derrière le texte. Pour en changer : remplacer `img/accueil/annexes.png` et pousser, l'adresse ne bouge pas.",
  "decouvrir": {
   "surtitre": "Tout l'univers du forum",
   "titre": "Les annexes",

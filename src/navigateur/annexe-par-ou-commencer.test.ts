@@ -31,7 +31,7 @@ Deno.test("LE RÉSUMÉ PARLE DE TOUTES LES AUTRES ANNEXES, à la bonne adresse",
 
 Deno.test("LE POKÉMON DE DÉPART EST ICI, ET PLUS DANS L'ANNEXE 11", async () => {
   const onze = await Deno.readTextFile("pages/annexe-trouver-et-capturer.html");
-  for (const t of ["Ton pokémon de départ</h", "Les pokémon de ta vie d'avant</h"]) {
+  for (const t of ["Ton Pokémon de départ</h", "Les Pokémon de ta vie d'avant</h"]) {
     assertEquals([page.includes(t), onze.includes(t)], [true, false]);
   }
   assertEquals(onze.includes("/h1-par-ou-commencer#pokemon"), true);

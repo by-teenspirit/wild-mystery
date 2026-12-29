@@ -179,7 +179,7 @@
       "fichier": "templates/defier/t65-dragon.min.html",
       "empreinte": null,
       "le": null,
-      "constat": "10 nov. 2026 : le dernier pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
+      "constat": "10 nov. 2026 : le dernier Pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
     },
     "defi-t66-vol": {
       "quoi": "Défier le champion · Arène Vol",
@@ -208,7 +208,7 @@
       "fichier": "templates/defier/t69-electrik.min.html",
       "empreinte": null,
       "le": null,
-      "constat": "10 nov. 2026 : le dernier pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
+      "constat": "10 nov. 2026 : le dernier Pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
     },
     "defi-t70-tenebres": {
       "quoi": "Défier le champion · Arène Ténèbres",
@@ -216,7 +216,7 @@
       "fichier": "templates/defier/t70-tenebres.min.html",
       "empreinte": null,
       "le": null,
-      "constat": "10 nov. 2026 : le dernier pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
+      "constat": "10 nov. 2026 : le dernier Pokémon de l'équipe est obscur (Team Ombre). La case le dit maintenant par la teinte ET par le mot, et sa bulle passe au violet. À recoller."
     },
     "defi-t91-fee": {
       "quoi": "Défier le champion · Colosseum de Rhode",
@@ -417,7 +417,7 @@
       "constat": "7 déc. 2026 : entré au registre pour la page des codes à coller. Jamais confirmé."
     },
     "obscurs": {
-      "quoi": "Les deux infobulles des pokémon obscurs",
+      "quoi": "Les deux infobulles des Pokémon obscurs",
       "ou": "L'annexe des organisations",
       "fichier": "templates/obscurs-deux-infobulles.a-coller.min.html",
       "empreinte": null,

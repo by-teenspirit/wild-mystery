@@ -319,7 +319,7 @@ function dessinerUnBloc(doc: Document, decor: Decor, b: BlocDuRecap): HTMLElemen
 
   /*  ── L'EXPÉRIENCE, POKÉMON PAR POKÉMON ──────────────────────────
 
-      « Expérience : "ton pokémon +129xp" ? Et si j'ai envoyé
+      « Expérience : "ton Pokémon +129xp" ? Et si j'ai envoyé
       plusieurs pokémons ? Mets le sprite, le pokémon, sa jauge d'xp
       et s'il a prit un niveau, tu l'affiches aussi. » — 3 décembre.
 

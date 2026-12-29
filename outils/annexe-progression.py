@@ -23,7 +23,7 @@
 #
 #  Les trois onglets réunis faisaient soixante-dix mille caractères.
 #  La page tient de toute façon sous la limite, mais les deux coupes
-#  valaient d'être faites pour elles-mêmes :
+#  valaient d'être fais pour elles-mêmes :
 #
 #  · **les quatre communs ne sont écrits qu'une fois par palier**, pas
 #    une fois par maison. Six fois le même texte, c'est six fois
@@ -155,7 +155,7 @@ H = MOYEU + 33 + 15
 #  Les titres de mission de `data/arbre.json` ne sont donc PLUS LUS
 #  par cette page. Ils restent pour `outils/arbre.py`, qui dessine la
 #  maquette de travail et n'est pas lu par les joueuses.
-MISSION = "Intitulé de mission écrit par le staff en fonction de votre personnage."
+MISSION = "Intitulé de mission écrit par le staff en fonction de ton personnage."
 
 #  ── LES DEUX LIGNES DE LA LISTE, DEPUIS LE 27 DÉCEMBRE ────────────
 #
@@ -165,7 +165,7 @@ MISSION = "Intitulé de mission écrit par le staff en fonction de votre personn
 #  disent maintenant ce qu'est chaque mission, sans en donner
 #  l'intitulé — il se reçoit. L'infobulle des perles garde MISSION.
 MISSIONS_EN_LISTE = (
-    "Mission 1 · écrite par le staff pour votre personnage, dans un sujet ouvert pour vous",
+    "Mission 1 · écrite par le staff pour ton personnage, dans un sujet ouvert pour toi",
     "Mission 2 · la suivante, une fois la première terminée",
 )
 
@@ -415,9 +415,9 @@ def delais(d):
     return (
         '<div class="wm-encart"><span class="wm-encart__etiquette">Les délais</span>'
         '<p style="margin: 0 0 8px">Le palier 2 s\'ouvre au plus tôt <strong>{a} mois</strong> '
-        "après votre validation, le palier 3 au plus tôt <strong>{b} mois</strong> après le "
-        "palier 2. Les nombres du palier 3 comptent tout depuis votre arrivée.</p>"
-        '<p style="margin: 0">Il faut remplir les 10 objectifs. Si vous écrivez lentement, '
+        "après ta validation, le palier 3 au plus tôt <strong>{b} mois</strong> après le "
+        "palier 2. Les nombres du palier 3 comptent tout depuis ton arrivée.</p>"
+        '<p style="margin: 0">Il faut remplir les 10 objectifs. Si tu écris lentement, '
         "<strong>{n} suffisent</strong> au bout de {c} mois au palier 1, et de {e} mois au "
         "palier 2.</p></div>"
     ).format(a=d["2"]["mois"], b=d["3"]["mois"], c=d["2"]["coupDePouce"],
@@ -479,15 +479,15 @@ def onglet_des_paliers(arbre):
 #  Les pastilles sont celles de la carte de Rhode (`wm-danger`).
 DANGERS = (
     ("faible", "paisible", "fleuve-paisible",
-     "Il n'arrivera rien à vous ou votre pokémon. Il s'agira d'une mission simple "
-     "à accomplir qui ne vous mettra pas en danger. Au pire, vous finirez en disant "
+     "Il n'arrivera rien, ni à toi ni à ton pokémon. Il s'agira d'une mission simple "
+     "à accomplir qui ne te mettra pas en danger. Au pire, tu finiras en disant "
      "«\u00a0plus de peur que de mal\u00a0»."),
     ("moyen", "dangereuse", "montagnes-embrumees",
-     "Votre personnage pourra être blessé légèrement. Cela pourra légèrement "
-     "impacter ses prochains rps et ça vous fera quelque chose à raconter !"),
+     "Ton personnage pourra être blessé légèrement. Cela pourra légèrement "
+     "impacter ses prochains rps et ça te fera quelque chose à raconter !"),
     ("fort", "interdite", "volcan-sombre",
-     "Une mise en situation dangereuse pourra impliquer une blessure grave sur votre "
-     "personnage. Veillez alors à faire les bons choix !"),
+     "Une mise en situation dangereuse pourra impliquer une blessure grave sur ton "
+     "personnage. Veille alors à faire les bons choix !"),
 )
 
 
@@ -523,36 +523,36 @@ def onglet_des_missions(_arbre):
         '<div class="wm-annexe__carte">'
         '<h2 class="wm-annexe__carte-titre">À quoi sert une mission</h2>'
         '<div class="wm-paras">'
-        "<p>Les missions vous permettent principalement de <strong>passer d'un palier à un "
+        "<p>Les missions te permettent principalement de <strong>passer d'un palier à un "
         "autre</strong>. Ce sont des rps en solo, duo ou en groupe dont le contexte est "
-        "défini par le Maître du Jeu et proposé en fonction de votre groupe.</p>"
-        "<p>Adaptée au tempérament de votre joueur, la mission cherchera à le mettre face au "
+        "défini par le Maître du Jeu et proposé en fonction de ton groupe.</p>"
+        "<p>Adaptée au tempérament de ton joueur, la mission cherchera à le mettre face au "
         "mur pour se sortir d'une situation contraire à sa façon d'être afin de le pousser à "
         "évoluer. Tout au long de la mission, le Maître du Jeu interviendra.</p>"
         "</div></div>"
         '<div class="wm-encarts">'
         '<div class="wm-encart wm-encart--terre" style="flex: 1 1 190px">'
         '<span class="wm-encart__etiquette">Une à la fois</span>'
-        '<p style="margin: 0">Vous ne pouvez effectuer <strong>qu\'une mission à la '
+        '<p style="margin: 0">Tu ne peux effectuer <strong>qu\'une mission à la '
         "fois</strong>.</p></div>"
         '<div class="wm-encart" style="flex: 3 1 300px; background: '
         'var(--wm-fond-surface, #fffbf7)">'
-        '<span class="wm-encart__etiquette">Vos choix comptent</span>'
-        '<p style="margin: 0 0 10px">Nous construisons des missions où <strong>vos choix ont '
+        '<span class="wm-encart__etiquette">Tes choix comptent</span>'
+        '<p style="margin: 0 0 10px">Nous construisons des missions où <strong>tes choix ont '
         "des conséquences</strong>. Ainsi, il est possible que deux personnes commencent une "
         "mission similaire (liée à leur histoire, à leur groupe) mais n'avancent pas du tout "
         "de la même façon dans la mission.</p>"
-        '<p style="margin: 0">Il existe plusieurs fins alternatives. Faites donc les bons '
+        '<p style="margin: 0">Il existe plusieurs fins alternatives. Fais donc les bons '
         "choix !</p></div></div>"
         '<div class="wm-annexe__carte">'
         '<h2 class="wm-annexe__carte-titre">Comment on en reçoit une</h2>'
         '<div class="wm-paras">'
-        '<p>Il vous suffit de faire la demande dans le sujet <a href="/t995-demandes">'
-        "«\u00a0Demandes\u00a0»</a>. Nous ouvrirons le sujet pour vous et nous vous enverrons le lien "
+        '<p>Il te suffit de faire la demande dans le sujet <a href="/t995-demandes">'
+        "«\u00a0Demandes\u00a0»</a>. Nous ouvrirons le sujet pour toi et nous t'enverrons le lien "
         "par message privé.</p>"
         "<p>Il est possible, dans le sujet, de demander un sujet <strong>solo, duo ou de "
-        "groupe</strong>, et de proposer une situation si vous avez des idées précises. Nous "
-        "ne garantissons pas de les suivre mais nous prendrons en compte vos propositions."
+        "groupe</strong>, et de proposer une situation si tu as des idées précises. Nous "
+        "ne garantissons pas de les suivre mais nous prendrons en compte tes propositions."
         "</p></div>"
         '<p style="margin: 18px 0 0"><a href="/t995-demandes" style="'
         "display: inline-flex; align-items: center; gap: 10px; min-height: 44px; "
@@ -564,7 +564,7 @@ def onglet_des_missions(_arbre):
         '<h2 class="wm-annexe__carte-titre">Le niveau de danger</h2>'
         '<div class="wm-paras">'
         "<p>Il est possible aussi de préciser le niveau de danger de la mission : faible, "
-        "moyen ou fort. <strong>Attention cependant, des dégâts peuvent être infligés à votre "
+        "moyen ou fort. <strong>Attention cependant, des dégâts peuvent être infligés à ton "
         "joueur.</strong></p></div>"
         '<div class="wm-encarts" style="margin: 18px 0 0">'
         + "".join(carte_de_danger(*d) for d in DANGERS)

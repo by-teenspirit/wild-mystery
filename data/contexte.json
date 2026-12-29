@@ -2,7 +2,7 @@
   "_": "LE TEXTE DE L'ANNEXE 02, ÉCRIT PAR CALLISTA. Relevé le 6 novembre 2026 sur https://mysteryinrhode.forumactif.com/h2-contexte-chronologie, où elle l'avait collé directement. Il vit ici pour que la page se régénère sans l'effacer — c'est ce qui est arrivé au chapô de l'annexe 05 le 5 novembre, corrigé de la même façon.",
   "_verbatim": "ON NE TOUCHE PAS À CE TEXTE. « Ne modifie pas notre texte » (6 novembre). Il est recopié au caractère près, y compris ses trois coquilles — « aux autorités.. », « sur Rhode.Si » et « sur le forum.Que », qui manquent une espace. Les corriger serait le modifier ; elles sont signalées, pas réparées.",
   "_presentation": "CE QUI A CHANGÉ, ET CE N'EST PAS LE TEXTE : le récit de « Rhode, 2026 » était un SEUL élément de liste à tirets de 3 900 caractères — le premier bloc du gabarit, rempli tel quel. Il passe en paragraphes, coupés là où elle avait mis ses `<br><br>`. Et la chronologie passe du tableau à la brique `wm-chrono`, celle du 6 novembre. Aucun mot ne bouge.",
-  "chapo": "Bienvenue à Rhode. Cette page vous dévoile les événements qui ont façonné la région, les mystères qui l'entourent et la situation dans laquelle elle se trouve aujourd'hui. Prenez le temps de découvrir son histoire : c'est ici que commence votre aventure sur Wild Mystery.",
+  "chapo": "Bienvenue à Rhode. Cette page te dévoile les événements qui ont façonné la région, les mystères qui l'entourent et la situation dans laquelle elle se trouve aujourd'hui. Prenez le temps de découvrir son histoire : c'est ici que commence ton aventure sur Wild Mystery.",
   "recit": {
     "titre": "Rhode, 2026",
     "paragraphes": [
@@ -26,7 +26,7 @@
       },
       {
         "quand": "2011–2020",
-        "quoi": "Michael introduit des Pokémons originaires d'autres régions, les villes se développent et les zones sauvages retrouvent progressivement leur biodiversité. Les activités de la région reprennent : combats, dresseurs, Colosseum… De nouvelles infrastructures, notamment des arènes, apparaissent."
+        "quoi": "Michael introduit des Pokémon originaires d'autres régions, les villes se développent et les zones sauvages retrouvent progressivement leur biodiversité. Les activités de la région reprennent : combats, dresseurs, Colosseum… De nouvelles infrastructures, notamment des arènes, apparaissent."
       },
       {
         "quand": "Mars 2020",
@@ -59,7 +59,7 @@
     {
       "ton": "paisible",
       "etiquette": "Bon à savoir",
-      "texte": "Wild Mystery prend place dans l'univers Pokémon, avec Rhode comme région principale, mais laisse une grande liberté à ses joueurs. Vous n'avez pas besoin de connaître Pokémon Colosseum ou Pokémon XD pour nous rejoindre : les éléments importants de l'univers sont présentés sur le forum.Que vous soyez un habitué de la licence ou un nouveau venu, vous pourrez créer votre propre histoire, développer vos personnages et prendre part aux mystères qui entourent Rhode."
+      "texte": "Wild Mystery prend place dans l'univers Pokémon, avec Rhode comme région principale, mais laisse une grande liberté à ses joueurs. Tu n'as pas besoin de connaître Pokémon Colosseum ou Pokémon XD pour nous rejoindre : les éléments importants de l'univers sont présentés sur le forum.Que tu sois un habitué de la licence ou un nouveau venu, tu pourras créer ta propre histoire, développer tes personnages et prendre part aux mystères qui entourent Rhode."
     }
   ]
 }

@@ -274,8 +274,8 @@ export function poserLeTableau(
       "p",
       "wm-pension__compte",
       attente === 0
-        ? `${combien} pokémon en pension`
-        : `${combien} pokémon en pension, dont ${attente} qui ${
+        ? `${combien} Pokémon en pension`
+        : `${combien} Pokémon en pension, dont ${attente} qui ${
           attente > 1 ? "attendent" : "attend"
         } d'être pris`,
     ),
@@ -296,7 +296,7 @@ export function poserLeTableau(
       "p",
       "wm-pension__pied",
       `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. ` +
-        `Le séjour commence quand la pension prend le pokémon, pas au dépôt.`,
+        `Le séjour commence quand la pension prend le Pokémon, pas au dépôt.`,
     ),
   );
 }

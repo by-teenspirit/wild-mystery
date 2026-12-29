@@ -354,7 +354,7 @@ export function poserLaRechercheDesAnnexes({ doc, donnees, lire }: Dependances):
       doc,
       "span",
       "wm-rech-barre__invite",
-      "Une règle, un objet, un lieu, un pokémon…",
+      "Une règle, un objet, un lieu, un Pokémon…",
     );
     invite.setAttribute("aria-hidden", "true");
     const go = element(doc, "span", "wm-rech-barre__go", "Rechercher");

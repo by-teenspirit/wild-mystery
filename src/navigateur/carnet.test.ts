@@ -76,7 +76,7 @@ Deno.test("l'équipe a toujours six places, trous compris", () => {
   assertEquals(places.map((c) => c.pokemon?.id ?? null), ["a", null, "b", null, null, null]);
 });
 
-Deno.test("un pokémon sans place comble une case libre au lieu de disparaître", () => {
+Deno.test("un Pokémon sans place comble une case libre au lieu de disparaître", () => {
   const places = equipeAffichee([
     pok({ id: "a", place: 1 }),
     pok({ id: "sansPlace", place: null }),

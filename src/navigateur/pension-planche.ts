@@ -551,7 +551,7 @@ export function messageDesDepots(
     return `Je souhaite déposer ${nomDe(depots[0])} en pension.\n\n${marqueur}`;
   }
   return [
-    `Je souhaite déposer ${depots.length} pokémons en pension :`,
+    `Je souhaite déposer ${depots.length} Pokémon en pension :`,
     ...depots.map((p) => `— ${nomDe(p)}, niveau ${p.niveau}.`),
     "",
     marqueur,

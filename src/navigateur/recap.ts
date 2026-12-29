@@ -46,7 +46,7 @@ export type MembreDuRecap = {
   readonly combat: boolean;
   /*  ── LES QUATRE CHAMPS DE LA 0100, ET ILS SONT FACULTATIFS ───────
 
-      « Expérience : "ton pokémon +129xp" ? Et si j'ai envoyé
+      « Expérience : "ton Pokémon +129xp" ? Et si j'ai envoyé
       plusieurs pokémons ? Mets le sprite, le pokémon, sa jauge d'xp
       et s'il a prit un niveau, tu l'affiches aussi. » — 3 décembre.
 

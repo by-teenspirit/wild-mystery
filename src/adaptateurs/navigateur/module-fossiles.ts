@@ -455,7 +455,7 @@ export function brancherLePanier(doc: Document, hote: Element): boolean {
     barre.hidden = n === 0;
     //  LE COMPTE EST DIT EN TOUTES LETTRES : « 3 » seul, dans une
     //  barre qui vient d'apparaître, ne dit pas 3 de quoi.
-    compte.textContent = n === 1 ? "1 pokémon à réveiller" : `${n} pokémons à réveiller`;
+    compte.textContent = n === 1 ? "1 Pokémon à réveiller" : `${n} Pokémon à réveiller`;
     partir.textContent = n === 1 ? "Faire la demande" : `Faire la demande (${n})`;
     partir.href = adresseDesDemandes([...choisis.values()]);
   };

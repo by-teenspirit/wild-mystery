@@ -1,5 +1,5 @@
 {
-  "_": "Les lieux où l'on se bat entre dresseurs SANS rencontre sauvage. « Vous pouvez lancer un combat pokémon n'importe où dans les zones de jeu (les villes, les zones sauvages et même dans la section Faire le tour du monde) » — 26 décembre 2026. Les dix-sept zones sauvages sont dans zones.json.",
+  "_": "Les lieux où l'on se bat entre dresseurs SANS rencontre sauvage. « Vous pouvez lancer un combat Pokémon n'importe où dans les zones de jeu (les villes, les zones sauvages et même dans la section Faire le tour du monde) » — 26 décembre 2026. Les dix-sept zones sauvages sont dans zones.json.",
   "_genre": "Le genre fait la règle : une arène se joue en 1v1, un colosseum et la Ligue en 2v2, et dans les trois on ne met pas fin au combat d'un commun accord.",
   "lieux": [
     { "forumId": 5, "nom": "Phenacit", "genre": "ville" },

@@ -1278,7 +1278,7 @@ async function poserLeRecapitulatif(): Promise<void> {
       //  de l'équipe […] `ligneEnAttente` écrit donc "ton Pokémon
       //  +48", ce qui est vrai et lisible. »
       //
-      //  Ce n'était pas lisible. « Expérience : "ton pokémon +129xp" ?
+      //  Ce n'était pas lisible. « Expérience : "ton Pokémon +129xp" ?
       //  Et si j'ai envoyé plusieurs pokémons ? » — 3 décembre.
       //
       //  `mon_sujet` rend maintenant l'identifiant de chaque membre,

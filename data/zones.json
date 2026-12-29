@@ -74,7 +74,7 @@
    "parent": "Zones Palier 1",
    "faune": "data/faune/36.json",
    "niveau": "Niveaux 1 à 20",
-   "description": "De l'herbe sèche à perte de vue. Rien pour se cacher, ni pour les dresseurs ni pour les pokémons.",
+   "description": "De l'herbe sèche à perte de vue. Rien pour se cacher, ni pour les dresseurs ni pour les Pokémon.",
    "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/steppes-arides.jpg",
    "especes": 66
   },
@@ -170,7 +170,7 @@
    "parent": "Zones Palier 3",
    "faune": "data/faune/103.json",
    "niveau": "Niveaux 35 et plus",
-   "description": "Au-dessus de la limite des arbres. Le froid y est le vrai adversaire, bien avant les pokémons.",
+   "description": "Au-dessus de la limite des arbres. Le froid y est le vrai adversaire, bien avant les Pokémon.",
    "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/monts-enneiges.jpg",
    "especes": 28
   },

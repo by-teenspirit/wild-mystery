@@ -298,7 +298,7 @@ export function refusDeValidation(code: string): string {
     COMPTES_INCONNUS: "Un des autres comptes n'est pas dans la base.",
     GROUPE_INCONNU: "Ce groupe n'existe pas.",
     STARTER_INCONNU: "Cette espèce n'est pas dans le catalogue.",
-    STARTER_PAS_UNE_FORME_DE_BASE: "Le pokémon de départ doit être une forme de base.",
+    STARTER_PAS_UNE_FORME_DE_BASE: "Le Pokémon de départ doit être une forme de base.",
     NIVEAU_HORS_BORNES: "Le niveau va de 1 à 100.",
     NUMERO_HORS_BORNES: "Les numéros vont de 1 à 9999.",
     PSEUDO_MANQUANT: "Il faut le pseudo du personnage.",

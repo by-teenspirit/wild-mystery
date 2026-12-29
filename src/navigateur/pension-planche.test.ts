@@ -81,7 +81,7 @@ Deno.test("UNE RÉPONSE VIDE OU ABSURDE NE CASSE RIEN", () => {
 });
 
 Deno.test("UN POKÉMON SANS IDENTIFIANT EST ÉCARTÉ, LES AUTRES PASSENT", () => {
-  //  ON NE PEUT RIEN FAIRE d'un pokémon sans identifiant : ni l'écrire
+  //  ON NE PEUT RIEN FAIRE d'un Pokémon sans identifiant : ni l'écrire
   //  dans un marqueur, ni le ranger sous un titre. Mais il ne doit pas
   //  emporter ses voisins avec lui.
   const m = lireMaPension({
@@ -326,7 +326,7 @@ Deno.test("DEUX DÉPÔTS : LA LISTE CHIFFRÉE, COMME LE PANIER", () => {
   //  singulier, une liste chiffrée au-delà. Le nombre est ce que le
   //  staff doit voir en premier.
   const m = messageDesDepots([P1, P2], NOM);
-  assertStringIncludes(m, "Je souhaite déposer 2 pokémons en pension :");
+  assertStringIncludes(m, "Je souhaite déposer 2 Pokémon en pension :");
   assertStringIncludes(m, "— Pikachu, niveau 23.");
   assertStringIncludes(m, "— Bouboule, niveau 17.");
   assertEquals(/<[a-z]/i.test(m), false, "aucune balise dans le message");

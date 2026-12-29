@@ -6200,7 +6200,7 @@ ${demande}`;
       barre.type = "button";
       barre.setAttribute("aria-haspopup", "dialog");
       barre.setAttribute("aria-label", "Rechercher dans les annexes");
-      const invite = element4(doc, "span", "wm-rech-barre__invite", "Une r\xE8gle, un objet, un lieu, un pok\xE9mon\u2026");
+      const invite = element4(doc, "span", "wm-rech-barre__invite", "Une r\xE8gle, un objet, un lieu, un Pok\xE9mon\u2026");
       invite.setAttribute("aria-hidden", "true");
       const go = element4(doc, "span", "wm-rech-barre__go", "Rechercher");
       go.setAttribute("aria-hidden", "true");
@@ -8858,7 +8858,7 @@ ${demande}`;
       ].join("\n");
     }
     return [
-      `Je souhaite ramener ${demandes.length} pok\xE9mons \xE0 la vie :`,
+      `Je souhaite ramener ${demandes.length} Pok\xE9mon \xE0 la vie :`,
       ...demandes.map((d) => `\u2014 ${d.espece}, avec ${avec(d)}.`),
       "",
       marqueurDesDemandes(demandes)
@@ -9043,7 +9043,7 @@ ${demande}`;
     const redire = () => {
       const n = choisis.size;
       barre.hidden = n === 0;
-      compte.textContent = n === 1 ? "1 pok\xE9mon \xE0 r\xE9veiller" : `${n} pok\xE9mons \xE0 r\xE9veiller`;
+      compte.textContent = n === 1 ? "1 Pok\xE9mon \xE0 r\xE9veiller" : `${n} Pok\xE9mon \xE0 r\xE9veiller`;
       partir.textContent = n === 1 ? "Faire la demande" : `Faire la demande (${n})`;
       partir.href = adresseDesDemandes([
         ...choisis.values()
@@ -9511,13 +9511,13 @@ ${demande}`;
     }
     const combien = lignes.length;
     const attente = lignes.filter((l) => l.enAttente).length;
-    cible2.append(el11(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} pok\xE9mon en pension` : `${combien} pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
+    cible2.append(el11(doc, "p", "wm-pension__compte", attente === 0 ? `${combien} Pok\xE9mon en pension` : `${combien} Pok\xE9mon en pension, dont ${attente} qui ${attente > 1 ? "attendent" : "attend"} d'\xEAtre pris`));
     const ul = el11(doc, "ul", "wm-pension__liste");
     for (const l of lignes) {
       ul.append(ligneDuTableau(doc, l, decor, miens?.get(l.pensionId) ?? null));
     }
     cible2.append(ul);
-    cible2.append(el11(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le pok\xE9mon, pas au d\xE9p\xF4t.`));
+    cible2.append(el11(doc, "p", "wm-pension__pied", `Un niveau tous les ${rythme.joursParNiveau} jours, ${rythme.plafond} au plus. Le s\xE9jour commence quand la pension prend le Pok\xE9mon, pas au d\xE9p\xF4t.`));
   }
   var CIBLE_CONFIER = "[data-wm-pension-confier]";
   var CIBLE_REPRENDRE = "[data-wm-pension-reprendre]";

@@ -317,7 +317,7 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
     texte("villeDuMetier", "Ville du métier");
     texte("origine", "Région d'origine");
     texte("statut", "Statut marital");
-    texte("surnom", "Surnom du pokémon");
+    texte("surnom", "Surnom du Pokémon");
     fiche.append(grille);
 
     // ── le logement ─────────────────────────────────────────────────
@@ -560,7 +560,7 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
       valider.disabled = m.length > 0;
       manque.textContent = m.length > 0
         ? `Il manque ${m.join(", ")}.`
-        : "La validation donne 10 Poké Balls, 10 Potions et 1 000 ₽, le pokémon de départ, " +
+        : "La validation donne 10 Poké Balls, 10 Potions et 1 000 ₽, le Pokémon de départ, " +
           "et réserve le faceclaim.";
     }
 
@@ -910,7 +910,7 @@ export function poserLesMissions(hote: HTMLElement, o: OutilsDuCoin): () => void
     texte.placeholder = "Ce que le PNJ dit pour lancer la mission";
     const zone = entree(doc, m?.zone ?? "");
     const objectif = entree(doc, m?.objectif ?? "");
-    objectif.placeholder = "Un combat, un pokémon…";
+    objectif.placeholder = "Un combat, un Pokémon…";
     const recompense = entree(doc, m?.recompense ?? "");
     const sujet = entree(doc, m?.sujet ?? "", "url");
     sujet.placeholder = "/t1234-mission-…";

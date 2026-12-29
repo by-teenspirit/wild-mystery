@@ -445,7 +445,7 @@ export function messageDesDemandes(
     ].join("\n");
   }
   return [
-    `Je souhaite ramener ${demandes.length} pokémons à la vie :`,
+    `Je souhaite ramener ${demandes.length} Pokémon à la vie :`,
     ...demandes.map((d) => `— ${d.espece}, avec ${avec(d)}.`),
     "",
     marqueurDesDemandes(demandes),

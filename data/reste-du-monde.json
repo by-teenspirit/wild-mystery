@@ -33,7 +33,7 @@
     },
     {
       "nom": "Hoenn",
-      "texte": "Soleil, plages et océan à perte de vue, voilà ce qui vous attend à Hoenn. Entre deux baignades, vous pourrez profiter des sources chaudes de Vermilava, dormir dans les maisons perchées de Cimetronelle ou assister au décollage d’une fusée à Algatia. Les concours pokémons y sont très populaires. Pensez à prendre un parapluie, les averses arrivent vite.",
+      "texte": "Soleil, plages et océan à perte de vue, voilà ce qui vous attend à Hoenn. Entre deux baignades, vous pourrez profiter des sources chaudes de Vermilava, dormir dans les maisons perchées de Cimetronelle ou assister au décollage d’une fusée à Algatia. Les concours Pokémon y sont très populaires. Pensez à prendre un parapluie, les averses arrivent vite.",
       "photo": "photo-1704686508379-8ee92cad45f6",
       "cadrage": "top",
       "par": "satsuma9",
@@ -43,7 +43,7 @@
     },
     {
       "nom": "Sinnoh",
-      "texte": "Coupée en deux par le Mont Couronné, Sinnoh est une région froide où la neige ne quitte jamais vraiment les hauteurs du nord. Ses habitants aiment raconter la création du monde et parler des trois lacs où dormiraient des pokémons légendaires. Couvrez-vous bien, et prenez le temps d’écouter les anciens.",
+      "texte": "Coupée en deux par le Mont Couronné, Sinnoh est une région froide où la neige ne quitte jamais vraiment les hauteurs du nord. Ses habitants aiment raconter la création du monde et parler des trois lacs où dormiraient des Pokémon légendaires. Couvrez-vous bien, et prenez le temps d’écouter les anciens.",
       "photo": "photo-1740873690984-2c9a959505bf",
       "par": "pen_ash",
       "pokemon": 481,
@@ -71,7 +71,7 @@
     },
     {
       "nom": "Alola",
-      "texte": "Quatre îles, du sable chaud et des habitants accueillants : Alola est la destination de vacances par excellence. Certains pokémons y ont pris une forme que vous ne verrez nulle part ailleurs, et les jeunes y grandissent au rythme du Tour des Îles. On raconte qu’Émilie s’y serait installée, loin de l’agitation de Rhode.",
+      "texte": "Quatre îles, du sable chaud et des habitants accueillants : Alola est la destination de vacances par excellence. Certains Pokémon y ont pris une forme que vous ne verrez nulle part ailleurs, et les jeunes y grandissent au rythme du Tour des Îles. On raconte qu’Émilie s’y serait installée, loin de l’agitation de Rhode.",
       "photo": "photo-1573325216298-f8d47669eee3",
       "par": "jasonw",
       "pokemon": 10100,
@@ -80,7 +80,7 @@
     },
     {
       "nom": "Galar",
-      "texte": "À Galar, les combats pokémons se vivent dans des stades pleins à craquer, devant des milliers de supporters. Entre les villes industrielles, les campagnes verdoyantes et les vastes Terres Sauvages, la région a de quoi vous occuper. Le temps y est souvent gris, mais l’ambiance d’un soir de match vous le fera vite oublier.",
+      "texte": "À Galar, les combats Pokémon se vivent dans des stades pleins à craquer, devant des milliers de supporters. Entre les villes industrielles, les campagnes verdoyantes et les vastes Terres Sauvages, la région a de quoi vous occuper. Le temps y est souvent gris, mais l’ambiance d’un soir de match vous le fera vite oublier.",
       "photo": "photo-1670620800615-4225fe6ecb75",
       "cadrage": "top",
       "par": "george_ciobra",
@@ -110,7 +110,7 @@
   "autres": [
     {
       "nom": "L’Archipel Orange",
-      "texte": "Des dizaines d’îles tropicales éparpillées au sud de Kanto, où l’on se déplace surtout à dos de pokémon ou en bateau. L’archipel possède sa propre Ligue, avec des épreuves qui ne ressemblent à aucune autre. Certains pokémons y ont même des couleurs étonnantes. Idéal si vous cherchez l’aventure les pieds dans l’eau.",
+      "texte": "Des dizaines d’îles tropicales éparpillées au sud de Kanto, où l’on se déplace surtout à dos de Pokémon ou en bateau. L’archipel possède sa propre Ligue, avec des épreuves qui ne ressemblent à aucune autre. Certains Pokémon y ont même des couleurs étonnantes. Idéal si vous cherchez l’aventure les pieds dans l’eau.",
       "photo": "photo-1500531279542-fc8490c8ea4d",
       "par": "nathananderson",
       "pokemon": 131,
@@ -119,7 +119,7 @@
     },
     {
       "nom": "Fiore",
-      "texte": "À Fiore, vous ne croiserez pas de dresseurs. Ce sont les Rangers qui veillent sur la région, demandant l’aide des pokémons le temps d’une mission avant de les laisser repartir. Petite et proche de la nature, elle surprend souvent les voyageurs habitués aux arènes. Gardez donc vos Poké Balls à la ceinture et ouvrez les yeux.",
+      "texte": "À Fiore, vous ne croiserez pas de dresseurs. Ce sont les Rangers qui veillent sur la région, demandant l’aide des Pokémon le temps d’une mission avant de les laisser repartir. Petite et proche de la nature, elle surprend souvent les voyageurs habitués aux arènes. Gardez donc vos Poké Balls à la ceinture et ouvrez les yeux.",
       "photo": "photo-1787707263496-45a522f84ff7",
       "par": "tyr123",
       "pokemon": 312,
@@ -128,7 +128,7 @@
     },
     {
       "nom": "Almia",
-      "texte": "Almia est connue pour son école, où les futurs Rangers viennent apprendre le métier. Comme à Fiore, on y protège les pokémons au lieu de les capturer. Les paysages changent vite, de la forêt au désert et du volcan aux terres gelées. Si vous avez un jour rêvé de changer de vie, c’est peut-être ici que tout commence.",
+      "texte": "Almia est connue pour son école, où les futurs Rangers viennent apprendre le métier. Comme à Fiore, on y protège les Pokémon au lieu de les capturer. Les paysages changent vite, de la forêt au désert et du volcan aux terres gelées. Si vous avez un jour rêvé de changer de vie, c’est peut-être ici que tout commence.",
       "photo": "photo-1580677616212-2fa929e9c2cd",
       "cadrage": "top",
       "par": "lanju_fotografie",
@@ -147,7 +147,7 @@
     },
     {
       "nom": "Ferrum",
-      "texte": "Dans la région de Ferrum, on prend le combat très au sérieux. Dresseurs et pokémons s’y battent en parfaite synergie, dans des arènes où le spectacle compte autant que la victoire. Chaque ville a la sienne, et le public est toujours au rendez-vous. Venez vous mesurer aux meilleurs, ou simplement profiter du spectacle depuis les gradins.",
+      "texte": "Dans la région de Ferrum, on prend le combat très au sérieux. Dresseurs et Pokémon s’y battent en parfaite synergie, dans des arènes où le spectacle compte autant que la victoire. Chaque ville a la sienne, et le public est toujours au rendez-vous. Venez vous mesurer aux meilleurs, ou simplement profiter du spectacle depuis les gradins.",
       "photo": "photo-1552072092-7f9b8d63efcb",
       "par": "attentieattentie",
       "pokemon": 448,
@@ -156,7 +156,7 @@
     },
     {
       "nom": "Passio",
-      "texte": "Passio est une île artificielle, construite pour accueillir un immense tournoi où l’on se bat à trois contre trois. Des dresseurs du monde entier s’y retrouvent, champions compris, et il n’est pas rare de croiser une célébrité à la terrasse d’un café. Il n’y a aucun pokémon sauvage sur l’île, mais des adversaires à chaque coin de rue.",
+      "texte": "Passio est une île artificielle, construite pour accueillir un immense tournoi où l’on se bat à trois contre trois. Des dresseurs du monde entier s’y retrouvent, champions compris, et il n’est pas rare de croiser une célébrité à la terrasse d’un café. Il n’y a aucun Pokémon sauvage sur l’île, mais des adversaires à chaque coin de rue.",
       "photo": "photo-1496939376851-89342e90adcd",
       "par": "mikeenerio",
       "pokemon": 720,
@@ -165,7 +165,7 @@
     },
     {
       "nom": "Lentis",
-      "texte": "Archipel encore sauvage, Lentis attire surtout les scientifiques et les photographes. Plages, jungles, désert et fonds marins abritent des pokémons qui n’ont pas l’habitude de voir du monde. La nuit, certains se mettent à briller, un phénomène que l’on ne trouve nulle part ailleurs. Rangez vos Poké Balls, sortez l’appareil photo et avancez sans faire de bruit.",
+      "texte": "Archipel encore sauvage, Lentis attire surtout les scientifiques et les photographes. Plages, jungles, désert et fonds marins abritent des Pokémon qui n’ont pas l’habitude de voir du monde. La nuit, certains se mettent à briller, un phénomène que l’on ne trouve nulle part ailleurs. Rangez vos Poké Balls, sortez l’appareil photo et avancez sans faire de bruit.",
       "photo": "photo-1588191512760-286c06f347d3",
       "par": "patrickian4",
       "pokemon": 154,

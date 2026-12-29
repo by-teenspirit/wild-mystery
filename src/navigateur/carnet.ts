@@ -646,7 +646,7 @@ export function zonesCompletes(cases: readonly CaseDePokedex[]): number {
   return [...entieres.values()].filter(Boolean).length;
 }
 
-/** Le nom qu'on affiche pour un pokémon : son surnom s'il en a un,
+/** Le nom qu'on affiche pour un Pokémon : son surnom s'il en a un,
  *  sinon le nom de son espèce. */
 export function nomAffiche(
   p: { surnom: string | null; especeId: number },
