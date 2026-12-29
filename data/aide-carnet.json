@@ -166,20 +166,152 @@
     },
     "ecrire": {
       "titre": "Écrire",
-      "aQuoi": "Pour écrire sans perdre ce que tu écris, et pour t'y mettre quand c'est difficile.",
+      "aQuoi": "Pour écrire tes RP sans rien perdre, les mettre en page, et t'y mettre à plusieurs quand c'est difficile.",
       "gestes": [
-        "Tape : c'est enregistré au fil de la frappe, sans bouton à chercher. Tu peux fermer l'onglet.",
-        "Le compteur de mots est là pour te repérer, pas pour te juger — aucune longueur n'est exigée.",
-        "Lance une session quand tu veux écrire d'affilée : tu choisis la durée, le carnet compte.",
-        "Le mode sans distraction vide l'écran autour du texte. On en sort par Échap."
+        "Choisis à qui tu réponds, puis écris : tout s'enregistre au fil de la frappe.",
+        "« Mise en page » habille ton message. C'est au choix : sans elle, il part tel que tu l'as écrit.",
+        "« Envoyer dans le sujet » porte ton texte dans la réponse rapide du sujet. C'est toi qui le postes.",
+        "Pour te motiver : un sprint, seul ou avec les autres, et des objectifs de mots."
       ],
-      "capture": "img/aide/ecrire.png",
+      "etapes": [
+        {
+          "titre": "L'écran en un coup d'œil",
+          "capture": "img/aide/ecrire-ecran.png",
+          "points": [
+            "Les cinq onglets : le texte, sa mise en page, les modèles, tes brouillons, tes objectifs et tes stats.",
+            "Tes RP en cours. Clique celui auquel tu réponds.",
+            "Où ton texte va partir.",
+            "Ta page. Le titre du sujet est en haut, le compteur et les boutons en bas.",
+            "Le sprint, tes objectifs et le chat."
+          ]
+        },
+        {
+          "titre": "Choisir où ça part",
+          "capture": "img/aide/ecrire-ou.png",
+          "points": [
+            "Tes RP, ceux qui t'attendent en premier. Clique : la page s'ouvre sur ton brouillon s'il y en a un.",
+            "Pour ouvrir un sujet, ou écrire sans savoir encore où le mettre. Juste à côté, « un autre RP, par son lien ».",
+            "Tu peux aussi choisir ici : un nouveau sujet (tu donnes le forum et le titre), ou une réponse.",
+            "Le RP dans la liste, ou l'adresse du sujet s'il n'y est pas.",
+            "Dans une zone sauvage seulement : ne rien faire, faire apparaître un Pokémon ou fouiller. Ton choix s'écrit à la fin de ton texte."
+          ]
+        },
+        {
+          "titre": "Mettre en forme",
+          "capture": "img/aide/ecrire-barre.png",
+          "points": [
+            "Le style du paragraphe, la typo et la taille. La typo et la taille ne changent que ton écran.",
+            "Gras, italique, souligné, barré. La couleur du texte et le surligneur sont juste dessous.",
+            "Un lien, une image ou un gif, l'alignement, les listes, une citation, l'interligne, et « effacer la mise en forme ».",
+            "Une réplique : la tienne, celle de ton partenaire, celle d'un PNJ. Sélectionne ta phrase, puis clique : elle prend la couleur de qui parle.",
+            "Une pensée, un changement de scène, une note hors RP.",
+            "Voir ton texte en code. Reclique pour revenir à la page."
+          ]
+        },
+        {
+          "titre": "Finir et envoyer",
+          "capture": "img/aide/ecrire-envoyer.png",
+          "points": [
+            "Tes mots. C'est une estimation : le chiffre retenu est compté sur le message posté.",
+            "Ouvre l'onglet « Modèles », pour ajouter un texte déjà prêt.",
+            "Ouvre l'onglet « Mise en page ».",
+            "Ne garde que ton texte à l'écran.",
+            "Ouvre le sujet avec ton texte dans la réponse rapide. Relis, puis poste. Ton texte reste dans tes brouillons."
+          ]
+        },
+        {
+          "titre": "Le mode focus",
+          "capture": "img/aide/ecrire-focus.png",
+          "points": [
+            "Le temps qu'il reste, si un sprint est lancé. Tu peux le cacher.",
+            "L'ambiance : comme le thème du forum, la nuit ou le papier. Le carnet retient ton choix.",
+            "Le chat est fermé au départ. Ce bouton l'ouvre à côté de ta page, et le referme.",
+            "Pour en sortir : ce bouton, ou la touche Échap."
+          ]
+        },
+        {
+          "titre": "Mise en page : partir d'un modèle",
+          "capture": "img/aide/ecrire-mep-modeles.png",
+          "points": [
+            "L'interrupteur. Éteint, ton texte part tel quel ; allumé, il part habillé.",
+            "Trier les modèles : à deux, en groupe, solo, avec gifs. Les tiens ont leur bouton dès que tu en gardes un.",
+            "Clique un modèle pour l'essayer. Il change l'habillage, jamais tes mots."
+          ]
+        },
+        {
+          "titre": "Mise en page : régler les détails",
+          "capture": "img/aide/ecrire-mep-reglages.png",
+          "points": [
+            "Ce qui s'affiche en tête : le titre, le lieu, le moment, les trigger warnings, une image… Éteins ce que tu ne veux pas montrer.",
+            "Pour chaque personnage, son nom et son image. Colle l'adresse d'une image ou d'un gif pour en changer.",
+            "Comment ses répliques s'affichent, et leur couleur.",
+            "Ajoute un PNJ : il a ses réglages ici, et son bouton dans la barre du texte."
+          ]
+        },
+        {
+          "titre": "Mise en page : vérifier",
+          "capture": "img/aide/ecrire-mep-apercu.png",
+          "points": [
+            "Voir le message comme sur un ordinateur ou sur un téléphone.",
+            "Ce que le forum montrera, avec ton vrai texte.",
+            "Donne un nom à tes réglages pour les réutiliser. Tu peux en mettre un par défaut.",
+            "Retourne écrire : tes réglages sont gardés avec ce brouillon."
+          ]
+        },
+        {
+          "titre": "Les modèles de texte",
+          "capture": "img/aide/ecrire-modeles.png",
+          "points": [
+            "Un modèle du forum, le même pour tout le monde.",
+            "L'ajoute dans ton brouillon, là où est ton curseur. Rien n'est effacé.",
+            "Le copie, pour le coller ailleurs.",
+            "Un modèle à toi : personne d'autre ne le voit, et tu peux le supprimer.",
+            "Garde le texte que tu es en train d'écrire comme modèle."
+          ]
+        },
+        {
+          "titre": "Tes brouillons",
+          "capture": "img/aide/ecrire-brouillons.png",
+          "points": [
+            "Clique un brouillon pour le reprendre.",
+            "Une place libre : clique pour commencer un autre texte. Tu en as trois.",
+            "Supprimer un brouillon. Le carnet te demande de confirmer."
+          ]
+        },
+        {
+          "titre": "Les sprints et le chat",
+          "capture": "img/aide/ecrire-sprint.png",
+          "points": [
+            "Un sprint, c'est écrire sans s'arrêter pendant un temps choisi. Seul, ou annoncé aux autres dans le chat.",
+            "Quand il commence : tout de suite, dans quelques minutes, ou à la prochaine heure ronde.",
+            "Choisis la durée en dernier : ce clic lance le sprint.",
+            "Un sprint lancé par quelqu'un. « Rejoindre », et vous partez ensemble.",
+            "Le salon, où parlent tous les joueurs validés, et tes conversations à deux. « + un joueur » en ouvre une.",
+            "À la fin d'un sprint commun, les mots de chacun s'affichent."
+          ]
+        },
+        {
+          "titre": "Tes objectifs et tes stats",
+          "capture": "img/aide/ecrire-stats.png",
+          "points": [
+            "Tes mots du jour et de la semaine, à côté de ce que tu t'es fixé.",
+            "Ta série : combien de jours d'affilée tu as écrit.",
+            "Tes mots sur 30 jours ou 12 mois. « En tableau » donne les mêmes chiffres en liste.",
+            "Tes objectifs. Tape un nombre pour en poser un, vide la case pour le retirer.",
+            "Ton total depuis ton arrivée, et ton meilleur sprint."
+          ]
+        }
+      ],
       "precisions": [
-        "Le compteur compte les mots de ton texte, et eux seuls : ni les balises, ni les liens, ni les images.",
-        "Les citations ne comptent pas. Reprendre le message de quelqu'un d'autre n'est pas l'écrire.",
-        "Le compteur ne donne aucune expérience : elle vient des dégâts que tes Pokémon infligent, selon leur niveau.",
-        "Le chiffre n'est lu par personne d'autre. Aucun calcul de jeu ne s'en sert, et la relève recompte le message publié — un message édité après coup est recompté avec."
-      ]
+        "Rien n'est posté sans toi : le carnet prépare le message, tu cliques « Envoyer » sur le forum.",
+        "Un brouillon s'efface tout seul après trente jours sans modification.",
+        "Le compteur : il compte les mots de ton texte, et eux seuls. Ni les balises, ni les liens, ni les images, ni les citations.",
+        "Aucune longueur n'est exigée : le compteur ne donne aucune expérience. Elle vient des combats et des captures.",
+        "Tes chiffres sont à toi : personne d'autre ne les lit, sauf tes mots d'un sprint commun, affichés dans le chat.",
+        "Objectifs et stats : un texte compte quand tu l'envoies depuis le carnet. Un message tapé directement sur le forum n'y entre pas.",
+        "Le chat : les messages s'effacent après 24 heures."
+      ],
+      "capture": null
     },
     "mes-liens": {
       "titre": "Ma fiche de liens : la fiche",
@@ -316,7 +448,9 @@
         "Un Pokémon en pension : il garde sa place, dans l'équipe ou dans sa boîte, jusqu'à ce que tu le récupères.",
         "Le bandeau du haut : il compte les attaques qui attendent une place, dans l'équipe et les boîtes.",
         "Les œufs : quand tu en as, une boîte « Œufs » apparaît après la quinzième. L'éclosion se demande dans le sujet de la pension.",
-        "Le surnom : clique « Surnommer » sur sa fiche.", "Évoluer : sa fiche dit ce que demande chaque forme — un niveau, une pierre, cinq étoiles puis un niveau, une attaque puis un niveau — et ce qui manque encore. Quand tout est réuni, le bouton le fait évoluer. Il garde son niveau, ses attaques et son surnom.", "Un échange : certaines formes ne viennent qu'en changeant de dresseur au marché. S'il lui faut un objet, celui qui l'envoie le donne de son sac."
+        "Le surnom : clique « Surnommer » sur sa fiche.",
+        "Évoluer : sa fiche dit ce que demande chaque forme — un niveau, une pierre, cinq étoiles puis un niveau, une attaque puis un niveau — et ce qui manque encore. Quand tout est réuni, le bouton le fait évoluer. Il garde son niveau, ses attaques et son surnom.",
+        "Un échange : certaines formes ne viennent qu'en changeant de dresseur au marché. S'il lui faut un objet, celui qui l'envoie le donne de son sac."
       ],
       "capture": null
     },
