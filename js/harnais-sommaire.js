@@ -1,4 +1,44 @@
 (() => {
+  // src/adaptateurs/navigateur/module-copier-le-code.ts
+  function poserLesCopies(doc) {
+    let poses = 0;
+    for (const bloc2 of doc.querySelectorAll("details.wm-codes-code")) {
+      if (bloc2.previousElementSibling?.classList.contains("wm-codes-copier")) continue;
+      const code = bloc2.querySelector("code");
+      if (code === null) continue;
+      const bouton4 = doc.createElement("button");
+      bouton4.type = "button";
+      bouton4.className = "wm-codes-copier";
+      bouton4.textContent = "Copier le code";
+      bouton4.addEventListener("click", async () => {
+        const texte6 = code.textContent ?? "";
+        const dire = (mot5, etat) => {
+          bouton4.textContent = mot5;
+          bouton4.dataset.wmCopie = etat;
+          doc.defaultView?.setTimeout(() => {
+            bouton4.textContent = "Copier le code";
+            delete bouton4.dataset.wmCopie;
+          }, 2200);
+        };
+        try {
+          await doc.defaultView?.navigator.clipboard.writeText(texte6);
+          dire("Copi\xE9 !", "ok");
+        } catch {
+          bloc2.open = true;
+          const plage = doc.createRange();
+          plage.selectNodeContents(code);
+          const sel = doc.defaultView?.getSelection();
+          sel?.removeAllRanges();
+          sel?.addRange(plage);
+          dire("S\xE9lectionn\xE9 : Ctrl+C", "a-la-main");
+        }
+      });
+      bloc2.before(bouton4);
+      poses += 1;
+    }
+    return poses;
+  }
+
   // src/navigateur/telephone.ts
   var lien = (clef, titre2, adresse2) => ({
     clef,
@@ -10058,6 +10098,7 @@ ${texte6}`;
     replis: poserLesReplis(document),
     listes: poserLaRechercheDeBoutique(document)
   });
+  g.wmPoserLesCopies = () => poserLesCopies(document);
   g.wmPoserLaRechercheDesAnnexes = (donnees) => {
     poserLesSousOnglets(document);
     return poserLaRechercheDesAnnexes({

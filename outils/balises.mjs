@@ -4,7 +4,8 @@
 //      deno task balises
 //      deno run -A outils/balises.mjs --photo
 //
-//  COUVRE : css/13-composants.css §§ 24 et 25
+//  COUVRE : css/13-composants.css §§ 24 et 25, css/74-les-fiches-de-rp.css
+//           src/adaptateurs/navigateur/module-copier-le-code.ts
 //           templates/codes-balises.a-coller.min.html   (t1030)
 //
 //  ── CE QUE SEUL UN NAVIGATEUR PEUT DIRE ─────────────────────────────
@@ -58,8 +59,15 @@ const nav = await ouvrirChromium(chromium);
 async function monter(large) {
   const p = await nav.newPage({ viewport: { width: large, height: 1200 } });
   p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
-  await p.route("**/*", (r) =>
-    r.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE }));
+  //  LES IMAGES D'EXEMPLE DES FICHES sont les lieux du dépôt : servies
+  //  d'ici, pour que la photo montre une vraie fiche.
+  await p.route("**/*", (r) => {
+    const u = new URL(r.request().url());
+    const i = u.pathname.indexOf("/assets/");
+    return i >= 0
+      ? r.fulfill({ contentType: "image/jpeg", body: readFileSync(R + u.pathname.slice(i + 1)) })
+      : r.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE });
+  });
   await p.goto("https://exemple.test/t1030-codes-balises");
   await p.waitForTimeout(120);
   return p;
@@ -112,31 +120,55 @@ console.log("\n── le dossier à onglets ──");
   await p.close();
 }
 
-console.log("\n── les seize actions ──");
+console.log("\n── les fiches de RP ──");
 {
   const p = await monter(860);
-  const attendues = DONNEES.onglets.find((o) => o.clef === "actions").entrees;
-  const vu = await p.evaluate(() => {
-    const codes = [...document.querySelectorAll(".wm-balises__code code")]
-      .map((c) => (c.textContent ?? "").trim());
-    return {
-      codes,
-      //  LES CODES NE SE COUPENT PAS. On vient ici pour les recopier,
-      //  et une balise coupée en deux se recopie fausse.
-      surUneLigne: [...document.querySelectorAll(".wm-balises__code code")]
-        .every((c) => c.getClientRects().length <= 1),
-      deborde: document.documentElement.scrollWidth > innerWidth + 1,
-    };
-  });
-  const actions = vu.codes.filter((c) => c.startsWith("[[WM-ACTION:"));
-  //  SEIZE DEPUIS LE 27 DÉCEMBRE : `evoluer` et `purifier` ne sont plus
-  //  annoncés, la relève n'en fait rien (voir data/balises.json).
-  dire("les seize actions sont écrites", actions.length === 16, `${actions.length}`);
-  dire("et mot pour mot comme dans data/balises.json",
-    attendues.every((a) => vu.codes.includes(a.code)),
-    attendues.filter((a) => !vu.codes.includes(a.code)).map((a) => a.code).join(" · "));
-  dire("aucun code n'est coupé sur deux lignes", vu.surUneLigne === true);
+  await p.addScriptTag({ path: R + "js/harnais-sommaire.js" });
+  await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  const poses = await p.evaluate(() => globalThis.wmPoserLesCopies());
+  const vu = await p.evaluate(() => ({
+    fiches: [...document.querySelectorAll(".wm-codes-fiche")].map((f) => ({
+      nom: f.querySelector(".wm-codes-fiche__nom")?.textContent ?? "",
+      haut: Math.round(f.querySelector(".wm-rpf")?.getBoundingClientRect().height ?? 0),
+      ferme: f.querySelector("details")?.open === false,
+    })),
+    //  LE CODE SE DÉPLIE SANS SCRIPT : un `<details>`, rien d'autre.
+    deplies: document.querySelectorAll("details.wm-codes-code").length,
+    deborde: document.documentElement.scrollWidth > innerWidth + 1,
+  }));
+  dire("les huit fiches sont là, chacune rendue", vu.fiches.length === 8 && vu.fiches.every((f) => f.haut > 120),
+    vu.fiches.map((f) => `${f.nom} ${f.haut}`).join(" · "));
+  dire("leur code est replié, et se déplie sans script", vu.deplies === 8 && vu.fiches.every((f) => f.ferme));
+  dire("un bouton « Copier le code » par fiche", poses === 8, String(poses));
+  await p.click(".wm-codes-fiche:nth-child(2) .wm-codes-copier");
+  await p.waitForTimeout(150);
+  const copie = await p.evaluate(async () => ({
+    presse: await navigator.clipboard.readText(),
+    attendu: document.querySelector(".wm-codes-fiche:nth-child(2) details code").textContent,
+    bouton: document.querySelector(".wm-codes-fiche:nth-child(2) .wm-codes-copier").textContent,
+  }));
+  dire("le bouton copie le code de SA fiche, tel quel", copie.presse === copie.attendu &&
+    copie.presse.startsWith('<div class="wm-rpf wm-rpf--face') && copie.bouton === "Copié !", copie.bouton);
   dire("rien ne déborde à 860", !vu.deborde);
+  await p.close();
+}
+
+console.log("\n── nos balises et les classiques ──");
+{
+  const p = await monter(860);
+  const attendues = DONNEES.onglets.filter((o) => o.entrees).flatMap((o) => o.entrees);
+  const vu = await p.evaluate(() => ({
+    codes: [...document.querySelectorAll(".wm-codes-ligne__code")].map((c) => c.textContent ?? ""),
+    rendus: [...document.querySelectorAll(".wm-codes-ligne__rendu")].map((r) => Math.round(r.getBoundingClientRect().height)),
+    marron: (() => {
+      const e = document.querySelector(".wm-mot-marron");
+      const s = e && getComputedStyle(e);
+      return s ? [s.textTransform, s.color, s.fontSize].join(" ") : null;
+    })(),
+  }));
+  dire("chaque balise est écrite mot pour mot", attendues.every((a) => vu.codes.includes(a.code)),
+    attendues.filter((a) => !vu.codes.includes(a.code)).map((a) => a.code).join(" · "));
+  dire("le petit mot est marron, en majuscules, pas trop gros", vu.marron === "uppercase rgb(139, 71, 37) 11.5px", vu.marron);
   await p.close();
 }
 
@@ -145,29 +177,24 @@ console.log("\n── à 390 de large ──");
   const p = await monter(390);
   const vu = await p.evaluate(() => ({
     deborde: document.documentElement.scrollWidth > innerWidth + 1,
-    //  LA DÉFINITION PASSE SOUS LE TERME : en deux colonnes, un code
-    //  de quarante caractères pousse la seconde hors de l'écran, et
-    //  c'est la PAGE qui défile de côté.
-    uneColonne: (() => {
-      const dt = document.querySelector(".wm-balises__code");
-      const dd = document.querySelector(".wm-balises__quoi");
-      if (dt === null || dd === null) return null;
-      return dd.getBoundingClientRect().top >= dt.getBoundingClientRect().bottom - 1;
-    })(),
+    fiches: [...document.querySelectorAll(".wm-rpf")].filter((f) => f.scrollWidth > f.clientWidth + 1).length,
   }));
-  dire("rien ne déborde", !vu.deborde);
-  dire("la liste passe en une colonne", vu.uneColonne === true);
+  dire("rien ne déborde, ni la page ni une fiche", !vu.deborde && vu.fiches === 0, JSON.stringify(vu));
   await p.close();
 }
 
 if (Deno.args.includes("--photo")) {
-  const p = await monter(860);
-  await p.screenshot({ path: R + "apercu-balises.png", fullPage: true });
-  await p.click(".wm-dossier__onglets label:nth-child(2)");
-  await p.waitForTimeout(100);
-  await p.screenshot({ path: R + "apercu-balises-forme.png", fullPage: true });
-  await p.close();
-  console.log("\n   deux photos : apercu-balises.png et -forme.png");
+  for (const [large, nom] of [[860, "bureau"], [390, "tel"]]) {
+    const p = await monter(large);
+    await p.waitForTimeout(400);
+    for (let i = 1; i <= DONNEES.onglets.length; i += 1) {
+      await p.click(`.wm-dossier__onglets label:nth-child(${i})`);
+      await p.waitForTimeout(100);
+      await p.screenshot({ path: `${R}apercu-balises-${nom}-${i}.png`, fullPage: true });
+    }
+    await p.close();
+  }
+  console.log("\n   photos : apercu-balises-{bureau,tel}-{1,2,3}.png");
 }
 
 await nav.close();

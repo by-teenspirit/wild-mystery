@@ -90,6 +90,14 @@ const CHAMPS: ReadonlyArray<{ c: ChampDeTete; mot: string; aide: string; max: nu
   { c: "heure", mot: "L'heure", aide: "5 h 40", max: 120 },
   { c: "tw", mot: "Trigger warnings", aide: "isolement, froid", max: 200 },
   { c: "image", mot: "Une image d'en-tête", aide: "https://…", max: 400 },
+  //  POUR LES FICHES (28 décembre) : les autres formes les ignorent.
+  {
+    c: "surtitre",
+    mot: "Un petit mot au-dessus du titre",
+    aide: "Chapitre un · fiches",
+    max: 120,
+  },
+  { c: "citation", mot: "Une phrase qui donne le ton", aide: "en italique · fiches", max: 200 },
 ];
 
 // ── le réseau ──────────────────────────────────────────────────────
@@ -776,7 +784,7 @@ export function poserLaMiseEnPage(r: ReglagesDuVolet): VoletDeMiseEnPage {
     //  dates, ni les noms. Ce qu'il garde, c'est la forme.
     const sansScene: MiseEnPage = {
       ...m,
-      tete: { titre: "", lieu: "", quand: "", heure: "", tw: "", image: "" },
+      tete: MISE_EN_PAGE_DE_DEPART.tete,
       voix: m.voix.map((v) => v.cle.startsWith("pnj") ? v : { ...v, nom: "", image: "" }),
       tour: "",
     };

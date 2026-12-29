@@ -2915,8 +2915,8 @@ const TROIS = [
     modeles: document.querySelectorAll("[data-wm-mep-modele]").length,
   }));
   dire(
-    "LA MISE EN PAGE S'OUVRE ÉTEINTE, AVEC LES HUIT MODÈLES DU FORUM",
-    eteint.vu && eteint.allume === "false" && eteint.modeles === 8,
+    "LA MISE EN PAGE S'OUVRE ÉTEINTE, AVEC LES SEIZE MODÈLES DU FORUM (huit fiches de RP depuis le 28 décembre)",
+    eteint.vu && eteint.allume === "false" && eteint.modeles === 16,
     JSON.stringify(eteint),
   );
   await q.click('[data-wm-mep-modele="forum:la-nuit"] .wm-mep__modele-choix');

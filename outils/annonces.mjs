@@ -781,6 +781,28 @@ if (Deno.args.includes("--photo")) {
   }
 }
 
+//  ── « COPIER LE CODE » SOUS UNE FICHE DE RP (t1030, 28 décembre) ──
+//
+//  Le module pose un bouton devant chaque code replié ; le clic met le
+//  code dans le presse-papiers, et un second passage ne double rien.
+{
+  await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  const copie = await p.evaluate(async () => {
+    const d = document.createElement("details");
+    d.className = "wm-codes-code";
+    d.innerHTML = "<summary>Voir le code</summary><pre><code>&lt;div class=\"wm-rpf\"&gt;x&lt;/div&gt;</code></pre>";
+    document.querySelector(".postbody .content, body").appendChild(d);
+    const une = globalThis.wmPoserLesCopies();
+    const deux = globalThis.wmPoserLesCopies();
+    d.previousElementSibling.click();
+    await new Promise((r) => setTimeout(r, 100));
+    return { une, deux, presse: await navigator.clipboard.readText(), mot: d.previousElementSibling.textContent };
+  });
+  if (copie.une !== 1 || copie.deux !== 0) rate(`les boutons « Copier » : ${copie.une} puis ${copie.deux}`);
+  else if (copie.presse !== '<div class="wm-rpf">x</div>') rate(`« Copier le code » a copié ${copie.presse}`);
+  else console.log("   ✓ « Copier le code » copie le code de la fiche, une seule fois posé — " + copie.mot);
+}
+
 await nav.close();
 console.log(fautes === 0 ? "\nannonces  TOUT PASSE." : `\nannonces  ${fautes} défaut(s).`);
 Deno.exit(fautes === 0 ? 0 : 1);

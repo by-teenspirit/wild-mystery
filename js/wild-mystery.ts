@@ -252,6 +252,7 @@ import {
 import { dexDuJoueur } from "../src/adaptateurs/navigateur/dex-du-joueur.ts";
 import { type CarteDeCouverture, Sprites } from "../src/navigateur/sprites.ts";
 import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.ts";
+import { poserLesCopies } from "../src/adaptateurs/navigateur/module-copier-le-code.ts";
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
 import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
@@ -2748,6 +2749,8 @@ desQueLeCorpsEstLa(() => {
   //  la page, et un avertissement qui arriverait après le texte qu'il
   //  couvre n'avertirait plus de rien.
   poserLesAvertissements(document);
+  //  « COPIER LE CODE » sous les fiches de RP de t1030 (28 décembre).
+  poserLesCopies(document);
   //  LE PROFIL D'UN MEMBRE. Il se reconnaît tout seul — pas de page,
   //  pas de carte — et il ne fait aucune requête : il déplace ce que
   //  Forumactif a déjà servi.

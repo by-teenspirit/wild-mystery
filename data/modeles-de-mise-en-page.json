@@ -331,6 +331,340 @@
           }
         ]
       }
+    },
+    {
+      "id": "fiche-bandeau",
+      "nom": "Fiche · le bandeau",
+      "dit": "Un grand portrait sur l'image du lieu, puis qui est là et ce que le RP contient.",
+      "filtres": [
+        "solo",
+        "a-deux"
+      ],
+      "reglages": {
+        "v": 1,
+        "visages": {
+          "nombre": 2,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "forme": "fiche-bandeau",
+        "teinte": "lac",
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#275e7a",
+            "forme": "gras"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "italique"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fiche-face",
+      "nom": "Fiche · face à face",
+      "dit": "Deux portraits ronds de chaque côté du titre.",
+      "filtres": [
+        "a-deux"
+      ],
+      "reglages": {
+        "v": 1,
+        "visages": {
+          "nombre": 2,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "forme": "fiche-face",
+        "teinte": "brique",
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#275e7a",
+            "forme": "gras"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "italique"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fiche-carte",
+      "nom": "Fiche · la carte",
+      "dit": "Sans bandeau : une vignette, le titre, et le texte.",
+      "filtres": [
+        "solo",
+        "a-deux"
+      ],
+      "reglages": {
+        "v": 1,
+        "visages": {
+          "nombre": 2,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "forme": "fiche-carte",
+        "teinte": "mousse",
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#275e7a",
+            "forme": "gras"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "italique"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fiche-journal",
+      "nom": "Fiche · le journal",
+      "dit": "Pour un journal ou un souvenir : une image, puis la date.",
+      "filtres": [
+        "solo"
+      ],
+      "reglages": {
+        "v": 1,
+        "visages": {
+          "nombre": 2,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "forme": "fiche-journal",
+        "teinte": "nuit",
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#275e7a",
+            "forme": "gras"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "italique"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fiche-affiche",
+      "nom": "Fiche · l'affiche",
+      "dit": "Une grande image en colonne, le lieu et le moment dessous, le texte à côté.",
+      "filtres": [
+        "solo",
+        "a-deux",
+        "gifs"
+      ],
+      "reglages": {
+        "v": 1,
+        "visages": {
+          "nombre": 2,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "forme": "fiche-affiche",
+        "teinte": "brique",
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#275e7a",
+            "forme": "gras"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "italique"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fiche-route",
+      "nom": "Fiche · carnet de route",
+      "dit": "La photo du lieu avec le titre dessus, et chaque réplique nommée.",
+      "filtres": [
+        "a-deux",
+        "en-groupe"
+      ],
+      "reglages": {
+        "v": 1,
+        "visages": {
+          "nombre": 2,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "forme": "fiche-route",
+        "teinte": "mousse",
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "barre"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#316f44",
+            "forme": "barre"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#4b4f8a",
+            "forme": "barre"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fiche-lettre",
+      "nom": "Fiche · la lettre",
+      "dit": "Une feuille avec un sceau, une date et une signature.",
+      "filtres": [
+        "solo"
+      ],
+      "reglages": {
+        "v": 1,
+        "visages": {
+          "nombre": 2,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "forme": "fiche-lettre",
+        "teinte": "ecorce",
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#275e7a",
+            "forme": "gras"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "italique"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fiche-gifs",
+      "nom": "Fiche · deux gifs",
+      "dit": "Deux images côte à côte, le titre au milieu.",
+      "filtres": [
+        "a-deux",
+        "gifs"
+      ],
+      "reglages": {
+        "v": 1,
+        "visages": {
+          "nombre": 2,
+          "forme": "rond"
+        },
+        "typo": {
+          "titre": "fraunces",
+          "texte": "georgia",
+          "dialogues": "texte",
+          "taille": "moyenne",
+          "interligne": "aere"
+        },
+        "forme": "fiche-gifs",
+        "teinte": "nuit",
+        "voix": [
+          {
+            "cle": "moi",
+            "couleur": "#8b4725",
+            "forme": "gras"
+          },
+          {
+            "cle": "autre",
+            "couleur": "#275e7a",
+            "forme": "gras"
+          },
+          {
+            "cle": "pnj",
+            "couleur": "#3d5523",
+            "forme": "italique"
+          }
+        ]
+      }
     }
   ]
 }

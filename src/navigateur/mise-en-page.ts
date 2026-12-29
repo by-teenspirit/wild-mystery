@@ -36,8 +36,23 @@ export const FORMES = [
   "face",
   "trio",
   "groupe",
+  //  LES FICHES DE RP (28 décembre) : « propose tout et mets aussi ces
+  //  modèles dans les mises en page Écrire ». Dessinées dans l'esprit de
+  //  la fiche de liens, feuille `css/74-les-fiches-de-rp.css`, classes
+  //  `wm-rpf…`.
+  "fiche-bandeau",
+  "fiche-face",
+  "fiche-carte",
+  "fiche-journal",
+  "fiche-affiche",
+  "fiche-route",
+  "fiche-lettre",
+  "fiche-gifs",
 ] as const;
 export type Forme = typeof FORMES[number];
+
+export const FORMES_DE_FICHE = FORMES.filter((f) => f.startsWith("fiche-"));
+export const estUneFiche = (f: Forme): boolean => f.startsWith("fiche-");
 
 export const NOMS_DES_FORMES: Readonly<Record<Forme, string>> = {
   bandeau: "Le bandeau",
@@ -49,6 +64,14 @@ export const NOMS_DES_FORMES: Readonly<Record<Forme, string>> = {
   face: "Face à face",
   trio: "Trio",
   groupe: "En groupe",
+  "fiche-bandeau": "Fiche · le bandeau",
+  "fiche-face": "Fiche · face à face",
+  "fiche-carte": "Fiche · la carte",
+  "fiche-journal": "Fiche · le journal",
+  "fiche-affiche": "Fiche · l'affiche",
+  "fiche-route": "Fiche · carnet de route",
+  "fiche-lettre": "Fiche · la lettre",
+  "fiche-gifs": "Fiche · deux gifs",
 };
 
 export const TEINTES = ["lac", "brique", "mousse", "ecorce", "braise", "nuit"] as const;
@@ -98,7 +121,28 @@ export type Voix = {
   readonly forme: FormeDeVoix;
 };
 
-export type ChampDeTete = "titre" | "lieu" | "quand" | "heure" | "tw" | "image";
+export type ChampDeTete =
+  | "titre"
+  | "lieu"
+  | "quand"
+  | "heure"
+  | "tw"
+  | "image"
+  | "surtitre"
+  | "citation";
+
+/** Tous les champs de l'en-tête. `surtitre` et `citation` ne servent
+ *  qu'aux fiches ; les autres formes les ignorent. */
+export const CHAMPS_DE_TETE: readonly ChampDeTete[] = [
+  "titre",
+  "lieu",
+  "quand",
+  "heure",
+  "tw",
+  "image",
+  "surtitre",
+  "citation",
+];
 
 export type MiseEnPage = {
   readonly v: 1;
@@ -148,8 +192,26 @@ export const MISE_EN_PAGE_DE_DEPART: MiseEnPage = {
     taille: "moyenne",
     interligne: "aere",
   },
-  tete: { titre: "", lieu: "", quand: "", heure: "", tw: "", image: "" },
-  montre: { titre: true, lieu: true, quand: true, heure: true, tw: true, image: true },
+  tete: {
+    titre: "",
+    lieu: "",
+    quand: "",
+    heure: "",
+    tw: "",
+    image: "",
+    surtitre: "",
+    citation: "",
+  },
+  montre: {
+    titre: true,
+    lieu: true,
+    quand: true,
+    heure: true,
+    tw: true,
+    image: true,
+    surtitre: true,
+    citation: true,
+  },
   voix: [
     { cle: "moi", nom: "", image: "", couleur: "#8b4725", forme: "gras" },
     { cle: "autre", nom: "", image: "", couleur: "#275e7a", forme: "barre" },
@@ -183,7 +245,7 @@ export function lireUneMiseEnPage(brut: unknown): MiseEnPage | null {
     typeof vis.nombre === "number" && [0, 1, 2, 3, TOUT_LE_GROUPE].includes(vis.nombre)
       ? vis.nombre
       : d.visages.nombre;
-  const champs: ChampDeTete[] = ["titre", "lieu", "quand", "heure", "tw", "image"];
+  const champs = CHAMPS_DE_TETE;
   const voix: Voix[] = [];
   for (const v of Array.isArray(o.voix) ? o.voix.slice(0, 12) : []) {
     if (v === null || typeof v !== "object") continue;
@@ -214,7 +276,7 @@ export function lireUneMiseEnPage(brut: unknown): MiseEnPage | null {
       c,
       c === "image"
         ? adresseSure(texteBorne(tete[c], 400))
-        : texteBorne(tete[c], c === "tw" ? 200 : 120),
+        : texteBorne(tete[c], c === "tw" || c === "citation" ? 200 : 120),
     ])) as Record<ChampDeTete, string>,
     montre: Object.fromEntries(champs.map((c) => [c, montre[c] !== false])) as Record<
       ChampDeTete,
@@ -286,7 +348,11 @@ function visageHtml(v: Voix, classe: string): string {
 
 /** Le texte du brouillon, ses marques remplacées par les classes de la
  *  feuille du forum. Une réplique sans voix connue redevient du texte. */
-export function habillerLeTexte(corps: string, m: MiseEnPage): string {
+export function habillerLeTexte(
+  corps: string,
+  m: MiseEnPage,
+  { nommer = false }: { nommer?: boolean } = {},
+): string {
   let sortie = "";
   const pile: string[] = [];
   for (const j of decouper(corps)) {
@@ -316,7 +382,12 @@ export function habillerLeTexte(corps: string, m: MiseEnPage): string {
         }${debut}`;
         pile.push("</span></span>");
       } else {
-        sortie += debut;
+        //  LE CARNET DE ROUTE NOMME CELUI QUI PARLE, au-dessus de sa
+        //  réplique, en petites majuscules.
+        sortie += debut +
+          (nommer && v.nom.trim() !== ""
+            ? `<span class="wm-rpf__qui-nom">${echapper(v.nom.trim())}</span>`
+            : "");
         pile.push("</span>");
       }
       continue;
@@ -370,6 +441,10 @@ export function visagesMontres(m: MiseEnPage): readonly Voix[] {
 export function habiller(corps: string, m: MiseEnPage, c: Contexte): string {
   const action = actionDuBrouillon(corps);
   const texte = sansAction(corps).replace(/\s+$/, "");
+  if (estUneFiche(m.forme)) {
+    const fiche = habillerEnFiche(texte, m, c);
+    return action === null ? fiche : avecAction(fiche, action);
+  }
   const typo = famille;
   const style = [
     `font-family:${typo(m.typo.texte)}`,
@@ -435,4 +510,192 @@ export function habiller(corps: string, m: MiseEnPage, c: Contexte): string {
     tete + lesVisages + tour + tw +
     `<div class="wm-rpm__corps">${habillerLeTexte(texte, m)}</div></div>`;
   return action === null ? message : avecAction(message, action);
+}
+
+// ── les fiches de RP ───────────────────────────────────────────────
+//
+//  Huit formes, une seule feuille (`css/74-les-fiches-de-rp.css`). Ce
+//  qui manque ne laisse pas de trou : une image absente devient les
+//  initiales dans la couleur de la voix, un champ vide disparaît avec
+//  son étiquette.
+
+const ICONES = { lieu: "⌖", quand: "◷", avec: "✦", tw: "⚠" } as const;
+
+function ficheVisage(v: Voix | undefined, classe: string): string {
+  if (v === undefined) return "";
+  return v.image !== ""
+    ? `<img class="${classe}" src="${echapper(v.image)}" alt="">`
+    : `<span class="${classe} wm-rpf__initiales" style="background:${v.couleur}">${
+      echapper(initiales(v.nom))
+    }</span>`;
+}
+
+export function habillerEnFiche(texte: string, m: MiseEnPage, c: Contexte): string {
+  const typo = famille;
+  const vu = (ch: ChampDeTete) =>
+    m.montre[ch] && m.tete[ch].trim() !== "" ? m.tete[ch].trim() : "";
+  const e = echapper;
+  const titre = m.montre.titre
+    ? (m.tete.titre.trim() !== "" ? m.tete.titre : c.titre).trim()
+    : "";
+  const image = vu("image");
+  const noms = m.voix.map((v) => v.nom.trim()).filter((n) => n !== "");
+  const avec = noms.slice(1).join(", ");
+  const infos = (champs: readonly ChampDeTete[]) =>
+    champs.map(vu).filter((x) => x !== "").map(e).join(" · ");
+  const style = [
+    `font-family:${typo(m.typo.texte)}`,
+    `font-size:${TAILLES[m.typo.taille]}`,
+    `line-height:${m.typo.interligne === "serre" ? "1.55" : "1.8"}`,
+    `--rpf-titre:${typo(m.typo.titre)}`,
+  ].join(";");
+  const fTitre = (classe = "wm-rpf__titre") =>
+    titre === ""
+      ? ""
+      : `<p class="${classe}" style="font-family:${typo(m.typo.titre)}">${e(titre)}</p>`;
+  const sur = (mot: string) =>
+    mot === "" ? "" : `<span class="wm-rpf__surtitre">${e(mot)}</span>`;
+  const p = (classe: string, mot: string) =>
+    mot === "" ? "" : `<p class="${classe}">${mot}</p>`;
+  const puce = (ic: string, mot: string, valeur: string) =>
+    valeur === ""
+      ? ""
+      : `<span class="wm-rpf__puce"><span class="wm-rpf__ic">${ic}</span><span><b>${mot}</b>${
+        e(valeur)
+      }</span></span>`;
+  const barre = (contenu: string) =>
+    contenu === "" ? "" : `<div class="wm-rpf__barre">${contenu}</div>`;
+  const pied = (gauche: string, droite: string) =>
+    gauche === "" && droite === ""
+      ? ""
+      : `<div class="wm-rpf__pied"><span class="wm-rpf__label">${e(gauche)}</span><span>${
+        e(droite)
+      }</span></div>`;
+  const corps = (classe = "wm-rpf__corps") =>
+    `<div class="${classe}">${
+      habillerLeTexte(texte, m, { nommer: m.forme === "fiche-route" })
+    }</div>`;
+  const fond = image === "" ? "" : `<img class="wm-rpf__fond" src="${e(image)}" alt="">`;
+  const tw = vu("tw");
+  const surtitre = vu("surtitre");
+  const citation = vu("citation");
+  const moment = infos(["quand", "heure"]);
+
+  let dedans = "";
+  switch (m.forme) {
+    case "fiche-bandeau":
+      dedans =
+        `<div class="wm-rpf__bandeau">${fond}${ficheVisage(m.voix[0], "wm-rpf__portrait")}` +
+        `<div class="wm-rpf__mots">${sur(surtitre)}${fTitre()}${
+          p("wm-rpf__infos", infos(["lieu", "quand", "heure"]))
+        }${p("wm-rpf__citation", e(citation))}</div></div>` +
+        barre(puce(ICONES.avec, "Avec", avec) + puce(ICONES.tw, "Contient", tw)) +
+        corps() + pied("", noms.join(" & "));
+      break;
+    case "fiche-face":
+      dedans =
+        `<div class="wm-rpf__bandeau wm-rpf__bandeau--centre">${fond}<div class="wm-rpf__duo">${
+          ficheVisage(m.voix[0], "wm-rpf__rond")
+        }<div class="wm-rpf__mots">${sur(surtitre || noms.slice(0, 2).join(" & "))}${fTitre()}${
+          p("wm-rpf__infos", infos(["lieu", "quand", "heure"]))
+        }</div>${ficheVisage(m.voix[1], "wm-rpf__rond")}</div></div>` +
+        corps() + pied(vu("lieu"), tw === "" ? "" : `Contient : ${tw}`);
+      break;
+    case "fiche-carte":
+      dedans =
+        `<div class="wm-rpf__tete">${
+          image === ""
+            ? ficheVisage(m.voix[0], "wm-rpf__vignette")
+            : `<img class="wm-rpf__vignette" src="${e(image)}" alt="">`
+        }<div class="wm-rpf__mots">${sur(surtitre || vu("lieu"))}${fTitre()}${
+          p(
+            "wm-rpf__infos",
+            [moment, avec === "" ? "" : `avec ${e(avec)}`].filter((x) => x !== "").join(" · "),
+          )
+        }</div></div>` + barre(puce(ICONES.tw, "Contient", tw)) + corps();
+      break;
+    case "fiche-journal":
+      dedans = (image === "" ? "" : `<img class="wm-rpf__image" src="${e(image)}" alt="">`) +
+        `<div class="wm-rpf__tete"><div class="wm-rpf__mots">${
+          sur(surtitre || (noms[0] ? `Journal de ${noms[0]}` : ""))
+        }${fTitre()}</div></div>` +
+        `<div class="wm-rpf__corps wm-rpf__corps--journal">` +
+        (moment !== "" || vu("lieu") !== ""
+          ? `<div class="wm-rpf__date"><strong>${moment || e(vu("lieu"))}</strong>${
+            moment !== "" && vu("lieu") !== "" ? `<span>${e(vu("lieu"))}</span>` : ""
+          }</div>`
+          : "") +
+        `<div class="wm-rpf__fil">${habillerLeTexte(texte, m)}</div></div>` +
+        pied(tw === "" ? "" : "Contient", tw);
+      break;
+    case "fiche-affiche": {
+      const ligne = (ic: string, mot: string, v: string) =>
+        v === ""
+          ? ""
+          : `<li><span class="wm-rpf__ic">${ic}</span><span><b>${mot}</b>${e(v)}</span></li>`;
+      const liste = ligne(ICONES.lieu, "Lieu", vu("lieu")) +
+        ligne(
+          ICONES.quand,
+          "Moment",
+          [vu("quand"), vu("heure")].filter((x) => x !== "").join(", "),
+        ) +
+        ligne(ICONES.avec, "Avec", avec) + ligne(ICONES.tw, "Contient", tw);
+      dedans =
+        `<aside class="wm-rpf__cote">${
+          image === ""
+            ? ficheVisage(m.voix[0], "wm-rpf__grand")
+            : `<img class="wm-rpf__grand" src="${e(image)}" alt="">`
+        }${liste === "" ? "" : `<ul class="wm-rpf__fiche">${liste}</ul>`}</aside>` +
+        `<div class="wm-rpf__droite">${sur(surtitre)}${fTitre()}${
+          p("wm-rpf__citation", e(citation))
+        }${corps("wm-rpf__texte")}</div>`;
+      break;
+    }
+    case "fiche-route":
+      dedans =
+        `<div class="wm-rpf__affiche">${
+          image === "" ? "" : `<img src="${e(image)}" alt="">`
+        }<div class="wm-rpf__sur">${
+          sur(surtitre || infos(["lieu", "quand"]))
+        }${fTitre()}</div></div>` +
+        barre(
+          m.voix.filter((v) => v.nom.trim() !== "").map((v) =>
+            `<span class="wm-rpf__puce">${ficheVisage(v, "wm-rpf__mini")}<span><b>${
+              e(v.nom.trim())
+            }</b></span></span>`
+          ).join("") + puce(ICONES.tw, "Contient", tw),
+        ) + corps();
+      break;
+    case "fiche-lettre":
+      dedans = `<div class="wm-rpf__papier"><span class="wm-rpf__sceau">✉</span>${
+        sur(surtitre || (noms[0] ? `Une lettre de ${noms[0]}` : ""))
+      }${fTitre()}${p("wm-rpf__infos", infos(["lieu", "quand"]))}${corps("wm-rpf__texte")}${
+        noms[0] ? `<p class="wm-rpf__signe">— ${e(noms[0])}</p>` : ""
+      }</div>`;
+      break;
+    case "fiche-gifs": {
+      const deux = [m.voix[0], m.voix[1]].filter((v): v is Voix =>
+        v !== undefined && v.image !== ""
+      );
+      const images = image !== "" && deux.length < 2
+        ? [image, ...deux.map((v) => v.image)].slice(0, 2)
+        : deux.map((v) => v.image);
+      dedans =
+        (images.length === 0
+          ? ""
+          : `<div class="wm-rpf__gifs">${
+            images.map((i) => `<img src="${e(i)}" alt="">`).join("")
+          }</div>`) +
+        `<div class="wm-rpf__milieu">${
+          sur(surtitre || noms.slice(0, 2).join(" · "))
+        }${fTitre()}${
+          p("wm-rpf__infos", infos(["lieu", "quand", "heure"]))
+        }<span class="wm-rpf__orne">✦ ✦ ✦</span></div>` +
+        corps() + pied(tw === "" ? "" : "Contient", tw);
+      break;
+    }
+  }
+  return `<div class="wm-rpf wm-rpf--${
+    m.forme.slice(6)
+  } wm-rpf--${m.teinte}" style="${style}">${dedans}</div>`;
 }

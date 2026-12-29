@@ -73,6 +73,7 @@ css/70-les-pnj.css
 css/71-le-salon.css
 css/72-le-reste-du-monde.css
 css/73-le-coin-du-staff.css
+css/74-les-fiches-de-rp.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -163,6 +164,7 @@ outils/fiche-partenaire-essais.py
 outils/fiche-partenaire.mjs
 outils/fiche-partenaire.py
 outils/fiche.mjs
+outils/fiches-de-rp.ts
 outils/forger-le-messenger.py
 outils/formulaires.mjs
 outils/fossiles.mjs
@@ -381,6 +383,7 @@ src/adaptateurs/navigateur/module-combat.test.ts
 src/adaptateurs/navigateur/module-combat.ts
 src/adaptateurs/navigateur/module-commandes.ts
 src/adaptateurs/navigateur/module-confort.ts
+src/adaptateurs/navigateur/module-copier-le-code.ts
 src/adaptateurs/navigateur/module-dashboard.ts
 src/adaptateurs/navigateur/module-demandes-de-rp.ts
 src/adaptateurs/navigateur/module-depot.ts
@@ -785,6 +788,8 @@ src/navigateur/fiche-en-onglets.test.ts
 src/navigateur/fiche-en-onglets.ts
 src/navigateur/fiche.test.ts
 src/navigateur/fiche.ts
+src/navigateur/fiches-de-rp.test.ts
+src/navigateur/fiches-de-rp.ts
 src/navigateur/forme-de-la-fiche.test.ts
 src/navigateur/forme-de-la-fiche.ts
 src/navigateur/fossiles-du-sac.test.ts

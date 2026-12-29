@@ -10,6 +10,7 @@
 //  Elle n'est jamais servie au forum : `overall_header` ne charge que
 //  `wild-mystery.js`.
 // ════════════════════════════════════════════════════════════════════
+import { poserLesCopies } from "../src/adaptateurs/navigateur/module-copier-le-code.ts";
 import {
   poserLaBarreDuBas,
   poserLaRechercheDeBoutique,
@@ -515,6 +516,8 @@ g.wmPoserLeTelephone = (lieu: "forum" | "annexe" | "carnet") => ({
 
 /*  LA RECHERCHE DANS LES ANNEXES (28 décembre) : les pages arrivent par
     `fetch`, comme sur le forum, et le banc les sert. */
+g.wmPoserLesCopies = (): number => poserLesCopies(document);
+
 g.wmPoserLaRechercheDesAnnexes = (donnees: unknown): boolean => {
   poserLesSousOnglets(document);
   return poserLaRechercheDesAnnexes({

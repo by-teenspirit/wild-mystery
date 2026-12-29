@@ -23,13 +23,13 @@
 #  D'AIDE reste lisible. Un sujet d'aide muet le jour où le reste est
 #  cassé est un sujet d'aide inutile précisément quand on en a besoin.
 #
-#  ── LES ACTIONS NE SONT PAS RECOPIÉES DE MÉMOIRE ────────────────────
+#  ── TROIS ONGLETS DEPUIS LE 28 DÉCEMBRE ─────────────────────────────
 #
-#  Elles viennent de `data/balises.json`, et
-#  `src/navigateur/balises.test.ts` compare cette liste aux `VERBES` du
-#  domaine. Les deux ne peuvent plus se séparer sans qu'un test tombe —
-#  ni un verbe ajouté que personne n'annonce, ni un verbe retiré que
-#  l'aide promet encore.
+#  « enlève Les actions » · « le moins possible de BB code (sauf quote,
+#  citation, code, spoiler et hide) » · « des fiches de rp jolies comme
+#  les fiches de liens ». Les fiches viennent de `data/fiches-de-rp.json`,
+#  écrit par `outils/fiches-de-rp.ts` avec la fonction du carnet : le
+#  code de l'aide est celui que produit l'onglet Écrire.
 #
 #  ── LE `name` DES RADIOS ────────────────────────────────────────────
 #
@@ -63,7 +63,9 @@ def montre(code):
 
 
 def construire():
+    global FICHES
     d = json.loads((RACINE / "data" / "balises.json").read_text("utf-8"))
+    FICHES = json.loads((RACINE / "data" / "fiches-de-rp.json").read_text("utf-8"))
     onglets = d["onglets"]
     intro = d["intro"]
 
@@ -104,37 +106,36 @@ def construire():
         for note in o.get("notes", []):
             w(f'      <p class="wm-annonce__texte">{e(note)}</p>')
 
-        if o.get("cartes"):
-            #  ── UNE CARTE PAR BALISE : son nom, son code, son aperçu ──
+        if o.get("fiches"):
+            #  ── UNE FICHE : son nom, son rendu, son code à déplier ──
             #
-            #  L'APERÇU EST LA BALISE ELLE-MÊME, posée sans échappement :
-            #  le forum la met en forme comme dans n'importe quel message.
-            #  Ce qu'on voit est donc ce qu'on obtiendra, au pixel près.
-            w('      <div class="wm-balises-cartes">')
-            for entree in o["entrees"]:
-                w('        <div class="wm-balise-carte">')
-                w(f'          <p class="wm-balise-carte__nom">{e(entree["nom"])}</p>')
-                w('          <p class="wm-balise-carte__code">'
-                  f'<code>{montre(entree["code"])}</code></p>')
-                w(f'          <p class="wm-balise-carte__quoi">{e(entree["quoi"])}</p>')
-                if entree.get("apercu") in ("bbcode", "html"):
-                    w('          <div class="wm-balise-carte__apercu">'
-                      '<span class="wm-balise-carte__mot">Aperçu</span>'
-                      f'{entree["code"]}</div>')
+            #  LE RENDU EST LE CODE LUI-MÊME, posé sans échappement. Le
+            #  code est dans un `<details>` : il se déplie sans script,
+            #  et le module du forum y ajoute un bouton « Copier ».
+            w('      <div class="wm-codes-fiches">')
+            for f in FICHES:
+                w('        <div class="wm-codes-fiche">')
+                w('          <p class="wm-codes-fiche__tete">'
+                  f'<span class="wm-codes-fiche__nom">{e(f["nom"])}</span>'
+                  f'<span class="wm-codes-fiche__dit">{e(f["dit"])}</span></p>')
+                w(f'          <div class="wm-codes-fiche__rendu">{f["code"]}</div>')
+                w('          <details class="wm-codes-code"><summary>Voir le code</summary>'
+                  f'<pre class="wm-codes-code__texte"><code>{montre(f["code"])}</code></pre></details>')
                 w("        </div>")
             w("      </div>")
         else:
-            w('      <dl class="wm-balises">')
+            #  ── UNE LIGNE PAR BALISE : le rendu à gauche, le nom, ce
+            #  qu'elle fait et son code à droite.
+            w('      <div class="wm-codes-lignes">')
             for entree in o["entrees"]:
-                #  LE CODE EST DANS UN `<code>`, ET IL EST SÉLECTIONNABLE :
-                #  c'est pour le copier qu'on vient ici.
-                w('        <dt class="wm-balises__code">'
-                  f'<code>{montre(entree["code"])}</code></dt>')
-                dit = e(entree["quoi"])
-                if entree.get("ou"):
-                    dit += f' <span class="wm-balises__ou">{e(entree["ou"])}</span>'
-                w(f'        <dd class="wm-balises__quoi">{dit}</dd>')
-            w("      </dl>")
+                w('        <div class="wm-codes-ligne">')
+                w(f'          <div class="wm-codes-ligne__rendu">{entree["code"]}</div>')
+                w('          <div class="wm-codes-ligne__mots">'
+                  f'<p class="wm-codes-ligne__nom">{e(entree["nom"])}</p>'
+                  f'<p class="wm-codes-ligne__dit">{e(entree["quoi"])}</p>'
+                  f'<code class="wm-codes-ligne__code">{montre(entree["code"])}</code></div>')
+                w("        </div>")
+            w("      </div>")
         w("    </div>")
 
     w("  </div>")
@@ -147,10 +148,9 @@ EN_TETE = """<!-- ════════════════════�
      Produit par `outils/balises.py`. NE PAS ÉDITER À LA MAIN :
      relancer `python3 outils/balises.py`.
 
-     Les actions viennent de `data/balises.json`, et
-     `src/navigateur/balises.test.ts` les compare aux VERBES du
-     domaine : l'aide ne peut plus promettre une action que le
-     serveur n'honore pas, ni en taire une qu'il honore.
+     Les fiches de RP viennent de `data/fiches-de-rp.json`
+     (`deno run -A outils/fiches-de-rp.ts`) : c'est le code que
+     produit l'onglet Écrire du carnet.
 
      Les onglets marchent SANS JAVASCRIPT — des boutons radio et une
      règle CSS. Un sujet d'aide doit rester lisible le jour où le

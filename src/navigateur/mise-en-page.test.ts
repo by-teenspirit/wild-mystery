@@ -20,6 +20,8 @@ const M: MiseEnPage = {
     heure: "5 h 40",
     tw: "froid",
     image: "",
+    surtitre: "",
+    citation: "",
   },
   voix: [
     { cle: "moi", nom: "Jake", image: "", couleur: "#8b4725", forme: "gras" },
