@@ -49809,7 +49809,7 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   --rp-doux: #6b5648;
   --rp-bord: #eadacd;
   box-sizing: border-box;
-  max-width: 46rem;
+  max-width: 736px;
   margin: 0 auto;
   overflow: hidden;
   color: var(--rp-encre);
@@ -49820,6 +49820,25 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   font-size: var(--rp-taille, 16.5px);
   line-height: var(--rp-interligne, 1.75);
   text-align: left;
+}
+
+#modernbb .wm-rpm :where(p) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+#modernbb .wm-rpm.wm-rpm p.wm-rpm__titre {
+  margin: 0;
+}
+
+#modernbb .wm-rpm.wm-rpm p.wm-rpm__infos {
+  margin: 4px 0 0;
+}
+
+#modernbb .wm-rpm.wm-rpm p.wm-rpm__tour,
+#modernbb .wm-rpm.wm-rpm p.wm-rpm__tw {
+  margin: 12px auto 0;
 }
 
 #modernbb .wm-rpm--lac {
@@ -54040,8 +54059,15 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 
 
 #modernbb .wm-rpf{--rpf-teinte:#275e7a;--rpf-fond:#fffbf7;--rpf-surface:#f6ebe2;--rpf-encre:#2e2018;--rpf-doux:#6e5749;--rpf-bord:#e7d6c8;--rpf-marron:#8b4725;
- box-sizing:border-box;max-width:44rem;margin:0 auto 8px;overflow:hidden;border:1px solid var(--rpf-bord);border-radius:18px;background:var(--rpf-fond);color:var(--rpf-encre);font-family:"Nunito Sans",system-ui,sans-serif;font-size:14.5px;line-height:1.75;text-align:left}
+ box-sizing:border-box;max-width:704px;margin:0 auto 8px;overflow:hidden;border:1px solid var(--rpf-bord);border-radius:18px;background:var(--rpf-fond);color:var(--rpf-encre);font-family:"Nunito Sans",system-ui,sans-serif;font-size:14.5px;line-height:1.75;text-align:left}
 #modernbb .wm-rpf *{box-sizing:border-box}
+#modernbb .wm-rpf :where(p){font-family:inherit;font-size:inherit;line-height:inherit}
+#modernbb .wm-rpf.wm-rpf p.wm-rpf__titre{margin:0}
+#modernbb .wm-rpf.wm-rpf p.wm-rpf__infos{margin:4px 0 0}
+#modernbb .wm-rpf.wm-rpf p.wm-rpf__citation{margin:10px 0 0}
+#modernbb .wm-rpf.wm-rpf .wm-rpf__papier p.wm-rpf__infos{margin-bottom:18px}
+#modernbb .wm-rpf.wm-rpf .wm-rpf__droite p.wm-rpf__citation{margin-bottom:14px}
+#modernbb .wm-rpf.wm-rpf p.wm-rpf__signe{margin:18px 0 0}
 #modernbb .wm-rpf--brique{--rpf-teinte:#8b4725}#modernbb .wm-rpf--mousse{--rpf-teinte:#316f44}#modernbb .wm-rpf--nuit{--rpf-teinte:#4b4f8a}#modernbb .wm-rpf--ecorce{--rpf-teinte:#6e5749}
 #modernbb .wm-rpf__bandeau{position:relative;display:flex;align-items:center;gap:20px;min-height:170px;padding:22px 24px;overflow:hidden;background:linear-gradient(100deg,color-mix(in srgb,var(--rpf-teinte) 35%,#c9b8a7) 0%,var(--rpf-teinte) 85%);color:#fffbf7}
 #modernbb .wm-rpf__bandeau--centre{flex-direction:column;justify-content:center;text-align:center;gap:10px}
@@ -54087,7 +54113,7 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 #modernbb img.wm-rpf__portrait,#modernbb img.wm-rpf__rond,#modernbb img.wm-rpf__vignette{object-fit:cover;max-width:none}
 #modernbb .wm-rpf__image{display:block;width:100%;height:180px;object-fit:cover;max-width:none}
 
-#modernbb .wm-rpf--affiche{display:flex;max-width:46rem}
+#modernbb .wm-rpf--affiche{display:flex;max-width:736px}
 #modernbb .wm-rpf__cote{flex:0 0 220px;background:var(--rpf-surface);border-right:1px solid var(--rpf-bord)}
 #modernbb .wm-rpf__grand{display:block;width:100%;height:300px;object-fit:cover;max-width:none}
 #modernbb .wm-rpf__fiche{list-style:none;margin:0;padding:8px 14px 14px}

@@ -19,7 +19,8 @@
   --rp-doux: #6b5648;
   --rp-bord: #eadacd;
   box-sizing: border-box;
-  max-width: 46rem;
+  /*  EN PIXELS : ModernBB met 1rem à 10 px. 46rem en faisaient 460. */
+  max-width: 736px;
   margin: 0 auto;
   overflow: hidden;
   color: var(--rp-encre);
@@ -30,6 +31,29 @@
   font-size: var(--rp-taille, 16.5px);
   line-height: var(--rp-interligne, 1.75);
   text-align: left;
+}
+
+/*  LE FORUM HABILLE LES `<p>` D'UN MESSAGE à sa façon (Roboto, 1,2 fois
+    plus grand, 16 px dessous). On reprend la main : `:where` laisse
+    chaque ligne choisir sa police plus bas, et la classe doublée passe
+    devant `#modernbb .postbody .content p` pour les marges. */
+#modernbb .wm-rpm :where(p) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+#modernbb .wm-rpm.wm-rpm p.wm-rpm__titre {
+  margin: 0;
+}
+
+#modernbb .wm-rpm.wm-rpm p.wm-rpm__infos {
+  margin: 4px 0 0;
+}
+
+#modernbb .wm-rpm.wm-rpm p.wm-rpm__tour,
+#modernbb .wm-rpm.wm-rpm p.wm-rpm__tw {
+  margin: 12px auto 0;
 }
 
 #modernbb .wm-rpm--lac {
