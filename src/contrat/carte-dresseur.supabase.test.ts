@@ -423,6 +423,9 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     //  Un visiteur ne reçoit que les évents visibles ; les brouillons
     //  demandent `est_staff()`.
     "les_evenements",
+    //  `les_roles` (0201) : le bottin des rôles, ouvert comme le
+    //  répertoire. Des titres et des pseudos, rien d'autre.
+    "les_roles",
     //  `ma_pension` (0120) : « ma » est la garantie, comme pour
     //  `mon_sujet` et `mon_combat`. Elle part de `joueur_courant()` et
     //  d'aucun identifiant passé — un invité n'a pas de session, et
@@ -474,6 +477,9 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     //  Un achat dit le nombre d'objets, jamais la liste ni le prix.
     //  `mon_coin` n'y est pas, elle demande un jeton.
     "vie_de_rhode",
+    //  `visages_reserves` (0201) : le bottin montre les visages mis de
+    //  côté par le staff, à qui choisit le sien.
+    "visages_reserves",
     //  `visages_retenus` (0139) : la page des bottins est publique, et un
     //  visiteur doit voir qu'un visage est pris avant de s'inscrire. Elle
     //  ne rend que le faceclaim, le personnage et la date de fin.

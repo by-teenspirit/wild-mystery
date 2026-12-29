@@ -109,7 +109,7 @@ update joueur set auth_id = 'e1490000-0000-0000-0000-000000000001'
 select set_config('request.jwt.claims', '{"sub":"e1490000-0000-0000-0000-000000000001"}', true);
 select ok((mon_miracle('{"forumUserId":914901}')->>'prochain')::timestamptz > now(),
   'CONNECTÉE, ELLE LIT LE JOUR DU PROCHAIN ÉCHANGE');
-select is((select string_agg(x->>'espece' || ':' || coalesce(x->>'empeche', '-'), ' ' order by x->>'espece')
+select is((select string_agg(x->>'espece' || ':' || coalesce(x->>'empeche', '-'), ' ' order by x->>'espece' collate "C")
              from jsonb_array_elements(mon_miracle('{"forumUserId":914901}')->'pokemon') x),
   'Magicarpe:OBSCUR Roucool:- Roucool:- Évoli:AU_MARCHE',
   'et ses Pokémon, avec ce qui empêche chacun de partir');
