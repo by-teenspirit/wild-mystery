@@ -5,8 +5,8 @@
  "cache": "cache: true marque le talent caché des jeux. Rien ne l'impose encore ici : la règle reste à écrire, et le marquage est là pour qu'elle puisse l'être sans refabriquer le fichier.",
  "especesSansTalent": [],
  "compte": {
-  "especes": 955,
-  "talents": 260,
+  "especes": 994,
+  "talents": 262,
   "sansTalent": 0
  },
  "talents": {
@@ -11675,6 +11675,174 @@
     "cache": true
    }
   ],
+  "10004": [
+   {
+    "id": 107,
+    "nom": "Anticipation"
+   },
+   {
+    "id": 142,
+    "nom": "Envelocape",
+    "cache": true
+   }
+  ],
+  "10005": [
+   {
+    "id": 107,
+    "nom": "Anticipation"
+   },
+   {
+    "id": 142,
+    "nom": "Envelocape",
+    "cache": true
+   }
+  ],
+  "10008": [
+   {
+    "id": 26,
+    "nom": "Lévitation"
+   }
+  ],
+  "10009": [
+   {
+    "id": 26,
+    "nom": "Lévitation"
+   }
+  ],
+  "10010": [
+   {
+    "id": 26,
+    "nom": "Lévitation"
+   }
+  ],
+  "10011": [
+   {
+    "id": 26,
+    "nom": "Lévitation"
+   }
+  ],
+  "10012": [
+   {
+    "id": 26,
+    "nom": "Lévitation"
+   }
+  ],
+  "10016": [
+   {
+    "id": 69,
+    "nom": "Tête de Roc"
+   },
+   {
+    "id": 91,
+    "nom": "Adaptabilité"
+   },
+   {
+    "id": 104,
+    "nom": "Brise Moule",
+    "cache": true
+   }
+  ],
+  "10027": [
+   {
+    "id": 53,
+    "nom": "Ramassage"
+   },
+   {
+    "id": 119,
+    "nom": "Fouille"
+   },
+   {
+    "id": 15,
+    "nom": "Insomnia",
+    "cache": true
+   }
+  ],
+  "10028": [
+   {
+    "id": 53,
+    "nom": "Ramassage"
+   },
+   {
+    "id": 119,
+    "nom": "Fouille"
+   },
+   {
+    "id": 15,
+    "nom": "Insomnia",
+    "cache": true
+   }
+  ],
+  "10029": [
+   {
+    "id": 53,
+    "nom": "Ramassage"
+   },
+   {
+    "id": 119,
+    "nom": "Fouille"
+   },
+   {
+    "id": 15,
+    "nom": "Insomnia",
+    "cache": true
+   }
+  ],
+  "10030": [
+   {
+    "id": 53,
+    "nom": "Ramassage"
+   },
+   {
+    "id": 119,
+    "nom": "Fouille"
+   },
+   {
+    "id": 15,
+    "nom": "Insomnia",
+    "cache": true
+   }
+  ],
+  "10031": [
+   {
+    "id": 53,
+    "nom": "Ramassage"
+   },
+   {
+    "id": 119,
+    "nom": "Fouille"
+   },
+   {
+    "id": 15,
+    "nom": "Insomnia",
+    "cache": true
+   }
+  ],
+  "10032": [
+   {
+    "id": 53,
+    "nom": "Ramassage"
+   },
+   {
+    "id": 119,
+    "nom": "Fouille"
+   },
+   {
+    "id": 15,
+    "nom": "Insomnia",
+    "cache": true
+   }
+  ],
+  "10061": [
+   {
+    "id": 166,
+    "nom": "Flora-Voile"
+   },
+   {
+    "id": 180,
+    "nom": "Symbiose",
+    "cache": true
+   }
+  ],
   "10091": [
    {
     "id": 82,
@@ -11916,6 +12084,12 @@
     "cache": true
    }
   ],
+  "10116": [
+   {
+    "id": 210,
+    "nom": "Synergie"
+   }
+  ],
   "10123": [
    {
     "id": 216,
@@ -11947,6 +12121,54 @@
     "id": 99,
     "nom": "Annule Garde",
     "cache": true
+   }
+  ],
+  "10136": [
+   {
+    "id": 197,
+    "nom": "Bouclier-Carcan"
+   }
+  ],
+  "10137": [
+   {
+    "id": 197,
+    "nom": "Bouclier-Carcan"
+   }
+  ],
+  "10138": [
+   {
+    "id": 197,
+    "nom": "Bouclier-Carcan"
+   }
+  ],
+  "10139": [
+   {
+    "id": 197,
+    "nom": "Bouclier-Carcan"
+   }
+  ],
+  "10140": [
+   {
+    "id": 197,
+    "nom": "Bouclier-Carcan"
+   }
+  ],
+  "10141": [
+   {
+    "id": 197,
+    "nom": "Bouclier-Carcan"
+   }
+  ],
+  "10142": [
+   {
+    "id": 197,
+    "nom": "Bouclier-Carcan"
+   }
+  ],
+  "10151": [
+   {
+    "id": 20,
+    "nom": "Tempo Perso"
    }
   ],
   "10152": [
@@ -12161,6 +12383,21 @@
     "nom": "Mimétisme"
    }
   ],
+  "10184": [
+   {
+    "id": 244,
+    "nom": "Punk Rock"
+   },
+   {
+    "id": 58,
+    "nom": "Moins"
+   },
+   {
+    "id": 101,
+    "nom": "Technicien",
+    "cache": true
+   }
+  ],
   "10229": [
    {
     "id": 22,
@@ -12369,6 +12606,190 @@
     "id": 113,
     "nom": "Querelleur",
     "cache": true
+   }
+  ],
+  "10247": [
+   {
+    "id": 155,
+    "nom": "Phobique"
+   },
+   {
+    "id": 91,
+    "nom": "Adaptabilité"
+   },
+   {
+    "id": 104,
+    "nom": "Brise Moule",
+    "cache": true
+   }
+  ],
+  "10250": [
+   {
+    "id": 22,
+    "nom": "Intimidation"
+   },
+   {
+    "id": 83,
+    "nom": "Colérique"
+   },
+   {
+    "id": 291,
+    "nom": "Ruminant",
+    "cache": true
+   }
+  ],
+  "10251": [
+   {
+    "id": 22,
+    "nom": "Intimidation"
+   },
+   {
+    "id": 83,
+    "nom": "Colérique"
+   },
+   {
+    "id": 291,
+    "nom": "Ruminant",
+    "cache": true
+   }
+  ],
+  "10252": [
+   {
+    "id": 22,
+    "nom": "Intimidation"
+   },
+   {
+    "id": 83,
+    "nom": "Colérique"
+   },
+   {
+    "id": 291,
+    "nom": "Ruminant",
+    "cache": true
+   }
+  ],
+  "10253": [
+   {
+    "id": 38,
+    "nom": "Point Poison"
+   },
+   {
+    "id": 11,
+    "nom": "Absorbe-Eau"
+   },
+   {
+    "id": 109,
+    "nom": "Inconscient",
+    "cache": true
+   }
+  ],
+  "10255": [
+   {
+    "id": 32,
+    "nom": "Sérénité"
+   },
+   {
+    "id": 50,
+    "nom": "Fuite"
+   },
+   {
+    "id": 155,
+    "nom": "Phobique",
+    "cache": true
+   }
+  ],
+  "10257": [
+   {
+    "id": 132,
+    "nom": "Garde-Ami"
+   },
+   {
+    "id": 167,
+    "nom": "Bajoues"
+   },
+   {
+    "id": 101,
+    "nom": "Technicien",
+    "cache": true
+   }
+  ],
+  "10258": [
+   {
+    "id": 279,
+    "nom": "Commandant"
+   },
+   {
+    "id": 114,
+    "nom": "Lavabo",
+    "cache": true
+   }
+  ],
+  "10259": [
+   {
+    "id": 279,
+    "nom": "Commandant"
+   },
+   {
+    "id": 114,
+    "nom": "Lavabo",
+    "cache": true
+   }
+  ],
+  "10260": [
+   {
+    "id": 22,
+    "nom": "Intimidation"
+   },
+   {
+    "id": 55,
+    "nom": "Agitation"
+   },
+   {
+    "id": 62,
+    "nom": "Cran",
+    "cache": true
+   }
+  ],
+  "10261": [
+   {
+    "id": 22,
+    "nom": "Intimidation"
+   },
+   {
+    "id": 55,
+    "nom": "Agitation"
+   },
+   {
+    "id": 125,
+    "nom": "Sans Limite",
+    "cache": true
+   }
+  ],
+  "10262": [
+   {
+    "id": 22,
+    "nom": "Intimidation"
+   },
+   {
+    "id": 55,
+    "nom": "Agitation"
+   },
+   {
+    "id": 125,
+    "nom": "Sans Limite",
+    "cache": true
+   }
+  ],
+  "10263": [
+   {
+    "id": 50,
+    "nom": "Fuite"
+   }
+  ],
+  "10272": [
+   {
+    "id": 299,
+    "nom": "Œil Révélateur"
    }
   ]
  }

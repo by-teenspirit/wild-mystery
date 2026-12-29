@@ -71,6 +71,17 @@ FRANCAIS = 5
 #  raison : une forme régionale est une espèce à part (5 octobre).
 FORMES = ("alola", "galar", "hisui", "paldea")
 
+#  (pokémon, nom, origine, parent) — voir le bloc 3 de `deriver`.
+AJOUTS_DU_29_DECEMBRE = (
+    (10250, "Tauros Combatif de Paldea", "breche", None),
+    (10251, "Tauros Flamboyant de Paldea", "breche", None),
+    (10252, "Tauros Aquatique de Paldea", "breche", None),
+    (10253, "Axoloto de Paldea", "breche", None),
+    (10184, "Salarsen Forme Grave", "evolution", 848),
+    (10257, "Famignol Famille de Trois", "evolution", 924),
+    (10255, "Deusolourdo Forme Triple", "evolution", 206),
+)
+
 
 def region_de(identifiant: str) -> str | None:
     """La région d'une forme, ou None si ce n'en est pas une.
@@ -248,6 +259,29 @@ def deriver(dossier: pathlib.Path) -> list[dict]:
             if cible is None or cible in au_dex or cible in trouvees:
                 continue
             poser_la_breche(cible, pokemon)
+
+    #  LES PAIRES DE GALAR SE CROISENT AUSSI EN ZONE (voir `verifier`) :
+    #  une espèce de fossile que la planche porte n'est pas hors nature.
+    #  Le fichier livré le disait déjà ; la dérivation, non.
+    for pokemon in [p for p, e in trouvees.items()
+                    if e["origine"] != "breche" and p in au_dex]:
+        del trouvees[pokemon]
+
+    #  ── 3 · LES FORMES DU 29 DÉCEMBRE QU'AUCUNE ZONE NE PORTE ────────
+    #
+    #  « Ajoute toutes les formes ». Celles de Paldea sont régionales :
+    #  elles passent par la brèche comme les autres (6 novembre) — la
+    #  règle du segment `paldea` ne les voyait pas parce qu'aucune
+    #  n'était encore au Pokédex. Les trois autres ne naissent que d'une
+    #  évolution : la nature de Toxizap (Grave), et une chance sur cent
+    #  pour Compagnol et Insolourdo.
+    for pokemon, nom, origine, parent in AJOUTS_DU_29_DECEMBRE:
+        trouvees[pokemon] = {
+            "id": pokemon,
+            "nom": nom,
+            "origine": origine,
+            **({"de": parent} if parent is not None else {}),
+        }
 
     #  L'ordre est celui du dex : l'espèce de base, puis ce qui la
     #  décline. C'est la règle de `data/ordre-du-dex.json`.

@@ -49,6 +49,8 @@ type Ligne = {
   sexe?: string;
   avecEspece?: number;
   avecType?: string;
+  forme?: string;
+  nature?: string;
 };
 
 /** Une clef par chemin, la même des deux côtés. Les doublons du fichier
@@ -66,6 +68,8 @@ function clef(de: number, l: Ligne): string {
     l.sexe ?? "",
     l.avecEspece ?? "",
     l.avecType ?? "",
+    l.forme ?? "",
+    l.nature ?? "",
   ].join("|");
 }
 
@@ -91,7 +95,8 @@ if (CIBLE !== "postgres" || PGURL === undefined) {
           'de', de_espece, 'vers', vers_espece, 'par', par, 'niveau', niveau,
           'objetId', objet_id, 'attaque', attaque, 'attaqueDeType', attaque_de_type,
           'moment', moment, 'sexe', sexe, 'avecEspece', avec_espece,
-          'avecType', avec_type)), '[]') from evolution_possible`,
+          'avecType', avec_type, 'forme', forme, 'nature', nature)), '[]')
+         from evolution_possible`,
     );
     const lu = new Set<string>();
     for (const r of JSON.parse(brut) as (Ligne & { de: number })[]) {
@@ -106,6 +111,8 @@ if (CIBLE !== "postgres" || PGURL === undefined) {
         ...(r.sexe === null ? {} : { sexe: r.sexe }),
         ...(r.avecEspece === null ? {} : { avecEspece: r.avecEspece }),
         ...(r.avecType === null ? {} : { avecType: r.avecType }),
+        ...(r.forme === null || r.forme === undefined ? {} : { forme: r.forme }),
+        ...(r.nature === null || r.nature === undefined ? {} : { nature: r.nature }),
       }));
     }
     const manquent = [...attendu].filter((k) => !lu.has(k));

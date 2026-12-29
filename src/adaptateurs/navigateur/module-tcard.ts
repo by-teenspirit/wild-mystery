@@ -52,9 +52,9 @@ import {
   compteDuPokedex,
   type EspeceDeRhode,
   type LignePokedex,
-  pokedexAffiche,
   zonesCompletes,
 } from "../../navigateur/carnet.ts";
+import { pokedexParEspece } from "../../navigateur/pokedex-des-formes.ts";
 import { adresseDuSprite } from "./module-faune.ts";
 import {
   type CarteDeCouverture,
@@ -832,7 +832,9 @@ export function poserLePokedex(
   if (bloc === null) return 0;
   const doc = carte.ownerDocument;
 
-  const cases = pokedexAffiche([...catalogue], [...(donnees.pokedex ?? [])]);
+  //  DES ESPÈCES, PAS DES FORMES (29 décembre) : la même règle que le
+  //  Pokédex du carnet.
+  const cases = pokedexParEspece([...catalogue], [...(donnees.pokedex ?? [])]);
   const compte = compteDuPokedex(cases);
 
   texte(bloc, "data-wm-tcard-dex-attrapees", String(compte.attrapees));
@@ -1123,7 +1125,7 @@ export function remplirUneCarte(
       ? {
         ...donnees.stats,
         zonesCompletes: zonesCompletes(
-          pokedexAffiche([...(contexte.pokedex ?? [])], [...(donnees.pokedex ?? [])]),
+          pokedexParEspece([...(contexte.pokedex ?? [])], [...(donnees.pokedex ?? [])]),
         ),
       }
       : donnees.stats,
@@ -1161,7 +1163,7 @@ export function typesDepuis(donnees: unknown): ReadonlyMap<number, string[]> {
   return index;
 }
 
-/** Les 955 espèces de Rhode, depuis `pokedex-carnet.json`.
+/** Les espèces et les formes de Rhode, depuis `pokedex-carnet.json`.
  *
  *  ON NE FAIT PAS CONFIANCE À LA FORME, comme pour `typesDepuis` : la
  *  réponse traverse un `fetch` et un `JSON.parse`, et une carte qui
@@ -1191,6 +1193,11 @@ export function especesDeRhodeDepuis(donnees: unknown): EspeceDeRhode[] {
       min: typeof x.min === "number" ? x.min : null,
       max: typeof x.max === "number" ? x.max : null,
       quand: typeof x.quand === "string" ? x.quand : null,
+      //  L'ESPÈCE QU'UNE FORME DÉCLINE (29 décembre) : sans elle, Rattata
+      //  d'Alola redevenait une case à part sur la carte.
+      ...(typeof x.espece === "number" && Number.isInteger(x.espece) && x.espece > 0
+        ? { espece: x.espece }
+        : {}),
     });
   }
   return propres;

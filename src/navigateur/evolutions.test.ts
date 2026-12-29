@@ -149,6 +149,8 @@ Deno.test("CE QU'IL FAUT, ET CE QUI MANQUE, en mots", () => {
     sexe: null,
     avecEspeceNom: null,
     avecType: null,
+    formeNom: null,
+    nature: null,
     manque: null,
   } as const;
   assertEquals(conditionEnClair({ ...base, par: "niveau", niveau: 16 }), "Au niveau 16.");
@@ -180,6 +182,8 @@ Deno.test("LE SEXE ET LE COMPAGNON se disent en mots (0198)", () => {
     sexe: null,
     avecEspeceNom: null,
     avecType: null,
+    formeNom: null,
+    nature: null,
     manque: null,
   } as const;
   assertEquals(
@@ -258,4 +262,40 @@ Deno.test("CE QU'IL GAGNERAIT À TENIR : l'utile, dans le sac, pas déjà tenu (
   );
   assertEquals(objetsATenirPourLEchange({ especeId: 64, niveau: 30 }, carte, sac, null), []);
   assertEquals(objetsATenirPourLEchange({ ...onix, obscur: true }, carte, sac, null), []);
+});
+
+Deno.test("LA CAPE, LA NATURE ET L'OBJET TENU se disent en mots (0200)", () => {
+  const base = {
+    vers: 1,
+    nom: "X",
+    niveau: null,
+    objet: null,
+    attaque: null,
+    attaqueDeType: null,
+    moment: null,
+    sexe: null,
+    avecEspeceNom: null,
+    avecType: null,
+    formeNom: null,
+    nature: null,
+    manque: null,
+  } as const;
+  assertEquals(
+    conditionEnClair({ ...base, par: "niveau", niveau: 20, sexe: "f", formeNom: "Cape Sable" }),
+    "Une femelle, en Cape Sable, au niveau 20.",
+  );
+  assertEquals(
+    conditionEnClair({ ...base, par: "niveau", niveau: 25, objet: "Emblème du Général" }),
+    "Au niveau 25, en tenant Emblème du Général.",
+  );
+  assertEquals(
+    conditionEnClair({ ...base, par: "niveau", niveau: 30, nature: "grave" }).startsWith(
+      "D'une nature « Grave » (Solo,",
+    ),
+    true,
+  );
+  assertEquals(
+    manqueEnClair("OBJET_TENU"),
+    "Il doit tenir l'objet : donne-le-lui depuis sa fiche.",
+  );
 });

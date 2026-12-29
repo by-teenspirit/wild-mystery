@@ -83,6 +83,16 @@ LIAISONS = (" style ", " forme ", " form ")
 CORRECTIONS = {
     "Lougaroc Crépusculaire": 10152,
 }
+#  LES FORMES DU 29 DÉCEMBRE portent leur identifiant dans leur propre
+#  fichier : leurs noms (« Météno Noyau Rouge ») ne sont pas ceux de
+#  PokéAPI (« Météno Noyeau Rouge »), et deviner serait se tromper.
+CORRECTIONS.update({
+    e["nom"]: e["id"]
+    for bloc in json.loads(
+        (RACINE / "data" / "formes-en-zone.json").read_text(encoding="utf-8")
+    )["zones"]
+    for e in bloc["especes"]
+})
 
 
 def reduire(nom: str) -> str:
@@ -198,14 +208,24 @@ def main() -> int:
     tables = depuis_les_tables()
     pokeapi = depuis_pokeapi(pathlib.Path(sys.argv[1]))
 
+    #  CE QUI EST DÉJÀ ÉCRIT FAIT FOI, comme les tables : depuis que les
+    #  formes régionales ont quitté les zones (6 novembre), « Darumacho
+    #  de Galar » ne se résout plus par une table, et le refaire de zéro
+    #  s'arrêtait sur lui. Un nom déjà résolu ne se re-devine pas.
+    deja = (
+        json.loads(SORTIE.read_text(encoding="utf-8"))["ids"] if SORTIE.exists() else {}
+    )
     ids: dict[str, int] = {}
-    origine = {"corrige": 0, "table": 0, "espece": 0, "forme": 0}
+    origine = {"corrige": 0, "deja": 0, "table": 0, "espece": 0, "forme": 0}
     refuses: list[str] = []
     for nom in noms:
         cle = reduire(nom)
         if nom in CORRECTIONS:
             ids[nom] = CORRECTIONS[nom]
             origine["corrige"] += 1
+        elif nom in deja:
+            ids[nom] = deja[nom]
+            origine["deja"] += 1
         elif cle in tables:
             ids[nom] = tables[cle]
             origine["table"] += 1
@@ -225,7 +245,7 @@ def main() -> int:
         json.dumps(
             {
                 "_": (
-                    "Nom → identifiant pour les 933 espèces de data/pokedex-de-rhode.json. "
+                    "Nom → identifiant pour les espèces et les formes de data/pokedex-de-rhode.json. "
                     "Écrit par outils/pokedex-ids.py depuis les tables de faune existantes "
                     "et les tables de PokéAPI. Une espèce ordinaire porte son "
                     "pokemon_species.id, une forme régionale son pokemon.id (> 10000)."

@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0198 ».
+--  ligne, « la base porte les 0001 à 0200 ».
 --
---  581 repères, tirés de 198 migrations.
+--  592 repères, tirés de 199 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -374,6 +374,12 @@ with attendu (migration, genre, nom, detail) as (values
   ('0197', 'fonction', 'joueur_note_la_validation', ''),
   ('0198', 'fonction', 'reprendre_l_objet', ''),
   ('0198', 'fonction', 'tenir_un_objet', ''),
+  ('0200', 'fonction', 'forme_tiree', ''),
+  ('0200', 'fonction', 'mon_pokedex_des_formes', ''),
+  ('0200', 'fonction', 'nature_de_salarsen', ''),
+  ('0200', 'fonction', 'pokedex_forme_noter', ''),
+  ('0200', 'fonction', 'pokemon_tenir_sa_forme', ''),
+  ('0200', 'fonction', 'saison_de_rhode', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -486,6 +492,9 @@ with attendu (migration, genre, nom, detail) as (values
   ('0198', 'colonne', 'evolution_possible', 'avec_type'),
   ('0198', 'colonne', 'evolution_possible', 'sexe'),
   ('0198', 'colonne', 'pokemon', 'objet_tenu'),
+  ('0200', 'colonne', 'evolution_possible', 'forme'),
+  ('0200', 'colonne', 'evolution_possible', 'nature'),
+  ('0200', 'colonne', 'pokemon', 'forme'),
   ('0001', 'table', 'analyse_fossile', ''),
   ('0001', 'table', 'cloture', ''),
   ('0001', 'table', 'commande', ''),
@@ -592,7 +601,9 @@ with attendu (migration, genre, nom, detail) as (values
   ('0195', 'table', 'salon_reaction', ''),
   ('0195', 'table', 'salon_reglage', ''),
   ('0196', 'table', 'evenement_du_calendrier', ''),
-  ('0196', 'table', 'mission', '')
+  ('0196', 'table', 'mission', ''),
+  ('0200', 'table', 'forme_possible', ''),
+  ('0200', 'table', 'pokedex_forme', '')
 ),
 manquant as (
   select * from attendu a
@@ -616,5 +627,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0198 — rien ne manque'
+  'la base porte les 0001 à 0200 — rien ne manque'
 ) as "où en est la base";

@@ -4027,3 +4027,39 @@ body:has(#modernbb .wm-carnet) {
     padding-top: 0;
   }
 }
+
+/*  LA JAUGE DU BONHEUR, ET CELLE DE LA CONSCIENCE (annexe 12, 29
+    décembre). « (afficher une jauge) » : les mêmes cinq étoiles, l'une
+    à l'opposé de l'autre. Du texte, comme dans l'infobulle : un lecteur
+    d'écran lit « 3 étoiles sur 5 ». */
+#modernbb .wm-annexe__jauges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-24, 24px);
+  margin-top: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-annexe__jauge {
+  display: flex;
+  align-items: baseline;
+  gap: var(--wm-espace-8, 8px);
+  margin: 0;
+}
+
+#modernbb .wm-annexe__jauge-mot {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-annexe__jauge-etoiles {
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-titre-section, 19px);
+  letter-spacing: 3px;
+  line-height: 1;
+}
+
+#modernbb .wm-annexe__jauge--obscur .wm-annexe__jauge-etoiles {
+  color: var(--wm-texte-doux, #6e5749);
+}

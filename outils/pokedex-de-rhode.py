@@ -46,6 +46,9 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 SORTIE = RACINE / "data" / "pokedex-de-rhode.json"
 FAUNE = RACINE / "data" / "faune"
 ZONES = RACINE / "data" / "zones.json"
+#  Les formes qu'on croise en zone, décidées le 29 décembre (en plus de
+#  la planche, et après elle : elles sont rares).
+FORMES = RACINE / "data" / "formes-en-zone.json"
 
 #  Les trois paliers, avec les niveaux recommandés tels que la planche
 #  les donne. « Recommandés, pas des barrières » : ce qui ouvre une zone,
@@ -297,6 +300,23 @@ def construire() -> dict:
             )
     if len(vus) != 933:
         raise Desaccord(f"{len(vus)} espèces en tout, 933 annoncées")
+
+    #  ── LES FORMES DU 29 DÉCEMBRE, EN FIN DE LISTE ───────────────────
+    #
+    #  « Ajoute toutes les formes […] qu'on peut trouver en zone », et
+    #  « chaque forme est une ligne de la zone ». La planche reste
+    #  vérifiée telle quelle au-dessus ; les formes viennent APRÈS, et
+    #  `faune-par-zone.py` les fait donc tomber dans les rares.
+    par_nom = {z["zone"]: z for z in sortie["zones"]}
+    for bloc in json.loads(FORMES.read_text(encoding="utf-8"))["zones"]:
+        cible = par_nom.get(bloc["zone"])
+        if cible is None:
+            raise Desaccord(f"formes-en-zone.json : « {bloc['zone']} » n'est pas une zone")
+        for e in bloc["especes"]:
+            if e["nom"] in vus:
+                raise Desaccord(f"« {e['nom']} » est déjà en {vus[e['nom']]}")
+            vus[e["nom"]] = bloc["zone"]
+            cible["especes"].append(e["nom"])
     return sortie
 
 

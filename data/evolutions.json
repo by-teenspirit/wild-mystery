@@ -12,9 +12,9 @@
  },
  "objetsAbsentsDuCatalogue": [],
  "compte": {
-  "especes": 470,
-  "chemins": 531,
-  "speciales": 12,
+  "especes": 477,
+  "chemins": 534,
+  "speciales": 3,
   "objetsManquants": 0
  },
  "especeDeLaForme": {
@@ -67,7 +67,45 @@
   "10241": 705,
   "10242": 706,
   "10243": 713,
-  "10244": 724
+  "10244": 724,
+  "10250": 128,
+  "10251": 128,
+  "10252": 128,
+  "10253": 194
+ },
+ "formesSansParent": {
+  "10008": 479,
+  "10009": 479,
+  "10010": 479,
+  "10011": 479,
+  "10012": 479,
+  "10016": 550,
+  "10247": 550,
+  "10116": 658,
+  "10061": 670,
+  "10027": 710,
+  "10028": 710,
+  "10029": 710,
+  "10123": 741,
+  "10124": 741,
+  "10125": 741,
+  "10151": 744,
+  "10136": 774,
+  "10137": 774,
+  "10138": 774,
+  "10139": 774,
+  "10140": 774,
+  "10141": 774,
+  "10142": 774,
+  "10272": 901,
+  "10257": 925,
+  "10260": 931,
+  "10261": 931,
+  "10262": 931,
+  "10258": 978,
+  "10259": 978,
+  "10255": 982,
+  "10263": 999
  },
  "evolutions": {
   "1": [
@@ -1137,12 +1175,6 @@
     "nom": "Maraiste",
     "par": "niveau",
     "niveau": 20
-   },
-   {
-    "vers": 980,
-    "nom": "Terraiste",
-    "par": "niveau",
-    "niveau": 20
    }
   ],
   "198": [
@@ -1785,13 +1817,6 @@
     "par": "echange",
     "objet": "Bel'Écaille",
     "objetId": 990101
-   },
-   {
-    "vers": 350,
-    "nom": "Milobellus",
-    "par": "echange",
-    "objet": "Météorite",
-    "objetId": 990126
    }
   ],
   "353": [
@@ -2034,7 +2059,8 @@
     "nom": "Cheniselle",
     "par": "niveau",
     "niveau": 20,
-    "sexe": "f"
+    "sexe": "f",
+    "forme": "plant"
    },
    {
     "vers": 414,
@@ -2042,6 +2068,22 @@
     "par": "niveau",
     "niveau": 20,
     "sexe": "m"
+   },
+   {
+    "vers": 10004,
+    "nom": "Cheniselle Cape Sable",
+    "par": "niveau",
+    "niveau": 20,
+    "sexe": "f",
+    "forme": "sandy"
+   },
+   {
+    "vers": 10005,
+    "nom": "Cheniselle Cape Déchet",
+    "par": "niveau",
+    "niveau": 20,
+    "sexe": "f",
+    "forme": "trash"
    }
   ],
   "415": [
@@ -2484,14 +2526,7 @@
     "objetId": 990086
    }
   ],
-  "550": [
-   {
-    "vers": 902,
-    "nom": "Paragruel",
-    "par": "special",
-    "pourquoi": "la façon d'évoluer (recoil-damage) n'a pas d'équivalent ici"
-   }
-  ],
+  "550": [],
   "551": [
    {
     "vers": 552,
@@ -2804,8 +2839,10 @@
    {
     "vers": 983,
     "nom": "Scalpereur",
-    "par": "special",
-    "pourquoi": "la façon d'évoluer (three-defeated-bisharp) n'a pas d'équivalent ici"
+    "par": "niveau",
+    "niveau": 25,
+    "objet": "Emblème du Général",
+    "objetId": 990144
    }
   ],
   "627": [
@@ -3250,36 +3287,8 @@
     "moment": "jour"
    },
    {
-    "vers": 745,
-    "nom": "Lougaroc Diurne",
-    "par": "niveau",
-    "niveau": 25,
-    "moment": "nuit"
-   },
-   {
     "vers": 10126,
     "nom": "Lougaroc Nocturne",
-    "par": "niveau",
-    "niveau": 25,
-    "moment": "jour"
-   },
-   {
-    "vers": 10126,
-    "nom": "Lougaroc Nocturne",
-    "par": "niveau",
-    "niveau": 25,
-    "moment": "nuit"
-   },
-   {
-    "vers": 10152,
-    "nom": "Lougaroc Crépusculaire",
-    "par": "niveau",
-    "niveau": 25,
-    "moment": "jour"
-   },
-   {
-    "vers": 10152,
-    "nom": "Lougaroc Crépusculaire",
     "par": "niveau",
     "niveau": 25,
     "moment": "nuit"
@@ -3579,7 +3588,15 @@
     "vers": 849,
     "nom": "Salarsen",
     "par": "niveau",
-    "niveau": 30
+    "niveau": 30,
+    "nature": "aigue"
+   },
+   {
+    "vers": 10184,
+    "nom": "Salarsen Forme Grave",
+    "par": "niveau",
+    "niveau": 30,
+    "nature": "grave"
    }
   ],
   "850": [
@@ -3788,16 +3805,15 @@
    {
     "vers": 923,
     "nom": "Pohmarmotte",
-    "par": "special",
-    "pourquoi": "la condition des jeux ne se lit pas ici"
+    "par": "bonheur"
    }
   ],
   "924": [
    {
     "vers": 925,
     "nom": "Famignol",
-    "par": "special",
-    "pourquoi": "la façon d'évoluer (in-battle-level-up) n'a pas d'équivalent ici"
+    "par": "niveau",
+    "niveau": 25
    }
   ],
   "926": [
@@ -3893,8 +3909,7 @@
    {
     "vers": 947,
     "nom": "Virevorreur",
-    "par": "special",
-    "pourquoi": "la condition des jeux ne se lit pas ici"
+    "par": "bonheur"
    }
   ],
   "948": [
@@ -3918,8 +3933,7 @@
    {
     "vers": 954,
     "nom": "Bérasca",
-    "par": "special",
-    "pourquoi": "la condition des jeux ne se lit pas ici"
+    "par": "bonheur"
    }
   ],
   "955": [
@@ -3958,8 +3972,8 @@
    {
     "vers": 964,
     "nom": "Superdofin",
-    "par": "special",
-    "pourquoi": "il faut un autre joueur ou un rocher particulier"
+    "par": "niveau",
+    "niveau": 38
    }
   ],
   "965": [
@@ -4016,8 +4030,8 @@
    {
     "vers": 1000,
     "nom": "Gromago",
-    "par": "special",
-    "pourquoi": "la façon d'évoluer (gimmighoul-coins) n'a pas d'équivalent ici"
+    "par": "niveau",
+    "niveau": 50
    }
   ],
   "1011": [
@@ -4042,6 +4056,27 @@
     "par": "objet",
     "objet": "Bol Exceptionnel",
     "objetId": 990138
+   }
+  ],
+  "10027": [
+   {
+    "vers": 10030,
+    "nom": "Banshitrouye Taille Mini",
+    "par": "echange"
+   }
+  ],
+  "10028": [
+   {
+    "vers": 10031,
+    "nom": "Banshitrouye Taille Maxi",
+    "par": "echange"
+   }
+  ],
+  "10029": [
+   {
+    "vers": 10032,
+    "nom": "Banshitrouye Taille Ultra",
+    "par": "echange"
    }
   ],
   "10091": [
@@ -4141,6 +4176,14 @@
     "niveau": 38
    }
   ],
+  "10151": [
+   {
+    "vers": 10152,
+    "nom": "Lougaroc Crépusculaire",
+    "par": "niveau",
+    "niveau": 25
+   }
+  ],
   "10161": [
    {
     "vers": 863,
@@ -4190,8 +4233,8 @@
    {
     "vers": 865,
     "nom": "Palarticho",
-    "par": "special",
-    "pourquoi": "la façon d'évoluer (three-critical-hits) n'a pas d'équivalent ici"
+    "par": "niveau",
+    "niveau": 40
    }
   ],
   "10168": [
@@ -4302,6 +4345,30 @@
    {
     "vers": 10242,
     "nom": "Muplodocus de Hisui",
+    "par": "niveau",
+    "niveau": 50
+   }
+  ],
+  "10247": [
+   {
+    "vers": 902,
+    "nom": "Paragruel",
+    "par": "niveau",
+    "niveau": 30
+   }
+  ],
+  "10253": [
+   {
+    "vers": 980,
+    "nom": "Terraiste",
+    "par": "niveau",
+    "niveau": 20
+   }
+  ],
+  "10263": [
+   {
+    "vers": 1000,
+    "nom": "Gromago",
     "par": "niveau",
     "niveau": 50
    }

@@ -207,13 +207,26 @@ def construire() -> dict:
         return (bases.get(str(e["id"]), e["id"]), e["id"])
 
     especes.sort(key=rang)
-    for n, e in enumerate(especes, 1):
-        e["no"] = n
+    #  ── UN NUMÉRO PAR ESPÈCE, PARTAGÉ PAR SES FORMES (29 décembre) ────
+    #
+    #  « y'a le pokedex classique et le pokedex où on a toutes les
+    #  formes ». Le classique compte des ESPÈCES : Rattata d'Alola est un
+    #  Rattata, il porte son numéro. Le rang d'avant donnait un numéro à
+    #  chaque forme, et ajouter trente formes aurait renuméroté tout ce
+    #  qui les suit ; maintenant, une forme de plus ne déplace personne.
+    #  `espece` dit, pour une forme, l'espèce qu'elle décline.
+    numero: dict[int, int] = {}
+    for e in especes:
+        base = bases.get(str(e["id"]), e["id"])
+        numero.setdefault(base, len(numero) + 1)
+        e["no"] = numero[base]
+        if base != e["id"]:
+            e["espece"] = base
 
     return {
         "_": (
-            "Les 933 espèces du Pokédex de Rhode, dans l'ordre du dex "
-            "national (formes régionales derrière leur espèce), "
+            "Les espèces et les formes du Pokédex de Rhode, dans l'ordre du dex "
+            "national (chaque forme derrière son espèce), "
             "avec leur zone, leurs types, leur fourchette de niveaux et le "
             "moment de la rencontre. DÉRIVÉ par outils/pokedex-carnet.py de "
             "pokedex-de-rhode.json, pokedex-ids.json, especes-fiches.json et "
@@ -221,9 +234,10 @@ def construire() -> dict:
             "le garde-fou le relit."
         ),
         "_numero": (
-            "`no` est le numéro de Rhode : le rang dans l'ordre d'affichage, "
-            "qui est celui du Pokédex national avec chaque forme régionale "
-            "derrière l'espèce qu'elle décline (voir data/ordre-du-dex.json "
+            "`no` est le numéro de Rhode : le rang de l'ESPÈCE dans l'ordre "
+            "d'affichage, partagé par toutes ses formes depuis le 29 décembre ; "
+            "`espece` nomme l'espèce qu'une forme décline. L'ordre est celui du "
+            "Pokédex national, chaque forme derrière son espèce (voir data/ordre-du-dex.json "
             "et src/navigateur/dex.ts). C'ÉTAIT l'ordre des zones de la "
             "planche 39 jusqu'au 4 novembre ; l'annexe de la carte et le "
             "carnet montraient alors deux ordres différents."

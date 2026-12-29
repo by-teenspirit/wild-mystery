@@ -16,7 +16,7 @@
    "niveau": "Niveaux 1 à 20",
    "description": "Des racines dans l'eau noire et des passerelles qui tiennent mal. On ne quitte pas le sentier.",
    "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/foret-marecageuse.jpg",
-   "especes": 72
+   "especes": 81
   },
   {
    "forumId": 34,
@@ -76,7 +76,7 @@
    "niveau": "Niveaux 1 à 20",
    "description": "De l'herbe sèche à perte de vue. Rien pour se cacher, ni pour les dresseurs ni pour les Pokémon.",
    "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/steppes-arides.jpg",
-   "especes": 66
+   "especes": 67
   },
   {
    "forumId": 31,
@@ -88,7 +88,7 @@
    "niveau": "Niveaux 15 à 40",
    "description": "Une bâtisse que personne ne revendique, et dont les portes ne grincent jamais dans le même sens.",
    "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/manoir-barjok.jpg",
-   "especes": 61
+   "especes": 64
   },
   {
    "forumId": 35,
@@ -100,7 +100,7 @@
    "niveau": "Niveaux 15 à 40",
    "description": "Des chaînes de montage arrêtées en plein travail. Le courant passe encore, on ne sait pas d'où.",
    "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/usine-desaffectee.jpg",
-   "especes": 58
+   "especes": 59
   },
   {
    "forumId": 39,
@@ -124,7 +124,7 @@
    "niveau": "Niveaux 15 à 40",
    "description": "La carcasse d'un cargo couchée sur le flanc, mangée par le sel. On y entre par la cheminée.",
    "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/libra-echoue.jpg",
-   "especes": 58
+   "especes": 60
   },
   {
    "forumId": 37,
@@ -136,7 +136,7 @@
    "niveau": "Niveaux 15 à 40",
    "description": "Des parois de grès rouge et un fond qu'on n'atteint pas en une journée. L'écho y est trompeur.",
    "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/canyon-lekro.jpg",
-   "especes": 62
+   "especes": 72
   },
   {
    "forumId": 101,
@@ -148,7 +148,7 @@
    "niveau": "Niveaux 15 à 40",
    "description": "Quelques palmiers et une eau trop bleue, au milieu de rien. On la trouve rarement deux fois au même endroit.",
    "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/oasis-perdue.jpg",
-   "especes": 63
+   "especes": 67
   },
   {
    "forumId": 102,
@@ -184,7 +184,7 @@
    "niveau": "Niveaux 35 et plus",
    "description": "Des pierres levées plus vieilles que Rhode. Les appareils photo y rendent des images vides.",
    "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/relique-sacree.jpg",
-   "especes": 28
+   "especes": 29
   },
   {
    "forumId": 104,
@@ -196,7 +196,7 @@
    "niveau": "Niveaux 35 et plus",
    "description": "Le large, au sud-est. Les cartes s'y arrêtent et les boussoles y tournent.",
    "image": "https://by-teenspirit.github.io/wild-mystery/assets/zones/ocean-mysterieux.jpg",
-   "especes": 26
+   "especes": 27
   },
   {
    "forumId": 105,

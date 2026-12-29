@@ -2250,6 +2250,14 @@
    "precision": 100,
    "categorie": "physique"
   },
+  "617": {
+   "nom": "Lumière du Néant",
+   "type": "fee",
+   "puissance": 140,
+   "pp": 5,
+   "precision": 90,
+   "categorie": "speciale"
+  },
   "660": {
    "nom": "Escarmouche",
    "type": "insecte",
@@ -2882,6 +2890,14 @@
    "precision": 100,
    "categorie": "physique"
   },
+  "873": {
+   "nom": "Taurogne",
+   "type": "normal",
+   "puissance": 90,
+   "pp": 10,
+   "precision": 100,
+   "categorie": "physique"
+  },
   "874": {
    "nom": "Ruée d'Or",
    "type": "acier",
@@ -2961,6 +2977,14 @@
    "pp": 20,
    "precision": 100,
    "categorie": "physique"
+  },
+  "901": {
+   "nom": "Lune Rouge",
+   "type": "normal",
+   "puissance": 140,
+   "pp": 5,
+   "precision": 100,
+   "categorie": "speciale"
   },
   "902": {
    "nom": "Mortier Matcha",

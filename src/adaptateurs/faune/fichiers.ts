@@ -203,6 +203,16 @@ export class FauneEnFichiers implements Faune, LieuxDeJeu {
       const base = Number(bases[String(de)]);
       if (base > 0 && bases[String(vers)] === undefined) parents.set(vers, base);
     }
+    //  UNE FORME QU'AUCUNE ÉVOLUTION NE DONNE remonte par son espèce
+    //  (29 décembre) : l'œuf d'un Amphinobi Lien du Dresseur est un
+    //  Grenousse, celui d'un Météno Noyau Rouge un Météno. Sans ça, la
+    //  remontée s'arrêtait sur la forme et sortait un Amphinobi niveau 1.
+    const sansParent = objet(racine.formesSansParent) ?? {};
+    for (const [forme, espece] of Object.entries(sansParent)) {
+      const f = Number(forme);
+      const e = Number(espece);
+      if (f > 0 && e > 0 && f !== e && !parents.has(f)) parents.set(f, e);
+    }
     return parents;
   }
 

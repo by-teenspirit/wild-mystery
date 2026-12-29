@@ -1019,7 +1019,7 @@ else
                annexe-credits \
                ct carte-zones carte-vignettes \
                equipes-de-champions hors-nature \
-               vignettes-objets logo-annexes; do
+               vignettes-objets logo-annexes formes annexe-formes; do
     # LA PHRASE NE DEVINE PLUS LA CAUSE.
     #
     # Elle disait « un fichier dérivé a été modifié à la main » pour
@@ -1633,9 +1633,13 @@ if intruses:
 #  n'est pas une faute, c'est une décision de jeu, et elle doit se
 #  relire.
 aussi_sauvages = sorted(bases & en_zone)
+#  UNE FORME QUI NE NAÎT QUE D'UNE ÉVOLUTION (29 décembre : Salarsen
+#  Forme Grave, Famignol Famille de Trois) vient d'une espèce SAUVAGE :
+#  le parent doit être quelque part, hors nature ou au Pokédex.
+au_pokedex = {x["id"] for x in dex}
 for e in hors.values():
-    if e["origine"] == "evolution" and e.get("de") not in hors:
-        fautes.append(f"{e['nom']} évolue d'une espèce qui n'est pas hors nature")
+    if e["origine"] == "evolution" and e.get("de") not in hors and e.get("de") not in au_pokedex:
+        fautes.append(f"{e['nom']} évolue d'une espèce qui n'est nulle part")
 
 #  4 · ET RIEN DE CE QUI PASSE PAR UNE BRÈCHE NE TRAÎNE DANS UNE TABLE.
 #

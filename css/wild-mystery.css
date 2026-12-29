@@ -9184,6 +9184,38 @@ body:has(#modernbb .wm-carnet) {
   }
 }
 
+#modernbb .wm-annexe__jauges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px) var(--wm-espace-24, 24px);
+  margin-top: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-annexe__jauge {
+  display: flex;
+  align-items: baseline;
+  gap: var(--wm-espace-8, 8px);
+  margin: 0;
+}
+
+#modernbb .wm-annexe__jauge-mot {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-annexe__jauge-etoiles {
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-titre-section, 19px);
+  letter-spacing: 3px;
+  line-height: 1;
+}
+
+#modernbb .wm-annexe__jauge--obscur .wm-annexe__jauge-etoiles {
+  color: var(--wm-texte-doux, #6e5749);
+}
+
 
 #modernbb .wm-boutique,
 #modernbb .wm-revente {
@@ -21949,6 +21981,15 @@ body.wm-focus-visible #modernbb :focus-visible {
   object-fit: contain;
 }
 
+#modernbb .wm-carnet__fiche-cadre--inconnu .wm-carnet__fiche-sprite {
+  filter: brightness(0) opacity(0.28);
+}
+
+#modernbb .wm-carnet__fiche-cadre--croise .wm-carnet__fiche-sprite {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
 #modernbb .wm-carnet__fiche-no {
   margin: 0;
   color: var(--wm-accent-terre, #8b4725);
@@ -26242,6 +26283,108 @@ body.wm-focus-visible #modernbb :focus-visible {
 
 #modernbb .wm-boites__evolution-manque {
   font-style: italic;
+}
+
+#modernbb .wm-dex__bascule {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  margin: 0 var(--wm-espace-12, 12px) 0 0;
+}
+
+#modernbb .wm-dex__bascule-bouton {
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-dex__bascule-bouton[aria-pressed="true"] {
+  background: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb .wm-carnet__case-formes {
+  position: absolute;
+  top: var(--wm-espace-4, 4px);
+  left: var(--wm-espace-4, 4px);
+  padding: 0 var(--wm-espace-4, 4px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carnet__case-formes--toutes {
+  border-color: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-carnet__formes {
+  margin: 0 0 var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-carnet__formes-titre {
+  margin: 0 0 var(--wm-espace-6, 6px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-carnet__formes-onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-4, 4px);
+  margin: 0 0 var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-carnet__formes-onglets .wm-sous-onglets__onglet {
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-8, 8px);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-carnet__formes-sexes {
+  display: flex;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-carnet__forme {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-6, 6px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  font-size: var(--wm-taille-petit, 11.5px);
+  text-align: center;
+}
+
+#modernbb .wm-carnet__forme-image {
+  width: 64px;
+  height: 64px;
+  object-fit: scale-down;
+}
+
+#modernbb .wm-carnet__forme--pas-encore .wm-carnet__forme-image {
+  filter: brightness(0) opacity(0.18);
+}
+
+#modernbb .wm-carnet__forme-dit {
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-carnet__forme--eue .wm-carnet__forme-dit {
+  color: var(--wm-accent-terre, #8b4725);
+  font-weight: var(--wm-graisse-gras, 700);
 }
 
 

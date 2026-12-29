@@ -237,6 +237,8 @@ const GESTES: Readonly<Record<string, string>> = {
   //  Mon Pokédex.
   "wm-carnet__filtre": "un filtre par palier",
   "wm-dex-page": "un numéro de page",
+  "wm-dex-mode": "« Espèces » ou « Toutes les formes »",
+  "wm-dex-onglet": "un onglet de forme, dans la fiche",
   "wm-dex-retour": "« Revenir à toutes les espèces »",
   "wm-dex-tuile": "une zone du Pokédex",
   "wm-dex-zone": "le choix de la zone",

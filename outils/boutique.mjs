@@ -28,6 +28,12 @@ import { redigerLeRecu, redigerLeRefusDeCommande } from "../src/application/recu
 import { readFileSync } from "node:fs";
 
 const R = new URL("..", import.meta.url).pathname;
+//  LE NOMBRE D'ARTICLES SE LIT DANS LE CATALOGUE : trente-quatre au
+//  7 décembre, et les objets d'évolution l'ont fait monter le 29.
+const EN_VENTE = JSON.parse(
+  Deno.readTextFileSync(new URL("../data/objets.json", import.meta.url)),
+).objets.filter((o) => o.enVente).length;
+
 
 //  LE VRAI CATALOGUE, par le vrai générateur. S'il ne tourne pas, le
 //  harnais s'arrête : servir un catalogue de repli reviendrait à mesurer
@@ -360,11 +366,11 @@ dire(
   //  Le chiffre est en toutes lettres pour qu'on le relise quand il
   //  change — c'est le seul endroit qui dit combien de lignes le
   //  message doit porter.
-  "TRENTE-QUATRE LIGNES, SOIXANTE-HUIT BOUTONS",
-  pose?.lignes === 34 && pose?.paires === 68,
+  "UNE LIGNE PAR ARTICLE EN VENTE, DEUX BOUTONS CHACUNE",
+  pose?.lignes === EN_VENTE && pose?.paires === EN_VENTE * 2,
   JSON.stringify({ lignes: pose?.lignes, boutons: pose?.paires }),
 );
-dire("un compteur par ligne", pose?.comptes === 34, `${pose?.comptes}`);
+dire("un compteur par ligne", pose?.comptes === EN_VENTE, `${pose?.comptes}`);
 dire("la barre de validation est à la fin du bloc", pose?.barreALaFin === true);
 dire(
   "et la note dit que rien ne part sans le joueur",
@@ -439,7 +445,7 @@ dire(
 //  TRENTE-QUATRE : le catalogue. Le comptoir de rachat n'est plus
 //  dans le message depuis le 8 décembre — ses cartes viennent du sac,
 //  et elles sont mesurées plus bas, avec un sac.
-dire("les trente-quatre objets ont leur sprite", images.objets === 34, `${images.objets}`);
+dire("les objets du catalogue ont leur sprite", images.objets === EN_VENTE, `${images.objets}`);
 //  LES CT NE SONT PLUS ICI depuis le 7 décembre : « la boutique est
 //  trop longue, on va mettre les CT dans la boutique spéciale ». Elles
 //  sont mesurées plus bas, dans LEUR message — et ce qui compte ici
@@ -1508,7 +1514,7 @@ const sans = await seul.evaluate(() => ({
 }));
 dire(
   "PAS DE FORMULAIRE, PAS DE BOUTONS — et le catalogue est entier",
-  sans.boutons === 0 && sans.barre === false && sans.lignes === 34 && sans.prix === "200 ₽",
+  sans.boutons === 0 && sans.barre === false && sans.lignes === EN_VENTE && sans.prix === "200 ₽",
   JSON.stringify(sans),
 );
 await seul.close();

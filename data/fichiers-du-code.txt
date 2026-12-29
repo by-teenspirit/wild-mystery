@@ -89,6 +89,7 @@ outils/annexe-arenes.py
 outils/annexe-carte.py
 outils/annexe-contexte.py
 outils/annexe-credits.py
+outils/annexe-formes.py
 outils/annexe-groupes.py
 outils/annexe-personnages.py
 outils/annexe-progression.py
@@ -167,6 +168,7 @@ outils/fiche-partenaire.py
 outils/fiche.mjs
 outils/fiches-de-rp.ts
 outils/forger-le-messenger.py
+outils/formes.py
 outils/formulaires.mjs
 outils/fossiles.mjs
 outils/fossiles.py
@@ -841,6 +843,8 @@ src/navigateur/pnj.test.ts
 src/navigateur/pnj.ts
 src/navigateur/points-du-forum.test.ts
 src/navigateur/points-du-forum.ts
+src/navigateur/pokedex-des-formes.test.ts
+src/navigateur/pokedex-des-formes.ts
 src/navigateur/pokedex-du-carnet.test.ts
 src/navigateur/pokedex-du-carnet.ts
 src/navigateur/pre-lien.test.ts
@@ -1113,6 +1117,7 @@ supabase/migrations/0196_le_coin_du_staff.sql
 supabase/migrations/0197_la_bienvenue_a_la_validation.sql
 supabase/migrations/0198_l_objet_tenu_et_les_evolutions_qui_manquaient.sql
 supabase/migrations/0199_des_objectifs_plus_clairs.sql
+supabase/migrations/0200_les_formes.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1144,6 +1149,7 @@ supabase/tests/garanties-la-bienvenue.sql
 supabase/tests/garanties-le-chat.sql
 supabase/tests/garanties-le-coin-du-staff.sql
 supabase/tests/garanties-le-salon.sql
+supabase/tests/garanties-les-formes.sql
 supabase/tests/garanties-marche.sql
 supabase/tests/garanties-medailles.sql
 supabase/tests/garanties-miracle.sql

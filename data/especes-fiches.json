@@ -10346,6 +10346,184 @@
    "capture": 10,
    "forme": null
   },
+  "10004": {
+   "types": [
+    "insecte",
+    "sol"
+   ],
+   "stade": 2,
+   "pv": 60,
+   "att": 79,
+   "def": 105,
+   "capture": 45,
+   "forme": null
+  },
+  "10005": {
+   "types": [
+    "insecte",
+    "acier"
+   ],
+   "stade": 2,
+   "pv": 60,
+   "att": 69,
+   "def": 95,
+   "capture": 45,
+   "forme": null
+  },
+  "10008": {
+   "types": [
+    "electrik",
+    "feu"
+   ],
+   "stade": 1,
+   "pv": 50,
+   "att": 65,
+   "def": 107,
+   "capture": 45,
+   "forme": null
+  },
+  "10009": {
+   "types": [
+    "electrik",
+    "eau"
+   ],
+   "stade": 1,
+   "pv": 50,
+   "att": 65,
+   "def": 107,
+   "capture": 45,
+   "forme": null
+  },
+  "10010": {
+   "types": [
+    "electrik",
+    "glace"
+   ],
+   "stade": 1,
+   "pv": 50,
+   "att": 65,
+   "def": 107,
+   "capture": 45,
+   "forme": null
+  },
+  "10011": {
+   "types": [
+    "electrik",
+    "vol"
+   ],
+   "stade": 1,
+   "pv": 50,
+   "att": 65,
+   "def": 107,
+   "capture": 45,
+   "forme": null
+  },
+  "10012": {
+   "types": [
+    "electrik",
+    "plante"
+   ],
+   "stade": 1,
+   "pv": 50,
+   "att": 65,
+   "def": 107,
+   "capture": 45,
+   "forme": null
+  },
+  "10016": {
+   "types": [
+    "eau"
+   ],
+   "stade": 1,
+   "pv": 70,
+   "att": 92,
+   "def": 65,
+   "capture": 25,
+   "forme": null
+  },
+  "10027": {
+   "types": [
+    "spectre",
+    "plante"
+   ],
+   "stade": 1,
+   "pv": 44,
+   "att": 66,
+   "def": 70,
+   "capture": 120,
+   "forme": null
+  },
+  "10028": {
+   "types": [
+    "spectre",
+    "plante"
+   ],
+   "stade": 1,
+   "pv": 54,
+   "att": 66,
+   "def": 70,
+   "capture": 120,
+   "forme": null
+  },
+  "10029": {
+   "types": [
+    "spectre",
+    "plante"
+   ],
+   "stade": 1,
+   "pv": 59,
+   "att": 66,
+   "def": 70,
+   "capture": 120,
+   "forme": null
+  },
+  "10030": {
+   "types": [
+    "spectre",
+    "plante"
+   ],
+   "stade": 2,
+   "pv": 55,
+   "att": 85,
+   "def": 122,
+   "capture": 60,
+   "forme": null
+  },
+  "10031": {
+   "types": [
+    "spectre",
+    "plante"
+   ],
+   "stade": 2,
+   "pv": 75,
+   "att": 95,
+   "def": 122,
+   "capture": 60,
+   "forme": null
+  },
+  "10032": {
+   "types": [
+    "spectre",
+    "plante"
+   ],
+   "stade": 2,
+   "pv": 85,
+   "att": 100,
+   "def": 122,
+   "capture": 60,
+   "forme": null
+  },
+  "10061": {
+   "types": [
+    "fee"
+   ],
+   "stade": 2,
+   "pv": 74,
+   "att": 65,
+   "def": 67,
+   "capture": 120,
+   "forme": null
+  },
   "10091": {
    "types": [
     "tenebres",
@@ -10559,6 +10737,18 @@
    "capture": 75,
    "forme": "alola"
   },
+  "10116": {
+   "types": [
+    "eau",
+    "tenebres"
+   ],
+   "stade": 3,
+   "pv": 72,
+   "att": 95,
+   "def": 67,
+   "capture": 45,
+   "forme": null
+  },
   "10123": {
    "types": [
     "electrik",
@@ -10604,6 +10794,101 @@
    "att": 115,
    "def": 75,
    "capture": 90,
+   "forme": null
+  },
+  "10136": {
+   "types": [
+    "roche",
+    "vol"
+   ],
+   "stade": 1,
+   "pv": 60,
+   "att": 100,
+   "def": 60,
+   "capture": 30,
+   "forme": null
+  },
+  "10137": {
+   "types": [
+    "roche",
+    "vol"
+   ],
+   "stade": 1,
+   "pv": 60,
+   "att": 100,
+   "def": 60,
+   "capture": 30,
+   "forme": null
+  },
+  "10138": {
+   "types": [
+    "roche",
+    "vol"
+   ],
+   "stade": 1,
+   "pv": 60,
+   "att": 100,
+   "def": 60,
+   "capture": 30,
+   "forme": null
+  },
+  "10139": {
+   "types": [
+    "roche",
+    "vol"
+   ],
+   "stade": 1,
+   "pv": 60,
+   "att": 100,
+   "def": 60,
+   "capture": 30,
+   "forme": null
+  },
+  "10140": {
+   "types": [
+    "roche",
+    "vol"
+   ],
+   "stade": 1,
+   "pv": 60,
+   "att": 100,
+   "def": 60,
+   "capture": 30,
+   "forme": null
+  },
+  "10141": {
+   "types": [
+    "roche",
+    "vol"
+   ],
+   "stade": 1,
+   "pv": 60,
+   "att": 100,
+   "def": 60,
+   "capture": 30,
+   "forme": null
+  },
+  "10142": {
+   "types": [
+    "roche",
+    "vol"
+   ],
+   "stade": 1,
+   "pv": 60,
+   "att": 100,
+   "def": 60,
+   "capture": 30,
+   "forme": null
+  },
+  "10151": {
+   "types": [
+    "roche"
+   ],
+   "stade": 1,
+   "pv": 45,
+   "att": 65,
+   "def": 40,
+   "capture": 190,
    "forme": null
   },
   "10152": {
@@ -10802,6 +11087,18 @@
    "capture": 75,
    "forme": "galar"
   },
+  "10184": {
+   "types": [
+    "electrik",
+    "poison"
+   ],
+   "stade": 2,
+   "pv": 75,
+   "att": 98,
+   "def": 70,
+   "capture": 45,
+   "forme": null
+  },
   "10229": {
    "types": [
     "feu",
@@ -10993,6 +11290,169 @@
    "def": 80,
    "capture": 45,
    "forme": "hisui"
+  },
+  "10247": {
+   "types": [
+    "eau"
+   ],
+   "stade": 1,
+   "pv": 70,
+   "att": 92,
+   "def": 65,
+   "capture": 25,
+   "forme": null
+  },
+  "10250": {
+   "types": [
+    "combat"
+   ],
+   "stade": 1,
+   "pv": 75,
+   "att": 110,
+   "def": 105,
+   "capture": 45,
+   "forme": null
+  },
+  "10251": {
+   "types": [
+    "combat",
+    "feu"
+   ],
+   "stade": 1,
+   "pv": 75,
+   "att": 110,
+   "def": 105,
+   "capture": 45,
+   "forme": null
+  },
+  "10252": {
+   "types": [
+    "combat",
+    "eau"
+   ],
+   "stade": 1,
+   "pv": 75,
+   "att": 110,
+   "def": 105,
+   "capture": 45,
+   "forme": null
+  },
+  "10253": {
+   "types": [
+    "poison",
+    "sol"
+   ],
+   "stade": 1,
+   "pv": 55,
+   "att": 45,
+   "def": 45,
+   "capture": 255,
+   "forme": "paldea"
+  },
+  "10255": {
+   "types": [
+    "normal"
+   ],
+   "stade": 2,
+   "pv": 125,
+   "att": 100,
+   "def": 80,
+   "capture": 45,
+   "forme": null
+  },
+  "10257": {
+   "types": [
+    "normal"
+   ],
+   "stade": 2,
+   "pv": 74,
+   "att": 75,
+   "def": 70,
+   "capture": 75,
+   "forme": null
+  },
+  "10258": {
+   "types": [
+    "dragon",
+    "eau"
+   ],
+   "stade": 1,
+   "pv": 68,
+   "att": 50,
+   "def": 60,
+   "capture": 100,
+   "forme": null
+  },
+  "10259": {
+   "types": [
+    "dragon",
+    "eau"
+   ],
+   "stade": 1,
+   "pv": 68,
+   "att": 50,
+   "def": 60,
+   "capture": 100,
+   "forme": null
+  },
+  "10260": {
+   "types": [
+    "normal",
+    "vol"
+   ],
+   "stade": 1,
+   "pv": 82,
+   "att": 96,
+   "def": 51,
+   "capture": 190,
+   "forme": null
+  },
+  "10261": {
+   "types": [
+    "normal",
+    "vol"
+   ],
+   "stade": 1,
+   "pv": 82,
+   "att": 96,
+   "def": 51,
+   "capture": 190,
+   "forme": null
+  },
+  "10262": {
+   "types": [
+    "normal",
+    "vol"
+   ],
+   "stade": 1,
+   "pv": 82,
+   "att": 96,
+   "def": 51,
+   "capture": 190,
+   "forme": null
+  },
+  "10263": {
+   "types": [
+    "spectre"
+   ],
+   "stade": 1,
+   "pv": 45,
+   "att": 30,
+   "def": 25,
+   "capture": 45,
+   "forme": null
+  },
+  "10272": {
+   "types": [
+    "sol",
+    "normal"
+   ],
+   "stade": 3,
+   "pv": 113,
+   "att": 70,
+   "def": 120,
+   "capture": 75,
+   "forme": null
   }
  }
 }

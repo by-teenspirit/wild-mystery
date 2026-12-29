@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Recopie `data/evolutions.json` dans la migration qui le met en base.
 
-POURQUOI UNE COPIE EN BASE (0189, puis 0193, puis 0198)
+POURQUOI UNE COPIE EN BASE (0189, puis 0193, 0198 et 0200)
 ──────────────────────────────────
 « on doit pouvoir gérer les évolutions seul dans le carnet de bord » —
 27 décembre 2026. Le carnet appelle la base avec la session du joueur ;
@@ -25,7 +25,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 FICHIER = RACINE / "data" / "evolutions.json"
-MIGRATION = next((RACINE / "supabase" / "migrations").glob("*_l_objet_tenu_et_les_evolutions_qui_manquaient.sql"))
+MIGRATION = next((RACINE / "supabase" / "migrations").glob("*_les_formes.sql"))
 DEBUT = "--  ▼▼▼ LIGNES ÉCRITES PAR outils/evolutions-sql.py ▼▼▼"
 FIN = "--  ▲▲▲ FIN DES LIGNES ÉCRITES ▲▲▲"
 
@@ -47,7 +47,8 @@ def lignes() -> list[str]:
                 f"  ({int(de)}, {int(e['vers'])}, {texte(e['par'])}, {nombre(e.get('niveau'))}, "
                 f"{nombre(e.get('objetId'))}, {texte(e.get('attaque'))}, "
                 f"{texte(e.get('attaqueDeType'))}, {texte(e.get('moment'))}, "
-                f"{texte(e.get('sexe'))}, {nombre(e.get('avecEspece'))}, {texte(e.get('avecType'))})"
+                f"{texte(e.get('sexe'))}, {nombre(e.get('avecEspece'))}, {texte(e.get('avecType'))}, "
+                f"{texte(e.get('forme'))}, {texte(e.get('nature'))})"
             )
     return sortie
 
@@ -58,7 +59,7 @@ def bloc() -> str:
         f"{DEBUT}\n"
         "insert into evolution_possible\n"
         "  (de_espece, vers_espece, par, niveau, objet_id, attaque, attaque_de_type, moment,\n"
-        "   sexe, avec_espece, avec_type)\n"
+        "   sexe, avec_espece, avec_type, forme, nature)\n"
         f"values\n{corps}\n"
         "on conflict do nothing;\n"
         f"{FIN}"
@@ -67,7 +68,8 @@ def bloc() -> str:
 
 def main() -> int:
     actuel = MIGRATION.read_text(encoding="utf-8")
-    debut, fin = actuel.index(DEBUT), actuel.index(FIN) + len(FIN)
+    debut = actuel.index(DEBUT)
+    fin = actuel.index(FIN, debut) + len(FIN)
     neuf = actuel[:debut] + bloc() + actuel[fin:]
     if "--verifier" in sys.argv:
         if neuf != actuel:

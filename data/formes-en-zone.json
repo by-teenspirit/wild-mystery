@@ -1,0 +1,55 @@
+{
+ "_": "Les formes qu'on croise dans une zone, en plus des 933 espèces de la planche 39. Décidé par Callista le 29 décembre 2026 : « Ajoute toutes les formes […] qu'on peut trouver en zone », chacune dans la zone de sa forme de base, et « chaque forme est une ligne de la zone ». Écrit à la main ; outils/pokedex-de-rhode.py les ajoute en fin de liste de leur zone (donc rares), outils/pokedex-ids.py leur donne l'identifiant écrit ici. Les formes régionales (Paldea) n'y sont pas : elles passent par une brèche, comme toutes les autres (6 novembre).",
+ "zones": [
+  {"zone": "Forêt Marécageuse", "especes": [
+   {"nom": "Motisma Chaleur", "id": 10008},
+   {"nom": "Motisma Lavage", "id": 10009},
+   {"nom": "Motisma Froid", "id": 10010},
+   {"nom": "Motisma Hélice", "id": 10011},
+   {"nom": "Motisma Tonte", "id": 10012},
+   {"nom": "Mordudor Forme Marche", "id": 10263},
+   {"nom": "Pitrouille Taille Mini", "id": 10027},
+   {"nom": "Pitrouille Taille Maxi", "id": 10028},
+   {"nom": "Pitrouille Taille Ultra", "id": 10029}
+  ]},
+  {"zone": "Oasis Perdue", "especes": [
+   {"nom": "Bargantua Motif Bleu", "id": 10016},
+   {"nom": "Bargantua Motif Blanc", "id": 10247},
+   {"nom": "Nigirigon Forme Affalée", "id": 10258},
+   {"nom": "Nigirigon Forme Raide", "id": 10259}
+  ]},
+  {"zone": "Libra Échoué", "especes": [
+   {"nom": "Cheniselle Cape Sable", "id": 10004},
+   {"nom": "Cheniselle Cape Déchet", "id": 10005}
+  ]},
+  {"zone": "Canyon Lekro", "especes": [
+   {"nom": "Météno Noyau Rouge", "id": 10136},
+   {"nom": "Météno Noyau Orange", "id": 10137},
+   {"nom": "Météno Noyau Jaune", "id": 10138},
+   {"nom": "Météno Noyau Vert", "id": 10139},
+   {"nom": "Météno Noyau Bleu", "id": 10140},
+   {"nom": "Météno Noyau Indigo", "id": 10141},
+   {"nom": "Météno Noyau Violet", "id": 10142},
+   {"nom": "Tapatoès Plumage Bleu", "id": 10260},
+   {"nom": "Tapatoès Plumage Jaune", "id": 10261},
+   {"nom": "Tapatoès Plumage Blanc", "id": 10262}
+  ]},
+  {"zone": "Manoir Barjok", "especes": [
+   {"nom": "Banshitrouye Taille Mini", "id": 10030},
+   {"nom": "Banshitrouye Taille Maxi", "id": 10031},
+   {"nom": "Banshitrouye Taille Ultra", "id": 10032}
+  ]},
+  {"zone": "Steppes Arides", "especes": [
+   {"nom": "Rocabot Tempo Perso", "id": 10151}
+  ]},
+  {"zone": "Océan Mystérieux", "especes": [
+   {"nom": "Amphinobi Lien du Dresseur", "id": 10116}
+  ]},
+  {"zone": "Usine Désaffectée", "especes": [
+   {"nom": "Floette Fleur Éternelle", "id": 10061}
+  ]},
+  {"zone": "Relique Sacrée", "especes": [
+   {"nom": "Ursaking Lune Vermeille", "id": 10272}
+  ]}
+ ]
+}

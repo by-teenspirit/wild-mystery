@@ -39,9 +39,13 @@ const R = new URL("..", import.meta.url).pathname;
 
 //  Le nombre d'espèces du Pokédex, LU et non écrit : il a changé deux
 //  fois (734 → 933 → 955) et chaque fois il était en dur quelque part.
-const AU_DEX = JSON.parse(
-  Deno.readTextFileSync(new URL("../data/pokedex-carnet.json", import.meta.url)),
-).especes.length;
+//  DES ESPÈCES, PAS DES FORMES, depuis le 29 décembre : un Rattata
+//  d'Alola est un Rattata.
+const AU_DEX = new Set(
+  JSON.parse(
+    Deno.readTextFileSync(new URL("../data/pokedex-carnet.json", import.meta.url)),
+  ).especes.map((e) => e.espece ?? e.id),
+).size;
 const ADRESSE = "https://mysteryinrhode.forumactif.com/h17-mon-carnet";
 const BASE = "https://by-teenspirit.github.io/wild-mystery/";
 
@@ -1034,6 +1038,17 @@ async function monter(
             { vers: 10500, nom: "Onix d'essai", par: "niveau", niveau: 20, manque: null },
           ],
         }),
+      });
+    }
+    //  ── LE POKÉDEX DES FORMES (0200) ──────────────────────────────
+    //  Un Onix mâle eu, la femelle pas encore.
+    if (u.pathname.endsWith("/rest/v1/rpc/mon_pokedex_des_formes")) {
+      appels.push({ ou: "mon_pokedex_des_formes", corps: JSON.parse(route.request().postData() ?? "{}") });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify([
+          { especeId: 95, forme: "", sexe: "m", obtenuLe: "2026-12-01T10:00:00Z" },
+        ]),
       });
     }
     //  ── L'OBJET TENU (0198) ───────────────────────────────────────
@@ -2693,9 +2708,12 @@ const TROIS = [
   //  PLUS UNE (0192) : le chat lit le salon quand il apparaît. Il relit
   //  ensuite toutes les six secondes tant qu'on le voit — c'est un chat —,
   //  mais jamais en revenant sur l'onglet.
+  //  ET LE POKÉDEX (0200) : passer sur son onglet lit les formes eues,
+  //  une fois. Le chargement, lui, n'en demande toujours que trois.
   dire(
     "LE CARNET, MON COIN ET L'AVANCEMENT AU CHARGEMENT, TROIS À L'OUVERTURE D'ÉCRIRE ET LE SALON, ET PLUS RIEN",
-    auChargement === 3 && apresEcrire === 7 && appels.length === 7,
+    auChargement === 3 && apresEcrire === 7 && appels.length === 8 &&
+      appels.at(-1)?.ou === "mon_pokedex_des_formes",
     JSON.stringify({ auChargement, apresEcrire, total: appels.length }),
   );
   await q.close();
@@ -6746,7 +6764,9 @@ const { q: p, appels } = await monter();
     //  voit pour la première fois. Ensuite il relit toutes les six
     //  secondes, SEULEMENT tant qu'il est à l'écran — ce tour ne reste
     //  pas assez longtemps sur Écrire pour qu'une relecture parte.
-    apresLePremierTour === avant + 31 && appels.length === apresLePremierTour &&
+    //  TRENTE-DEUX (0200) : le Pokédex lit les formes eues à sa première
+    //  ouverture, et seulement à la première.
+    apresLePremierTour === avant + 32 && appels.length === apresLePremierTour &&
       vu.visibles.length === 1 && vu.visibles[0] === "mon-jeu" &&
       vu.adresse === "#mon-jeu",
     JSON.stringify({ ...vu, appelsEnPlus: appels.length - avant }),
@@ -6806,7 +6826,7 @@ const { q: p, appels } = await monter();
   }));
   dire(
     "LES SEIZE CHIFFRES DE LA TRAINER CARD, et le compte des médailles",
-    vu.medailles === "9 / 110" && /^\d+ \/ 955$/.test(vu.dex) && vu.stats.length === 16 &&
+    vu.medailles === "9 / 110" && new RegExp(`^\\d+ \\/ ${AU_DEX}$`).test(vu.dex) && vu.stats.length === 16 &&
       vu.stats.includes("zones visitées5 / 17"),
     JSON.stringify(vu),
   );
@@ -7676,12 +7696,16 @@ for (
 }
 
 {
-  //  UNE ESPÈCE INCONNUE NE DIT RIEN D'ELLE. Donner sa zone et ses
-  //  niveaux avant de l'avoir croisée, c'est donner la réponse.
+  //  UNE ESPÈCE INCONNUE NE DIT PAS CE QU'ELLE EST, MAIS OÙ LA CHERCHER.
+  //  « si on peut indiquer la zone dans laquelle le trouver, ce serait
+  //  super » — 29 décembre. Les niveaux et le moment restent cachés, et
+  //  son portrait reste une ombre : « ça doit pas afficher son sprite en
+  //  couleur ».
   await p.click("[data-wm-carnet-grille] .wm-carnet__case--inconnu");
   await p.waitForTimeout(120);
   const vu = await p.evaluate(() => {
     const f = document.querySelector("[data-wm-carnet-fiche]");
+    const img = f?.querySelector(".wm-carnet__fiche-cadre img");
     return {
       lignes: [...(f?.querySelectorAll("dt") ?? [])].map((e) => e.textContent.trim()),
       valeurs: [...(f?.querySelectorAll("dd") ?? [])].map((e) => e.textContent.trim()),
@@ -7689,11 +7713,14 @@ for (
       types: f?.querySelectorAll(".wm-type").length ?? 0,
       no: f?.querySelector(".wm-carnet__fiche-no")?.textContent?.trim() ?? "",
       lien: f?.querySelector("a") !== null && f?.querySelector("a") !== undefined,
+      filtre: img ? getComputedStyle(img).filter : null,
+      formes: f?.querySelector("[data-wm-dex-formes]") !== null,
     };
   });
   dire(
-    "une espèce pas encore croisée ne livre ni sa zone ni ses niveaux",
-    !vu.lignes.includes("Où") && !vu.lignes.includes("Niveaux") && vu.lien === false,
+    "une espèce pas encore croisée dit sa zone, pas ses niveaux, et reste une ombre",
+    vu.lignes.includes("Où") && !vu.lignes.includes("Niveaux") && vu.lien === true &&
+      vu.filtre === "brightness(0) opacity(0.28)" && vu.formes === false,
     JSON.stringify(vu),
   );
   //  ── ELLE NE LIVRE PAS SON NOM NON PLUS ──────────────────────────
@@ -7706,9 +7733,50 @@ for (
   dire(
     "ni son nom, ni ses types — et elle dit « Croisée : pas encore »",
     vu.nom === "" && vu.types === 0 && vu.no !== "" &&
-      vu.lignes.join("|") === "Croisée" && vu.valeurs.join("|") === "pas encore",
+      vu.lignes.join("|") === "Croisée|Où" && vu.valeurs[0] === "pas encore",
     JSON.stringify(vu),
   );
+}
+
+{
+  //  ── LE POKÉDEX DES FORMES (29 décembre) ─────────────────────────
+  //
+  //  « si on a un Caninos mâle mais pas femelle, ne pas afficher le
+  //  Caninos femelle comme obtenu ». Onix : le mâle est eu, la femelle
+  //  non ; la bascule compte les formes et pose « 1/2 » sur sa case.
+  const { q, appels } = await monter();
+  await q.click('[data-wm-carnet-onglet="mon-pokedex"]').catch(() => {});
+  await q.waitForTimeout(400);
+  await q.fill("[data-wm-dex-cherche]", "95");
+  await q.waitForTimeout(200);
+  await q.click("[data-wm-carnet-grille] [data-wm-espece='95']").catch(() => {});
+  await q.waitForTimeout(200);
+  const fiche = await q.evaluate(() => ({
+    cases: [...document.querySelectorAll("[data-wm-carnet-fiche] [data-wm-dex-forme]")].map((
+      c,
+    ) => [c.getAttribute("data-wm-dex-forme"), c.className.includes("--eue")]),
+    titre: document.querySelector(".wm-carnet__formes-titre")?.textContent,
+    bascule: [...document.querySelectorAll("[data-wm-dex-mode]")].map((b) => b.textContent),
+  }));
+  dire(
+    "LA FICHE MONTRE LE MÂLE EU ET LA FEMELLE À TROUVER",
+    JSON.stringify(fiche.cases) === JSON.stringify([["m", true], ["f", false]]) &&
+      fiche.titre === "Formes · 1 sur 2" && fiche.bascule.length === 2 &&
+      appels.some((a) => a.ou === "mon_pokedex_des_formes" && a.corps?.p?.forumUserId),
+    JSON.stringify(fiche),
+  );
+  await q.click("[data-wm-dex-mode='formes']");
+  await q.waitForTimeout(200);
+  const pastille = await q.evaluate(() =>
+    document.querySelector("[data-wm-carnet-grille] [data-wm-espece='95'] [data-wm-dex-pastille]")
+      ?.textContent ?? null
+  );
+  dire(
+    "« TOUTES LES FORMES » POSE « 1/2 » SUR LA CASE D'ONIX",
+    pastille === "1/2",
+    JSON.stringify({ pastille }),
+  );
+  await q.close();
 }
 
 //  UN JOUEUR QUI N'A PAS ENCORE CHOISI SA NATURE. `groupe` est

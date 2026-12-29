@@ -73,6 +73,11 @@ def main() -> int:
             if str(vers) not in bases:
                 de = bases.get(str(de), de)
             parents.setdefault(vers, de)
+    #  Une forme qu'aucune évolution ne donne remonte par son espèce
+    #  (29 décembre), comme dans `src/adaptateurs/faune/fichiers.ts`.
+    for forme, espece in fichier.get("formesSansParent", {}).items():
+        if int(forme) != espece:
+            parents.setdefault(int(forme), espece)
 
     #  Les espèces qu'un œuf peut sortir : celles des tables de zone, et
     #  elles seules. Une espèce du Pokédex absente des zones ne sort

@@ -162,6 +162,78 @@ EXCEPTIONS = {
     739: [(740, "objet", {"objet": "Pierre Glace"})],
     #  « Crémy : Évolution avec une Fleur Sucrée »
     868: [(869, "objet", {"objet": "Fleur Sucrée"})],
+    #  ── LA NOTE DU 29 DÉCEMBRE, « Les évolutions spéciales » ─────────
+    #
+    #  Recopiée ligne à ligne de l'annexe de Callista. Elle REMPLACE ce
+    #  que les jeux disent pour ces espèces.
+    #  « Scalproie → Scalpereur : faire tenir un Emblème de Général à
+    #    votre Scalproie et le monter au niveau 25. »
+    625: [(983, "niveau", {"niveau": 25, "objet": "Emblème du Général"})],
+    #  « Pohmotte, Virovent, Léboulérou : ce pokémon évoluera par
+    #    bonheur. »
+    922: [(923, "bonheur", {})],
+    946: [(947, "bonheur", {})],
+    953: [(954, "bonheur", {})],
+    #  « Compagnol → Famignol : atteindre le niveau 25. » La famille de
+    #  Trois (une chance sur cent) est tirée par la base, pas ici.
+    924: [(925, "niveau", {"niveau": 25})],
+    #  « Dofin → Superdofin : atteindre le niveau 38. »
+    963: [(964, "niveau", {"niveau": 38})],
+    #  « Mordudor → Gromago : atteindre le niveau 50. » Ses deux formes.
+    999: [(1000, "niveau", {"niveau": 50})],
+    10263: [(1000, "niveau", {"niveau": 50})],
+    #  « Canarticho de Galar → Palarticho : atteindre le niveau 40. »
+    10166: [(865, "niveau", {"niveau": 40})],
+    #  « Bargantua → Paragruel : avoir la forme Motif Blanc et atteindre
+    #    le niveau 30. » Les deux autres motifs n'évoluent pas.
+    550: [],
+    10247: [(902, "niveau", {"niveau": 30})],
+    #  « Axoloto de Paldea → Terraiste : atteindre le niveau 20. »
+    #  L'Axoloto ordinaire ne donne plus que Maraiste.
+    194: [(195, "niveau", {"niveau": 20})],
+    10253: [(980, "niveau", {"niveau": 20})],
+    #  « Dépendant de la nature : Toxizap → Salarsen ». La nature du
+    #  Pokémon choisit la forme : Aigüe ou Grave. Sans nature connue,
+    #  les deux restent ouvertes.
+    848: [
+        (849, "niveau", {"niveau": 30, "nature": "aigue"}),
+        (10184, "niveau", {"niveau": 30, "nature": "grave"}),
+    ],
+    #  ── LES FORMES SUIVENT LEUR FORME (29 décembre) ─────────────────
+    #
+    #  La cape de Cheniti décide de celle de Cheniselle ; la taille de
+    #  Pitrouille, de celle de Banshitrouye. Sans ces lignes, la boucle
+    #  des formes plus haut les laissait au choix du joueur.
+    412: [
+        (413, "niveau", {"niveau": 20, "sexe": "f", "forme": "plant"}),
+        (10004, "niveau", {"niveau": 20, "sexe": "f", "forme": "sandy"}),
+        (10005, "niveau", {"niveau": 20, "sexe": "f", "forme": "trash"}),
+        (414, "niveau", {"niveau": 20, "sexe": "m"}),
+    ],
+    710: [(711, "echange", {})],
+    10027: [(10030, "echange", {})],
+    10028: [(10031, "echange", {})],
+    10029: [(10032, "echange", {})],
+    #  Rocabot : Diurne le jour, Nocturne la nuit, comme dans les jeux.
+    #  Crépusculaire ne vient que du Rocabot Tempo Perso. La boucle des
+    #  formes rendait les trois ouvertes à toute heure.
+    744: [
+        (745, "niveau", {"niveau": 25, "moment": "jour"}),
+        (10126, "niveau", {"niveau": 25, "moment": "nuit"}),
+    ],
+    10151: [(10152, "niveau", {"niveau": 25})],
+    #  Ces formes-là ne naissent d'aucune évolution : la boucle des
+    #  formes les proposait au choix (Ursaking Lune Vermeille par le Bloc
+    #  de Tourbe, Floette Éternelle, Amphinobi Lien du Dresseur), et ce
+    #  n'est vrai dans aucun jeu.
+    217: [(901, "objet", {"objet": "Bloc de Tourbe"})],
+    669: [(670, "niveau", {"niveau": 19})],
+    657: [(658, "niveau", {"niveau": 36})],
+    206: [(982, "attaque", {"attaque": "Hyperceuse"})],
+    #  BARPAU NE DEMANDE QUE LA BEL'ÉCAILLE. PokéAPI porte une seconde
+    #  ligne avec l'objet 537 (« météorite ») pour la version 23 : c'est
+    #  un numéro d'objet décalé dans leur table, pas une évolution.
+    349: [(350, "echange", {"objet": "Bel'Écaille"})],
     #  « Évoli : Évolution avec une Pierre Plante pour Phyllali et une
     #    Pierre Glace pour Givrali. »  Les six autres voies d'Évoli
     #    restent celles des jeux ; seules ces deux-là sont réécrites, et
@@ -413,7 +485,8 @@ def construire():
     #  décidera.
     for lignes in sortie.values():
         for ligne in lignes:
-            if ligne["par"] == "objet" or (ligne["par"] == "echange" and "objet" in ligne):
+            #  UN NIVEAU PEUT DEMANDER UN OBJET TENU (Scalproie, 29 décembre).
+            if "objet" in ligne:
                 clef = plat(ligne["objet"])
                 ligne["objetId"] = objet_id.get(clef)
                 #  LE NOM DU CATALOGUE L'EMPORTE quand il y est : c'est
@@ -446,7 +519,7 @@ def construire():
 
     manquants = sorted({
         l["objet"] for ls in sortie.values() for l in ls
-        if l["par"] in ("objet", "echange") and "objet" in l and l["objetId"] is None
+        if "objet" in l and l["objetId"] is None
     })
     speciales = sum(
         1 for ls in sortie.values() for l in ls if l["par"] == "special"
@@ -480,6 +553,17 @@ def construire():
         #  POUR LES ŒUFS : Berserkatt vient du Miaouss de Galar, mais l'œuf
         #  d'une zone sauvage ne fait pas naître une forme régionale.
         "especeDeLaForme": {str(k): base_de[k] for k in sorted(base_de)},
+        #  LES AUTRES FORMES QU'AUCUNE ÉVOLUTION NE DONNE (29 décembre) :
+        #  Météno Noyau Rouge, Amphinobi Lien du Dresseur, Ursaking Lune
+        #  Vermeille… Un œuf de ces formes remonte par leur ESPÈCE — sans
+        #  ça, la remontée s'arrêtait sur elles et sortait un Amphinobi
+        #  niveau 1. Les régionales n'y sont pas : elles ont leur règle.
+        "formesSansParent": {
+            str(f): esp
+            for esp, fs in sorted(formes.items())
+            for f in sorted(fs)
+            if f not in base_de and f not in {l["vers"] for ls in sortie.values() for l in ls}
+        },
         "evolutions": {str(k): v for k, v in sorted(sortie.items())},
     }
 

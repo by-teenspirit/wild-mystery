@@ -138,6 +138,11 @@ Deno.test("UN APERÇU ANIMÉ BOUGE : le gif ou l'APNG a plus d'une image", async
   }
 });
 
+const TOUTES_LES_ESPECES = Object.keys(
+  JSON.parse(Deno.readTextFileSync(new URL("../../data/especes.json", import.meta.url)))
+    .especes,
+).length;
+
 Deno.test("LE PANNEAU PROPOSE TOUS LES STYLES, et la carte les connaît tous", () => {
   assertEquals(
     STYLES_PROPOSES.map((s) => s.style).sort(),
@@ -145,8 +150,10 @@ Deno.test("LE PANNEAU PROPOSE TOUS LES STYLES, et la carte les connaît tous", (
   );
   for (const { style } of STYLES_PROPOSES) {
     assert(CARTE.styles[style] !== undefined, style);
-    //  AUCUN TROU : le repli couvre chaque espèce du Pokédex.
-    assertEquals(Object.keys(CARTE.styles[style].especes).length, 955, style);
+    //  AUCUN TROU : le repli couvre chaque espèce du Pokédex, formes
+    //  comprises (994 depuis le 29 décembre) — compté dans le fichier
+    //  des espèces, pas écrit à la main.
+    assertEquals(Object.keys(CARTE.styles[style].especes).length, TOUTES_LES_ESPECES, style);
   }
 });
 

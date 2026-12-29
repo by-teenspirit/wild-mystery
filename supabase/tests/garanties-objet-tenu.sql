@@ -31,6 +31,10 @@ insert into pokemon (id, joueur_id, espece_id, niveau, emplacement, position, se
   ('19719719-bbbb-0000-0000-000000000007', '19719719-0000-0000-0000-000000000001', 705, 50, 'boite', 1, 'f');
 insert into sac (joueur_id, objet_id, quantite)
 values ('19719719-0000-0000-0000-000000000001', 990100, 1);
+--  Depuis la 0200, la cape de Cheniti se tire à l'arrivée et décide de
+--  celle de Cheniselle : on leur donne la Cape Plante.
+update pokemon set forme = 'plant'
+ where id in ('19719719-bbbb-0000-0000-000000000002', '19719719-bbbb-0000-0000-000000000003');
 
 create temp table vu (quoi text primary key, valeur jsonb);
 grant all on vu to authenticated;
@@ -130,7 +134,7 @@ select is(pg_temp.manque('19719719-bbbb-0000-0000-000000000007', 706), null,
 
 -- ── les objets ──────────────────────────────────────────────────────
 select is((select count(*)::integer from objet where prix = 15000 and en_vente), 28,
-          'LES VINGT-HUIT OBJETS D''ÉVOLUTION sont en vente, à 15 000 ₽');
+          'LES OBJETS D''ÉVOLUTION SONT EN VENTE À 15 000 ₽ : l''Emblème du Général arrive, la Météorite part (0200)');
 select ok(not exists (select 1 from evolution_possible where par in ('objet', 'echange')
                                                        and objet_id is not null
                                                        and objet_id not in (select id from objet)),

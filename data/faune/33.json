@@ -8,7 +8,7 @@
    {
     "espece": 781,
     "nom": "Sinistrail",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 15,
     "max": 20,
     "rarete": "commun"
@@ -16,7 +16,7 @@
    {
     "espece": 292,
     "nom": "Munja",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 15,
     "max": 20,
     "rarete": "commun"
@@ -24,7 +24,7 @@
    {
     "espece": 93,
     "nom": "Spectrum",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 16,
     "max": 21,
     "rarete": "commun"
@@ -32,7 +32,7 @@
    {
     "espece": 623,
     "nom": "Golemastoc",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 16,
     "max": 21,
     "rarete": "commun"
@@ -40,7 +40,7 @@
    {
     "espece": 867,
     "nom": "Tutétékri",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 16,
     "max": 21,
     "rarete": "commun"
@@ -48,7 +48,7 @@
    {
     "espece": 608,
     "nom": "Mélancolux",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 17,
     "max": 22,
     "rarete": "commun"
@@ -56,7 +56,7 @@
    {
     "espece": 356,
     "nom": "Téraclope",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 17,
     "max": 22,
     "rarete": "commun"
@@ -64,7 +64,7 @@
    {
     "espece": 354,
     "nom": "Branette",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 17,
     "max": 22,
     "rarete": "commun"
@@ -72,7 +72,7 @@
    {
     "espece": 429,
     "nom": "Magirêve",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 18,
     "max": 23,
     "rarete": "commun"
@@ -80,7 +80,7 @@
    {
     "espece": 563,
     "nom": "Tutankafer",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 18,
     "max": 23,
     "rarete": "commun"
@@ -88,15 +88,15 @@
    {
     "espece": 855,
     "nom": "Polthégeist",
-    "pct": 2.5316,
-    "min": 19,
-    "max": 24,
+    "pct": 2.439,
+    "min": 18,
+    "max": 23,
     "rarete": "commun"
    },
    {
     "espece": 864,
     "nom": "Corayôme",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 19,
     "max": 24,
     "rarete": "commun"
@@ -104,7 +104,7 @@
    {
     "espece": 478,
     "nom": "Momartik",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 19,
     "max": 24,
     "rarete": "commun"
@@ -112,15 +112,15 @@
    {
     "espece": 691,
     "nom": "Kravarech",
-    "pct": 2.5316,
-    "min": 20,
-    "max": 25,
+    "pct": 2.439,
+    "min": 19,
+    "max": 24,
     "rarete": "commun"
    },
    {
     "espece": 166,
     "nom": "Coxyclaque",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 20,
     "max": 25,
     "rarete": "commun"
@@ -128,7 +128,7 @@
    {
     "espece": 284,
     "nom": "Maskadra",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 20,
     "max": 25,
     "rarete": "commun"
@@ -136,15 +136,15 @@
    {
     "espece": 291,
     "nom": "Ninjask",
-    "pct": 2.5316,
-    "min": 21,
-    "max": 26,
+    "pct": 2.439,
+    "min": 20,
+    "max": 25,
     "rarete": "commun"
    },
    {
     "espece": 414,
     "nom": "Papilord",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 21,
     "max": 26,
     "rarete": "commun"
@@ -152,7 +152,7 @@
    {
     "espece": 416,
     "nom": "Apireine",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 21,
     "max": 26,
     "rarete": "commun"
@@ -160,15 +160,15 @@
    {
     "espece": 469,
     "nom": "Yanmega",
-    "pct": 2.5316,
-    "min": 22,
-    "max": 27,
+    "pct": 2.439,
+    "min": 21,
+    "max": 26,
     "rarete": "commun"
    },
    {
     "espece": 47,
     "nom": "Parasect",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 22,
     "max": 27,
     "rarete": "commun"
@@ -176,7 +176,7 @@
    {
     "espece": 413,
     "nom": "Cheniselle",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 22,
     "max": 27,
     "rarete": "commun"
@@ -184,15 +184,15 @@
    {
     "espece": 541,
     "nom": "Couverdure",
-    "pct": 2.5316,
-    "min": 23,
-    "max": 28,
+    "pct": 2.439,
+    "min": 22,
+    "max": 27,
     "rarete": "commun"
    },
    {
     "espece": 11,
     "nom": "Chrysacier",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 23,
     "max": 28,
     "rarete": "commun"
@@ -200,7 +200,7 @@
    {
     "espece": 266,
     "nom": "Armulys",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 23,
     "max": 28,
     "rarete": "commun"
@@ -208,15 +208,15 @@
    {
     "espece": 268,
     "nom": "Blindalys",
-    "pct": 2.5316,
-    "min": 24,
-    "max": 29,
+    "pct": 2.439,
+    "min": 23,
+    "max": 28,
     "rarete": "commun"
    },
    {
     "espece": 402,
     "nom": "Mélokrik",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 24,
     "max": 29,
     "rarete": "commun"
@@ -224,7 +224,7 @@
    {
     "espece": 617,
     "nom": "Limaspeed",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 24,
     "max": 29,
     "rarete": "commun"
@@ -232,31 +232,31 @@
    {
     "espece": 665,
     "nom": "Pérégrain",
-    "pct": 2.5316,
-    "min": 25,
-    "max": 30,
+    "pct": 2.439,
+    "min": 24,
+    "max": 29,
     "rarete": "commun"
    },
    {
     "espece": 430,
     "nom": "Corboss",
-    "pct": 1.2658,
+    "pct": 2.439,
+    "min": 25,
+    "max": 30,
+    "rarete": "commun"
+   },
+   {
+    "espece": 630,
+    "nom": "Vaututrice",
+    "pct": 1.2195,
     "min": 25,
     "max": 30,
     "rarete": "peu commun"
    },
    {
-    "espece": 630,
-    "nom": "Vaututrice",
-    "pct": 1.2658,
-    "min": 26,
-    "max": 31,
-    "rarete": "peu commun"
-   },
-   {
     "espece": 274,
     "nom": "Pifeuil",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 26,
     "max": 31,
     "rarete": "peu commun"
@@ -264,7 +264,7 @@
    {
     "espece": 435,
     "nom": "Moufflair",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 26,
     "max": 31,
     "rarete": "peu commun"
@@ -272,15 +272,15 @@
    {
     "espece": 452,
     "nom": "Drascore",
-    "pct": 1.2658,
-    "min": 27,
-    "max": 32,
+    "pct": 1.2195,
+    "min": 26,
+    "max": 31,
     "rarete": "peu commun"
    },
    {
     "espece": 860,
     "nom": "Fourbelin",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 27,
     "max": 32,
     "rarete": "peu commun"
@@ -288,7 +288,7 @@
    {
     "espece": 40,
     "nom": "Grodoudou",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 27,
     "max": 32,
     "rarete": "peu commun"
@@ -296,15 +296,15 @@
    {
     "espece": 825,
     "nom": "Coléodôme",
-    "pct": 1.2658,
-    "min": 28,
-    "max": 33,
+    "pct": 1.2195,
+    "min": 27,
+    "max": 32,
     "rarete": "peu commun"
    },
    {
     "espece": 334,
     "nom": "Altaria",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 28,
     "max": 33,
     "rarete": "peu commun"
@@ -312,7 +312,7 @@
    {
     "espece": 715,
     "nom": "Bruyverne",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 28,
     "max": 33,
     "rarete": "peu commun"
@@ -320,15 +320,15 @@
    {
     "espece": 841,
     "nom": "Pomdrapi",
-    "pct": 1.2658,
-    "min": 29,
-    "max": 34,
+    "pct": 1.2195,
+    "min": 28,
+    "max": 33,
     "rarete": "peu commun"
    },
    {
     "espece": 329,
     "nom": "Vibraninf",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 29,
     "max": 34,
     "rarete": "peu commun"
@@ -336,7 +336,7 @@
    {
     "espece": 444,
     "nom": "Carmache",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 29,
     "max": 34,
     "rarete": "peu commun"
@@ -344,15 +344,15 @@
    {
     "espece": 886,
     "nom": "Dispareptil",
-    "pct": 1.2658,
-    "min": 30,
-    "max": 35,
+    "pct": 1.2195,
+    "min": 29,
+    "max": 34,
     "rarete": "peu commun"
    },
    {
     "espece": 634,
     "nom": "Diamat",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 30,
     "max": 35,
     "rarete": "peu commun"
@@ -360,7 +360,7 @@
    {
     "espece": 372,
     "nom": "Drackhaus",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 30,
     "max": 35,
     "rarete": "peu commun"
@@ -368,39 +368,39 @@
    {
     "espece": 783,
     "nom": "Écaïd",
-    "pct": 1.2658,
-    "min": 31,
-    "max": 36,
+    "pct": 1.2195,
+    "min": 30,
+    "max": 35,
     "rarete": "peu commun"
    },
    {
     "espece": 705,
     "nom": "Colimucus",
-    "pct": 0.4219,
+    "pct": 1.2195,
     "min": 31,
     "max": 36,
-    "rarete": "rare"
+    "rarete": "peu commun"
    },
    {
     "espece": 570,
     "nom": "Zorua",
-    "pct": 0.4219,
+    "pct": 1.2195,
     "min": 31,
     "max": 36,
-    "rarete": "rare"
+    "rarete": "peu commun"
    },
    {
     "espece": 571,
     "nom": "Zoroark",
-    "pct": 0.4219,
-    "min": 32,
-    "max": 37,
+    "pct": 0.4065,
+    "min": 31,
+    "max": 36,
     "rarete": "rare"
    },
    {
     "espece": 611,
     "nom": "Incisache",
-    "pct": 0.4219,
+    "pct": 0.4065,
     "min": 32,
     "max": 37,
     "rarete": "rare"
@@ -408,23 +408,23 @@
    {
     "espece": 918,
     "nom": "Filentrappe",
-    "pct": 0.4219,
-    "min": 33,
-    "max": 38,
+    "pct": 0.4065,
+    "min": 32,
+    "max": 37,
     "rarete": "rare"
    },
    {
     "espece": 920,
     "nom": "Gambex",
-    "pct": 0.4219,
-    "min": 33,
-    "max": 38,
+    "pct": 0.4065,
+    "min": 32,
+    "max": 37,
     "rarete": "rare"
    },
    {
     "espece": 941,
     "nom": "Fulgulairo",
-    "pct": 0.4219,
+    "pct": 0.4065,
     "min": 33,
     "max": 38,
     "rarete": "rare"
@@ -432,23 +432,23 @@
    {
     "espece": 962,
     "nom": "Lestombaile",
-    "pct": 0.4219,
-    "min": 34,
-    "max": 39,
+    "pct": 0.4065,
+    "min": 33,
+    "max": 38,
     "rarete": "rare"
    },
    {
     "espece": 968,
     "nom": "Ferdeter",
-    "pct": 0.4219,
-    "min": 34,
-    "max": 39,
+    "pct": 0.4065,
+    "min": 33,
+    "max": 38,
     "rarete": "rare"
    },
    {
     "espece": 972,
     "nom": "Tomberro",
-    "pct": 0.4219,
+    "pct": 0.4065,
     "min": 34,
     "max": 39,
     "rarete": "rare"
@@ -456,15 +456,31 @@
    {
     "espece": 997,
     "nom": "Cryodo",
-    "pct": 0.4219,
-    "min": 35,
-    "max": 40,
+    "pct": 0.4065,
+    "min": 34,
+    "max": 39,
     "rarete": "rare"
    },
    {
     "espece": 1013,
     "nom": "Théffroyable",
-    "pct": 0.4241,
+    "pct": 0.4065,
+    "min": 34,
+    "max": 39,
+    "rarete": "rare"
+   },
+   {
+    "espece": 10004,
+    "nom": "Cheniselle Cape Sable",
+    "pct": 0.4065,
+    "min": 35,
+    "max": 40,
+    "rarete": "rare"
+   },
+   {
+    "espece": 10005,
+    "nom": "Cheniselle Cape Déchet",
+    "pct": 0.4075,
     "min": 35,
     "max": 40,
     "rarete": "rare"
@@ -474,7 +490,7 @@
    {
     "espece": 781,
     "nom": "Sinistrail",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 15,
     "max": 20,
     "rarete": "commun"
@@ -482,7 +498,7 @@
    {
     "espece": 292,
     "nom": "Munja",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 15,
     "max": 20,
     "rarete": "commun"
@@ -490,7 +506,7 @@
    {
     "espece": 93,
     "nom": "Spectrum",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 16,
     "max": 21,
     "rarete": "commun"
@@ -498,7 +514,7 @@
    {
     "espece": 623,
     "nom": "Golemastoc",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 16,
     "max": 21,
     "rarete": "commun"
@@ -506,7 +522,7 @@
    {
     "espece": 867,
     "nom": "Tutétékri",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 16,
     "max": 21,
     "rarete": "commun"
@@ -514,7 +530,7 @@
    {
     "espece": 608,
     "nom": "Mélancolux",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 17,
     "max": 22,
     "rarete": "commun"
@@ -522,7 +538,7 @@
    {
     "espece": 356,
     "nom": "Téraclope",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 17,
     "max": 22,
     "rarete": "commun"
@@ -530,7 +546,7 @@
    {
     "espece": 354,
     "nom": "Branette",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 17,
     "max": 22,
     "rarete": "commun"
@@ -538,7 +554,7 @@
    {
     "espece": 429,
     "nom": "Magirêve",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 18,
     "max": 23,
     "rarete": "commun"
@@ -546,7 +562,7 @@
    {
     "espece": 563,
     "nom": "Tutankafer",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 18,
     "max": 23,
     "rarete": "commun"
@@ -554,15 +570,15 @@
    {
     "espece": 855,
     "nom": "Polthégeist",
-    "pct": 2.5316,
-    "min": 19,
-    "max": 24,
+    "pct": 2.439,
+    "min": 18,
+    "max": 23,
     "rarete": "commun"
    },
    {
     "espece": 864,
     "nom": "Corayôme",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 19,
     "max": 24,
     "rarete": "commun"
@@ -570,7 +586,7 @@
    {
     "espece": 478,
     "nom": "Momartik",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 19,
     "max": 24,
     "rarete": "commun"
@@ -578,15 +594,15 @@
    {
     "espece": 691,
     "nom": "Kravarech",
-    "pct": 2.5316,
-    "min": 20,
-    "max": 25,
+    "pct": 2.439,
+    "min": 19,
+    "max": 24,
     "rarete": "commun"
    },
    {
     "espece": 166,
     "nom": "Coxyclaque",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 20,
     "max": 25,
     "rarete": "commun"
@@ -594,7 +610,7 @@
    {
     "espece": 284,
     "nom": "Maskadra",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 20,
     "max": 25,
     "rarete": "commun"
@@ -602,15 +618,15 @@
    {
     "espece": 291,
     "nom": "Ninjask",
-    "pct": 2.5316,
-    "min": 21,
-    "max": 26,
+    "pct": 2.439,
+    "min": 20,
+    "max": 25,
     "rarete": "commun"
    },
    {
     "espece": 414,
     "nom": "Papilord",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 21,
     "max": 26,
     "rarete": "commun"
@@ -618,7 +634,7 @@
    {
     "espece": 416,
     "nom": "Apireine",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 21,
     "max": 26,
     "rarete": "commun"
@@ -626,15 +642,15 @@
    {
     "espece": 469,
     "nom": "Yanmega",
-    "pct": 2.5316,
-    "min": 22,
-    "max": 27,
+    "pct": 2.439,
+    "min": 21,
+    "max": 26,
     "rarete": "commun"
    },
    {
     "espece": 47,
     "nom": "Parasect",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 22,
     "max": 27,
     "rarete": "commun"
@@ -642,7 +658,7 @@
    {
     "espece": 413,
     "nom": "Cheniselle",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 22,
     "max": 27,
     "rarete": "commun"
@@ -650,15 +666,15 @@
    {
     "espece": 541,
     "nom": "Couverdure",
-    "pct": 2.5316,
-    "min": 23,
-    "max": 28,
+    "pct": 2.439,
+    "min": 22,
+    "max": 27,
     "rarete": "commun"
    },
    {
     "espece": 11,
     "nom": "Chrysacier",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 23,
     "max": 28,
     "rarete": "commun"
@@ -666,7 +682,7 @@
    {
     "espece": 266,
     "nom": "Armulys",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 23,
     "max": 28,
     "rarete": "commun"
@@ -674,15 +690,15 @@
    {
     "espece": 268,
     "nom": "Blindalys",
-    "pct": 2.5316,
-    "min": 24,
-    "max": 29,
+    "pct": 2.439,
+    "min": 23,
+    "max": 28,
     "rarete": "commun"
    },
    {
     "espece": 402,
     "nom": "Mélokrik",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 24,
     "max": 29,
     "rarete": "commun"
@@ -690,7 +706,7 @@
    {
     "espece": 617,
     "nom": "Limaspeed",
-    "pct": 2.5316,
+    "pct": 2.439,
     "min": 24,
     "max": 29,
     "rarete": "commun"
@@ -698,31 +714,31 @@
    {
     "espece": 665,
     "nom": "Pérégrain",
-    "pct": 2.5316,
-    "min": 25,
-    "max": 30,
+    "pct": 2.439,
+    "min": 24,
+    "max": 29,
     "rarete": "commun"
    },
    {
     "espece": 430,
     "nom": "Corboss",
-    "pct": 1.2658,
+    "pct": 2.439,
+    "min": 25,
+    "max": 30,
+    "rarete": "commun"
+   },
+   {
+    "espece": 630,
+    "nom": "Vaututrice",
+    "pct": 1.2195,
     "min": 25,
     "max": 30,
     "rarete": "peu commun"
    },
    {
-    "espece": 630,
-    "nom": "Vaututrice",
-    "pct": 1.2658,
-    "min": 26,
-    "max": 31,
-    "rarete": "peu commun"
-   },
-   {
     "espece": 274,
     "nom": "Pifeuil",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 26,
     "max": 31,
     "rarete": "peu commun"
@@ -730,7 +746,7 @@
    {
     "espece": 435,
     "nom": "Moufflair",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 26,
     "max": 31,
     "rarete": "peu commun"
@@ -738,15 +754,15 @@
    {
     "espece": 452,
     "nom": "Drascore",
-    "pct": 1.2658,
-    "min": 27,
-    "max": 32,
+    "pct": 1.2195,
+    "min": 26,
+    "max": 31,
     "rarete": "peu commun"
    },
    {
     "espece": 860,
     "nom": "Fourbelin",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 27,
     "max": 32,
     "rarete": "peu commun"
@@ -754,7 +770,7 @@
    {
     "espece": 40,
     "nom": "Grodoudou",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 27,
     "max": 32,
     "rarete": "peu commun"
@@ -762,15 +778,15 @@
    {
     "espece": 825,
     "nom": "Coléodôme",
-    "pct": 1.2658,
-    "min": 28,
-    "max": 33,
+    "pct": 1.2195,
+    "min": 27,
+    "max": 32,
     "rarete": "peu commun"
    },
    {
     "espece": 334,
     "nom": "Altaria",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 28,
     "max": 33,
     "rarete": "peu commun"
@@ -778,7 +794,7 @@
    {
     "espece": 715,
     "nom": "Bruyverne",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 28,
     "max": 33,
     "rarete": "peu commun"
@@ -786,15 +802,15 @@
    {
     "espece": 841,
     "nom": "Pomdrapi",
-    "pct": 1.2658,
-    "min": 29,
-    "max": 34,
+    "pct": 1.2195,
+    "min": 28,
+    "max": 33,
     "rarete": "peu commun"
    },
    {
     "espece": 329,
     "nom": "Vibraninf",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 29,
     "max": 34,
     "rarete": "peu commun"
@@ -802,7 +818,7 @@
    {
     "espece": 444,
     "nom": "Carmache",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 29,
     "max": 34,
     "rarete": "peu commun"
@@ -810,15 +826,15 @@
    {
     "espece": 886,
     "nom": "Dispareptil",
-    "pct": 1.2658,
-    "min": 30,
-    "max": 35,
+    "pct": 1.2195,
+    "min": 29,
+    "max": 34,
     "rarete": "peu commun"
    },
    {
     "espece": 634,
     "nom": "Diamat",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 30,
     "max": 35,
     "rarete": "peu commun"
@@ -826,7 +842,7 @@
    {
     "espece": 372,
     "nom": "Drackhaus",
-    "pct": 1.2658,
+    "pct": 1.2195,
     "min": 30,
     "max": 35,
     "rarete": "peu commun"
@@ -834,39 +850,39 @@
    {
     "espece": 783,
     "nom": "Écaïd",
-    "pct": 1.2658,
-    "min": 31,
-    "max": 36,
+    "pct": 1.2195,
+    "min": 30,
+    "max": 35,
     "rarete": "peu commun"
    },
    {
     "espece": 705,
     "nom": "Colimucus",
-    "pct": 0.4219,
+    "pct": 1.2195,
     "min": 31,
     "max": 36,
-    "rarete": "rare"
+    "rarete": "peu commun"
    },
    {
     "espece": 570,
     "nom": "Zorua",
-    "pct": 0.4219,
+    "pct": 1.2195,
     "min": 31,
     "max": 36,
-    "rarete": "rare"
+    "rarete": "peu commun"
    },
    {
     "espece": 571,
     "nom": "Zoroark",
-    "pct": 0.4219,
-    "min": 32,
-    "max": 37,
+    "pct": 0.4065,
+    "min": 31,
+    "max": 36,
     "rarete": "rare"
    },
    {
     "espece": 611,
     "nom": "Incisache",
-    "pct": 0.4219,
+    "pct": 0.4065,
     "min": 32,
     "max": 37,
     "rarete": "rare"
@@ -874,23 +890,23 @@
    {
     "espece": 918,
     "nom": "Filentrappe",
-    "pct": 0.4219,
-    "min": 33,
-    "max": 38,
+    "pct": 0.4065,
+    "min": 32,
+    "max": 37,
     "rarete": "rare"
    },
    {
     "espece": 920,
     "nom": "Gambex",
-    "pct": 0.4219,
-    "min": 33,
-    "max": 38,
+    "pct": 0.4065,
+    "min": 32,
+    "max": 37,
     "rarete": "rare"
    },
    {
     "espece": 941,
     "nom": "Fulgulairo",
-    "pct": 0.4219,
+    "pct": 0.4065,
     "min": 33,
     "max": 38,
     "rarete": "rare"
@@ -898,23 +914,23 @@
    {
     "espece": 962,
     "nom": "Lestombaile",
-    "pct": 0.4219,
-    "min": 34,
-    "max": 39,
+    "pct": 0.4065,
+    "min": 33,
+    "max": 38,
     "rarete": "rare"
    },
    {
     "espece": 968,
     "nom": "Ferdeter",
-    "pct": 0.4219,
-    "min": 34,
-    "max": 39,
+    "pct": 0.4065,
+    "min": 33,
+    "max": 38,
     "rarete": "rare"
    },
    {
     "espece": 972,
     "nom": "Tomberro",
-    "pct": 0.4219,
+    "pct": 0.4065,
     "min": 34,
     "max": 39,
     "rarete": "rare"
@@ -922,15 +938,31 @@
    {
     "espece": 997,
     "nom": "Cryodo",
-    "pct": 0.4219,
-    "min": 35,
-    "max": 40,
+    "pct": 0.4065,
+    "min": 34,
+    "max": 39,
     "rarete": "rare"
    },
    {
     "espece": 1013,
     "nom": "Théffroyable",
-    "pct": 0.4241,
+    "pct": 0.4065,
+    "min": 34,
+    "max": 39,
+    "rarete": "rare"
+   },
+   {
+    "espece": 10004,
+    "nom": "Cheniselle Cape Sable",
+    "pct": 0.4065,
+    "min": 35,
+    "max": 40,
+    "rarete": "rare"
+   },
+   {
+    "espece": 10005,
+    "nom": "Cheniselle Cape Déchet",
+    "pct": 0.4075,
     "min": 35,
     "max": 40,
     "rarete": "rare"

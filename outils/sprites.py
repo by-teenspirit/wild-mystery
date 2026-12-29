@@ -390,6 +390,14 @@ def resoudre(espece, style):
         octets = telecharger(f"{BASE}/{chemin}")
         if octets is not None:
             return chemin, extension, octets
+    #  LE DERNIER RECOURS, L'IMAGE PAR DÉFAUT DE POKÉAPI (29 décembre) :
+    #  Famignol Famille de Trois n'est dans aucun dossier de version ni
+    #  chez Showdown. Une image d'un autre style vaut mieux qu'une case
+    #  vide dans tous les styles sauf un.
+    chemin = f"{espece}.png"
+    octets = telecharger(f"{BASE}/{chemin}")
+    if octets is not None:
+        return chemin, "png", octets
     return None, None, None
 
 
@@ -436,7 +444,11 @@ def traiter(espece, style, reprendre=True):
     #  pose un Pokémon de 40 px sur une toile de 96, Écarlate/Violet sur
     #  256. Servi tel quel, il tombait au quart de sa case. Seuls les
     #  styles fixes sont concernés : les animés ont déjà leur figé.
-    if extension == "gif" or "/animated" in chemin or not STYLES[style]["anime"]:
+    #  L'image par défaut (le dernier recours, sans dossier) se copie
+    #  aussi : les pages qui lisent `sprites-figes/<style>/<id>.png` en
+    #  direct la trouveraient sinon en 404.
+    if (extension == "gif" or "/animated" in chemin or not STYLES[style]["anime"]
+            or "/" not in chemin):
         dossier = os.path.join(RACINE, "assets", "sprites-figes", style)
         os.makedirs(dossier, exist_ok=True)
         poids = figer(octets, os.path.join(dossier, f"{espece}.png"))

@@ -211,6 +211,10 @@ export type Chemin = {
   readonly avecEspeceNom: string | null;
   /** Il faut un Pokémon de ce type dans ses boîtes (Pandespiègle). */
   readonly avecType: string | null;
+  /** La forme qu'il faut avoir (Cheniti Cape Sable, 0200), en clair. */
+  readonly formeNom: string | null;
+  /** `aigue` ou `grave` : la nature de Toxizap (0200). */
+  readonly nature: "aigue" | "grave" | null;
   /** `null` : tout est réuni. Sinon, le code de la base. */
   readonly manque: string | null;
 };
@@ -263,6 +267,8 @@ export function lireLesChemins(brut: unknown): CheminsDuPokemon {
         sexe: c.sexe === "m" || c.sexe === "f" ? c.sexe : null,
         avecEspeceNom: texte(c.avecEspeceNom),
         avecType: texte(c.avecType),
+        formeNom: texte(c.formeNom),
+        nature: c.nature === "aigue" || c.nature === "grave" ? c.nature : null,
         manque: texte(c.manque),
       }];
     }),
@@ -272,6 +278,12 @@ export function lireLesChemins(brut: unknown): CheminsDuPokemon {
 const MOMENT = { jour: " le jour (de 6 h à 20 h)", nuit: " la nuit (de 20 h à 6 h)" } as const;
 
 const SEXE = { f: "Une femelle", m: "Un mâle" } as const;
+const NATURES = {
+  aigue: "Hardi, Brave, Rigide, Mauvais, Docile, Malin, Lâche, Pressé, Jovial, Naïf, Foufou, " +
+    "Malpoli, Bizarre",
+  grave: "Solo, Assuré, Relax, Timide, Sérieux, Modeste, Doux, Discret, Pudique, Calme, " +
+    "Gentil, Prudent",
+} as const;
 
 /** Ce que le chemin demande, en une phrase. */
 export function conditionEnClair(c: Chemin): string {
@@ -288,7 +300,9 @@ export function conditionEnClair(c: Chemin): string {
           ? (avec === ""
             ? `Quand tu veux${quand}`
             : `${avec.charAt(2).toUpperCase()}${avec.slice(3)}${quand}`)
-          : `Au niveau ${c.niveau}${avec}${quand}`;
+          : `Au niveau ${c.niveau}${
+            c.objet === null ? "" : `, en tenant ${c.objet}`
+          }${avec}${quand}`;
       case "objet":
         return `Avec ${c.objet ?? "un objet"}, pris dans ton sac${avec}${quand}`;
       case "bonheur":
@@ -309,8 +323,18 @@ export function conditionEnClair(c: Chemin): string {
         return "D'une façon que le jeu ne vérifie pas : le staff tranche";
     }
   })();
-  if (c.sexe === null) return `${phrase}.`;
-  return `${SEXE[c.sexe]}, ${phrase.charAt(0).toLowerCase()}${phrase.slice(1)}.`;
+  //  CE QU'IL EST, AVANT CE QU'IL FAIT : le sexe, la cape, la nature.
+  const qui = [
+    c.sexe === null ? null : SEXE[c.sexe],
+    c.formeNom === null ? null : `${c.sexe === null ? "En" : "en"} ${c.formeNom}`,
+    c.nature === null
+      ? null
+      : `${c.sexe === null && c.formeNom === null ? "D" : "d"}'une nature ${
+        c.nature === "aigue" ? "« Aigüe »" : "« Grave »"
+      } (${NATURES[c.nature]})`,
+  ].filter((x): x is string => x !== null);
+  if (qui.length === 0) return `${phrase}.`;
+  return `${qui.join(", ")}, ${phrase.charAt(0).toLowerCase()}${phrase.slice(1)}.`;
 }
 
 const MANQUES: Readonly<Record<string, string>> = {
@@ -325,6 +349,9 @@ const MANQUES: Readonly<Record<string, string>> = {
   JOUR: "Il faut attendre le jour, à partir de 6 h.",
   ECHANGE: "Ça se fait au marché des dresseurs, pas d'ici.",
   SEXE: "Cette forme est pour l'autre sexe.",
+  FORME: "Cette forme vient d'une autre cape.",
+  NATURE: "Sa nature mène à l'autre forme.",
+  OBJET_TENU: "Il doit tenir l'objet : donne-le-lui depuis sa fiche.",
   COMPAGNON: "Il lui faut un compagnon de cette espèce dans tes boîtes.",
   COMPAGNON_DE_TYPE: "Il te faut un Pokémon de ce type dans tes boîtes.",
   PAS_DANS_LE_SAC: "Cet objet n'est pas dans ton sac.",
@@ -358,7 +385,12 @@ export function objetsATenirPourLEchange(
   if (bete.obscur === true) return [];
   const enSac = new Set(sac.filter((l) => l.quantite > 0).map((l) => l.objetId));
   const ids = (carte.get(bete.especeId) ?? [])
-    .filter((e) => e.par === "echange" && typeof e.objetId === "number" && bonSexe(e, bete))
+    //  ET LE NIVEAU QUI DEMANDE UN OBJET TENU (Scalproie et l'Emblème du
+    //  Général, 0200).
+    .filter((e) =>
+      (e.par === "echange" || e.par === "niveau") && typeof e.objetId === "number" &&
+      bonSexe(e, bete)
+    )
     .map((e) => e.objetId as number)
     .filter((id) => id !== tenu && enSac.has(id));
   return [...new Set(ids)];

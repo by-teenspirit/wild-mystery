@@ -1,0 +1,5180 @@
+{
+ "_": "Les formes et les sexes de chaque espèce du Pokédex de Rhode. DÉRIVÉ des tables de PokéAPI par outils/formes.py, images vérifiées au commit épinglé. Ne pas modifier à la main. `formes` n'est écrit que pour une espèce qui en a plusieurs ; `forme` vide = une espèce à part (son `id`), sinon une apparence tirée à l'arrivée et gardée dans pokemon.forme ; `femelle` est l'image de la femelle quand elle diffère.",
+ "images": "https://raw.githubusercontent.com/PokeAPI/sprites/bfb75391935310368065096fa08c51e8970bc43e/sprites/pokemon",
+ "especes": {
+  "1": {
+   "sexes": "mf"
+  },
+  "2": {
+   "sexes": "mf"
+  },
+  "3": {
+   "sexes": "mf",
+   "femelle": "female/3"
+  },
+  "4": {
+   "sexes": "mf"
+  },
+  "5": {
+   "sexes": "mf"
+  },
+  "6": {
+   "sexes": "mf"
+  },
+  "7": {
+   "sexes": "mf"
+  },
+  "8": {
+   "sexes": "mf"
+  },
+  "9": {
+   "sexes": "mf"
+  },
+  "10": {
+   "sexes": "mf"
+  },
+  "11": {
+   "sexes": "mf"
+  },
+  "12": {
+   "sexes": "mf",
+   "femelle": "female/12"
+  },
+  "13": {
+   "sexes": "mf"
+  },
+  "14": {
+   "sexes": "mf"
+  },
+  "15": {
+   "sexes": "mf"
+  },
+  "16": {
+   "sexes": "mf"
+  },
+  "17": {
+   "sexes": "mf"
+  },
+  "18": {
+   "sexes": "mf"
+  },
+  "19": {
+   "sexes": "mf",
+   "femelle": "female/19",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 19,
+     "forme": "",
+     "image": "19"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10091,
+     "forme": "",
+     "image": "10091"
+    }
+   ]
+  },
+  "20": {
+   "sexes": "mf",
+   "femelle": "female/20",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 20,
+     "forme": "",
+     "image": "20"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10092,
+     "forme": "",
+     "image": "10092"
+    }
+   ]
+  },
+  "21": {
+   "sexes": "mf"
+  },
+  "22": {
+   "sexes": "mf"
+  },
+  "23": {
+   "sexes": "mf"
+  },
+  "24": {
+   "sexes": "mf"
+  },
+  "25": {
+   "sexes": "mf",
+   "femelle": "female/25"
+  },
+  "26": {
+   "sexes": "mf",
+   "femelle": "female/26",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 26,
+     "forme": "",
+     "image": "26"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10100,
+     "forme": "",
+     "image": "10100"
+    }
+   ]
+  },
+  "27": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 27,
+     "forme": "",
+     "image": "27"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10101,
+     "forme": "",
+     "image": "10101"
+    }
+   ]
+  },
+  "28": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 28,
+     "forme": "",
+     "image": "28"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10102,
+     "forme": "",
+     "image": "10102"
+    }
+   ]
+  },
+  "29": {
+   "sexes": "f"
+  },
+  "30": {
+   "sexes": "f"
+  },
+  "31": {
+   "sexes": "f"
+  },
+  "32": {
+   "sexes": "m"
+  },
+  "33": {
+   "sexes": "m"
+  },
+  "34": {
+   "sexes": "m"
+  },
+  "35": {
+   "sexes": "mf"
+  },
+  "36": {
+   "sexes": "mf"
+  },
+  "37": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 37,
+     "forme": "",
+     "image": "37"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10103,
+     "forme": "",
+     "image": "10103"
+    }
+   ]
+  },
+  "38": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 38,
+     "forme": "",
+     "image": "38"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10104,
+     "forme": "",
+     "image": "10104"
+    }
+   ]
+  },
+  "39": {
+   "sexes": "mf"
+  },
+  "40": {
+   "sexes": "mf"
+  },
+  "41": {
+   "sexes": "mf",
+   "femelle": "female/41"
+  },
+  "42": {
+   "sexes": "mf",
+   "femelle": "female/42"
+  },
+  "43": {
+   "sexes": "mf"
+  },
+  "44": {
+   "sexes": "mf",
+   "femelle": "female/44"
+  },
+  "45": {
+   "sexes": "mf",
+   "femelle": "female/45"
+  },
+  "46": {
+   "sexes": "mf"
+  },
+  "47": {
+   "sexes": "mf"
+  },
+  "48": {
+   "sexes": "mf"
+  },
+  "49": {
+   "sexes": "mf"
+  },
+  "50": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 50,
+     "forme": "",
+     "image": "50"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10105,
+     "forme": "",
+     "image": "10105"
+    }
+   ]
+  },
+  "51": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 51,
+     "forme": "",
+     "image": "51"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10106,
+     "forme": "",
+     "image": "10106"
+    }
+   ]
+  },
+  "52": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 52,
+     "forme": "",
+     "image": "52"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10107,
+     "forme": "",
+     "image": "10107"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10161,
+     "forme": "",
+     "image": "10161"
+    }
+   ]
+  },
+  "53": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 53,
+     "forme": "",
+     "image": "53"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10108,
+     "forme": "",
+     "image": "10108"
+    }
+   ]
+  },
+  "54": {
+   "sexes": "mf"
+  },
+  "55": {
+   "sexes": "mf"
+  },
+  "56": {
+   "sexes": "mf"
+  },
+  "57": {
+   "sexes": "mf"
+  },
+  "58": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 58,
+     "forme": "",
+     "image": "58"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10229,
+     "forme": "",
+     "image": "10229"
+    }
+   ]
+  },
+  "59": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 59,
+     "forme": "",
+     "image": "59"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10230,
+     "forme": "",
+     "image": "10230"
+    }
+   ]
+  },
+  "60": {
+   "sexes": "mf"
+  },
+  "61": {
+   "sexes": "mf"
+  },
+  "62": {
+   "sexes": "mf"
+  },
+  "63": {
+   "sexes": "mf"
+  },
+  "64": {
+   "sexes": "mf",
+   "femelle": "female/64"
+  },
+  "65": {
+   "sexes": "mf",
+   "femelle": "female/65"
+  },
+  "66": {
+   "sexes": "mf"
+  },
+  "67": {
+   "sexes": "mf"
+  },
+  "68": {
+   "sexes": "mf"
+  },
+  "69": {
+   "sexes": "mf"
+  },
+  "70": {
+   "sexes": "mf"
+  },
+  "71": {
+   "sexes": "mf"
+  },
+  "72": {
+   "sexes": "mf"
+  },
+  "73": {
+   "sexes": "mf"
+  },
+  "74": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 74,
+     "forme": "",
+     "image": "74"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10109,
+     "forme": "",
+     "image": "10109"
+    }
+   ]
+  },
+  "75": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 75,
+     "forme": "",
+     "image": "75"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10110,
+     "forme": "",
+     "image": "10110"
+    }
+   ]
+  },
+  "76": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 76,
+     "forme": "",
+     "image": "76"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10111,
+     "forme": "",
+     "image": "10111"
+    }
+   ]
+  },
+  "77": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 77,
+     "forme": "",
+     "image": "77"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10162,
+     "forme": "",
+     "image": "10162"
+    }
+   ]
+  },
+  "78": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 78,
+     "forme": "",
+     "image": "78"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10163,
+     "forme": "",
+     "image": "10163"
+    }
+   ]
+  },
+  "79": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 79,
+     "forme": "",
+     "image": "79"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10164,
+     "forme": "",
+     "image": "10164"
+    }
+   ]
+  },
+  "80": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 80,
+     "forme": "",
+     "image": "80"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10165,
+     "forme": "",
+     "image": "10165"
+    }
+   ]
+  },
+  "81": {
+   "sexes": ""
+  },
+  "82": {
+   "sexes": ""
+  },
+  "83": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 83,
+     "forme": "",
+     "image": "83"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10166,
+     "forme": "",
+     "image": "10166"
+    }
+   ]
+  },
+  "84": {
+   "sexes": "mf",
+   "femelle": "female/84"
+  },
+  "85": {
+   "sexes": "mf",
+   "femelle": "female/85"
+  },
+  "86": {
+   "sexes": "mf"
+  },
+  "87": {
+   "sexes": "mf"
+  },
+  "88": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 88,
+     "forme": "",
+     "image": "88"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10112,
+     "forme": "",
+     "image": "10112"
+    }
+   ]
+  },
+  "89": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 89,
+     "forme": "",
+     "image": "89"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10113,
+     "forme": "",
+     "image": "10113"
+    }
+   ]
+  },
+  "90": {
+   "sexes": "mf"
+  },
+  "91": {
+   "sexes": "mf"
+  },
+  "92": {
+   "sexes": "mf"
+  },
+  "93": {
+   "sexes": "mf"
+  },
+  "94": {
+   "sexes": "mf"
+  },
+  "95": {
+   "sexes": "mf"
+  },
+  "96": {
+   "sexes": "mf"
+  },
+  "97": {
+   "sexes": "mf",
+   "femelle": "female/97"
+  },
+  "98": {
+   "sexes": "mf"
+  },
+  "99": {
+   "sexes": "mf"
+  },
+  "100": {
+   "sexes": "",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 100,
+     "forme": "",
+     "image": "100"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10231,
+     "forme": "",
+     "image": "10231"
+    }
+   ]
+  },
+  "101": {
+   "sexes": "",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 101,
+     "forme": "",
+     "image": "101"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10232,
+     "forme": "",
+     "image": "10232"
+    }
+   ]
+  },
+  "102": {
+   "sexes": "mf"
+  },
+  "103": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 103,
+     "forme": "",
+     "image": "103"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10114,
+     "forme": "",
+     "image": "10114"
+    }
+   ]
+  },
+  "104": {
+   "sexes": "mf"
+  },
+  "105": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 105,
+     "forme": "",
+     "image": "105"
+    },
+    {
+     "nom": "Forme d'Alola",
+     "id": 10115,
+     "forme": "",
+     "image": "10115"
+    }
+   ]
+  },
+  "106": {
+   "sexes": "m"
+  },
+  "107": {
+   "sexes": "m"
+  },
+  "108": {
+   "sexes": "mf"
+  },
+  "109": {
+   "sexes": "mf"
+  },
+  "110": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 110,
+     "forme": "",
+     "image": "110"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10167,
+     "forme": "",
+     "image": "10167"
+    }
+   ]
+  },
+  "111": {
+   "sexes": "mf",
+   "femelle": "female/111"
+  },
+  "112": {
+   "sexes": "mf",
+   "femelle": "female/112"
+  },
+  "113": {
+   "sexes": "f"
+  },
+  "114": {
+   "sexes": "mf"
+  },
+  "115": {
+   "sexes": "f"
+  },
+  "116": {
+   "sexes": "mf"
+  },
+  "117": {
+   "sexes": "mf"
+  },
+  "118": {
+   "sexes": "mf",
+   "femelle": "female/118"
+  },
+  "119": {
+   "sexes": "mf",
+   "femelle": "female/119"
+  },
+  "120": {
+   "sexes": ""
+  },
+  "121": {
+   "sexes": ""
+  },
+  "122": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 122,
+     "forme": "",
+     "image": "122"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10168,
+     "forme": "",
+     "image": "10168"
+    }
+   ]
+  },
+  "123": {
+   "sexes": "mf",
+   "femelle": "female/123"
+  },
+  "124": {
+   "sexes": "f"
+  },
+  "125": {
+   "sexes": "mf"
+  },
+  "126": {
+   "sexes": "mf"
+  },
+  "127": {
+   "sexes": "mf"
+  },
+  "128": {
+   "sexes": "m",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 128,
+     "forme": "",
+     "image": "128"
+    },
+    {
+     "nom": "Forme de Paldea (Race Combative)",
+     "id": 10250,
+     "forme": "",
+     "image": "10250"
+    },
+    {
+     "nom": "Forme de Paldea (Race Flamboyante)",
+     "id": 10251,
+     "forme": "",
+     "image": "10251"
+    },
+    {
+     "nom": "Forme de Paldea (Race Aquatique)",
+     "id": 10252,
+     "forme": "",
+     "image": "10252"
+    }
+   ]
+  },
+  "129": {
+   "sexes": "mf",
+   "femelle": "female/129"
+  },
+  "130": {
+   "sexes": "mf",
+   "femelle": "female/130"
+  },
+  "131": {
+   "sexes": "mf"
+  },
+  "132": {
+   "sexes": ""
+  },
+  "133": {
+   "sexes": "mf",
+   "femelle": "female/133"
+  },
+  "134": {
+   "sexes": "mf"
+  },
+  "135": {
+   "sexes": "mf"
+  },
+  "136": {
+   "sexes": "mf"
+  },
+  "137": {
+   "sexes": ""
+  },
+  "138": {
+   "sexes": "mf"
+  },
+  "139": {
+   "sexes": "mf"
+  },
+  "140": {
+   "sexes": "mf"
+  },
+  "141": {
+   "sexes": "mf"
+  },
+  "142": {
+   "sexes": "mf"
+  },
+  "143": {
+   "sexes": "mf"
+  },
+  "147": {
+   "sexes": "mf"
+  },
+  "148": {
+   "sexes": "mf"
+  },
+  "149": {
+   "sexes": "mf"
+  },
+  "152": {
+   "sexes": "mf"
+  },
+  "153": {
+   "sexes": "mf"
+  },
+  "154": {
+   "sexes": "mf",
+   "femelle": "female/154"
+  },
+  "155": {
+   "sexes": "mf"
+  },
+  "156": {
+   "sexes": "mf"
+  },
+  "157": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 157,
+     "forme": "",
+     "image": "157"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10233,
+     "forme": "",
+     "image": "10233"
+    }
+   ]
+  },
+  "158": {
+   "sexes": "mf"
+  },
+  "159": {
+   "sexes": "mf"
+  },
+  "160": {
+   "sexes": "mf"
+  },
+  "161": {
+   "sexes": "mf"
+  },
+  "162": {
+   "sexes": "mf"
+  },
+  "163": {
+   "sexes": "mf"
+  },
+  "164": {
+   "sexes": "mf"
+  },
+  "165": {
+   "sexes": "mf",
+   "femelle": "female/165"
+  },
+  "166": {
+   "sexes": "mf",
+   "femelle": "female/166"
+  },
+  "167": {
+   "sexes": "mf"
+  },
+  "168": {
+   "sexes": "mf"
+  },
+  "169": {
+   "sexes": "mf"
+  },
+  "170": {
+   "sexes": "mf"
+  },
+  "171": {
+   "sexes": "mf"
+  },
+  "172": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 172,
+     "forme": "",
+     "image": "172"
+    },
+    {
+     "nom": "Troizépi",
+     "id": 172,
+     "forme": "spiky-eared",
+     "image": "172-spiky-eared"
+    }
+   ]
+  },
+  "173": {
+   "sexes": "mf"
+  },
+  "174": {
+   "sexes": "mf"
+  },
+  "175": {
+   "sexes": "mf"
+  },
+  "176": {
+   "sexes": "mf"
+  },
+  "177": {
+   "sexes": "mf"
+  },
+  "178": {
+   "sexes": "mf",
+   "femelle": "female/178"
+  },
+  "179": {
+   "sexes": "mf"
+  },
+  "180": {
+   "sexes": "mf"
+  },
+  "181": {
+   "sexes": "mf"
+  },
+  "182": {
+   "sexes": "mf"
+  },
+  "183": {
+   "sexes": "mf"
+  },
+  "184": {
+   "sexes": "mf"
+  },
+  "185": {
+   "sexes": "mf",
+   "femelle": "female/185"
+  },
+  "186": {
+   "sexes": "mf",
+   "femelle": "female/186"
+  },
+  "187": {
+   "sexes": "mf"
+  },
+  "188": {
+   "sexes": "mf"
+  },
+  "189": {
+   "sexes": "mf"
+  },
+  "190": {
+   "sexes": "mf",
+   "femelle": "female/190"
+  },
+  "191": {
+   "sexes": "mf"
+  },
+  "192": {
+   "sexes": "mf"
+  },
+  "193": {
+   "sexes": "mf"
+  },
+  "194": {
+   "sexes": "mf",
+   "femelle": "female/194",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 194,
+     "forme": "",
+     "image": "194"
+    },
+    {
+     "nom": "Forme de Paldea",
+     "id": 10253,
+     "forme": "",
+     "image": "10253"
+    }
+   ]
+  },
+  "195": {
+   "sexes": "mf",
+   "femelle": "female/195"
+  },
+  "196": {
+   "sexes": "mf"
+  },
+  "197": {
+   "sexes": "mf"
+  },
+  "198": {
+   "sexes": "mf",
+   "femelle": "female/198"
+  },
+  "199": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 199,
+     "forme": "",
+     "image": "199"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10172,
+     "forme": "",
+     "image": "10172"
+    }
+   ]
+  },
+  "200": {
+   "sexes": "mf"
+  },
+  "201": {
+   "sexes": "",
+   "formes": [
+    {
+     "nom": "A",
+     "id": 201,
+     "forme": "a",
+     "image": "201"
+    },
+    {
+     "nom": "B",
+     "id": 201,
+     "forme": "b",
+     "image": "201-b"
+    },
+    {
+     "nom": "C",
+     "id": 201,
+     "forme": "c",
+     "image": "201-c"
+    },
+    {
+     "nom": "D",
+     "id": 201,
+     "forme": "d",
+     "image": "201-d"
+    },
+    {
+     "nom": "E",
+     "id": 201,
+     "forme": "e",
+     "image": "201-e"
+    },
+    {
+     "nom": "F",
+     "id": 201,
+     "forme": "f",
+     "image": "201-f"
+    },
+    {
+     "nom": "G",
+     "id": 201,
+     "forme": "g",
+     "image": "201-g"
+    },
+    {
+     "nom": "H",
+     "id": 201,
+     "forme": "h",
+     "image": "201-h"
+    },
+    {
+     "nom": "I",
+     "id": 201,
+     "forme": "i",
+     "image": "201-i"
+    },
+    {
+     "nom": "J",
+     "id": 201,
+     "forme": "j",
+     "image": "201-j"
+    },
+    {
+     "nom": "K",
+     "id": 201,
+     "forme": "k",
+     "image": "201-k"
+    },
+    {
+     "nom": "L",
+     "id": 201,
+     "forme": "l",
+     "image": "201-l"
+    },
+    {
+     "nom": "M",
+     "id": 201,
+     "forme": "m",
+     "image": "201-m"
+    },
+    {
+     "nom": "N",
+     "id": 201,
+     "forme": "n",
+     "image": "201-n"
+    },
+    {
+     "nom": "O",
+     "id": 201,
+     "forme": "o",
+     "image": "201-o"
+    },
+    {
+     "nom": "P",
+     "id": 201,
+     "forme": "p",
+     "image": "201-p"
+    },
+    {
+     "nom": "Q",
+     "id": 201,
+     "forme": "q",
+     "image": "201-q"
+    },
+    {
+     "nom": "R",
+     "id": 201,
+     "forme": "r",
+     "image": "201-r"
+    },
+    {
+     "nom": "S",
+     "id": 201,
+     "forme": "s",
+     "image": "201-s"
+    },
+    {
+     "nom": "T",
+     "id": 201,
+     "forme": "t",
+     "image": "201-t"
+    },
+    {
+     "nom": "U",
+     "id": 201,
+     "forme": "u",
+     "image": "201-u"
+    },
+    {
+     "nom": "V",
+     "id": 201,
+     "forme": "v",
+     "image": "201-v"
+    },
+    {
+     "nom": "W",
+     "id": 201,
+     "forme": "w",
+     "image": "201-w"
+    },
+    {
+     "nom": "X",
+     "id": 201,
+     "forme": "x",
+     "image": "201-x"
+    },
+    {
+     "nom": "Y",
+     "id": 201,
+     "forme": "y",
+     "image": "201-y"
+    },
+    {
+     "nom": "Z",
+     "id": 201,
+     "forme": "z",
+     "image": "201-z"
+    },
+    {
+     "nom": "!",
+     "id": 201,
+     "forme": "exclamation",
+     "image": "201-exclamation"
+    },
+    {
+     "nom": "?",
+     "id": 201,
+     "forme": "question",
+     "image": "201-question"
+    }
+   ]
+  },
+  "202": {
+   "sexes": "mf",
+   "femelle": "female/202"
+  },
+  "203": {
+   "sexes": "mf",
+   "femelle": "female/203"
+  },
+  "204": {
+   "sexes": "mf"
+  },
+  "205": {
+   "sexes": "mf"
+  },
+  "206": {
+   "sexes": "mf"
+  },
+  "207": {
+   "sexes": "mf",
+   "femelle": "female/207"
+  },
+  "208": {
+   "sexes": "mf",
+   "femelle": "female/208"
+  },
+  "209": {
+   "sexes": "mf"
+  },
+  "210": {
+   "sexes": "mf"
+  },
+  "211": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 211,
+     "forme": "",
+     "image": "211"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10234,
+     "forme": "",
+     "image": "10234"
+    }
+   ]
+  },
+  "212": {
+   "sexes": "mf",
+   "femelle": "female/212"
+  },
+  "213": {
+   "sexes": "mf"
+  },
+  "214": {
+   "sexes": "mf",
+   "femelle": "female/214"
+  },
+  "215": {
+   "sexes": "mf",
+   "femelle": "female/215",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 215,
+     "forme": "",
+     "image": "215"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10235,
+     "forme": "",
+     "image": "10235"
+    }
+   ]
+  },
+  "216": {
+   "sexes": "mf"
+  },
+  "217": {
+   "sexes": "mf",
+   "femelle": "female/217"
+  },
+  "218": {
+   "sexes": "mf"
+  },
+  "219": {
+   "sexes": "mf"
+  },
+  "220": {
+   "sexes": "mf"
+  },
+  "221": {
+   "sexes": "mf",
+   "femelle": "female/221"
+  },
+  "222": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 222,
+     "forme": "",
+     "image": "222"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10173,
+     "forme": "",
+     "image": "10173"
+    }
+   ]
+  },
+  "223": {
+   "sexes": "mf"
+  },
+  "224": {
+   "sexes": "mf",
+   "femelle": "female/224"
+  },
+  "225": {
+   "sexes": "mf"
+  },
+  "226": {
+   "sexes": "mf"
+  },
+  "227": {
+   "sexes": "mf"
+  },
+  "228": {
+   "sexes": "mf"
+  },
+  "229": {
+   "sexes": "mf",
+   "femelle": "female/229"
+  },
+  "230": {
+   "sexes": "mf"
+  },
+  "231": {
+   "sexes": "mf"
+  },
+  "232": {
+   "sexes": "mf",
+   "femelle": "female/232"
+  },
+  "233": {
+   "sexes": ""
+  },
+  "234": {
+   "sexes": "mf"
+  },
+  "235": {
+   "sexes": "mf"
+  },
+  "236": {
+   "sexes": "m"
+  },
+  "237": {
+   "sexes": "m"
+  },
+  "238": {
+   "sexes": "f"
+  },
+  "239": {
+   "sexes": "mf"
+  },
+  "240": {
+   "sexes": "mf"
+  },
+  "241": {
+   "sexes": "f"
+  },
+  "242": {
+   "sexes": "f"
+  },
+  "246": {
+   "sexes": "mf"
+  },
+  "247": {
+   "sexes": "mf"
+  },
+  "248": {
+   "sexes": "mf"
+  },
+  "252": {
+   "sexes": "mf"
+  },
+  "253": {
+   "sexes": "mf"
+  },
+  "254": {
+   "sexes": "mf"
+  },
+  "255": {
+   "sexes": "mf",
+   "femelle": "female/255"
+  },
+  "256": {
+   "sexes": "mf",
+   "femelle": "female/256"
+  },
+  "257": {
+   "sexes": "mf",
+   "femelle": "female/257"
+  },
+  "258": {
+   "sexes": "mf"
+  },
+  "259": {
+   "sexes": "mf"
+  },
+  "260": {
+   "sexes": "mf"
+  },
+  "261": {
+   "sexes": "mf"
+  },
+  "262": {
+   "sexes": "mf"
+  },
+  "263": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 263,
+     "forme": "",
+     "image": "263"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10174,
+     "forme": "",
+     "image": "10174"
+    }
+   ]
+  },
+  "264": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 264,
+     "forme": "",
+     "image": "264"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10175,
+     "forme": "",
+     "image": "10175"
+    }
+   ]
+  },
+  "265": {
+   "sexes": "mf"
+  },
+  "266": {
+   "sexes": "mf"
+  },
+  "267": {
+   "sexes": "mf",
+   "femelle": "female/267"
+  },
+  "268": {
+   "sexes": "mf"
+  },
+  "269": {
+   "sexes": "mf",
+   "femelle": "female/269"
+  },
+  "270": {
+   "sexes": "mf"
+  },
+  "271": {
+   "sexes": "mf"
+  },
+  "272": {
+   "sexes": "mf",
+   "femelle": "female/272"
+  },
+  "273": {
+   "sexes": "mf"
+  },
+  "274": {
+   "sexes": "mf",
+   "femelle": "female/274"
+  },
+  "275": {
+   "sexes": "mf",
+   "femelle": "female/275"
+  },
+  "276": {
+   "sexes": "mf"
+  },
+  "277": {
+   "sexes": "mf"
+  },
+  "278": {
+   "sexes": "mf"
+  },
+  "279": {
+   "sexes": "mf"
+  },
+  "280": {
+   "sexes": "mf"
+  },
+  "281": {
+   "sexes": "mf"
+  },
+  "282": {
+   "sexes": "mf"
+  },
+  "283": {
+   "sexes": "mf"
+  },
+  "284": {
+   "sexes": "mf"
+  },
+  "285": {
+   "sexes": "mf"
+  },
+  "286": {
+   "sexes": "mf"
+  },
+  "287": {
+   "sexes": "mf"
+  },
+  "288": {
+   "sexes": "mf"
+  },
+  "289": {
+   "sexes": "mf"
+  },
+  "290": {
+   "sexes": "mf"
+  },
+  "291": {
+   "sexes": "mf"
+  },
+  "292": {
+   "sexes": ""
+  },
+  "293": {
+   "sexes": "mf"
+  },
+  "294": {
+   "sexes": "mf"
+  },
+  "295": {
+   "sexes": "mf"
+  },
+  "296": {
+   "sexes": "mf"
+  },
+  "297": {
+   "sexes": "mf"
+  },
+  "298": {
+   "sexes": "mf"
+  },
+  "299": {
+   "sexes": "mf"
+  },
+  "300": {
+   "sexes": "mf"
+  },
+  "301": {
+   "sexes": "mf"
+  },
+  "302": {
+   "sexes": "mf"
+  },
+  "303": {
+   "sexes": "mf"
+  },
+  "304": {
+   "sexes": "mf"
+  },
+  "305": {
+   "sexes": "mf"
+  },
+  "306": {
+   "sexes": "mf"
+  },
+  "307": {
+   "sexes": "mf",
+   "femelle": "female/307"
+  },
+  "308": {
+   "sexes": "mf",
+   "femelle": "female/308"
+  },
+  "309": {
+   "sexes": "mf"
+  },
+  "310": {
+   "sexes": "mf"
+  },
+  "311": {
+   "sexes": "mf"
+  },
+  "312": {
+   "sexes": "mf"
+  },
+  "313": {
+   "sexes": "m"
+  },
+  "314": {
+   "sexes": "f"
+  },
+  "315": {
+   "sexes": "mf",
+   "femelle": "female/315"
+  },
+  "316": {
+   "sexes": "mf",
+   "femelle": "female/316"
+  },
+  "317": {
+   "sexes": "mf",
+   "femelle": "female/317"
+  },
+  "318": {
+   "sexes": "mf"
+  },
+  "319": {
+   "sexes": "mf"
+  },
+  "320": {
+   "sexes": "mf"
+  },
+  "321": {
+   "sexes": "mf"
+  },
+  "322": {
+   "sexes": "mf",
+   "femelle": "female/322"
+  },
+  "323": {
+   "sexes": "mf",
+   "femelle": "female/323"
+  },
+  "324": {
+   "sexes": "mf"
+  },
+  "325": {
+   "sexes": "mf"
+  },
+  "326": {
+   "sexes": "mf"
+  },
+  "327": {
+   "sexes": "mf"
+  },
+  "328": {
+   "sexes": "mf"
+  },
+  "329": {
+   "sexes": "mf"
+  },
+  "330": {
+   "sexes": "mf"
+  },
+  "331": {
+   "sexes": "mf"
+  },
+  "332": {
+   "sexes": "mf",
+   "femelle": "female/332"
+  },
+  "333": {
+   "sexes": "mf"
+  },
+  "334": {
+   "sexes": "mf"
+  },
+  "335": {
+   "sexes": "mf"
+  },
+  "336": {
+   "sexes": "mf"
+  },
+  "337": {
+   "sexes": ""
+  },
+  "338": {
+   "sexes": ""
+  },
+  "339": {
+   "sexes": "mf"
+  },
+  "340": {
+   "sexes": "mf"
+  },
+  "341": {
+   "sexes": "mf"
+  },
+  "342": {
+   "sexes": "mf"
+  },
+  "343": {
+   "sexes": ""
+  },
+  "344": {
+   "sexes": ""
+  },
+  "345": {
+   "sexes": "mf"
+  },
+  "346": {
+   "sexes": "mf"
+  },
+  "347": {
+   "sexes": "mf"
+  },
+  "348": {
+   "sexes": "mf"
+  },
+  "349": {
+   "sexes": "mf"
+  },
+  "350": {
+   "sexes": "mf",
+   "femelle": "female/350"
+  },
+  "351": {
+   "sexes": "mf"
+  },
+  "352": {
+   "sexes": "mf"
+  },
+  "353": {
+   "sexes": "mf"
+  },
+  "354": {
+   "sexes": "mf"
+  },
+  "355": {
+   "sexes": "mf"
+  },
+  "356": {
+   "sexes": "mf"
+  },
+  "357": {
+   "sexes": "mf"
+  },
+  "358": {
+   "sexes": "mf"
+  },
+  "359": {
+   "sexes": "mf"
+  },
+  "360": {
+   "sexes": "mf"
+  },
+  "361": {
+   "sexes": "mf"
+  },
+  "362": {
+   "sexes": "mf"
+  },
+  "363": {
+   "sexes": "mf"
+  },
+  "364": {
+   "sexes": "mf"
+  },
+  "365": {
+   "sexes": "mf"
+  },
+  "366": {
+   "sexes": "mf"
+  },
+  "367": {
+   "sexes": "mf"
+  },
+  "368": {
+   "sexes": "mf"
+  },
+  "369": {
+   "sexes": "mf",
+   "femelle": "female/369"
+  },
+  "370": {
+   "sexes": "mf"
+  },
+  "371": {
+   "sexes": "mf"
+  },
+  "372": {
+   "sexes": "mf"
+  },
+  "373": {
+   "sexes": "mf"
+  },
+  "374": {
+   "sexes": ""
+  },
+  "375": {
+   "sexes": ""
+  },
+  "376": {
+   "sexes": ""
+  },
+  "387": {
+   "sexes": "mf"
+  },
+  "388": {
+   "sexes": "mf"
+  },
+  "389": {
+   "sexes": "mf"
+  },
+  "390": {
+   "sexes": "mf"
+  },
+  "391": {
+   "sexes": "mf"
+  },
+  "392": {
+   "sexes": "mf"
+  },
+  "393": {
+   "sexes": "mf"
+  },
+  "394": {
+   "sexes": "mf"
+  },
+  "395": {
+   "sexes": "mf"
+  },
+  "396": {
+   "sexes": "mf",
+   "femelle": "female/396"
+  },
+  "397": {
+   "sexes": "mf",
+   "femelle": "female/397"
+  },
+  "398": {
+   "sexes": "mf",
+   "femelle": "female/398"
+  },
+  "399": {
+   "sexes": "mf",
+   "femelle": "female/399"
+  },
+  "400": {
+   "sexes": "mf",
+   "femelle": "female/400"
+  },
+  "401": {
+   "sexes": "mf",
+   "femelle": "female/401"
+  },
+  "402": {
+   "sexes": "mf",
+   "femelle": "female/402"
+  },
+  "403": {
+   "sexes": "mf",
+   "femelle": "female/403"
+  },
+  "404": {
+   "sexes": "mf",
+   "femelle": "female/404"
+  },
+  "405": {
+   "sexes": "mf",
+   "femelle": "female/405"
+  },
+  "406": {
+   "sexes": "mf"
+  },
+  "407": {
+   "sexes": "mf",
+   "femelle": "female/407"
+  },
+  "408": {
+   "sexes": "mf"
+  },
+  "409": {
+   "sexes": "mf"
+  },
+  "410": {
+   "sexes": "mf"
+  },
+  "411": {
+   "sexes": "mf"
+  },
+  "412": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Cape Plante",
+     "id": 412,
+     "forme": "plant",
+     "image": "412"
+    },
+    {
+     "nom": "Cape Sable",
+     "id": 412,
+     "forme": "sandy",
+     "image": "412-sandy"
+    },
+    {
+     "nom": "Cape Déchet",
+     "id": 412,
+     "forme": "trash",
+     "image": "412-trash"
+    }
+   ]
+  },
+  "413": {
+   "sexes": "f",
+   "formes": [
+    {
+     "nom": "Cape Plante",
+     "id": 413,
+     "forme": "",
+     "image": "413"
+    },
+    {
+     "nom": "Cape Sable",
+     "id": 10004,
+     "forme": "",
+     "image": "10004"
+    },
+    {
+     "nom": "Cape Déchet",
+     "id": 10005,
+     "forme": "",
+     "image": "10005"
+    }
+   ]
+  },
+  "414": {
+   "sexes": "m",
+   "formes": [
+    {
+     "nom": "Cape Plante",
+     "id": 414,
+     "forme": "plant",
+     "image": "414"
+    },
+    {
+     "nom": "Cape Sable",
+     "id": 414,
+     "forme": "sandy",
+     "image": "414"
+    },
+    {
+     "nom": "Cape Déchet",
+     "id": 414,
+     "forme": "trash",
+     "image": "414"
+    }
+   ]
+  },
+  "415": {
+   "sexes": "mf",
+   "femelle": "female/415"
+  },
+  "416": {
+   "sexes": "f"
+  },
+  "417": {
+   "sexes": "mf",
+   "femelle": "female/417"
+  },
+  "418": {
+   "sexes": "mf",
+   "femelle": "female/418"
+  },
+  "419": {
+   "sexes": "mf",
+   "femelle": "female/419"
+  },
+  "420": {
+   "sexes": "mf"
+  },
+  "421": {
+   "sexes": "mf"
+  },
+  "422": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Mer Occident",
+     "id": 422,
+     "forme": "west",
+     "image": "422"
+    },
+    {
+     "nom": "Mer Orient",
+     "id": 422,
+     "forme": "east",
+     "image": "422-east"
+    }
+   ]
+  },
+  "423": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Mer Occident",
+     "id": 423,
+     "forme": "west",
+     "image": "423"
+    },
+    {
+     "nom": "Mer Orient",
+     "id": 423,
+     "forme": "east",
+     "image": "423-east"
+    }
+   ]
+  },
+  "424": {
+   "sexes": "mf",
+   "femelle": "female/424"
+  },
+  "425": {
+   "sexes": "mf"
+  },
+  "426": {
+   "sexes": "mf"
+  },
+  "427": {
+   "sexes": "mf"
+  },
+  "428": {
+   "sexes": "mf"
+  },
+  "429": {
+   "sexes": "mf"
+  },
+  "430": {
+   "sexes": "mf"
+  },
+  "431": {
+   "sexes": "mf"
+  },
+  "432": {
+   "sexes": "mf"
+  },
+  "433": {
+   "sexes": "mf"
+  },
+  "434": {
+   "sexes": "mf"
+  },
+  "435": {
+   "sexes": "mf"
+  },
+  "436": {
+   "sexes": ""
+  },
+  "437": {
+   "sexes": ""
+  },
+  "438": {
+   "sexes": "mf"
+  },
+  "439": {
+   "sexes": "mf"
+  },
+  "440": {
+   "sexes": "f"
+  },
+  "441": {
+   "sexes": "mf"
+  },
+  "442": {
+   "sexes": "mf"
+  },
+  "443": {
+   "sexes": "mf",
+   "femelle": "female/443"
+  },
+  "444": {
+   "sexes": "mf",
+   "femelle": "female/444"
+  },
+  "445": {
+   "sexes": "mf",
+   "femelle": "female/445"
+  },
+  "446": {
+   "sexes": "mf"
+  },
+  "447": {
+   "sexes": "mf"
+  },
+  "448": {
+   "sexes": "mf"
+  },
+  "449": {
+   "sexes": "mf",
+   "femelle": "female/449"
+  },
+  "450": {
+   "sexes": "mf",
+   "femelle": "female/450"
+  },
+  "451": {
+   "sexes": "mf"
+  },
+  "452": {
+   "sexes": "mf"
+  },
+  "453": {
+   "sexes": "mf",
+   "femelle": "female/453"
+  },
+  "454": {
+   "sexes": "mf",
+   "femelle": "female/454"
+  },
+  "455": {
+   "sexes": "mf"
+  },
+  "456": {
+   "sexes": "mf",
+   "femelle": "female/456"
+  },
+  "457": {
+   "sexes": "mf",
+   "femelle": "female/457"
+  },
+  "458": {
+   "sexes": "mf"
+  },
+  "459": {
+   "sexes": "mf",
+   "femelle": "female/459"
+  },
+  "460": {
+   "sexes": "mf",
+   "femelle": "female/460"
+  },
+  "461": {
+   "sexes": "mf",
+   "femelle": "female/461"
+  },
+  "462": {
+   "sexes": ""
+  },
+  "463": {
+   "sexes": "mf"
+  },
+  "464": {
+   "sexes": "mf",
+   "femelle": "female/464"
+  },
+  "465": {
+   "sexes": "mf",
+   "femelle": "female/465"
+  },
+  "466": {
+   "sexes": "mf"
+  },
+  "467": {
+   "sexes": "mf"
+  },
+  "468": {
+   "sexes": "mf"
+  },
+  "469": {
+   "sexes": "mf"
+  },
+  "470": {
+   "sexes": "mf"
+  },
+  "471": {
+   "sexes": "mf"
+  },
+  "472": {
+   "sexes": "mf"
+  },
+  "473": {
+   "sexes": "mf",
+   "femelle": "female/473"
+  },
+  "474": {
+   "sexes": ""
+  },
+  "475": {
+   "sexes": "m"
+  },
+  "476": {
+   "sexes": "mf"
+  },
+  "477": {
+   "sexes": "mf"
+  },
+  "478": {
+   "sexes": "f"
+  },
+  "479": {
+   "sexes": "",
+   "formes": [
+    {
+     "nom": "Forme de Motisma",
+     "id": 479,
+     "forme": "",
+     "image": "479"
+    },
+    {
+     "nom": "Motisma Chaleur",
+     "id": 10008,
+     "forme": "",
+     "image": "10008"
+    },
+    {
+     "nom": "Motisma Lavage",
+     "id": 10009,
+     "forme": "",
+     "image": "10009"
+    },
+    {
+     "nom": "Motisma Froid",
+     "id": 10010,
+     "forme": "",
+     "image": "10010"
+    },
+    {
+     "nom": "Motisma Hélice",
+     "id": 10011,
+     "forme": "",
+     "image": "10011"
+    },
+    {
+     "nom": "Motisma Tonte",
+     "id": 10012,
+     "forme": "",
+     "image": "10012"
+    }
+   ]
+  },
+  "495": {
+   "sexes": "mf"
+  },
+  "496": {
+   "sexes": "mf"
+  },
+  "497": {
+   "sexes": "mf"
+  },
+  "498": {
+   "sexes": "mf"
+  },
+  "499": {
+   "sexes": "mf"
+  },
+  "500": {
+   "sexes": "mf"
+  },
+  "501": {
+   "sexes": "mf"
+  },
+  "502": {
+   "sexes": "mf"
+  },
+  "503": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 503,
+     "forme": "",
+     "image": "503"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10236,
+     "forme": "",
+     "image": "10236"
+    }
+   ]
+  },
+  "504": {
+   "sexes": "mf"
+  },
+  "505": {
+   "sexes": "mf"
+  },
+  "506": {
+   "sexes": "mf"
+  },
+  "507": {
+   "sexes": "mf"
+  },
+  "508": {
+   "sexes": "mf"
+  },
+  "509": {
+   "sexes": "mf"
+  },
+  "510": {
+   "sexes": "mf"
+  },
+  "511": {
+   "sexes": "mf"
+  },
+  "512": {
+   "sexes": "mf"
+  },
+  "513": {
+   "sexes": "mf"
+  },
+  "514": {
+   "sexes": "mf"
+  },
+  "515": {
+   "sexes": "mf"
+  },
+  "516": {
+   "sexes": "mf"
+  },
+  "517": {
+   "sexes": "mf"
+  },
+  "518": {
+   "sexes": "mf"
+  },
+  "519": {
+   "sexes": "mf"
+  },
+  "520": {
+   "sexes": "mf"
+  },
+  "521": {
+   "sexes": "mf",
+   "femelle": "female/521"
+  },
+  "522": {
+   "sexes": "mf"
+  },
+  "523": {
+   "sexes": "mf"
+  },
+  "524": {
+   "sexes": "mf"
+  },
+  "525": {
+   "sexes": "mf"
+  },
+  "526": {
+   "sexes": "mf"
+  },
+  "527": {
+   "sexes": "mf"
+  },
+  "528": {
+   "sexes": "mf"
+  },
+  "529": {
+   "sexes": "mf"
+  },
+  "530": {
+   "sexes": "mf"
+  },
+  "531": {
+   "sexes": "mf"
+  },
+  "532": {
+   "sexes": "mf"
+  },
+  "533": {
+   "sexes": "mf"
+  },
+  "534": {
+   "sexes": "mf"
+  },
+  "535": {
+   "sexes": "mf"
+  },
+  "536": {
+   "sexes": "mf"
+  },
+  "537": {
+   "sexes": "mf"
+  },
+  "538": {
+   "sexes": "m"
+  },
+  "539": {
+   "sexes": "m"
+  },
+  "540": {
+   "sexes": "mf"
+  },
+  "541": {
+   "sexes": "mf"
+  },
+  "542": {
+   "sexes": "mf"
+  },
+  "543": {
+   "sexes": "mf"
+  },
+  "544": {
+   "sexes": "mf"
+  },
+  "545": {
+   "sexes": "mf"
+  },
+  "546": {
+   "sexes": "mf"
+  },
+  "547": {
+   "sexes": "mf"
+  },
+  "548": {
+   "sexes": "f"
+  },
+  "549": {
+   "sexes": "f",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 549,
+     "forme": "",
+     "image": "549"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10237,
+     "forme": "",
+     "image": "10237"
+    }
+   ]
+  },
+  "550": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Motif Rouge",
+     "id": 550,
+     "forme": "",
+     "image": "550"
+    },
+    {
+     "nom": "Motif Bleu",
+     "id": 10016,
+     "forme": "",
+     "image": "10016"
+    },
+    {
+     "nom": "Motif Blanc",
+     "id": 10247,
+     "forme": "",
+     "image": "10247"
+    }
+   ]
+  },
+  "551": {
+   "sexes": "mf"
+  },
+  "552": {
+   "sexes": "mf"
+  },
+  "553": {
+   "sexes": "mf"
+  },
+  "554": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 554,
+     "forme": "",
+     "image": "554"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10176,
+     "forme": "",
+     "image": "10176"
+    }
+   ]
+  },
+  "555": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Mode Normal",
+     "id": 555,
+     "forme": "",
+     "image": "555"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10177,
+     "forme": "",
+     "image": "10177"
+    }
+   ]
+  },
+  "556": {
+   "sexes": "mf"
+  },
+  "557": {
+   "sexes": "mf"
+  },
+  "558": {
+   "sexes": "mf"
+  },
+  "559": {
+   "sexes": "mf"
+  },
+  "560": {
+   "sexes": "mf"
+  },
+  "561": {
+   "sexes": "mf"
+  },
+  "562": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 562,
+     "forme": "",
+     "image": "562"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10179,
+     "forme": "",
+     "image": "10179"
+    }
+   ]
+  },
+  "563": {
+   "sexes": "mf"
+  },
+  "564": {
+   "sexes": "mf"
+  },
+  "565": {
+   "sexes": "mf"
+  },
+  "566": {
+   "sexes": "mf"
+  },
+  "567": {
+   "sexes": "mf"
+  },
+  "568": {
+   "sexes": "mf"
+  },
+  "569": {
+   "sexes": "mf"
+  },
+  "570": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 570,
+     "forme": "",
+     "image": "570"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10238,
+     "forme": "",
+     "image": "10238"
+    }
+   ]
+  },
+  "571": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 571,
+     "forme": "",
+     "image": "571"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10239,
+     "forme": "",
+     "image": "10239"
+    }
+   ]
+  },
+  "572": {
+   "sexes": "mf"
+  },
+  "573": {
+   "sexes": "mf"
+  },
+  "574": {
+   "sexes": "mf"
+  },
+  "575": {
+   "sexes": "mf"
+  },
+  "576": {
+   "sexes": "mf"
+  },
+  "577": {
+   "sexes": "mf"
+  },
+  "578": {
+   "sexes": "mf"
+  },
+  "579": {
+   "sexes": "mf"
+  },
+  "580": {
+   "sexes": "mf"
+  },
+  "581": {
+   "sexes": "mf"
+  },
+  "582": {
+   "sexes": "mf"
+  },
+  "583": {
+   "sexes": "mf"
+  },
+  "584": {
+   "sexes": "mf"
+  },
+  "585": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Forme Printemps",
+     "id": 585,
+     "forme": "spring",
+     "image": "585"
+    },
+    {
+     "nom": "Forme Été",
+     "id": 585,
+     "forme": "summer",
+     "image": "585-summer"
+    },
+    {
+     "nom": "Forme Automne",
+     "id": 585,
+     "forme": "autumn",
+     "image": "585-autumn"
+    },
+    {
+     "nom": "Forme Hiver",
+     "id": 585,
+     "forme": "winter",
+     "image": "585-winter"
+    }
+   ]
+  },
+  "586": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Forme Printemps",
+     "id": 586,
+     "forme": "spring",
+     "image": "586"
+    },
+    {
+     "nom": "Forme Été",
+     "id": 586,
+     "forme": "summer",
+     "image": "586-summer"
+    },
+    {
+     "nom": "Forme Automne",
+     "id": 586,
+     "forme": "autumn",
+     "image": "586-autumn"
+    },
+    {
+     "nom": "Forme Hiver",
+     "id": 586,
+     "forme": "winter",
+     "image": "586-winter"
+    }
+   ]
+  },
+  "587": {
+   "sexes": "mf"
+  },
+  "588": {
+   "sexes": "mf"
+  },
+  "589": {
+   "sexes": "mf"
+  },
+  "590": {
+   "sexes": "mf"
+  },
+  "591": {
+   "sexes": "mf"
+  },
+  "592": {
+   "sexes": "mf",
+   "femelle": "female/592"
+  },
+  "593": {
+   "sexes": "mf",
+   "femelle": "female/593"
+  },
+  "594": {
+   "sexes": "mf"
+  },
+  "595": {
+   "sexes": "mf"
+  },
+  "596": {
+   "sexes": "mf"
+  },
+  "597": {
+   "sexes": "mf"
+  },
+  "598": {
+   "sexes": "mf"
+  },
+  "599": {
+   "sexes": ""
+  },
+  "600": {
+   "sexes": ""
+  },
+  "601": {
+   "sexes": ""
+  },
+  "602": {
+   "sexes": "mf"
+  },
+  "603": {
+   "sexes": "mf"
+  },
+  "604": {
+   "sexes": "mf"
+  },
+  "605": {
+   "sexes": "mf"
+  },
+  "606": {
+   "sexes": "mf"
+  },
+  "607": {
+   "sexes": "mf"
+  },
+  "608": {
+   "sexes": "mf"
+  },
+  "609": {
+   "sexes": "mf"
+  },
+  "610": {
+   "sexes": "mf"
+  },
+  "611": {
+   "sexes": "mf"
+  },
+  "612": {
+   "sexes": "mf"
+  },
+  "613": {
+   "sexes": "mf"
+  },
+  "614": {
+   "sexes": "mf"
+  },
+  "615": {
+   "sexes": ""
+  },
+  "616": {
+   "sexes": "mf"
+  },
+  "617": {
+   "sexes": "mf"
+  },
+  "618": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 618,
+     "forme": "",
+     "image": "618"
+    },
+    {
+     "nom": "Forme de Galar",
+     "id": 10180,
+     "forme": "",
+     "image": "10180"
+    }
+   ]
+  },
+  "619": {
+   "sexes": "mf"
+  },
+  "620": {
+   "sexes": "mf"
+  },
+  "621": {
+   "sexes": "mf"
+  },
+  "622": {
+   "sexes": ""
+  },
+  "623": {
+   "sexes": ""
+  },
+  "624": {
+   "sexes": "mf"
+  },
+  "625": {
+   "sexes": "mf"
+  },
+  "626": {
+   "sexes": "mf"
+  },
+  "627": {
+   "sexes": "m"
+  },
+  "628": {
+   "sexes": "m",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 628,
+     "forme": "",
+     "image": "628"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10240,
+     "forme": "",
+     "image": "10240"
+    }
+   ]
+  },
+  "629": {
+   "sexes": "f"
+  },
+  "630": {
+   "sexes": "f"
+  },
+  "631": {
+   "sexes": "mf"
+  },
+  "632": {
+   "sexes": "mf"
+  },
+  "633": {
+   "sexes": "mf"
+  },
+  "634": {
+   "sexes": "mf"
+  },
+  "635": {
+   "sexes": "mf"
+  },
+  "636": {
+   "sexes": "mf"
+  },
+  "637": {
+   "sexes": "mf"
+  },
+  "650": {
+   "sexes": "mf"
+  },
+  "651": {
+   "sexes": "mf"
+  },
+  "652": {
+   "sexes": "mf"
+  },
+  "653": {
+   "sexes": "mf"
+  },
+  "654": {
+   "sexes": "mf"
+  },
+  "655": {
+   "sexes": "mf"
+  },
+  "656": {
+   "sexes": "mf"
+  },
+  "657": {
+   "sexes": "mf"
+  },
+  "658": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 658,
+     "forme": "",
+     "image": "658"
+    },
+    {
+     "nom": "Lien du Dresseur",
+     "id": 10116,
+     "forme": "",
+     "image": "10116"
+    }
+   ]
+  },
+  "659": {
+   "sexes": "mf"
+  },
+  "660": {
+   "sexes": "mf"
+  },
+  "661": {
+   "sexes": "mf"
+  },
+  "662": {
+   "sexes": "mf"
+  },
+  "663": {
+   "sexes": "mf"
+  },
+  "664": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Motif Blizzard",
+     "id": 664,
+     "forme": "icy-snow",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Banquise",
+     "id": 664,
+     "forme": "polar",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Glace",
+     "id": 664,
+     "forme": "tundra",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Continent",
+     "id": 664,
+     "forme": "continental",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Verdure",
+     "id": 664,
+     "forme": "garden",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Monarchie",
+     "id": 664,
+     "forme": "elegant",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Floraison",
+     "id": 664,
+     "forme": "meadow",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Métropole",
+     "id": 664,
+     "forme": "modern",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Rivage",
+     "id": 664,
+     "forme": "marine",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Archipel",
+     "id": 664,
+     "forme": "archipelago",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Sécheresse",
+     "id": 664,
+     "forme": "high-plains",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Sable",
+     "id": 664,
+     "forme": "sandstorm",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Delta",
+     "id": 664,
+     "forme": "river",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Cyclone",
+     "id": 664,
+     "forme": "monsoon",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Mangrove",
+     "id": 664,
+     "forme": "savanna",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Zénith",
+     "id": 664,
+     "forme": "sun",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Soleil Levant",
+     "id": 664,
+     "forme": "ocean",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Jungle",
+     "id": 664,
+     "forme": "jungle",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Fantaisie",
+     "id": 664,
+     "forme": "fancy",
+     "image": "664"
+    },
+    {
+     "nom": "Motif Poké Ball",
+     "id": 664,
+     "forme": "poke-ball",
+     "image": "664"
+    }
+   ]
+  },
+  "665": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Motif Blizzard",
+     "id": 665,
+     "forme": "icy-snow",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Banquise",
+     "id": 665,
+     "forme": "polar",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Glace",
+     "id": 665,
+     "forme": "tundra",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Continent",
+     "id": 665,
+     "forme": "continental",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Verdure",
+     "id": 665,
+     "forme": "garden",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Monarchie",
+     "id": 665,
+     "forme": "elegant",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Floraison",
+     "id": 665,
+     "forme": "meadow",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Métropole",
+     "id": 665,
+     "forme": "modern",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Rivage",
+     "id": 665,
+     "forme": "marine",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Archipel",
+     "id": 665,
+     "forme": "archipelago",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Sécheresse",
+     "id": 665,
+     "forme": "high-plains",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Sable",
+     "id": 665,
+     "forme": "sandstorm",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Delta",
+     "id": 665,
+     "forme": "river",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Cyclone",
+     "id": 665,
+     "forme": "monsoon",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Mangrove",
+     "id": 665,
+     "forme": "savanna",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Zénith",
+     "id": 665,
+     "forme": "sun",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Soleil Levant",
+     "id": 665,
+     "forme": "ocean",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Jungle",
+     "id": 665,
+     "forme": "jungle",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Fantaisie",
+     "id": 665,
+     "forme": "fancy",
+     "image": "665"
+    },
+    {
+     "nom": "Motif Poké Ball",
+     "id": 665,
+     "forme": "poke-ball",
+     "image": "665"
+    }
+   ]
+  },
+  "666": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Motif Floraison",
+     "id": 666,
+     "forme": "meadow",
+     "image": "666"
+    },
+    {
+     "nom": "Motif Blizzard",
+     "id": 666,
+     "forme": "icy-snow",
+     "image": "666-icy-snow"
+    },
+    {
+     "nom": "Motif Banquise",
+     "id": 666,
+     "forme": "polar",
+     "image": "666-polar"
+    },
+    {
+     "nom": "Motif Glace",
+     "id": 666,
+     "forme": "tundra",
+     "image": "666-tundra"
+    },
+    {
+     "nom": "Motif Continent",
+     "id": 666,
+     "forme": "continental",
+     "image": "666-continental"
+    },
+    {
+     "nom": "Motif Verdure",
+     "id": 666,
+     "forme": "garden",
+     "image": "666-garden"
+    },
+    {
+     "nom": "Motif Monarchie",
+     "id": 666,
+     "forme": "elegant",
+     "image": "666-elegant"
+    },
+    {
+     "nom": "Motif Métropole",
+     "id": 666,
+     "forme": "modern",
+     "image": "666-modern"
+    },
+    {
+     "nom": "Motif Rivage",
+     "id": 666,
+     "forme": "marine",
+     "image": "666-marine"
+    },
+    {
+     "nom": "Motif Archipel",
+     "id": 666,
+     "forme": "archipelago",
+     "image": "666-archipelago"
+    },
+    {
+     "nom": "Motif Sécheresse",
+     "id": 666,
+     "forme": "high-plains",
+     "image": "666-high-plains"
+    },
+    {
+     "nom": "Motif Sable",
+     "id": 666,
+     "forme": "sandstorm",
+     "image": "666-sandstorm"
+    },
+    {
+     "nom": "Motif Delta",
+     "id": 666,
+     "forme": "river",
+     "image": "666-river"
+    },
+    {
+     "nom": "Motif Cyclone",
+     "id": 666,
+     "forme": "monsoon",
+     "image": "666-monsoon"
+    },
+    {
+     "nom": "Motif Mangrove",
+     "id": 666,
+     "forme": "savanna",
+     "image": "666-savanna"
+    },
+    {
+     "nom": "Motif Zénith",
+     "id": 666,
+     "forme": "sun",
+     "image": "666-sun"
+    },
+    {
+     "nom": "Motif Soleil Levant",
+     "id": 666,
+     "forme": "ocean",
+     "image": "666-ocean"
+    },
+    {
+     "nom": "Motif Jungle",
+     "id": 666,
+     "forme": "jungle",
+     "image": "666-jungle"
+    },
+    {
+     "nom": "Motif Fantaisie",
+     "id": 666,
+     "forme": "fancy",
+     "image": "666-fancy"
+    },
+    {
+     "nom": "Motif Poké Ball",
+     "id": 666,
+     "forme": "poke-ball",
+     "image": "666-poke-ball"
+    }
+   ]
+  },
+  "667": {
+   "sexes": "mf"
+  },
+  "668": {
+   "sexes": "mf",
+   "femelle": "female/668"
+  },
+  "669": {
+   "sexes": "f",
+   "formes": [
+    {
+     "nom": "Fleur Rouge",
+     "id": 669,
+     "forme": "red",
+     "image": "669"
+    },
+    {
+     "nom": "Fleur Jaune",
+     "id": 669,
+     "forme": "yellow",
+     "image": "669-yellow"
+    },
+    {
+     "nom": "Fleur Orange",
+     "id": 669,
+     "forme": "orange",
+     "image": "669-orange"
+    },
+    {
+     "nom": "Fleur Bleue",
+     "id": 669,
+     "forme": "blue",
+     "image": "669-blue"
+    },
+    {
+     "nom": "Fleur Blanche",
+     "id": 669,
+     "forme": "white",
+     "image": "669-white"
+    }
+   ]
+  },
+  "670": {
+   "sexes": "f",
+   "formes": [
+    {
+     "nom": "Fleur Rouge",
+     "id": 670,
+     "forme": "red",
+     "image": "670"
+    },
+    {
+     "nom": "Fleur Jaune",
+     "id": 670,
+     "forme": "yellow",
+     "image": "670-yellow"
+    },
+    {
+     "nom": "Fleur Orange",
+     "id": 670,
+     "forme": "orange",
+     "image": "670-orange"
+    },
+    {
+     "nom": "Fleur Bleue",
+     "id": 670,
+     "forme": "blue",
+     "image": "670-blue"
+    },
+    {
+     "nom": "Fleur Blanche",
+     "id": 670,
+     "forme": "white",
+     "image": "670-white"
+    },
+    {
+     "nom": "Fleur Éternelle",
+     "id": 10061,
+     "forme": "",
+     "image": "10061"
+    }
+   ]
+  },
+  "671": {
+   "sexes": "f",
+   "formes": [
+    {
+     "nom": "Fleur Rouge",
+     "id": 671,
+     "forme": "red",
+     "image": "671"
+    },
+    {
+     "nom": "Fleur Jaune",
+     "id": 671,
+     "forme": "yellow",
+     "image": "671-yellow"
+    },
+    {
+     "nom": "Fleur Orange",
+     "id": 671,
+     "forme": "orange",
+     "image": "671-orange"
+    },
+    {
+     "nom": "Fleur Bleue",
+     "id": 671,
+     "forme": "blue",
+     "image": "671-blue"
+    },
+    {
+     "nom": "Fleur Blanche",
+     "id": 671,
+     "forme": "white",
+     "image": "671-white"
+    }
+   ]
+  },
+  "672": {
+   "sexes": "mf"
+  },
+  "673": {
+   "sexes": "mf"
+  },
+  "674": {
+   "sexes": "mf"
+  },
+  "675": {
+   "sexes": "mf"
+  },
+  "676": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Forme Sauvage",
+     "id": 676,
+     "forme": "natural",
+     "image": "676"
+    },
+    {
+     "nom": "Coupe Cœur",
+     "id": 676,
+     "forme": "heart",
+     "image": "676-heart"
+    },
+    {
+     "nom": "Coupe Étoile",
+     "id": 676,
+     "forme": "star",
+     "image": "676-star"
+    },
+    {
+     "nom": "Coupe Diamant",
+     "id": 676,
+     "forme": "diamond",
+     "image": "676-diamond"
+    },
+    {
+     "nom": "Coupe Demoiselle",
+     "id": 676,
+     "forme": "debutante",
+     "image": "676-debutante"
+    },
+    {
+     "nom": "Coupe Madame",
+     "id": 676,
+     "forme": "matron",
+     "image": "676-matron"
+    },
+    {
+     "nom": "Coupe Monsieur",
+     "id": 676,
+     "forme": "dandy",
+     "image": "676-dandy"
+    },
+    {
+     "nom": "Coupe Reine",
+     "id": 676,
+     "forme": "la-reine",
+     "image": "676-la-reine"
+    },
+    {
+     "nom": "Coupe Kabuki",
+     "id": 676,
+     "forme": "kabuki",
+     "image": "676-kabuki"
+    },
+    {
+     "nom": "Coupe Pharaon",
+     "id": 676,
+     "forme": "pharaoh",
+     "image": "676-pharaoh"
+    }
+   ]
+  },
+  "677": {
+   "sexes": "mf"
+  },
+  "678": {
+   "sexes": "mf",
+   "femelle": "10025"
+  },
+  "679": {
+   "sexes": "mf"
+  },
+  "680": {
+   "sexes": "mf"
+  },
+  "681": {
+   "sexes": "mf"
+  },
+  "682": {
+   "sexes": "mf"
+  },
+  "683": {
+   "sexes": "mf"
+  },
+  "684": {
+   "sexes": "mf"
+  },
+  "685": {
+   "sexes": "mf"
+  },
+  "686": {
+   "sexes": "mf"
+  },
+  "687": {
+   "sexes": "mf"
+  },
+  "688": {
+   "sexes": "mf"
+  },
+  "689": {
+   "sexes": "mf"
+  },
+  "690": {
+   "sexes": "mf"
+  },
+  "691": {
+   "sexes": "mf"
+  },
+  "692": {
+   "sexes": "mf"
+  },
+  "693": {
+   "sexes": "mf"
+  },
+  "694": {
+   "sexes": "mf"
+  },
+  "695": {
+   "sexes": "mf"
+  },
+  "696": {
+   "sexes": "mf"
+  },
+  "697": {
+   "sexes": "mf"
+  },
+  "698": {
+   "sexes": "mf"
+  },
+  "699": {
+   "sexes": "mf"
+  },
+  "700": {
+   "sexes": "mf"
+  },
+  "701": {
+   "sexes": "mf"
+  },
+  "702": {
+   "sexes": "mf"
+  },
+  "703": {
+   "sexes": ""
+  },
+  "704": {
+   "sexes": "mf"
+  },
+  "705": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 705,
+     "forme": "",
+     "image": "705"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10241,
+     "forme": "",
+     "image": "10241"
+    }
+   ]
+  },
+  "706": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 706,
+     "forme": "",
+     "image": "706"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10242,
+     "forme": "",
+     "image": "10242"
+    }
+   ]
+  },
+  "707": {
+   "sexes": "mf"
+  },
+  "708": {
+   "sexes": "mf"
+  },
+  "709": {
+   "sexes": "mf"
+  },
+  "710": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Taille Normale",
+     "id": 710,
+     "forme": "",
+     "image": "710"
+    },
+    {
+     "nom": "Taille Mini",
+     "id": 10027,
+     "forme": "",
+     "image": "10027"
+    },
+    {
+     "nom": "Taille Maxi",
+     "id": 10028,
+     "forme": "",
+     "image": "10028"
+    },
+    {
+     "nom": "Taille Ultra",
+     "id": 10029,
+     "forme": "",
+     "image": "10029"
+    }
+   ]
+  },
+  "711": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Taille Normale",
+     "id": 711,
+     "forme": "",
+     "image": "711"
+    },
+    {
+     "nom": "Taille Mini",
+     "id": 10030,
+     "forme": "",
+     "image": "10030"
+    },
+    {
+     "nom": "Taille Maxi",
+     "id": 10031,
+     "forme": "",
+     "image": "10031"
+    },
+    {
+     "nom": "Taille Ultra",
+     "id": 10032,
+     "forme": "",
+     "image": "10032"
+    }
+   ]
+  },
+  "712": {
+   "sexes": "mf"
+  },
+  "713": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 713,
+     "forme": "",
+     "image": "713"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10243,
+     "forme": "",
+     "image": "10243"
+    }
+   ]
+  },
+  "714": {
+   "sexes": "mf"
+  },
+  "715": {
+   "sexes": "mf"
+  },
+  "722": {
+   "sexes": "mf"
+  },
+  "723": {
+   "sexes": "mf"
+  },
+  "724": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 724,
+     "forme": "",
+     "image": "724"
+    },
+    {
+     "nom": "Forme de Hisui",
+     "id": 10244,
+     "forme": "",
+     "image": "10244"
+    }
+   ]
+  },
+  "725": {
+   "sexes": "mf"
+  },
+  "726": {
+   "sexes": "mf"
+  },
+  "727": {
+   "sexes": "mf"
+  },
+  "728": {
+   "sexes": "mf"
+  },
+  "729": {
+   "sexes": "mf"
+  },
+  "730": {
+   "sexes": "mf"
+  },
+  "731": {
+   "sexes": "mf"
+  },
+  "732": {
+   "sexes": "mf"
+  },
+  "733": {
+   "sexes": "mf"
+  },
+  "734": {
+   "sexes": "mf"
+  },
+  "735": {
+   "sexes": "mf"
+  },
+  "736": {
+   "sexes": "mf"
+  },
+  "737": {
+   "sexes": "mf"
+  },
+  "738": {
+   "sexes": "mf"
+  },
+  "739": {
+   "sexes": "mf"
+  },
+  "740": {
+   "sexes": "mf"
+  },
+  "741": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Style Flamenco",
+     "id": 741,
+     "forme": "",
+     "image": "741"
+    },
+    {
+     "nom": "Style Pom-Pom",
+     "id": 10123,
+     "forme": "",
+     "image": "10123"
+    },
+    {
+     "nom": "Style Hula",
+     "id": 10124,
+     "forme": "",
+     "image": "10124"
+    },
+    {
+     "nom": "Style Buyō",
+     "id": 10125,
+     "forme": "",
+     "image": "10125"
+    }
+   ]
+  },
+  "742": {
+   "sexes": "mf"
+  },
+  "743": {
+   "sexes": "mf"
+  },
+  "744": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 744,
+     "forme": "",
+     "image": "744"
+    },
+    {
+     "nom": "Tempo Perso",
+     "id": 10151,
+     "forme": "",
+     "image": "10151"
+    }
+   ]
+  },
+  "745": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Forme Diurne",
+     "id": 745,
+     "forme": "",
+     "image": "745"
+    },
+    {
+     "nom": "Forme Nocturne",
+     "id": 10126,
+     "forme": "",
+     "image": "10126"
+    },
+    {
+     "nom": "Forme Crépusculaire",
+     "id": 10152,
+     "forme": "",
+     "image": "10152"
+    }
+   ]
+  },
+  "746": {
+   "sexes": "mf"
+  },
+  "747": {
+   "sexes": "mf"
+  },
+  "748": {
+   "sexes": "mf"
+  },
+  "749": {
+   "sexes": "mf"
+  },
+  "750": {
+   "sexes": "mf"
+  },
+  "751": {
+   "sexes": "mf"
+  },
+  "752": {
+   "sexes": "mf"
+  },
+  "753": {
+   "sexes": "mf"
+  },
+  "754": {
+   "sexes": "mf"
+  },
+  "755": {
+   "sexes": "mf"
+  },
+  "756": {
+   "sexes": "mf"
+  },
+  "757": {
+   "sexes": "mf"
+  },
+  "758": {
+   "sexes": "f"
+  },
+  "759": {
+   "sexes": "mf"
+  },
+  "760": {
+   "sexes": "mf"
+  },
+  "761": {
+   "sexes": "f"
+  },
+  "762": {
+   "sexes": "f"
+  },
+  "763": {
+   "sexes": "f"
+  },
+  "764": {
+   "sexes": "mf"
+  },
+  "765": {
+   "sexes": "mf"
+  },
+  "766": {
+   "sexes": "mf"
+  },
+  "767": {
+   "sexes": "mf"
+  },
+  "768": {
+   "sexes": "mf"
+  },
+  "769": {
+   "sexes": "mf"
+  },
+  "770": {
+   "sexes": "mf"
+  },
+  "771": {
+   "sexes": "mf"
+  },
+  "774": {
+   "sexes": "",
+   "formes": [
+    {
+     "nom": "Forme Météore",
+     "id": 774,
+     "forme": "",
+     "image": "774"
+    },
+    {
+     "nom": "Noyau Rouge",
+     "id": 10136,
+     "forme": "",
+     "image": "10136"
+    },
+    {
+     "nom": "Noyau Orange",
+     "id": 10137,
+     "forme": "",
+     "image": "10137"
+    },
+    {
+     "nom": "Noyau Jaune",
+     "id": 10138,
+     "forme": "",
+     "image": "10138"
+    },
+    {
+     "nom": "Noyau Vert",
+     "id": 10139,
+     "forme": "",
+     "image": "10139"
+    },
+    {
+     "nom": "Noyau Bleu",
+     "id": 10140,
+     "forme": "",
+     "image": "10140"
+    },
+    {
+     "nom": "Noyau Indigo",
+     "id": 10141,
+     "forme": "",
+     "image": "10141"
+    },
+    {
+     "nom": "Noyau Violet",
+     "id": 10142,
+     "forme": "",
+     "image": "10142"
+    }
+   ]
+  },
+  "775": {
+   "sexes": "mf"
+  },
+  "776": {
+   "sexes": "mf"
+  },
+  "777": {
+   "sexes": "mf"
+  },
+  "778": {
+   "sexes": "mf"
+  },
+  "779": {
+   "sexes": "mf"
+  },
+  "780": {
+   "sexes": "mf"
+  },
+  "781": {
+   "sexes": ""
+  },
+  "782": {
+   "sexes": "mf"
+  },
+  "783": {
+   "sexes": "mf"
+  },
+  "784": {
+   "sexes": "mf"
+  },
+  "810": {
+   "sexes": "mf"
+  },
+  "811": {
+   "sexes": "mf"
+  },
+  "812": {
+   "sexes": "mf"
+  },
+  "813": {
+   "sexes": "mf"
+  },
+  "814": {
+   "sexes": "mf"
+  },
+  "815": {
+   "sexes": "mf"
+  },
+  "816": {
+   "sexes": "mf"
+  },
+  "817": {
+   "sexes": "mf"
+  },
+  "818": {
+   "sexes": "mf"
+  },
+  "819": {
+   "sexes": "mf"
+  },
+  "820": {
+   "sexes": "mf"
+  },
+  "821": {
+   "sexes": "mf"
+  },
+  "822": {
+   "sexes": "mf"
+  },
+  "823": {
+   "sexes": "mf"
+  },
+  "824": {
+   "sexes": "mf"
+  },
+  "825": {
+   "sexes": "mf"
+  },
+  "826": {
+   "sexes": "mf"
+  },
+  "827": {
+   "sexes": "mf"
+  },
+  "828": {
+   "sexes": "mf"
+  },
+  "829": {
+   "sexes": "mf"
+  },
+  "830": {
+   "sexes": "mf"
+  },
+  "831": {
+   "sexes": "mf"
+  },
+  "832": {
+   "sexes": "mf"
+  },
+  "833": {
+   "sexes": "mf"
+  },
+  "834": {
+   "sexes": "mf"
+  },
+  "835": {
+   "sexes": "mf"
+  },
+  "836": {
+   "sexes": "mf"
+  },
+  "837": {
+   "sexes": "mf"
+  },
+  "838": {
+   "sexes": "mf"
+  },
+  "839": {
+   "sexes": "mf"
+  },
+  "840": {
+   "sexes": "mf"
+  },
+  "841": {
+   "sexes": "mf"
+  },
+  "842": {
+   "sexes": "mf"
+  },
+  "843": {
+   "sexes": "mf"
+  },
+  "844": {
+   "sexes": "mf"
+  },
+  "845": {
+   "sexes": "mf"
+  },
+  "846": {
+   "sexes": "mf"
+  },
+  "847": {
+   "sexes": "mf"
+  },
+  "848": {
+   "sexes": "mf"
+  },
+  "849": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Forme Aigüe",
+     "id": 849,
+     "forme": "",
+     "image": "849"
+    },
+    {
+     "nom": "Forme Grave",
+     "id": 10184,
+     "forme": "",
+     "image": "10184"
+    }
+   ]
+  },
+  "850": {
+   "sexes": "mf"
+  },
+  "851": {
+   "sexes": "mf"
+  },
+  "852": {
+   "sexes": "mf"
+  },
+  "853": {
+   "sexes": "mf"
+  },
+  "854": {
+   "sexes": "",
+   "formes": [
+    {
+     "nom": "Forme Contrefaçon",
+     "id": 854,
+     "forme": "phony",
+     "image": "854"
+    },
+    {
+     "nom": "Forme Authentique",
+     "id": 854,
+     "forme": "antique",
+     "image": "854-antique"
+    }
+   ]
+  },
+  "855": {
+   "sexes": "",
+   "formes": [
+    {
+     "nom": "Forme Contrefaçon",
+     "id": 855,
+     "forme": "phony",
+     "image": "855"
+    },
+    {
+     "nom": "Forme Authentique",
+     "id": 855,
+     "forme": "antique",
+     "image": "855-antique"
+    }
+   ]
+  },
+  "856": {
+   "sexes": "f"
+  },
+  "857": {
+   "sexes": "f"
+  },
+  "858": {
+   "sexes": "f"
+  },
+  "859": {
+   "sexes": "m"
+  },
+  "860": {
+   "sexes": "m"
+  },
+  "861": {
+   "sexes": "m"
+  },
+  "862": {
+   "sexes": "mf"
+  },
+  "863": {
+   "sexes": "mf"
+  },
+  "864": {
+   "sexes": "mf"
+  },
+  "865": {
+   "sexes": "mf"
+  },
+  "866": {
+   "sexes": "mf"
+  },
+  "867": {
+   "sexes": "mf"
+  },
+  "868": {
+   "sexes": "f"
+  },
+  "869": {
+   "sexes": "f",
+   "formes": [
+    {
+     "nom": "Lait Vanille Fraise en Sucre",
+     "id": 869,
+     "forme": "vanilla-cream-strawberry-sweet",
+     "image": "869"
+    },
+    {
+     "nom": "Lait Ruby Fraise en Sucre",
+     "id": 869,
+     "forme": "ruby-cream-strawberry-sweet",
+     "image": "869-ruby-cream-strawberry-sweet"
+    },
+    {
+     "nom": "Lait Matcha Fraise en Sucre",
+     "id": 869,
+     "forme": "matcha-cream-strawberry-sweet",
+     "image": "869-matcha-cream-strawberry-sweet"
+    },
+    {
+     "nom": "Lait Menthe Fraise en Sucre",
+     "id": 869,
+     "forme": "mint-cream-strawberry-sweet",
+     "image": "869-mint-cream-strawberry-sweet"
+    },
+    {
+     "nom": "Lait Citron Fraise en Sucre",
+     "id": 869,
+     "forme": "lemon-cream-strawberry-sweet",
+     "image": "869-lemon-cream-strawberry-sweet"
+    },
+    {
+     "nom": "Lait Salé Fraise en Sucre",
+     "id": 869,
+     "forme": "salted-cream-strawberry-sweet",
+     "image": "869-salted-cream-strawberry-sweet"
+    },
+    {
+     "nom": "Mélange Ruby Fraise en Sucre",
+     "id": 869,
+     "forme": "ruby-swirl-strawberry-sweet",
+     "image": "869-ruby-swirl-strawberry-sweet"
+    },
+    {
+     "nom": "Mélange Caramel Fraise en Sucre",
+     "id": 869,
+     "forme": "caramel-swirl-strawberry-sweet",
+     "image": "869-caramel-swirl-strawberry-sweet"
+    },
+    {
+     "nom": "Mélange Tricolore Fraise en Sucre",
+     "id": 869,
+     "forme": "rainbow-swirl-strawberry-sweet",
+     "image": "869-rainbow-swirl-strawberry-sweet"
+    },
+    {
+     "nom": "Lait Vanille Baie en Sucre",
+     "id": 869,
+     "forme": "vanilla-cream-berry-sweet",
+     "image": "869-vanilla-cream-berry-sweet"
+    },
+    {
+     "nom": "Lait Ruby Baie en Sucre",
+     "id": 869,
+     "forme": "ruby-cream-berry-sweet",
+     "image": "869-ruby-cream-berry-sweet"
+    },
+    {
+     "nom": "Lait Matcha Baie en Sucre",
+     "id": 869,
+     "forme": "matcha-cream-berry-sweet",
+     "image": "869-matcha-cream-berry-sweet"
+    },
+    {
+     "nom": "Lait Menthe Baie en Sucre",
+     "id": 869,
+     "forme": "mint-cream-berry-sweet",
+     "image": "869-mint-cream-berry-sweet"
+    },
+    {
+     "nom": "Lait Citron Baie en Sucre",
+     "id": 869,
+     "forme": "lemon-cream-berry-sweet",
+     "image": "869-lemon-cream-berry-sweet"
+    },
+    {
+     "nom": "Lait Salé Baie en Sucre",
+     "id": 869,
+     "forme": "salted-cream-berry-sweet",
+     "image": "869-salted-cream-berry-sweet"
+    },
+    {
+     "nom": "Mélange Ruby Baie en Sucre",
+     "id": 869,
+     "forme": "ruby-swirl-berry-sweet",
+     "image": "869-ruby-swirl-berry-sweet"
+    },
+    {
+     "nom": "Mélange Caramel Baie en Sucre",
+     "id": 869,
+     "forme": "caramel-swirl-berry-sweet",
+     "image": "869-caramel-swirl-berry-sweet"
+    },
+    {
+     "nom": "Mélange Tricolore Baie en Sucre",
+     "id": 869,
+     "forme": "rainbow-swirl-berry-sweet",
+     "image": "869-rainbow-swirl-berry-sweet"
+    },
+    {
+     "nom": "Lait Vanille Cœur en Sucre",
+     "id": 869,
+     "forme": "vanilla-cream-love-sweet",
+     "image": "869-vanilla-cream-love-sweet"
+    },
+    {
+     "nom": "Lait Ruby Cœur en Sucre",
+     "id": 869,
+     "forme": "ruby-cream-love-sweet",
+     "image": "869-ruby-cream-love-sweet"
+    },
+    {
+     "nom": "Lait Matcha Cœur en Sucre",
+     "id": 869,
+     "forme": "matcha-cream-love-sweet",
+     "image": "869-matcha-cream-love-sweet"
+    },
+    {
+     "nom": "Lait Menthe Cœur en Sucre",
+     "id": 869,
+     "forme": "mint-cream-love-sweet",
+     "image": "869-mint-cream-love-sweet"
+    },
+    {
+     "nom": "Lait Citron Cœur en Sucre",
+     "id": 869,
+     "forme": "lemon-cream-love-sweet",
+     "image": "869-lemon-cream-love-sweet"
+    },
+    {
+     "nom": "Lait Salé Cœur en Sucre",
+     "id": 869,
+     "forme": "salted-cream-love-sweet",
+     "image": "869-salted-cream-love-sweet"
+    },
+    {
+     "nom": "Mélange Ruby Cœur en Sucre",
+     "id": 869,
+     "forme": "ruby-swirl-love-sweet",
+     "image": "869-ruby-swirl-love-sweet"
+    },
+    {
+     "nom": "Mélange Caramel Cœur en Sucre",
+     "id": 869,
+     "forme": "caramel-swirl-love-sweet",
+     "image": "869-caramel-swirl-love-sweet"
+    },
+    {
+     "nom": "Mélange Tricolore Cœur en Sucre",
+     "id": 869,
+     "forme": "rainbow-swirl-love-sweet",
+     "image": "869-rainbow-swirl-love-sweet"
+    },
+    {
+     "nom": "Lait Vanille Étoile en Sucre",
+     "id": 869,
+     "forme": "vanilla-cream-star-sweet",
+     "image": "869-vanilla-cream-star-sweet"
+    },
+    {
+     "nom": "Lait Ruby Étoile en Sucre",
+     "id": 869,
+     "forme": "ruby-cream-star-sweet",
+     "image": "869-ruby-cream-star-sweet"
+    },
+    {
+     "nom": "Lait Matcha Étoile en Sucre",
+     "id": 869,
+     "forme": "matcha-cream-star-sweet",
+     "image": "869-matcha-cream-star-sweet"
+    },
+    {
+     "nom": "Lait Menthe Étoile en Sucre",
+     "id": 869,
+     "forme": "mint-cream-star-sweet",
+     "image": "869-mint-cream-star-sweet"
+    },
+    {
+     "nom": "Lait Citron Étoile en Sucre",
+     "id": 869,
+     "forme": "lemon-cream-star-sweet",
+     "image": "869-lemon-cream-star-sweet"
+    },
+    {
+     "nom": "Lait Salé Étoile en Sucre",
+     "id": 869,
+     "forme": "salted-cream-star-sweet",
+     "image": "869-salted-cream-star-sweet"
+    },
+    {
+     "nom": "Mélange Ruby Étoile en Sucre",
+     "id": 869,
+     "forme": "ruby-swirl-star-sweet",
+     "image": "869-ruby-swirl-star-sweet"
+    },
+    {
+     "nom": "Mélange Caramel Étoile en Sucre",
+     "id": 869,
+     "forme": "caramel-swirl-star-sweet",
+     "image": "869-caramel-swirl-star-sweet"
+    },
+    {
+     "nom": "Mélange Tricolore Étoile en Sucre",
+     "id": 869,
+     "forme": "rainbow-swirl-star-sweet",
+     "image": "869-rainbow-swirl-star-sweet"
+    },
+    {
+     "nom": "Lait Vanille Trèfle en Sucre",
+     "id": 869,
+     "forme": "vanilla-cream-clover-sweet",
+     "image": "869-vanilla-cream-clover-sweet"
+    },
+    {
+     "nom": "Lait Ruby Trèfle en Sucre",
+     "id": 869,
+     "forme": "ruby-cream-clover-sweet",
+     "image": "869-ruby-cream-clover-sweet"
+    },
+    {
+     "nom": "Lait Matcha Trèfle en Sucre",
+     "id": 869,
+     "forme": "matcha-cream-clover-sweet",
+     "image": "869-matcha-cream-clover-sweet"
+    },
+    {
+     "nom": "Lait Menthe Trèfle en Sucre",
+     "id": 869,
+     "forme": "mint-cream-clover-sweet",
+     "image": "869-mint-cream-clover-sweet"
+    },
+    {
+     "nom": "Lait Citron Trèfle en Sucre",
+     "id": 869,
+     "forme": "lemon-cream-clover-sweet",
+     "image": "869-lemon-cream-clover-sweet"
+    },
+    {
+     "nom": "Lait Salé Trèfle en Sucre",
+     "id": 869,
+     "forme": "salted-cream-clover-sweet",
+     "image": "869-salted-cream-clover-sweet"
+    },
+    {
+     "nom": "Mélange Ruby Trèfle en Sucre",
+     "id": 869,
+     "forme": "ruby-swirl-clover-sweet",
+     "image": "869-ruby-swirl-clover-sweet"
+    },
+    {
+     "nom": "Mélange Caramel Trèfle en Sucre",
+     "id": 869,
+     "forme": "caramel-swirl-clover-sweet",
+     "image": "869-caramel-swirl-clover-sweet"
+    },
+    {
+     "nom": "Mélange Tricolore Trèfle en Sucre",
+     "id": 869,
+     "forme": "rainbow-swirl-clover-sweet",
+     "image": "869-rainbow-swirl-clover-sweet"
+    },
+    {
+     "nom": "Lait Vanille Fleur en Sucre",
+     "id": 869,
+     "forme": "vanilla-cream-flower-sweet",
+     "image": "869-vanilla-cream-flower-sweet"
+    },
+    {
+     "nom": "Lait Ruby Fleur en Sucre",
+     "id": 869,
+     "forme": "ruby-cream-flower-sweet",
+     "image": "869-ruby-cream-flower-sweet"
+    },
+    {
+     "nom": "Lait Matcha Fleur en Sucre",
+     "id": 869,
+     "forme": "matcha-cream-flower-sweet",
+     "image": "869-matcha-cream-flower-sweet"
+    },
+    {
+     "nom": "Lait Menthe Fleur en Sucre",
+     "id": 869,
+     "forme": "mint-cream-flower-sweet",
+     "image": "869-mint-cream-flower-sweet"
+    },
+    {
+     "nom": "Lait Citron Fleur en Sucre",
+     "id": 869,
+     "forme": "lemon-cream-flower-sweet",
+     "image": "869-lemon-cream-flower-sweet"
+    },
+    {
+     "nom": "Lait Salé Fleur en Sucre",
+     "id": 869,
+     "forme": "salted-cream-flower-sweet",
+     "image": "869-salted-cream-flower-sweet"
+    },
+    {
+     "nom": "Mélange Ruby Fleur en Sucre",
+     "id": 869,
+     "forme": "ruby-swirl-flower-sweet",
+     "image": "869-ruby-swirl-flower-sweet"
+    },
+    {
+     "nom": "Mélange Caramel Fleur en Sucre",
+     "id": 869,
+     "forme": "caramel-swirl-flower-sweet",
+     "image": "869-caramel-swirl-flower-sweet"
+    },
+    {
+     "nom": "Mélange Tricolore Fleur en Sucre",
+     "id": 869,
+     "forme": "rainbow-swirl-flower-sweet",
+     "image": "869-rainbow-swirl-flower-sweet"
+    },
+    {
+     "nom": "Lait Vanille Ruban en Sucre",
+     "id": 869,
+     "forme": "vanilla-cream-ribbon-sweet",
+     "image": "869-vanilla-cream-ribbon-sweet"
+    },
+    {
+     "nom": "Lait Ruby Ruban en Sucre",
+     "id": 869,
+     "forme": "ruby-cream-ribbon-sweet",
+     "image": "869-ruby-cream-ribbon-sweet"
+    },
+    {
+     "nom": "Lait Matcha Ruban en Sucre",
+     "id": 869,
+     "forme": "matcha-cream-ribbon-sweet",
+     "image": "869-matcha-cream-ribbon-sweet"
+    },
+    {
+     "nom": "Lait Menthe Ruban en Sucre",
+     "id": 869,
+     "forme": "mint-cream-ribbon-sweet",
+     "image": "869-mint-cream-ribbon-sweet"
+    },
+    {
+     "nom": "Lait Citron Ruban en Sucre",
+     "id": 869,
+     "forme": "lemon-cream-ribbon-sweet",
+     "image": "869-lemon-cream-ribbon-sweet"
+    },
+    {
+     "nom": "Lait Salé Ruban en Sucre",
+     "id": 869,
+     "forme": "salted-cream-ribbon-sweet",
+     "image": "869-salted-cream-ribbon-sweet"
+    },
+    {
+     "nom": "Mélange Ruby Ruban en Sucre",
+     "id": 869,
+     "forme": "ruby-swirl-ribbon-sweet",
+     "image": "869-ruby-swirl-ribbon-sweet"
+    },
+    {
+     "nom": "Mélange Caramel Ruban en Sucre",
+     "id": 869,
+     "forme": "caramel-swirl-ribbon-sweet",
+     "image": "869-caramel-swirl-ribbon-sweet"
+    },
+    {
+     "nom": "Mélange Tricolore Ruban en Sucre",
+     "id": 869,
+     "forme": "rainbow-swirl-ribbon-sweet",
+     "image": "869-rainbow-swirl-ribbon-sweet"
+    }
+   ]
+  },
+  "870": {
+   "sexes": ""
+  },
+  "871": {
+   "sexes": "mf"
+  },
+  "872": {
+   "sexes": "mf"
+  },
+  "873": {
+   "sexes": "mf"
+  },
+  "874": {
+   "sexes": "mf"
+  },
+  "875": {
+   "sexes": "mf"
+  },
+  "876": {
+   "sexes": "mf",
+   "femelle": "10186"
+  },
+  "877": {
+   "sexes": "mf"
+  },
+  "878": {
+   "sexes": "mf"
+  },
+  "879": {
+   "sexes": "mf"
+  },
+  "880": {
+   "sexes": ""
+  },
+  "881": {
+   "sexes": ""
+  },
+  "882": {
+   "sexes": ""
+  },
+  "883": {
+   "sexes": ""
+  },
+  "884": {
+   "sexes": "mf"
+  },
+  "885": {
+   "sexes": "mf"
+  },
+  "886": {
+   "sexes": "mf"
+  },
+  "887": {
+   "sexes": "mf"
+  },
+  "899": {
+   "sexes": "mf"
+  },
+  "900": {
+   "sexes": "mf"
+  },
+  "901": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Normale",
+     "id": 901,
+     "forme": "",
+     "image": "901"
+    },
+    {
+     "nom": "Lune Vermeille",
+     "id": 10272,
+     "forme": "",
+     "image": "10272"
+    }
+   ]
+  },
+  "902": {
+   "sexes": "mf",
+   "femelle": "10248"
+  },
+  "903": {
+   "sexes": "mf"
+  },
+  "904": {
+   "sexes": "mf"
+  },
+  "906": {
+   "sexes": "mf"
+  },
+  "907": {
+   "sexes": "mf"
+  },
+  "908": {
+   "sexes": "mf"
+  },
+  "909": {
+   "sexes": "mf"
+  },
+  "910": {
+   "sexes": "mf"
+  },
+  "911": {
+   "sexes": "mf"
+  },
+  "912": {
+   "sexes": "mf"
+  },
+  "913": {
+   "sexes": "mf"
+  },
+  "914": {
+   "sexes": "mf"
+  },
+  "915": {
+   "sexes": "mf"
+  },
+  "916": {
+   "sexes": "m",
+   "femelle": "10254"
+  },
+  "917": {
+   "sexes": "mf"
+  },
+  "918": {
+   "sexes": "mf"
+  },
+  "919": {
+   "sexes": "mf"
+  },
+  "920": {
+   "sexes": "mf"
+  },
+  "921": {
+   "sexes": "mf"
+  },
+  "922": {
+   "sexes": "mf"
+  },
+  "923": {
+   "sexes": "mf"
+  },
+  "924": {
+   "sexes": ""
+  },
+  "925": {
+   "sexes": "",
+   "formes": [
+    {
+     "nom": "Famille de Quatre",
+     "id": 925,
+     "forme": "",
+     "image": "925"
+    },
+    {
+     "nom": "Famille de Trois",
+     "id": 10257,
+     "forme": "",
+     "image": "10257"
+    }
+   ]
+  },
+  "926": {
+   "sexes": "mf"
+  },
+  "927": {
+   "sexes": "mf"
+  },
+  "928": {
+   "sexes": "mf"
+  },
+  "929": {
+   "sexes": "mf"
+  },
+  "930": {
+   "sexes": "mf"
+  },
+  "931": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Plumage Vert",
+     "id": 931,
+     "forme": "",
+     "image": "931"
+    },
+    {
+     "nom": "Plumage Bleu",
+     "id": 10260,
+     "forme": "",
+     "image": "10260"
+    },
+    {
+     "nom": "Plumage Jaune",
+     "id": 10261,
+     "forme": "",
+     "image": "10261"
+    },
+    {
+     "nom": "Plumage Blanc",
+     "id": 10262,
+     "forme": "",
+     "image": "10262"
+    }
+   ]
+  },
+  "932": {
+   "sexes": "mf"
+  },
+  "933": {
+   "sexes": "mf"
+  },
+  "934": {
+   "sexes": "mf"
+  },
+  "935": {
+   "sexes": "mf"
+  },
+  "936": {
+   "sexes": "mf"
+  },
+  "937": {
+   "sexes": "mf"
+  },
+  "938": {
+   "sexes": "mf"
+  },
+  "939": {
+   "sexes": "mf"
+  },
+  "940": {
+   "sexes": "mf"
+  },
+  "941": {
+   "sexes": "mf"
+  },
+  "942": {
+   "sexes": "mf"
+  },
+  "943": {
+   "sexes": "mf"
+  },
+  "944": {
+   "sexes": "mf"
+  },
+  "945": {
+   "sexes": "mf"
+  },
+  "946": {
+   "sexes": "mf"
+  },
+  "947": {
+   "sexes": "mf"
+  },
+  "948": {
+   "sexes": "mf"
+  },
+  "949": {
+   "sexes": "mf"
+  },
+  "950": {
+   "sexes": "mf"
+  },
+  "951": {
+   "sexes": "mf"
+  },
+  "952": {
+   "sexes": "mf"
+  },
+  "953": {
+   "sexes": "mf"
+  },
+  "954": {
+   "sexes": "mf"
+  },
+  "955": {
+   "sexes": "mf"
+  },
+  "956": {
+   "sexes": "mf"
+  },
+  "957": {
+   "sexes": "f"
+  },
+  "958": {
+   "sexes": "f"
+  },
+  "959": {
+   "sexes": "f"
+  },
+  "960": {
+   "sexes": "mf"
+  },
+  "961": {
+   "sexes": "mf"
+  },
+  "962": {
+   "sexes": "mf"
+  },
+  "963": {
+   "sexes": "mf"
+  },
+  "964": {
+   "sexes": "mf"
+  },
+  "965": {
+   "sexes": "mf"
+  },
+  "966": {
+   "sexes": "mf"
+  },
+  "967": {
+   "sexes": "mf"
+  },
+  "968": {
+   "sexes": "mf"
+  },
+  "969": {
+   "sexes": "mf"
+  },
+  "970": {
+   "sexes": "mf"
+  },
+  "971": {
+   "sexes": "mf"
+  },
+  "972": {
+   "sexes": "mf"
+  },
+  "973": {
+   "sexes": "mf"
+  },
+  "974": {
+   "sexes": "mf"
+  },
+  "975": {
+   "sexes": "mf"
+  },
+  "976": {
+   "sexes": "mf"
+  },
+  "977": {
+   "sexes": "mf"
+  },
+  "978": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Forme Courbée",
+     "id": 978,
+     "forme": "",
+     "image": "978"
+    },
+    {
+     "nom": "Forme Affalée",
+     "id": 10258,
+     "forme": "",
+     "image": "10258"
+    },
+    {
+     "nom": "Forme Raide",
+     "id": 10259,
+     "forme": "",
+     "image": "10259"
+    }
+   ]
+  },
+  "979": {
+   "sexes": "mf"
+  },
+  "980": {
+   "sexes": "mf"
+  },
+  "981": {
+   "sexes": "mf"
+  },
+  "982": {
+   "sexes": "mf",
+   "formes": [
+    {
+     "nom": "Forme Double",
+     "id": 982,
+     "forme": "",
+     "image": "982"
+    },
+    {
+     "nom": "Forme Triple",
+     "id": 10255,
+     "forme": "",
+     "image": "10255"
+    }
+   ]
+  },
+  "983": {
+   "sexes": "mf"
+  },
+  "996": {
+   "sexes": "mf"
+  },
+  "997": {
+   "sexes": "mf"
+  },
+  "998": {
+   "sexes": "mf"
+  },
+  "999": {
+   "sexes": "",
+   "formes": [
+    {
+     "nom": "Forme Coffre",
+     "id": 999,
+     "forme": "",
+     "image": "999"
+    },
+    {
+     "nom": "Forme Marche",
+     "id": 10263,
+     "forme": "",
+     "image": "10263"
+    }
+   ]
+  },
+  "1000": {
+   "sexes": ""
+  },
+  "1011": {
+   "sexes": "mf"
+  },
+  "1012": {
+   "sexes": "",
+   "formes": [
+    {
+     "nom": "Forme Imitation",
+     "id": 1012,
+     "forme": "counterfeit",
+     "image": "1012"
+    },
+    {
+     "nom": "Forme Onéreuse",
+     "id": 1012,
+     "forme": "artisan",
+     "image": "1012-artisan"
+    }
+   ]
+  },
+  "1013": {
+   "sexes": "",
+   "formes": [
+    {
+     "nom": "Forme Médiocre",
+     "id": 1013,
+     "forme": "unremarkable",
+     "image": "1013"
+    },
+    {
+     "nom": "Forme Exceptionnelle",
+     "id": 1013,
+     "forme": "masterpiece",
+     "image": "1013-masterpiece"
+    }
+   ]
+  },
+  "1018": {
+   "sexes": "mf"
+  },
+  "1019": {
+   "sexes": "mf"
+  }
+ }
+}

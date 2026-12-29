@@ -345,7 +345,7 @@
       "nom": "Météorite",
       "famille": "tenu",
       "prix": 15000,
-      "enVente": true
+      "enVente": false
     },
     {
       "id": 990127,
@@ -484,6 +484,14 @@
       "enVente": true
     },
     {
+      "id": 990144,
+      "slug": "leaders-crest",
+      "nom": "Emblème du Général",
+      "famille": "tenu",
+      "prix": 15000,
+      "enVente": true
+    },
+    {
       "id": 990106,
       "slug": "oval-stone",
       "nom": "Pierre Ovale",
@@ -607,5 +615,5 @@
     }
   ],
   "horsBoutiqueLisezMoi": "Des objets que la table `objet` doit connaître parce qu'une récompense de médaille les verse dans un sac, mais qui ne sont PAS en vente : ils n'ont donc pas de prix, et le message du sujet de boutique ne les montre pas. Les cinq « bons » existent parce qu'une récompense comme « 1 objet rare au choix » ne se crédite pas toute seule : le bon tombe dans le sac, et il s'échange auprès du staff. `decerner()` n'a jamais à s'arrêter pour attendre un choix humain.",
-  "objetsDEvolutionLisezMoi": "29 décembre 2026 : « ajoute ces objets en vente mais mets-les très chers ». Les vingt-huit objets qu'une évolution demandait et qu'aucune boutique ne vendait sont en vente à 15 000 ₽ (cinq pierres d'évolution). Pierre Ovale, Écaille Draco et Tissu Fauche sortent de « horsBoutique » : ils gardent leur identifiant, une médaille les verse toujours."
+  "objetsDEvolutionLisezMoi": "29 décembre 2026 : « ajoute ces objets en vente mais mets-les très chers ». Les vingt-huit objets qu'une évolution demandait et qu'aucune boutique ne vendait sont en vente à 15 000 ₽ (cinq pierres d'évolution). Pierre Ovale, Écaille Draco et Tissu Fauche sortent de « horsBoutique » : ils gardent leur identifiant, une médaille les verse toujours. L'Emblème du Général s'y ajoute le même jour, pour Scalproie → Scalpereur (à tenir, au niveau 25). La Météorite quitte la boutique : aucune évolution ne la demande (PokéAPI portait par erreur une ligne Barpau → Milobellus avec elle)."
 }

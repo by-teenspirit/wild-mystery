@@ -95,6 +95,15 @@ import {
   objetsATenirPourLEchange,
 } from "../../navigateur/evolutions.ts";
 import {
+  type CatalogueDesFormes,
+  compteDeLEspece,
+  compteDesFormes,
+  lireLesFormesEues,
+  motDuSexe,
+  ongletsDeLEspece,
+  pokedexParEspece,
+} from "../../navigateur/pokedex-des-formes.ts";
+import {
   type Arene,
   type Carnet,
   type CaseDePokedex,
@@ -111,7 +120,6 @@ import {
   ongletDeLAdresse,
   ONGLETS,
   ouLaTrouver,
-  pokedexAffiche,
   PokemonDuCarnet,
   remplissageDesBoites,
   sacRange,
@@ -185,6 +193,9 @@ export interface Decor {
    *  deux blocs d'évolution ne paraissent pas, et le reste du carnet
    *  tient — c'est un agrément, pas une condition. */
   evolutions: CarteDesEvolutions;
+  /** Les formes et les sexes de chaque espèce (`data/formes.json`).
+   *  Absent : le Pokédex n'a pas de second compte, ni d'onglets. */
+  formes?: CatalogueDesFormes;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -1163,7 +1174,15 @@ function apres(ici: Element, classe: string, balise: string): HTMLElement {
 
 /* ── Mon Pokédex ──────────────────────────────────────────────────── */
 
-function poserLaFiche(doc: Document, k: CaseDePokedex, decor: Decor): void {
+/** Les formes eues, quand le carnet les a lues (0200). */
+type FormesEues = ReadonlyMap<string, string | null>;
+
+function poserLaFiche(
+  doc: Document,
+  k: CaseDePokedex,
+  decor: Decor,
+  eues: FormesEues | null = null,
+): void {
   const fiche = doc.querySelector("[data-wm-carnet-fiche]");
   if (!(fiche instanceof HTMLElement)) return;
   fiche.hidden = false;
@@ -1193,6 +1212,13 @@ function poserLaFiche(doc: Document, k: CaseDePokedex, decor: Decor): void {
     //  coupait la phrase entre les deux colonnes et ne se lisait dans
     //  aucun sens.
     ligne("Croisée", "pas encore");
+    //  « si on peut indiquer la zone dans laquelle le trouver, ce serait
+    //  super » — 29 décembre. La zone dit où chercher sans dire quoi :
+    //  le nom et l'image restent cachés.
+    ligne(
+      "Où",
+      k.espece.zone === null ? ouLaTrouver(k.espece) : zone?.nom ?? `zone ${k.espece.zone}`,
+    );
   } else {
     ligne("Attrapés", ligneDesCaptures(k));
     //  UNE ESPÈCE SANS ZONE NE DIT PAS « zone null ». Soixante-seize
@@ -1245,6 +1271,8 @@ function poserLaFiche(doc: Document, k: CaseDePokedex, decor: Decor): void {
       types.append(p);
     }
     enfants.push(types);
+    const formes = blocDesFormes(doc, k, decor, eues);
+    if (formes !== null) enfants.push(formes);
   }
   enfants.push(dl);
 
@@ -1259,7 +1287,7 @@ function poserLaFiche(doc: Document, k: CaseDePokedex, decor: Decor): void {
   //  LE FORUM DE LA ZONE EST LA RÉPONSE CONCRÈTE : c'est là qu'on
   //  écrit pour chasser. « Chercher dans la Forêt Marécageuse » dit
   //  ce qu'on y fera, et le lien y mène vraiment.
-  if (!inconnue && k.espece.zone !== null) {
+  if (k.espece.zone !== null) {
     const lien = el(
       doc,
       "a",
@@ -1270,6 +1298,99 @@ function poserLaFiche(doc: Document, k: CaseDePokedex, decor: Decor): void {
     enfants.push(lien);
   }
   fiche.replaceChildren(...enfants);
+}
+
+/** Les formes d'une espèce, en onglets, et dans chacun ses cases ♂ / ♀.
+ *
+ *  « au clic, on affiche en onglet les différentes formes (mâles,
+ *  femelles, formes spéciales), si on a un Caninos mâle mais pas
+ *  femelle, ne pas afficher le Caninos femelle comme obtenu » — 29
+ *  décembre. Une case pas encore eue est une ombre, comme la grille.
+ *
+ *  RIEN À MONTRER pour une espèce d'une seule forme et sans sexe (Métamorph) :
+ *  la ligne « Attrapés » le dit déjà. Les images sont celles de PokéAPI à
+ *  leur taille (96 px), jamais agrandies. */
+function blocDesFormes(
+  doc: Document,
+  k: CaseDePokedex,
+  decor: Decor,
+  eues: FormesEues | null,
+): HTMLElement | null {
+  const catalogue = decor.formes;
+  if (catalogue === undefined) return null;
+  const onglets = ongletsDeLEspece(k.espece.id, catalogue, eues ?? new Map());
+  if (onglets.length === 1 && onglets[0].cases.length === 1) return null;
+  const bloc = el(doc, "section", "wm-carnet__formes");
+  bloc.setAttribute("data-wm-dex-formes", "");
+  const compte = compteDeLEspece(k.espece.id, catalogue, eues ?? new Map());
+  bloc.append(el(
+    doc,
+    "p",
+    "wm-carnet__formes-titre",
+    eues === null
+      ? onglets.length > 1 ? `Formes · ${onglets.length}` : "Mâle et femelle"
+      : `Formes · ${compte.eues} sur ${compte.enTout}`,
+  ));
+  const corps = el(doc, "div", "wm-carnet__formes-sexes");
+  const peindre = (i: number) => {
+    corps.replaceChildren(...onglets[i].cases.map((c) => {
+      const carte = el(
+        doc,
+        "div",
+        `wm-carnet__forme wm-carnet__forme--${c.obtenue ? "eue" : "pas-encore"}`,
+      );
+      carte.setAttribute("data-wm-dex-forme", c.sexe || "sans");
+      if (catalogue.images !== null) {
+        const img = el(doc, "img", "wm-carnet__forme-image");
+        img.src = `${catalogue.images}/${c.image}.png`;
+        img.alt = "";
+        img.loading = "lazy";
+        carte.append(img);
+      }
+      carte.append(
+        el(
+          doc,
+          "b",
+          "wm-carnet__forme-sexe",
+          c.sexe === "" ? onglets[i].nom || "Obtenue" : motDuSexe(c.sexe),
+        ),
+        el(
+          doc,
+          "span",
+          "wm-carnet__forme-dit",
+          eues === null
+            ? "…"
+            : c.obtenue
+            ? (c.obtenuLe ? `obtenu le ${jour(c.obtenuLe)}` : "obtenu")
+            : "pas encore",
+        ),
+      );
+      return carte;
+    }));
+  };
+  if (onglets.length > 1) {
+    const barre = el(doc, "div", "wm-sous-onglets wm-carnet__formes-onglets");
+    barre.setAttribute("role", "tablist");
+    barre.setAttribute("aria-label", `Les formes de ${k.espece.nom}`);
+    const boutons = onglets.map((o, i) => {
+      const b = el(doc, "button", "wm-sous-onglets__onglet", o.nom || "Normale");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.setAttribute("data-wm-dex-onglet", String(i));
+      b.setAttribute("aria-selected", String(i === 0));
+      b.addEventListener("click", () => {
+        for (const autre of boutons) autre.setAttribute("aria-selected", "false");
+        b.setAttribute("aria-selected", "true");
+        peindre(i);
+      });
+      return b;
+    });
+    barre.append(...boutons);
+    bloc.append(barre);
+  }
+  peindre(0);
+  bloc.append(corps);
+  return bloc;
 }
 
 /** Le grand portrait de la fiche, dans son cadre.
@@ -1298,7 +1419,11 @@ function poserLaFiche(doc: Document, k: CaseDePokedex, decor: Decor): void {
  *  il y en a UNE, après un clic, et seulement pour les quelques
  *  espèces que nous avons inventées. */
 function cadreDuPokedex(doc: Document, decor: Decor, k: CaseDePokedex): HTMLElement {
-  const cadre = el(doc, "p", "wm-carnet__fiche-cadre");
+  //  « si le pokemon est pas capturé, quand je clique sur le pokemon en
+  //  question, ce qui s'affiche à droite : ça doit pas afficher son
+  //  sprite en couleur » — 29 décembre. Le portrait prend l'état de la
+  //  case : ombre si jamais croisé, gris si croisé, couleur si attrapé.
+  const cadre = el(doc, "p", `wm-carnet__fiche-cadre wm-carnet__fiche-cadre--${k.etat}`);
   const petit = sprite(doc, decor, k.espece.id, "wm-carnet__fiche-sprite");
   cadre.append(petit);
   //  UNE SILHOUETTE RESTE UNE SILHOUETTE : on ne va pas chercher une
@@ -1400,10 +1525,19 @@ const FILTRES_D_ETAT: { clef: FiltreDEtat; mot: string }[] = [
   { clef: "attrape", mot: "Attrapées" },
 ];
 
-export function poserMonPokedex(doc: Document, c: Carnet, decor: Decor): void {
+export function poserMonPokedex(
+  doc: Document,
+  c: Carnet,
+  decor: Decor,
+  /** `mon_pokedex_des_formes` (0200). Absent : pas de second compte. */
+  formesEues?: () => Promise<unknown>,
+): void {
   const grille = doc.querySelector("[data-wm-carnet-grille]");
   if (!(grille instanceof HTMLElement)) return;
-  const cases = pokedexAffiche(decor.pokedex, c.pokedex);
+  //  UNE CASE PAR ESPÈCE (29 décembre) : « Mais ça nous empêche pas de
+  //  remplir le pokedex sans les formes. » Un Rattata d'Alola coche
+  //  Rattata ; ses formes se voient dans la fiche.
+  const cases = pokedexParEspece(decor.pokedex, c.pokedex);
   const compte = compteDuPokedex(cases);
   const tuiles = tuilesDuPokedex(cases, decor.zones);
 
@@ -1419,6 +1553,50 @@ export function poserMonPokedex(doc: Document, c: Carnet, decor: Decor): void {
   //  `#attrape` et `#croise` viennent de l'ancien écran, où les états
   //  étaient des filtres comme les zones ; on les honore encore.
   const demande = globalThis.location?.hash.replace(/^#/, "") ?? "";
+  //  ── LE SECOND POKÉDEX, CELUI DES FORMES ─────────────────────────
+  //
+  //  Une bascule au-dessus de la grille : « Espèces » compte comme
+  //  avant, « Toutes les formes » compte chaque forme et chaque sexe, et
+  //  pose sur chaque case vue une pastille « 2/4 ».
+  let eues: FormesEues | null = null;
+  let mode: "especes" | "formes" = "especes";
+  const especesDuDex = cases.map((k) => k.espece.id);
+  const bascule = decor.formes === undefined ? null : el(doc, "div", "wm-dex__bascule");
+  const peindreLaBascule = () => {
+    if (bascule === null || decor.formes === undefined) return;
+    const f = eues === null ? null : compteDesFormes(especesDuDex, decor.formes, eues);
+    const bouton = (m: "especes" | "formes", mot: string) => {
+      const b = el(doc, "button", "wm-dex__bascule-bouton", mot);
+      b.type = "button";
+      b.setAttribute("data-wm-dex-mode", m);
+      b.setAttribute("aria-pressed", String(mode === m));
+      b.addEventListener("click", () => {
+        mode = m;
+        peindreLaBascule();
+        dessiner();
+      });
+      return b;
+    };
+    bascule.setAttribute("role", "group");
+    bascule.setAttribute("aria-label", "Ce que le Pokédex compte");
+    bascule.replaceChildren(
+      bouton("especes", `Espèces · ${chiffre(compte.attrapees)} / ${chiffre(compte.enTout)}`),
+      bouton(
+        "formes",
+        f === null
+          ? "Toutes les formes"
+          : `Toutes les formes · ${chiffre(f.eues)} / ${chiffre(f.enTout)}`,
+      ),
+    );
+  };
+  if (bascule !== null) {
+    bascule.setAttribute("data-wm-dex-bascule", "");
+    const totaux = doc.querySelector(".wm-dex__totaux");
+    doc.querySelector("[data-wm-dex-bascule]")?.remove();
+    totaux?.before(bascule);
+    peindreLaBascule();
+  }
+
   const etat: EtatDuPokedex = {
     zone: tuiles.some((t) => t.clef === demande) ? demande : TOUTES,
     paliers: new Set(),
@@ -1604,13 +1782,27 @@ export function poserMonPokedex(doc: Document, c: Carnet, decor: Decor): void {
       const li = el(doc, "li");
       const b = caseDuPokedex(doc, decor, k);
       b.setAttribute("aria-pressed", String(k.espece.id === etat.choisi));
+      //  LA PASTILLE « 2/4 », en mode formes, sur une case déjà vue et
+      //  qui a plus d'une case à remplir.
+      if (
+        mode === "formes" && eues !== null && decor.formes !== undefined && k.etat !== "inconnu"
+      ) {
+        const n = compteDeLEspece(k.espece.id, decor.formes, eues);
+        if (n.enTout > 1) {
+          const pastille = el(doc, "span", "wm-carnet__case-formes", `${n.eues}/${n.enTout}`);
+          pastille.setAttribute("data-wm-dex-pastille", "");
+          pastille.setAttribute("aria-label", `${n.eues} formes sur ${n.enTout}`);
+          if (n.eues === n.enTout) pastille.classList.add("wm-carnet__case-formes--toutes");
+          b.append(pastille);
+        }
+      }
       b.addEventListener("click", () => {
         etat.choisi = k.espece.id;
         for (const autre of grille.querySelectorAll("[aria-pressed='true']")) {
           autre.setAttribute("aria-pressed", "false");
         }
         b.setAttribute("aria-pressed", "true");
-        poserLaFiche(doc, k, decor);
+        poserLaFiche(doc, k, decor, eues);
       });
       li.append(b);
       return li;
@@ -1619,7 +1811,7 @@ export function poserMonPokedex(doc: Document, c: Carnet, decor: Decor): void {
     if (vide !== null) vide.hidden = montrees.length > 0;
     const choisie = montrees.find((k) => k.espece.id === etat.choisi);
     const fiche = doc.querySelector<HTMLElement>("[data-wm-carnet-fiche]");
-    if (choisie !== undefined) poserLaFiche(doc, choisie, decor);
+    if (choisie !== undefined) poserLaFiche(doc, choisie, decor, eues);
     else if (fiche !== null) fiche.hidden = true;
 
     //  ── LES PAGES ──────────────────────────────────────────────────
@@ -1664,6 +1856,27 @@ export function poserMonPokedex(doc: Document, c: Carnet, decor: Decor): void {
   };
 
   dessiner();
+  //  LES FORMES EUES ARRIVENT APRÈS, ET SEULEMENT SI ON VIENT LES VOIR :
+  //  le carnet s'ouvre sur le Dashboard en un appel (planche 72), et le
+  //  Pokédex des formes ne doit pas lui en ajouter un. On les demande au
+  //  premier passage sur l'onglet, ou tout de suite s'il est déjà ouvert.
+  if (formesEues !== undefined && decor.formes !== undefined) {
+    let demande = false;
+    const charger = () => {
+      if (demande) return;
+      demande = true;
+      void formesEues().then((brut) => {
+        eues = lireLesFormesEues(brut);
+        peindreLaBascule();
+        dessiner();
+      }).catch(() => {});
+    };
+    doc.querySelector('[data-wm-carnet-onglet="mon-pokedex"]')
+      ?.addEventListener("click", charger);
+    grille.addEventListener("click", charger);
+    bascule?.addEventListener("click", charger);
+    if (grille.offsetParent !== null) charger();
+  }
 }
 
 /* ── les onglets ──────────────────────────────────────────────────── */
@@ -2930,7 +3143,7 @@ export function poserMesBoites(
         b.disabled = true;
         void geste(
           attaques.tenir!(p.id, id),
-          `${nomAffiche(p, decor.especes)} tient ${nom}. Il évoluera en changeant de dresseur.`,
+          `${nomAffiche(p, decor.especes)} tient ${nom}.`,
         );
       });
       zone.append(b);

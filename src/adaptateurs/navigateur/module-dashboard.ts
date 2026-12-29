@@ -24,9 +24,9 @@ import {
   compteDuPokedex,
   equipeAffichee,
   nomAffiche,
-  pokedexAffiche,
   zonesCompletes,
 } from "../../navigateur/carnet.ts";
+import { pokedexParEspece } from "../../navigateur/pokedex-des-formes.ts";
 import {
   type AFaire,
   leJour,
@@ -362,7 +362,7 @@ export function poserLeDashboard(
   maintenant = new Date(),
 ): void {
   ecrire(doc, "data-wm-carnet-badges-compte", compteDeBadges(c.badges, decor.arenes));
-  const dex = compteDuPokedex(pokedexAffiche(decor.pokedex, c.pokedex));
+  const dex = compteDuPokedex(pokedexParEspece(decor.pokedex, c.pokedex));
   ecrire(doc, "data-wm-dash-dex", `${dex.attrapees} / ${dex.enTout}`);
   poserLEquipe(doc, c, decor, maintenant);
   poserLeDefi(doc, c, decor);
@@ -720,7 +720,7 @@ export function poserLesChiffres(
   if (bloc === null || listes === null) return;
   const lus: Record<string, number> = { ...a.stats };
   if (decor.pokedex.length > 0) {
-    lus.zonesCompletes = zonesCompletes(pokedexAffiche(decor.pokedex, c.pokedex));
+    lus.zonesCompletes = zonesCompletes(pokedexParEspece(decor.pokedex, c.pokedex));
   }
   const colonnes = COMPTES.flatMap(({ titre, comptes }) => {
     const lignes = comptes.flatMap(({ clef, mot, surTotal }) => {

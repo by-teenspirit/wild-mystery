@@ -6,7 +6,7 @@
   "_sprite": "Le sprite ANIMÉ du style du forum : `spriteBase` + le chemin de chaque espèce, sur le dépôt épinglé. PokéAPI ne sert que le GIF pour Ultra-Soleil/Ultra-Lune : il n'y a pas de version fixe à prendre, et la fiche n'en porte qu'un.",
   "source": "data/especes-fiches.json, data/especes.json, data/talents.json, data/sprites-couverture.json",
   "compte": {
-    "especes": 436,
+    "especes": 464,
     "sansTalent": 0,
     "sansSprite": 0,
     "ecartesParRegle": 136
@@ -290,6 +290,30 @@
       ]
     },
     {
+      "id": 10253,
+      "nom": "Axoloto de Paldea",
+      "types": [
+        "poison",
+        "sol"
+      ],
+      "sprite": "other/showdown/10253.gif",
+      "talents": [
+        {
+          "id": 38,
+          "nom": "Point Poison"
+        },
+        {
+          "id": 11,
+          "nom": "Absorbe-Eau"
+        },
+        {
+          "id": 109,
+          "nom": "Inconscient",
+          "cache": true
+        }
+      ]
+    },
+    {
       "id": 298,
       "nom": "Azurill",
       "types": [
@@ -430,6 +454,52 @@
         {
           "id": 120,
           "nom": "Téméraire"
+        },
+        {
+          "id": 91,
+          "nom": "Adaptabilité"
+        },
+        {
+          "id": 104,
+          "nom": "Brise Moule",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10247,
+      "nom": "Bargantua Motif Blanc",
+      "types": [
+        "eau"
+      ],
+      "sprite": "other/showdown/10247.gif",
+      "talents": [
+        {
+          "id": 155,
+          "nom": "Phobique"
+        },
+        {
+          "id": 91,
+          "nom": "Adaptabilité"
+        },
+        {
+          "id": 104,
+          "nom": "Brise Moule",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10016,
+      "nom": "Bargantua Motif Bleu",
+      "types": [
+        "eau"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10016.gif",
+      "talents": [
+        {
+          "id": 69,
+          "nom": "Tête de Roc"
         },
         {
           "id": 91,
@@ -4953,6 +5023,20 @@
       ]
     },
     {
+      "id": 10263,
+      "nom": "Mordudor Forme Marche",
+      "types": [
+        "spectre"
+      ],
+      "sprite": "other/showdown/10263.gif",
+      "talents": [
+        {
+          "id": 50,
+          "nom": "Fuite"
+        }
+      ]
+    },
+    {
       "id": 877,
       "nom": "Morpeko",
       "types": [
@@ -4989,6 +5073,81 @@
         "spectre"
       ],
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/479.gif",
+      "talents": [
+        {
+          "id": 26,
+          "nom": "Lévitation"
+        }
+      ]
+    },
+    {
+      "id": 10008,
+      "nom": "Motisma Chaleur",
+      "types": [
+        "electrik",
+        "feu"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10008.gif",
+      "talents": [
+        {
+          "id": 26,
+          "nom": "Lévitation"
+        }
+      ]
+    },
+    {
+      "id": 10010,
+      "nom": "Motisma Froid",
+      "types": [
+        "electrik",
+        "glace"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10010.gif",
+      "talents": [
+        {
+          "id": 26,
+          "nom": "Lévitation"
+        }
+      ]
+    },
+    {
+      "id": 10011,
+      "nom": "Motisma Hélice",
+      "types": [
+        "electrik",
+        "vol"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10011.gif",
+      "talents": [
+        {
+          "id": 26,
+          "nom": "Lévitation"
+        }
+      ]
+    },
+    {
+      "id": 10009,
+      "nom": "Motisma Lavage",
+      "types": [
+        "electrik",
+        "eau"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10009.gif",
+      "talents": [
+        {
+          "id": 26,
+          "nom": "Lévitation"
+        }
+      ]
+    },
+    {
+      "id": 10012,
+      "nom": "Motisma Tonte",
+      "types": [
+        "electrik",
+        "plante"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10012.gif",
       "talents": [
         {
           "id": 26,
@@ -5292,6 +5451,111 @@
       ]
     },
     {
+      "id": 10140,
+      "nom": "Météno Noyau Bleu",
+      "types": [
+        "roche",
+        "vol"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10140.gif",
+      "talents": [
+        {
+          "id": 197,
+          "nom": "Bouclier-Carcan"
+        }
+      ]
+    },
+    {
+      "id": 10141,
+      "nom": "Météno Noyau Indigo",
+      "types": [
+        "roche",
+        "vol"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10141.gif",
+      "talents": [
+        {
+          "id": 197,
+          "nom": "Bouclier-Carcan"
+        }
+      ]
+    },
+    {
+      "id": 10138,
+      "nom": "Météno Noyau Jaune",
+      "types": [
+        "roche",
+        "vol"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10138.gif",
+      "talents": [
+        {
+          "id": 197,
+          "nom": "Bouclier-Carcan"
+        }
+      ]
+    },
+    {
+      "id": 10137,
+      "nom": "Météno Noyau Orange",
+      "types": [
+        "roche",
+        "vol"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10137.gif",
+      "talents": [
+        {
+          "id": 197,
+          "nom": "Bouclier-Carcan"
+        }
+      ]
+    },
+    {
+      "id": 10136,
+      "nom": "Météno Noyau Rouge",
+      "types": [
+        "roche",
+        "vol"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10136.gif",
+      "talents": [
+        {
+          "id": 197,
+          "nom": "Bouclier-Carcan"
+        }
+      ]
+    },
+    {
+      "id": 10139,
+      "nom": "Météno Noyau Vert",
+      "types": [
+        "roche",
+        "vol"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10139.gif",
+      "talents": [
+        {
+          "id": 197,
+          "nom": "Bouclier-Carcan"
+        }
+      ]
+    },
+    {
+      "id": 10142,
+      "nom": "Météno Noyau Violet",
+      "types": [
+        "roche",
+        "vol"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10142.gif",
+      "talents": [
+        {
+          "id": 197,
+          "nom": "Bouclier-Carcan"
+        }
+      ]
+    },
+    {
       "id": 531,
       "nom": "Nanméouïe",
       "types": [
@@ -5392,6 +5656,46 @@
         "eau"
       ],
       "sprite": "other/showdown/978.gif",
+      "talents": [
+        {
+          "id": 279,
+          "nom": "Commandant"
+        },
+        {
+          "id": 114,
+          "nom": "Lavabo",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10258,
+      "nom": "Nigirigon Forme Affalée",
+      "types": [
+        "dragon",
+        "eau"
+      ],
+      "sprite": "other/showdown/10258.gif",
+      "talents": [
+        {
+          "id": 279,
+          "nom": "Commandant"
+        },
+        {
+          "id": 114,
+          "nom": "Lavabo",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10259,
+      "nom": "Nigirigon Forme Raide",
+      "types": [
+        "dragon",
+        "eau"
+      ],
+      "sprite": "other/showdown/10259.gif",
       "talents": [
         {
           "id": 279,
@@ -6090,6 +6394,78 @@
         "plante"
       ],
       "sprite": "versions/generation-vii/ultra-sun-ultra-moon/710.gif",
+      "talents": [
+        {
+          "id": 53,
+          "nom": "Ramassage"
+        },
+        {
+          "id": 119,
+          "nom": "Fouille"
+        },
+        {
+          "id": 15,
+          "nom": "Insomnia",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10028,
+      "nom": "Pitrouille Taille Maxi",
+      "types": [
+        "spectre",
+        "plante"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10028.gif",
+      "talents": [
+        {
+          "id": 53,
+          "nom": "Ramassage"
+        },
+        {
+          "id": 119,
+          "nom": "Fouille"
+        },
+        {
+          "id": 15,
+          "nom": "Insomnia",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10027,
+      "nom": "Pitrouille Taille Mini",
+      "types": [
+        "spectre",
+        "plante"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10027.gif",
+      "talents": [
+        {
+          "id": 53,
+          "nom": "Ramassage"
+        },
+        {
+          "id": 119,
+          "nom": "Fouille"
+        },
+        {
+          "id": 15,
+          "nom": "Insomnia",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10029,
+      "nom": "Pitrouille Taille Ultra",
+      "types": [
+        "spectre",
+        "plante"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10029.gif",
       "talents": [
         {
           "id": 53,
@@ -7013,6 +7389,20 @@
           "id": 80,
           "nom": "Impassible",
           "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10151,
+      "nom": "Rocabot Tempo Perso",
+      "types": [
+        "roche"
+      ],
+      "sprite": "versions/generation-vii/ultra-sun-ultra-moon/10151.gif",
+      "talents": [
+        {
+          "id": 20,
+          "nom": "Tempo Perso"
         }
       ]
     },
@@ -7944,6 +8334,78 @@
       ]
     },
     {
+      "id": 10262,
+      "nom": "Tapatoès Plumage Blanc",
+      "types": [
+        "normal",
+        "vol"
+      ],
+      "sprite": "other/showdown/10262.gif",
+      "talents": [
+        {
+          "id": 22,
+          "nom": "Intimidation"
+        },
+        {
+          "id": 55,
+          "nom": "Agitation"
+        },
+        {
+          "id": 125,
+          "nom": "Sans Limite",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10260,
+      "nom": "Tapatoès Plumage Bleu",
+      "types": [
+        "normal",
+        "vol"
+      ],
+      "sprite": "other/showdown/10260.gif",
+      "talents": [
+        {
+          "id": 22,
+          "nom": "Intimidation"
+        },
+        {
+          "id": 55,
+          "nom": "Agitation"
+        },
+        {
+          "id": 62,
+          "nom": "Cran",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10261,
+      "nom": "Tapatoès Plumage Jaune",
+      "types": [
+        "normal",
+        "vol"
+      ],
+      "sprite": "other/showdown/10261.gif",
+      "talents": [
+        {
+          "id": 22,
+          "nom": "Intimidation"
+        },
+        {
+          "id": 55,
+          "nom": "Agitation"
+        },
+        {
+          "id": 125,
+          "nom": "Sans Limite",
+          "cache": true
+        }
+      ]
+    },
+    {
       "id": 299,
       "nom": "Tarinor",
       "types": [
@@ -8079,6 +8541,77 @@
         {
           "id": 125,
           "nom": "Sans Limite",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10252,
+      "nom": "Tauros Aquatique de Paldea",
+      "types": [
+        "combat",
+        "eau"
+      ],
+      "sprite": "other/showdown/10252.gif",
+      "talents": [
+        {
+          "id": 22,
+          "nom": "Intimidation"
+        },
+        {
+          "id": 83,
+          "nom": "Colérique"
+        },
+        {
+          "id": 291,
+          "nom": "Ruminant",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10250,
+      "nom": "Tauros Combatif de Paldea",
+      "types": [
+        "combat"
+      ],
+      "sprite": "other/showdown/10250.gif",
+      "talents": [
+        {
+          "id": 22,
+          "nom": "Intimidation"
+        },
+        {
+          "id": 83,
+          "nom": "Colérique"
+        },
+        {
+          "id": 291,
+          "nom": "Ruminant",
+          "cache": true
+        }
+      ]
+    },
+    {
+      "id": 10251,
+      "nom": "Tauros Flamboyant de Paldea",
+      "types": [
+        "combat",
+        "feu"
+      ],
+      "sprite": "other/showdown/10251.gif",
+      "talents": [
+        {
+          "id": 22,
+          "nom": "Intimidation"
+        },
+        {
+          "id": 83,
+          "nom": "Colérique"
+        },
+        {
+          "id": 291,
+          "nom": "Ruminant",
           "cache": true
         }
       ]

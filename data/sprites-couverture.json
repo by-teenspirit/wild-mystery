@@ -30,6 +30,7 @@
    "ice-heal",
    "ice-stone",
    "kings-rock",
+   "leaders-crest",
    "leaf-stone",
    "linking-cord",
    "magmarizer",
@@ -112,6 +113,81 @@
      "fige": "assets/sprites-figes/forum/1000.png",
      "poids_fige": 2553,
      "source": "other/showdown/1000.gif"
+    },
+    "10004": {
+     "fige": "assets/sprites-figes/forum/10004.png",
+     "poids_fige": 3456,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10004.gif"
+    },
+    "10005": {
+     "fige": "assets/sprites-figes/forum/10005.png",
+     "poids_fige": 3301,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10005.gif"
+    },
+    "10008": {
+     "fige": "assets/sprites-figes/forum/10008.png",
+     "poids_fige": 3010,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10008.gif"
+    },
+    "10009": {
+     "fige": "assets/sprites-figes/forum/10009.png",
+     "poids_fige": 4215,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10009.gif"
+    },
+    "10010": {
+     "fige": "assets/sprites-figes/forum/10010.png",
+     "poids_fige": 2396,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10010.gif"
+    },
+    "10011": {
+     "fige": "assets/sprites-figes/forum/10011.png",
+     "poids_fige": 3188,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10011.gif"
+    },
+    "10012": {
+     "fige": "assets/sprites-figes/forum/10012.png",
+     "poids_fige": 3551,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10012.gif"
+    },
+    "10016": {
+     "fige": "assets/sprites-figes/forum/10016.png",
+     "poids_fige": 4029,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10016.gif"
+    },
+    "10027": {
+     "fige": "assets/sprites-figes/forum/10027.png",
+     "poids_fige": 1960,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10027.gif"
+    },
+    "10028": {
+     "fige": "assets/sprites-figes/forum/10028.png",
+     "poids_fige": 2767,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10028.gif"
+    },
+    "10029": {
+     "fige": "assets/sprites-figes/forum/10029.png",
+     "poids_fige": 4352,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10029.gif"
+    },
+    "10030": {
+     "fige": "assets/sprites-figes/forum/10030.png",
+     "poids_fige": 4046,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10030.gif"
+    },
+    "10031": {
+     "fige": "assets/sprites-figes/forum/10031.png",
+     "poids_fige": 5395,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10031.gif"
+    },
+    "10032": {
+     "fige": "assets/sprites-figes/forum/10032.png",
+     "poids_fige": 7367,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10032.gif"
+    },
+    "10061": {
+     "fige": "assets/sprites-figes/forum/10061.png",
+     "poids_fige": 4356,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10061.gif"
     },
     "10091": {
      "fige": "assets/sprites-figes/forum/10091.png",
@@ -213,6 +289,11 @@
      "poids_fige": 5773,
      "source": "versions/generation-vii/ultra-sun-ultra-moon/10115.gif"
     },
+    "10116": {
+     "fige": "assets/sprites-figes/forum/10116.png",
+     "poids_fige": 6854,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10116.gif"
+    },
     "1012": {
      "fige": "assets/sprites-figes/forum/1012.png",
      "poids_fige": 1874,
@@ -242,6 +323,46 @@
      "fige": "assets/sprites-figes/forum/1013.png",
      "poids_fige": 3237,
      "source": "other/showdown/1013.gif"
+    },
+    "10136": {
+     "fige": "assets/sprites-figes/forum/10136.png",
+     "poids_fige": 3522,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10136.gif"
+    },
+    "10137": {
+     "fige": "assets/sprites-figes/forum/10137.png",
+     "poids_fige": 3878,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10137.gif"
+    },
+    "10138": {
+     "fige": "assets/sprites-figes/forum/10138.png",
+     "poids_fige": 3586,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10138.gif"
+    },
+    "10139": {
+     "fige": "assets/sprites-figes/forum/10139.png",
+     "poids_fige": 3905,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10139.gif"
+    },
+    "10140": {
+     "fige": "assets/sprites-figes/forum/10140.png",
+     "poids_fige": 3716,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10140.gif"
+    },
+    "10141": {
+     "fige": "assets/sprites-figes/forum/10141.png",
+     "poids_fige": 3794,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10141.gif"
+    },
+    "10142": {
+     "fige": "assets/sprites-figes/forum/10142.png",
+     "poids_fige": 4017,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10142.gif"
+    },
+    "10151": {
+     "fige": "assets/sprites-figes/forum/10151.png",
+     "poids_fige": 3999,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10151.gif"
     },
     "10152": {
      "fige": "assets/sprites-figes/forum/10152.png",
@@ -333,6 +454,11 @@
      "poids_fige": 4023,
      "source": "other/showdown/10180.gif"
     },
+    "10184": {
+     "fige": "assets/sprites-figes/forum/10184.png",
+     "poids_fige": 6739,
+     "source": "other/showdown/10184.gif"
+    },
     "1019": {
      "fige": "assets/sprites-figes/forum/1019.png",
      "poids_fige": 2790,
@@ -422,6 +548,76 @@
      "fige": "assets/sprites-figes/forum/10244.png",
      "poids_fige": 3384,
      "source": "other/showdown/10244.gif"
+    },
+    "10247": {
+     "fige": "assets/sprites-figes/forum/10247.png",
+     "poids_fige": 1971,
+     "source": "other/showdown/10247.gif"
+    },
+    "10250": {
+     "fige": "assets/sprites-figes/forum/10250.png",
+     "poids_fige": 2126,
+     "source": "other/showdown/10250.gif"
+    },
+    "10251": {
+     "fige": "assets/sprites-figes/forum/10251.png",
+     "poids_fige": 2588,
+     "source": "other/showdown/10251.gif"
+    },
+    "10252": {
+     "fige": "assets/sprites-figes/forum/10252.png",
+     "poids_fige": 2681,
+     "source": "other/showdown/10252.gif"
+    },
+    "10253": {
+     "fige": "assets/sprites-figes/forum/10253.png",
+     "poids_fige": 2405,
+     "source": "other/showdown/10253.gif"
+    },
+    "10255": {
+     "fige": "assets/sprites-figes/forum/10255.png",
+     "poids_fige": 3895,
+     "source": "other/showdown/10255.gif"
+    },
+    "10257": {
+     "fige": "assets/sprites-figes/forum/10257.png",
+     "poids_fige": 1483,
+     "source": "10257.png"
+    },
+    "10258": {
+     "fige": "assets/sprites-figes/forum/10258.png",
+     "poids_fige": 1532,
+     "source": "other/showdown/10258.gif"
+    },
+    "10259": {
+     "fige": "assets/sprites-figes/forum/10259.png",
+     "poids_fige": 1494,
+     "source": "other/showdown/10259.gif"
+    },
+    "10260": {
+     "fige": "assets/sprites-figes/forum/10260.png",
+     "poids_fige": 3278,
+     "source": "other/showdown/10260.gif"
+    },
+    "10261": {
+     "fige": "assets/sprites-figes/forum/10261.png",
+     "poids_fige": 3408,
+     "source": "other/showdown/10261.gif"
+    },
+    "10262": {
+     "fige": "assets/sprites-figes/forum/10262.png",
+     "poids_fige": 3252,
+     "source": "other/showdown/10262.gif"
+    },
+    "10263": {
+     "fige": "assets/sprites-figes/forum/10263.png",
+     "poids_fige": 725,
+     "source": "other/showdown/10263.gif"
+    },
+    "10272": {
+     "fige": "assets/sprites-figes/forum/10272.png",
+     "poids_fige": 6785,
+     "source": "other/showdown/10272.gif"
     },
     "103": {
      "fige": "assets/sprites-figes/forum/103.png",
@@ -4895,6 +5091,81 @@
      "poids_fige": 2628,
      "source": "other/showdown/shiny/1000.gif"
     },
+    "10004": {
+     "fige": "assets/sprites-figes/forum-chromatique/10004.png",
+     "poids_fige": 3392,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10004.gif"
+    },
+    "10005": {
+     "fige": "assets/sprites-figes/forum-chromatique/10005.png",
+     "poids_fige": 3741,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10005.gif"
+    },
+    "10008": {
+     "fige": "assets/sprites-figes/forum-chromatique/10008.png",
+     "poids_fige": 3336,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10008.gif"
+    },
+    "10009": {
+     "fige": "assets/sprites-figes/forum-chromatique/10009.png",
+     "poids_fige": 4416,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10009.gif"
+    },
+    "10010": {
+     "fige": "assets/sprites-figes/forum-chromatique/10010.png",
+     "poids_fige": 3045,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10010.gif"
+    },
+    "10011": {
+     "fige": "assets/sprites-figes/forum-chromatique/10011.png",
+     "poids_fige": 3302,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10011.gif"
+    },
+    "10012": {
+     "fige": "assets/sprites-figes/forum-chromatique/10012.png",
+     "poids_fige": 3397,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10012.gif"
+    },
+    "10016": {
+     "fige": "assets/sprites-figes/forum-chromatique/10016.png",
+     "poids_fige": 3863,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10016.gif"
+    },
+    "10027": {
+     "fige": "assets/sprites-figes/forum-chromatique/10027.png",
+     "poids_fige": 1506,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10027.gif"
+    },
+    "10028": {
+     "fige": "assets/sprites-figes/forum-chromatique/10028.png",
+     "poids_fige": 2116,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10028.gif"
+    },
+    "10029": {
+     "fige": "assets/sprites-figes/forum-chromatique/10029.png",
+     "poids_fige": 2727,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10029.gif"
+    },
+    "10030": {
+     "fige": "assets/sprites-figes/forum-chromatique/10030.png",
+     "poids_fige": 3382,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10030.gif"
+    },
+    "10031": {
+     "fige": "assets/sprites-figes/forum-chromatique/10031.png",
+     "poids_fige": 5258,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10031.gif"
+    },
+    "10032": {
+     "fige": "assets/sprites-figes/forum-chromatique/10032.png",
+     "poids_fige": 7100,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10032.gif"
+    },
+    "10061": {
+     "fige": "assets/sprites-figes/forum-chromatique/10061.png",
+     "poids_fige": 4471,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10061.gif"
+    },
     "10091": {
      "fige": "assets/sprites-figes/forum-chromatique/10091.png",
      "poids_fige": 2912,
@@ -4995,6 +5266,11 @@
      "poids_fige": 5684,
      "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10115.gif"
     },
+    "10116": {
+     "fige": "assets/sprites-figes/forum-chromatique/10116.png",
+     "poids_fige": 7016,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10116.gif"
+    },
     "1012": {
      "fige": "assets/sprites-figes/forum-chromatique/1012.png",
      "poids_fige": 1874,
@@ -5024,6 +5300,46 @@
      "fige": "assets/sprites-figes/forum-chromatique/1013.png",
      "poids_fige": 3180,
      "source": "other/showdown/shiny/1013.gif"
+    },
+    "10136": {
+     "fige": "assets/sprites-figes/forum-chromatique/10136.png",
+     "poids_fige": 3936,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10136.gif"
+    },
+    "10137": {
+     "fige": "assets/sprites-figes/forum-chromatique/10137.png",
+     "poids_fige": 4302,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10137.gif"
+    },
+    "10138": {
+     "fige": "assets/sprites-figes/forum-chromatique/10138.png",
+     "poids_fige": 3896,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10138.gif"
+    },
+    "10139": {
+     "fige": "assets/sprites-figes/forum-chromatique/10139.png",
+     "poids_fige": 4195,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10139.gif"
+    },
+    "10140": {
+     "fige": "assets/sprites-figes/forum-chromatique/10140.png",
+     "poids_fige": 3886,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10140.gif"
+    },
+    "10141": {
+     "fige": "assets/sprites-figes/forum-chromatique/10141.png",
+     "poids_fige": 4282,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10141.gif"
+    },
+    "10142": {
+     "fige": "assets/sprites-figes/forum-chromatique/10142.png",
+     "poids_fige": 4153,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10142.gif"
+    },
+    "10151": {
+     "fige": "assets/sprites-figes/forum-chromatique/10151.png",
+     "poids_fige": 4019,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/shiny/10151.gif"
     },
     "10152": {
      "fige": "assets/sprites-figes/forum-chromatique/10152.png",
@@ -5115,6 +5431,11 @@
      "poids_fige": 4168,
      "source": "other/showdown/shiny/10180.gif"
     },
+    "10184": {
+     "fige": "assets/sprites-figes/forum-chromatique/10184.png",
+     "poids_fige": 7069,
+     "source": "other/showdown/shiny/10184.gif"
+    },
     "1019": {
      "fige": "assets/sprites-figes/forum-chromatique/1019.png",
      "poids_fige": 2851,
@@ -5204,6 +5525,76 @@
      "fige": "assets/sprites-figes/forum-chromatique/10244.png",
      "poids_fige": 3740,
      "source": "other/showdown/shiny/10244.gif"
+    },
+    "10247": {
+     "fige": "assets/sprites-figes/forum-chromatique/10247.png",
+     "poids_fige": 1819,
+     "source": "other/showdown/shiny/10247.gif"
+    },
+    "10250": {
+     "fige": "assets/sprites-figes/forum-chromatique/10250.png",
+     "poids_fige": 2060,
+     "source": "other/showdown/shiny/10250.gif"
+    },
+    "10251": {
+     "fige": "assets/sprites-figes/forum-chromatique/10251.png",
+     "poids_fige": 2563,
+     "source": "other/showdown/shiny/10251.gif"
+    },
+    "10252": {
+     "fige": "assets/sprites-figes/forum-chromatique/10252.png",
+     "poids_fige": 2668,
+     "source": "other/showdown/shiny/10252.gif"
+    },
+    "10253": {
+     "fige": "assets/sprites-figes/forum-chromatique/10253.png",
+     "poids_fige": 2465,
+     "source": "other/showdown/shiny/10253.gif"
+    },
+    "10255": {
+     "fige": "assets/sprites-figes/forum-chromatique/10255.png",
+     "poids_fige": 3915,
+     "source": "other/showdown/shiny/10255.gif"
+    },
+    "10257": {
+     "fige": "assets/sprites-figes/forum-chromatique/10257.png",
+     "poids_fige": 1483,
+     "source": "10257.png"
+    },
+    "10258": {
+     "fige": "assets/sprites-figes/forum-chromatique/10258.png",
+     "poids_fige": 1255,
+     "source": "other/showdown/shiny/10258.gif"
+    },
+    "10259": {
+     "fige": "assets/sprites-figes/forum-chromatique/10259.png",
+     "poids_fige": 1526,
+     "source": "other/showdown/shiny/10259.gif"
+    },
+    "10260": {
+     "fige": "assets/sprites-figes/forum-chromatique/10260.png",
+     "poids_fige": 3127,
+     "source": "other/showdown/shiny/10260.gif"
+    },
+    "10261": {
+     "fige": "assets/sprites-figes/forum-chromatique/10261.png",
+     "poids_fige": 3482,
+     "source": "other/showdown/shiny/10261.gif"
+    },
+    "10262": {
+     "fige": "assets/sprites-figes/forum-chromatique/10262.png",
+     "poids_fige": 3176,
+     "source": "other/showdown/shiny/10262.gif"
+    },
+    "10263": {
+     "fige": "assets/sprites-figes/forum-chromatique/10263.png",
+     "poids_fige": 733,
+     "source": "other/showdown/shiny/10263.gif"
+    },
+    "10272": {
+     "fige": "assets/sprites-figes/forum-chromatique/10272.png",
+     "poids_fige": 7396,
+     "source": "other/showdown/shiny/10272.gif"
     },
     "103": {
      "fige": "assets/sprites-figes/forum-chromatique/103.png",
@@ -9677,6 +10068,81 @@
      "poids_fige": 2530,
      "source": "versions/generation-v/black-white/animated/1000.gif"
     },
+    "10004": {
+     "fige": "assets/sprites-figes/gba-ds/10004.png",
+     "poids_fige": 1165,
+     "source": "versions/generation-iv/platinum/10004.png"
+    },
+    "10005": {
+     "fige": "assets/sprites-figes/gba-ds/10005.png",
+     "poids_fige": 1065,
+     "source": "versions/generation-iv/platinum/10005.png"
+    },
+    "10008": {
+     "fige": "assets/sprites-figes/gba-ds/10008.png",
+     "poids_fige": 1383,
+     "source": "versions/generation-iv/platinum/10008.png"
+    },
+    "10009": {
+     "fige": "assets/sprites-figes/gba-ds/10009.png",
+     "poids_fige": 1894,
+     "source": "versions/generation-iv/platinum/10009.png"
+    },
+    "10010": {
+     "fige": "assets/sprites-figes/gba-ds/10010.png",
+     "poids_fige": 1495,
+     "source": "versions/generation-iv/platinum/10010.png"
+    },
+    "10011": {
+     "fige": "assets/sprites-figes/gba-ds/10011.png",
+     "poids_fige": 1673,
+     "source": "versions/generation-iv/platinum/10011.png"
+    },
+    "10012": {
+     "fige": "assets/sprites-figes/gba-ds/10012.png",
+     "poids_fige": 1539,
+     "source": "versions/generation-iv/platinum/10012.png"
+    },
+    "10016": {
+     "fige": "assets/sprites-figes/gba-ds/10016.png",
+     "poids_fige": 1005,
+     "source": "versions/generation-v/black-white/animated/10016.gif"
+    },
+    "10027": {
+     "fige": "assets/sprites-figes/gba-ds/10027.png",
+     "poids_fige": 1281,
+     "source": "other/showdown/10027.gif"
+    },
+    "10028": {
+     "fige": "assets/sprites-figes/gba-ds/10028.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10028.gif"
+    },
+    "10029": {
+     "fige": "assets/sprites-figes/gba-ds/10029.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10029.gif"
+    },
+    "10030": {
+     "fige": "assets/sprites-figes/gba-ds/10030.png",
+     "poids_fige": 2338,
+     "source": "other/showdown/10030.gif"
+    },
+    "10031": {
+     "fige": "assets/sprites-figes/gba-ds/10031.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10031.gif"
+    },
+    "10032": {
+     "fige": "assets/sprites-figes/gba-ds/10032.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10032.gif"
+    },
+    "10061": {
+     "fige": "assets/sprites-figes/gba-ds/10061.png",
+     "poids_fige": 2512,
+     "source": "other/showdown/10061.gif"
+    },
     "10091": {
      "fige": "assets/sprites-figes/gba-ds/10091.png",
      "poids_fige": 1315,
@@ -9777,6 +10243,11 @@
      "poids_fige": 1884,
      "source": "versions/generation-v/black-white/animated/10115.gif"
     },
+    "10116": {
+     "fige": "assets/sprites-figes/gba-ds/10116.png",
+     "poids_fige": 3312,
+     "source": "other/showdown/10116.gif"
+    },
     "1012": {
      "fige": "assets/sprites-figes/gba-ds/1012.png",
      "poids_fige": 1874,
@@ -9806,6 +10277,46 @@
      "fige": "assets/sprites-figes/gba-ds/1013.png",
      "poids_fige": 3237,
      "source": "other/showdown/1013.gif"
+    },
+    "10136": {
+     "fige": "assets/sprites-figes/gba-ds/10136.png",
+     "poids_fige": 1638,
+     "source": "other/showdown/10136.gif"
+    },
+    "10137": {
+     "fige": "assets/sprites-figes/gba-ds/10137.png",
+     "poids_fige": 826,
+     "source": "versions/generation-v/black-white/animated/10137.gif"
+    },
+    "10138": {
+     "fige": "assets/sprites-figes/gba-ds/10138.png",
+     "poids_fige": 849,
+     "source": "versions/generation-v/black-white/animated/10138.gif"
+    },
+    "10139": {
+     "fige": "assets/sprites-figes/gba-ds/10139.png",
+     "poids_fige": 815,
+     "source": "versions/generation-v/black-white/animated/10139.gif"
+    },
+    "10140": {
+     "fige": "assets/sprites-figes/gba-ds/10140.png",
+     "poids_fige": 841,
+     "source": "versions/generation-v/black-white/animated/10140.gif"
+    },
+    "10141": {
+     "fige": "assets/sprites-figes/gba-ds/10141.png",
+     "poids_fige": 835,
+     "source": "versions/generation-v/black-white/animated/10141.gif"
+    },
+    "10142": {
+     "fige": "assets/sprites-figes/gba-ds/10142.png",
+     "poids_fige": 820,
+     "source": "versions/generation-v/black-white/animated/10142.gif"
+    },
+    "10151": {
+     "fige": "assets/sprites-figes/gba-ds/10151.png",
+     "poids_fige": 2321,
+     "source": "other/showdown/10151.gif"
     },
     "10152": {
      "fige": "assets/sprites-figes/gba-ds/10152.png",
@@ -9897,6 +10408,11 @@
      "poids_fige": 4023,
      "source": "other/showdown/10180.gif"
     },
+    "10184": {
+     "fige": "assets/sprites-figes/gba-ds/10184.png",
+     "poids_fige": 6739,
+     "source": "other/showdown/10184.gif"
+    },
     "1019": {
      "fige": "assets/sprites-figes/gba-ds/1019.png",
      "poids_fige": 1677,
@@ -9986,6 +10502,76 @@
      "fige": "assets/sprites-figes/gba-ds/10244.png",
      "poids_fige": 3384,
      "source": "other/showdown/10244.gif"
+    },
+    "10247": {
+     "fige": "assets/sprites-figes/gba-ds/10247.png",
+     "poids_fige": 1104,
+     "source": "versions/generation-v/black-white/animated/10247.gif"
+    },
+    "10250": {
+     "fige": "assets/sprites-figes/gba-ds/10250.png",
+     "poids_fige": 2126,
+     "source": "other/showdown/10250.gif"
+    },
+    "10251": {
+     "fige": "assets/sprites-figes/gba-ds/10251.png",
+     "poids_fige": 2588,
+     "source": "other/showdown/10251.gif"
+    },
+    "10252": {
+     "fige": "assets/sprites-figes/gba-ds/10252.png",
+     "poids_fige": 2681,
+     "source": "other/showdown/10252.gif"
+    },
+    "10253": {
+     "fige": "assets/sprites-figes/gba-ds/10253.png",
+     "poids_fige": 932,
+     "source": "versions/generation-v/black-white/animated/10253.gif"
+    },
+    "10255": {
+     "fige": "assets/sprites-figes/gba-ds/10255.png",
+     "poids_fige": 3895,
+     "source": "other/showdown/10255.gif"
+    },
+    "10257": {
+     "fige": "assets/sprites-figes/gba-ds/10257.png",
+     "poids_fige": 1483,
+     "source": "10257.png"
+    },
+    "10258": {
+     "fige": "assets/sprites-figes/gba-ds/10258.png",
+     "poids_fige": 832,
+     "source": "versions/generation-v/black-white/animated/10258.gif"
+    },
+    "10259": {
+     "fige": "assets/sprites-figes/gba-ds/10259.png",
+     "poids_fige": 750,
+     "source": "versions/generation-v/black-white/animated/10259.gif"
+    },
+    "10260": {
+     "fige": "assets/sprites-figes/gba-ds/10260.png",
+     "poids_fige": 3278,
+     "source": "other/showdown/10260.gif"
+    },
+    "10261": {
+     "fige": "assets/sprites-figes/gba-ds/10261.png",
+     "poids_fige": 3408,
+     "source": "other/showdown/10261.gif"
+    },
+    "10262": {
+     "fige": "assets/sprites-figes/gba-ds/10262.png",
+     "poids_fige": 3252,
+     "source": "other/showdown/10262.gif"
+    },
+    "10263": {
+     "fige": "assets/sprites-figes/gba-ds/10263.png",
+     "poids_fige": 725,
+     "source": "other/showdown/10263.gif"
+    },
+    "10272": {
+     "fige": "assets/sprites-figes/gba-ds/10272.png",
+     "poids_fige": 3236,
+     "source": "versions/generation-v/black-white/animated/10272.gif"
     },
     "103": {
      "fige": "assets/sprites-figes/gba-ds/103.png",
@@ -14459,6 +15045,81 @@
      "poids_fige": 2511,
      "source": "versions/generation-v/black-white/animated/1000.gif"
     },
+    "10004": {
+     "fige": "assets/sprites-figes/gen1/10004.png",
+     "poids_fige": 1165,
+     "source": "versions/generation-iv/platinum/10004.png"
+    },
+    "10005": {
+     "fige": "assets/sprites-figes/gen1/10005.png",
+     "poids_fige": 1065,
+     "source": "versions/generation-iv/platinum/10005.png"
+    },
+    "10008": {
+     "fige": "assets/sprites-figes/gen1/10008.png",
+     "poids_fige": 1383,
+     "source": "versions/generation-iv/platinum/10008.png"
+    },
+    "10009": {
+     "fige": "assets/sprites-figes/gen1/10009.png",
+     "poids_fige": 1894,
+     "source": "versions/generation-iv/platinum/10009.png"
+    },
+    "10010": {
+     "fige": "assets/sprites-figes/gen1/10010.png",
+     "poids_fige": 1495,
+     "source": "versions/generation-iv/platinum/10010.png"
+    },
+    "10011": {
+     "fige": "assets/sprites-figes/gen1/10011.png",
+     "poids_fige": 1673,
+     "source": "versions/generation-iv/platinum/10011.png"
+    },
+    "10012": {
+     "fige": "assets/sprites-figes/gen1/10012.png",
+     "poids_fige": 1539,
+     "source": "versions/generation-iv/platinum/10012.png"
+    },
+    "10016": {
+     "fige": "assets/sprites-figes/gen1/10016.png",
+     "poids_fige": 1005,
+     "source": "versions/generation-v/black-white/animated/10016.gif"
+    },
+    "10027": {
+     "fige": "assets/sprites-figes/gen1/10027.png",
+     "poids_fige": 1281,
+     "source": "other/showdown/10027.gif"
+    },
+    "10028": {
+     "fige": "assets/sprites-figes/gen1/10028.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10028.gif"
+    },
+    "10029": {
+     "fige": "assets/sprites-figes/gen1/10029.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10029.gif"
+    },
+    "10030": {
+     "fige": "assets/sprites-figes/gen1/10030.png",
+     "poids_fige": 2338,
+     "source": "other/showdown/10030.gif"
+    },
+    "10031": {
+     "fige": "assets/sprites-figes/gen1/10031.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10031.gif"
+    },
+    "10032": {
+     "fige": "assets/sprites-figes/gen1/10032.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10032.gif"
+    },
+    "10061": {
+     "fige": "assets/sprites-figes/gen1/10061.png",
+     "poids_fige": 2512,
+     "source": "other/showdown/10061.gif"
+    },
     "10091": {
      "fige": "assets/sprites-figes/gen1/10091.png",
      "poids_fige": 1313,
@@ -14559,6 +15220,11 @@
      "poids_fige": 1871,
      "source": "versions/generation-v/black-white/animated/10115.gif"
     },
+    "10116": {
+     "fige": "assets/sprites-figes/gen1/10116.png",
+     "poids_fige": 3312,
+     "source": "other/showdown/10116.gif"
+    },
     "1012": {
      "fige": "assets/sprites-figes/gen1/1012.png",
      "poids_fige": 1878,
@@ -14588,6 +15254,46 @@
      "fige": "assets/sprites-figes/gen1/1013.png",
      "poids_fige": 3233,
      "source": "other/showdown/1013.gif"
+    },
+    "10136": {
+     "fige": "assets/sprites-figes/gen1/10136.png",
+     "poids_fige": 1638,
+     "source": "other/showdown/10136.gif"
+    },
+    "10137": {
+     "fige": "assets/sprites-figes/gen1/10137.png",
+     "poids_fige": 826,
+     "source": "versions/generation-v/black-white/animated/10137.gif"
+    },
+    "10138": {
+     "fige": "assets/sprites-figes/gen1/10138.png",
+     "poids_fige": 849,
+     "source": "versions/generation-v/black-white/animated/10138.gif"
+    },
+    "10139": {
+     "fige": "assets/sprites-figes/gen1/10139.png",
+     "poids_fige": 815,
+     "source": "versions/generation-v/black-white/animated/10139.gif"
+    },
+    "10140": {
+     "fige": "assets/sprites-figes/gen1/10140.png",
+     "poids_fige": 841,
+     "source": "versions/generation-v/black-white/animated/10140.gif"
+    },
+    "10141": {
+     "fige": "assets/sprites-figes/gen1/10141.png",
+     "poids_fige": 835,
+     "source": "versions/generation-v/black-white/animated/10141.gif"
+    },
+    "10142": {
+     "fige": "assets/sprites-figes/gen1/10142.png",
+     "poids_fige": 820,
+     "source": "versions/generation-v/black-white/animated/10142.gif"
+    },
+    "10151": {
+     "fige": "assets/sprites-figes/gen1/10151.png",
+     "poids_fige": 2321,
+     "source": "other/showdown/10151.gif"
     },
     "10152": {
      "fige": "assets/sprites-figes/gen1/10152.png",
@@ -14679,6 +15385,11 @@
      "poids_fige": 3995,
      "source": "other/showdown/10180.gif"
     },
+    "10184": {
+     "fige": "assets/sprites-figes/gen1/10184.png",
+     "poids_fige": 6739,
+     "source": "other/showdown/10184.gif"
+    },
     "1019": {
      "fige": "assets/sprites-figes/gen1/1019.png",
      "poids_fige": 1675,
@@ -14768,6 +15479,76 @@
      "fige": "assets/sprites-figes/gen1/10244.png",
      "poids_fige": 3370,
      "source": "other/showdown/10244.gif"
+    },
+    "10247": {
+     "fige": "assets/sprites-figes/gen1/10247.png",
+     "poids_fige": 1104,
+     "source": "versions/generation-v/black-white/animated/10247.gif"
+    },
+    "10250": {
+     "fige": "assets/sprites-figes/gen1/10250.png",
+     "poids_fige": 2126,
+     "source": "other/showdown/10250.gif"
+    },
+    "10251": {
+     "fige": "assets/sprites-figes/gen1/10251.png",
+     "poids_fige": 2588,
+     "source": "other/showdown/10251.gif"
+    },
+    "10252": {
+     "fige": "assets/sprites-figes/gen1/10252.png",
+     "poids_fige": 2681,
+     "source": "other/showdown/10252.gif"
+    },
+    "10253": {
+     "fige": "assets/sprites-figes/gen1/10253.png",
+     "poids_fige": 932,
+     "source": "versions/generation-v/black-white/animated/10253.gif"
+    },
+    "10255": {
+     "fige": "assets/sprites-figes/gen1/10255.png",
+     "poids_fige": 3895,
+     "source": "other/showdown/10255.gif"
+    },
+    "10257": {
+     "fige": "assets/sprites-figes/gen1/10257.png",
+     "poids_fige": 1483,
+     "source": "10257.png"
+    },
+    "10258": {
+     "fige": "assets/sprites-figes/gen1/10258.png",
+     "poids_fige": 832,
+     "source": "versions/generation-v/black-white/animated/10258.gif"
+    },
+    "10259": {
+     "fige": "assets/sprites-figes/gen1/10259.png",
+     "poids_fige": 750,
+     "source": "versions/generation-v/black-white/animated/10259.gif"
+    },
+    "10260": {
+     "fige": "assets/sprites-figes/gen1/10260.png",
+     "poids_fige": 3278,
+     "source": "other/showdown/10260.gif"
+    },
+    "10261": {
+     "fige": "assets/sprites-figes/gen1/10261.png",
+     "poids_fige": 3408,
+     "source": "other/showdown/10261.gif"
+    },
+    "10262": {
+     "fige": "assets/sprites-figes/gen1/10262.png",
+     "poids_fige": 3252,
+     "source": "other/showdown/10262.gif"
+    },
+    "10263": {
+     "fige": "assets/sprites-figes/gen1/10263.png",
+     "poids_fige": 725,
+     "source": "other/showdown/10263.gif"
+    },
+    "10272": {
+     "fige": "assets/sprites-figes/gen1/10272.png",
+     "poids_fige": 3236,
+     "source": "versions/generation-v/black-white/animated/10272.gif"
     },
     "103": {
      "fige": "assets/sprites-figes/gen1/103.png",
@@ -19241,6 +20022,81 @@
      "poids_fige": 2511,
      "source": "versions/generation-v/black-white/animated/1000.gif"
     },
+    "10004": {
+     "fige": "assets/sprites-figes/gen2/10004.png",
+     "poids_fige": 1105,
+     "source": "versions/generation-iv/platinum/animated/10004.png"
+    },
+    "10005": {
+     "fige": "assets/sprites-figes/gen2/10005.png",
+     "poids_fige": 1207,
+     "source": "versions/generation-iv/platinum/animated/10005.png"
+    },
+    "10008": {
+     "fige": "assets/sprites-figes/gen2/10008.png",
+     "poids_fige": 1492,
+     "source": "versions/generation-iv/platinum/animated/10008.png"
+    },
+    "10009": {
+     "fige": "assets/sprites-figes/gen2/10009.png",
+     "poids_fige": 1978,
+     "source": "versions/generation-iv/platinum/animated/10009.png"
+    },
+    "10010": {
+     "fige": "assets/sprites-figes/gen2/10010.png",
+     "poids_fige": 1780,
+     "source": "versions/generation-iv/platinum/animated/10010.png"
+    },
+    "10011": {
+     "fige": "assets/sprites-figes/gen2/10011.png",
+     "poids_fige": 1780,
+     "source": "versions/generation-iv/platinum/animated/10011.png"
+    },
+    "10012": {
+     "fige": "assets/sprites-figes/gen2/10012.png",
+     "poids_fige": 1668,
+     "source": "versions/generation-iv/platinum/animated/10012.png"
+    },
+    "10016": {
+     "fige": "assets/sprites-figes/gen2/10016.png",
+     "poids_fige": 1005,
+     "source": "versions/generation-v/black-white/animated/10016.gif"
+    },
+    "10027": {
+     "fige": "assets/sprites-figes/gen2/10027.png",
+     "poids_fige": 1281,
+     "source": "other/showdown/10027.gif"
+    },
+    "10028": {
+     "fige": "assets/sprites-figes/gen2/10028.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10028.gif"
+    },
+    "10029": {
+     "fige": "assets/sprites-figes/gen2/10029.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10029.gif"
+    },
+    "10030": {
+     "fige": "assets/sprites-figes/gen2/10030.png",
+     "poids_fige": 2338,
+     "source": "other/showdown/10030.gif"
+    },
+    "10031": {
+     "fige": "assets/sprites-figes/gen2/10031.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10031.gif"
+    },
+    "10032": {
+     "fige": "assets/sprites-figes/gen2/10032.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10032.gif"
+    },
+    "10061": {
+     "fige": "assets/sprites-figes/gen2/10061.png",
+     "poids_fige": 2512,
+     "source": "other/showdown/10061.gif"
+    },
     "10091": {
      "fige": "assets/sprites-figes/gen2/10091.png",
      "poids_fige": 1313,
@@ -19341,6 +20197,11 @@
      "poids_fige": 1871,
      "source": "versions/generation-v/black-white/animated/10115.gif"
     },
+    "10116": {
+     "fige": "assets/sprites-figes/gen2/10116.png",
+     "poids_fige": 3312,
+     "source": "other/showdown/10116.gif"
+    },
     "1012": {
      "fige": "assets/sprites-figes/gen2/1012.png",
      "poids_fige": 1878,
@@ -19370,6 +20231,46 @@
      "fige": "assets/sprites-figes/gen2/1013.png",
      "poids_fige": 3233,
      "source": "other/showdown/1013.gif"
+    },
+    "10136": {
+     "fige": "assets/sprites-figes/gen2/10136.png",
+     "poids_fige": 1638,
+     "source": "other/showdown/10136.gif"
+    },
+    "10137": {
+     "fige": "assets/sprites-figes/gen2/10137.png",
+     "poids_fige": 826,
+     "source": "versions/generation-v/black-white/animated/10137.gif"
+    },
+    "10138": {
+     "fige": "assets/sprites-figes/gen2/10138.png",
+     "poids_fige": 849,
+     "source": "versions/generation-v/black-white/animated/10138.gif"
+    },
+    "10139": {
+     "fige": "assets/sprites-figes/gen2/10139.png",
+     "poids_fige": 815,
+     "source": "versions/generation-v/black-white/animated/10139.gif"
+    },
+    "10140": {
+     "fige": "assets/sprites-figes/gen2/10140.png",
+     "poids_fige": 841,
+     "source": "versions/generation-v/black-white/animated/10140.gif"
+    },
+    "10141": {
+     "fige": "assets/sprites-figes/gen2/10141.png",
+     "poids_fige": 835,
+     "source": "versions/generation-v/black-white/animated/10141.gif"
+    },
+    "10142": {
+     "fige": "assets/sprites-figes/gen2/10142.png",
+     "poids_fige": 820,
+     "source": "versions/generation-v/black-white/animated/10142.gif"
+    },
+    "10151": {
+     "fige": "assets/sprites-figes/gen2/10151.png",
+     "poids_fige": 2321,
+     "source": "other/showdown/10151.gif"
     },
     "10152": {
      "fige": "assets/sprites-figes/gen2/10152.png",
@@ -19461,6 +20362,11 @@
      "poids_fige": 3995,
      "source": "other/showdown/10180.gif"
     },
+    "10184": {
+     "fige": "assets/sprites-figes/gen2/10184.png",
+     "poids_fige": 6739,
+     "source": "other/showdown/10184.gif"
+    },
     "1019": {
      "fige": "assets/sprites-figes/gen2/1019.png",
      "poids_fige": 1675,
@@ -19550,6 +20456,76 @@
      "fige": "assets/sprites-figes/gen2/10244.png",
      "poids_fige": 3370,
      "source": "other/showdown/10244.gif"
+    },
+    "10247": {
+     "fige": "assets/sprites-figes/gen2/10247.png",
+     "poids_fige": 1104,
+     "source": "versions/generation-v/black-white/animated/10247.gif"
+    },
+    "10250": {
+     "fige": "assets/sprites-figes/gen2/10250.png",
+     "poids_fige": 2126,
+     "source": "other/showdown/10250.gif"
+    },
+    "10251": {
+     "fige": "assets/sprites-figes/gen2/10251.png",
+     "poids_fige": 2588,
+     "source": "other/showdown/10251.gif"
+    },
+    "10252": {
+     "fige": "assets/sprites-figes/gen2/10252.png",
+     "poids_fige": 2681,
+     "source": "other/showdown/10252.gif"
+    },
+    "10253": {
+     "fige": "assets/sprites-figes/gen2/10253.png",
+     "poids_fige": 932,
+     "source": "versions/generation-v/black-white/animated/10253.gif"
+    },
+    "10255": {
+     "fige": "assets/sprites-figes/gen2/10255.png",
+     "poids_fige": 3895,
+     "source": "other/showdown/10255.gif"
+    },
+    "10257": {
+     "fige": "assets/sprites-figes/gen2/10257.png",
+     "poids_fige": 1483,
+     "source": "10257.png"
+    },
+    "10258": {
+     "fige": "assets/sprites-figes/gen2/10258.png",
+     "poids_fige": 832,
+     "source": "versions/generation-v/black-white/animated/10258.gif"
+    },
+    "10259": {
+     "fige": "assets/sprites-figes/gen2/10259.png",
+     "poids_fige": 750,
+     "source": "versions/generation-v/black-white/animated/10259.gif"
+    },
+    "10260": {
+     "fige": "assets/sprites-figes/gen2/10260.png",
+     "poids_fige": 3278,
+     "source": "other/showdown/10260.gif"
+    },
+    "10261": {
+     "fige": "assets/sprites-figes/gen2/10261.png",
+     "poids_fige": 3408,
+     "source": "other/showdown/10261.gif"
+    },
+    "10262": {
+     "fige": "assets/sprites-figes/gen2/10262.png",
+     "poids_fige": 3252,
+     "source": "other/showdown/10262.gif"
+    },
+    "10263": {
+     "fige": "assets/sprites-figes/gen2/10263.png",
+     "poids_fige": 725,
+     "source": "other/showdown/10263.gif"
+    },
+    "10272": {
+     "fige": "assets/sprites-figes/gen2/10272.png",
+     "poids_fige": 3236,
+     "source": "versions/generation-v/black-white/animated/10272.gif"
     },
     "103": {
      "fige": "assets/sprites-figes/gen2/103.png",
@@ -24023,6 +24999,81 @@
      "poids_fige": 2511,
      "source": "versions/generation-v/black-white/animated/1000.gif"
     },
+    "10004": {
+     "fige": "assets/sprites-figes/gen3/10004.png",
+     "poids_fige": 1105,
+     "source": "versions/generation-iv/platinum/animated/10004.png"
+    },
+    "10005": {
+     "fige": "assets/sprites-figes/gen3/10005.png",
+     "poids_fige": 1207,
+     "source": "versions/generation-iv/platinum/animated/10005.png"
+    },
+    "10008": {
+     "fige": "assets/sprites-figes/gen3/10008.png",
+     "poids_fige": 1492,
+     "source": "versions/generation-iv/platinum/animated/10008.png"
+    },
+    "10009": {
+     "fige": "assets/sprites-figes/gen3/10009.png",
+     "poids_fige": 1978,
+     "source": "versions/generation-iv/platinum/animated/10009.png"
+    },
+    "10010": {
+     "fige": "assets/sprites-figes/gen3/10010.png",
+     "poids_fige": 1780,
+     "source": "versions/generation-iv/platinum/animated/10010.png"
+    },
+    "10011": {
+     "fige": "assets/sprites-figes/gen3/10011.png",
+     "poids_fige": 1780,
+     "source": "versions/generation-iv/platinum/animated/10011.png"
+    },
+    "10012": {
+     "fige": "assets/sprites-figes/gen3/10012.png",
+     "poids_fige": 1668,
+     "source": "versions/generation-iv/platinum/animated/10012.png"
+    },
+    "10016": {
+     "fige": "assets/sprites-figes/gen3/10016.png",
+     "poids_fige": 1005,
+     "source": "versions/generation-v/black-white/animated/10016.gif"
+    },
+    "10027": {
+     "fige": "assets/sprites-figes/gen3/10027.png",
+     "poids_fige": 1281,
+     "source": "other/showdown/10027.gif"
+    },
+    "10028": {
+     "fige": "assets/sprites-figes/gen3/10028.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10028.gif"
+    },
+    "10029": {
+     "fige": "assets/sprites-figes/gen3/10029.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10029.gif"
+    },
+    "10030": {
+     "fige": "assets/sprites-figes/gen3/10030.png",
+     "poids_fige": 2338,
+     "source": "other/showdown/10030.gif"
+    },
+    "10031": {
+     "fige": "assets/sprites-figes/gen3/10031.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10031.gif"
+    },
+    "10032": {
+     "fige": "assets/sprites-figes/gen3/10032.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10032.gif"
+    },
+    "10061": {
+     "fige": "assets/sprites-figes/gen3/10061.png",
+     "poids_fige": 2512,
+     "source": "other/showdown/10061.gif"
+    },
     "10091": {
      "fige": "assets/sprites-figes/gen3/10091.png",
      "poids_fige": 1313,
@@ -24123,6 +25174,11 @@
      "poids_fige": 1871,
      "source": "versions/generation-v/black-white/animated/10115.gif"
     },
+    "10116": {
+     "fige": "assets/sprites-figes/gen3/10116.png",
+     "poids_fige": 3312,
+     "source": "other/showdown/10116.gif"
+    },
     "1012": {
      "fige": "assets/sprites-figes/gen3/1012.png",
      "poids_fige": 1878,
@@ -24152,6 +25208,46 @@
      "fige": "assets/sprites-figes/gen3/1013.png",
      "poids_fige": 3233,
      "source": "other/showdown/1013.gif"
+    },
+    "10136": {
+     "fige": "assets/sprites-figes/gen3/10136.png",
+     "poids_fige": 1638,
+     "source": "other/showdown/10136.gif"
+    },
+    "10137": {
+     "fige": "assets/sprites-figes/gen3/10137.png",
+     "poids_fige": 826,
+     "source": "versions/generation-v/black-white/animated/10137.gif"
+    },
+    "10138": {
+     "fige": "assets/sprites-figes/gen3/10138.png",
+     "poids_fige": 849,
+     "source": "versions/generation-v/black-white/animated/10138.gif"
+    },
+    "10139": {
+     "fige": "assets/sprites-figes/gen3/10139.png",
+     "poids_fige": 815,
+     "source": "versions/generation-v/black-white/animated/10139.gif"
+    },
+    "10140": {
+     "fige": "assets/sprites-figes/gen3/10140.png",
+     "poids_fige": 841,
+     "source": "versions/generation-v/black-white/animated/10140.gif"
+    },
+    "10141": {
+     "fige": "assets/sprites-figes/gen3/10141.png",
+     "poids_fige": 835,
+     "source": "versions/generation-v/black-white/animated/10141.gif"
+    },
+    "10142": {
+     "fige": "assets/sprites-figes/gen3/10142.png",
+     "poids_fige": 820,
+     "source": "versions/generation-v/black-white/animated/10142.gif"
+    },
+    "10151": {
+     "fige": "assets/sprites-figes/gen3/10151.png",
+     "poids_fige": 2321,
+     "source": "other/showdown/10151.gif"
     },
     "10152": {
      "fige": "assets/sprites-figes/gen3/10152.png",
@@ -24243,6 +25339,11 @@
      "poids_fige": 3995,
      "source": "other/showdown/10180.gif"
     },
+    "10184": {
+     "fige": "assets/sprites-figes/gen3/10184.png",
+     "poids_fige": 6739,
+     "source": "other/showdown/10184.gif"
+    },
     "1019": {
      "fige": "assets/sprites-figes/gen3/1019.png",
      "poids_fige": 1675,
@@ -24332,6 +25433,76 @@
      "fige": "assets/sprites-figes/gen3/10244.png",
      "poids_fige": 3370,
      "source": "other/showdown/10244.gif"
+    },
+    "10247": {
+     "fige": "assets/sprites-figes/gen3/10247.png",
+     "poids_fige": 1104,
+     "source": "versions/generation-v/black-white/animated/10247.gif"
+    },
+    "10250": {
+     "fige": "assets/sprites-figes/gen3/10250.png",
+     "poids_fige": 2126,
+     "source": "other/showdown/10250.gif"
+    },
+    "10251": {
+     "fige": "assets/sprites-figes/gen3/10251.png",
+     "poids_fige": 2588,
+     "source": "other/showdown/10251.gif"
+    },
+    "10252": {
+     "fige": "assets/sprites-figes/gen3/10252.png",
+     "poids_fige": 2681,
+     "source": "other/showdown/10252.gif"
+    },
+    "10253": {
+     "fige": "assets/sprites-figes/gen3/10253.png",
+     "poids_fige": 932,
+     "source": "versions/generation-v/black-white/animated/10253.gif"
+    },
+    "10255": {
+     "fige": "assets/sprites-figes/gen3/10255.png",
+     "poids_fige": 3895,
+     "source": "other/showdown/10255.gif"
+    },
+    "10257": {
+     "fige": "assets/sprites-figes/gen3/10257.png",
+     "poids_fige": 1483,
+     "source": "10257.png"
+    },
+    "10258": {
+     "fige": "assets/sprites-figes/gen3/10258.png",
+     "poids_fige": 832,
+     "source": "versions/generation-v/black-white/animated/10258.gif"
+    },
+    "10259": {
+     "fige": "assets/sprites-figes/gen3/10259.png",
+     "poids_fige": 750,
+     "source": "versions/generation-v/black-white/animated/10259.gif"
+    },
+    "10260": {
+     "fige": "assets/sprites-figes/gen3/10260.png",
+     "poids_fige": 3278,
+     "source": "other/showdown/10260.gif"
+    },
+    "10261": {
+     "fige": "assets/sprites-figes/gen3/10261.png",
+     "poids_fige": 3408,
+     "source": "other/showdown/10261.gif"
+    },
+    "10262": {
+     "fige": "assets/sprites-figes/gen3/10262.png",
+     "poids_fige": 3252,
+     "source": "other/showdown/10262.gif"
+    },
+    "10263": {
+     "fige": "assets/sprites-figes/gen3/10263.png",
+     "poids_fige": 725,
+     "source": "other/showdown/10263.gif"
+    },
+    "10272": {
+     "fige": "assets/sprites-figes/gen3/10272.png",
+     "poids_fige": 3236,
+     "source": "versions/generation-v/black-white/animated/10272.gif"
     },
     "103": {
      "fige": "assets/sprites-figes/gen3/103.png",
@@ -28805,6 +29976,81 @@
      "poids_fige": 2511,
      "source": "versions/generation-v/black-white/animated/1000.gif"
     },
+    "10004": {
+     "fige": "assets/sprites-figes/gen4/10004.png",
+     "poids_fige": 1105,
+     "source": "versions/generation-iv/platinum/animated/10004.png"
+    },
+    "10005": {
+     "fige": "assets/sprites-figes/gen4/10005.png",
+     "poids_fige": 1207,
+     "source": "versions/generation-iv/platinum/animated/10005.png"
+    },
+    "10008": {
+     "fige": "assets/sprites-figes/gen4/10008.png",
+     "poids_fige": 1492,
+     "source": "versions/generation-iv/platinum/animated/10008.png"
+    },
+    "10009": {
+     "fige": "assets/sprites-figes/gen4/10009.png",
+     "poids_fige": 1978,
+     "source": "versions/generation-iv/platinum/animated/10009.png"
+    },
+    "10010": {
+     "fige": "assets/sprites-figes/gen4/10010.png",
+     "poids_fige": 1780,
+     "source": "versions/generation-iv/platinum/animated/10010.png"
+    },
+    "10011": {
+     "fige": "assets/sprites-figes/gen4/10011.png",
+     "poids_fige": 1780,
+     "source": "versions/generation-iv/platinum/animated/10011.png"
+    },
+    "10012": {
+     "fige": "assets/sprites-figes/gen4/10012.png",
+     "poids_fige": 1668,
+     "source": "versions/generation-iv/platinum/animated/10012.png"
+    },
+    "10016": {
+     "fige": "assets/sprites-figes/gen4/10016.png",
+     "poids_fige": 1005,
+     "source": "versions/generation-v/black-white/animated/10016.gif"
+    },
+    "10027": {
+     "fige": "assets/sprites-figes/gen4/10027.png",
+     "poids_fige": 1281,
+     "source": "other/showdown/10027.gif"
+    },
+    "10028": {
+     "fige": "assets/sprites-figes/gen4/10028.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10028.gif"
+    },
+    "10029": {
+     "fige": "assets/sprites-figes/gen4/10029.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10029.gif"
+    },
+    "10030": {
+     "fige": "assets/sprites-figes/gen4/10030.png",
+     "poids_fige": 2338,
+     "source": "other/showdown/10030.gif"
+    },
+    "10031": {
+     "fige": "assets/sprites-figes/gen4/10031.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10031.gif"
+    },
+    "10032": {
+     "fige": "assets/sprites-figes/gen4/10032.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10032.gif"
+    },
+    "10061": {
+     "fige": "assets/sprites-figes/gen4/10061.png",
+     "poids_fige": 2512,
+     "source": "other/showdown/10061.gif"
+    },
     "10091": {
      "fige": "assets/sprites-figes/gen4/10091.png",
      "poids_fige": 1313,
@@ -28905,6 +30151,11 @@
      "poids_fige": 1871,
      "source": "versions/generation-v/black-white/animated/10115.gif"
     },
+    "10116": {
+     "fige": "assets/sprites-figes/gen4/10116.png",
+     "poids_fige": 3312,
+     "source": "other/showdown/10116.gif"
+    },
     "1012": {
      "fige": "assets/sprites-figes/gen4/1012.png",
      "poids_fige": 1878,
@@ -28934,6 +30185,46 @@
      "fige": "assets/sprites-figes/gen4/1013.png",
      "poids_fige": 3233,
      "source": "other/showdown/1013.gif"
+    },
+    "10136": {
+     "fige": "assets/sprites-figes/gen4/10136.png",
+     "poids_fige": 1638,
+     "source": "other/showdown/10136.gif"
+    },
+    "10137": {
+     "fige": "assets/sprites-figes/gen4/10137.png",
+     "poids_fige": 826,
+     "source": "versions/generation-v/black-white/animated/10137.gif"
+    },
+    "10138": {
+     "fige": "assets/sprites-figes/gen4/10138.png",
+     "poids_fige": 849,
+     "source": "versions/generation-v/black-white/animated/10138.gif"
+    },
+    "10139": {
+     "fige": "assets/sprites-figes/gen4/10139.png",
+     "poids_fige": 815,
+     "source": "versions/generation-v/black-white/animated/10139.gif"
+    },
+    "10140": {
+     "fige": "assets/sprites-figes/gen4/10140.png",
+     "poids_fige": 841,
+     "source": "versions/generation-v/black-white/animated/10140.gif"
+    },
+    "10141": {
+     "fige": "assets/sprites-figes/gen4/10141.png",
+     "poids_fige": 835,
+     "source": "versions/generation-v/black-white/animated/10141.gif"
+    },
+    "10142": {
+     "fige": "assets/sprites-figes/gen4/10142.png",
+     "poids_fige": 820,
+     "source": "versions/generation-v/black-white/animated/10142.gif"
+    },
+    "10151": {
+     "fige": "assets/sprites-figes/gen4/10151.png",
+     "poids_fige": 2321,
+     "source": "other/showdown/10151.gif"
     },
     "10152": {
      "fige": "assets/sprites-figes/gen4/10152.png",
@@ -29025,6 +30316,11 @@
      "poids_fige": 3995,
      "source": "other/showdown/10180.gif"
     },
+    "10184": {
+     "fige": "assets/sprites-figes/gen4/10184.png",
+     "poids_fige": 6739,
+     "source": "other/showdown/10184.gif"
+    },
     "1019": {
      "fige": "assets/sprites-figes/gen4/1019.png",
      "poids_fige": 1675,
@@ -29114,6 +30410,76 @@
      "fige": "assets/sprites-figes/gen4/10244.png",
      "poids_fige": 3370,
      "source": "other/showdown/10244.gif"
+    },
+    "10247": {
+     "fige": "assets/sprites-figes/gen4/10247.png",
+     "poids_fige": 1104,
+     "source": "versions/generation-v/black-white/animated/10247.gif"
+    },
+    "10250": {
+     "fige": "assets/sprites-figes/gen4/10250.png",
+     "poids_fige": 2126,
+     "source": "other/showdown/10250.gif"
+    },
+    "10251": {
+     "fige": "assets/sprites-figes/gen4/10251.png",
+     "poids_fige": 2588,
+     "source": "other/showdown/10251.gif"
+    },
+    "10252": {
+     "fige": "assets/sprites-figes/gen4/10252.png",
+     "poids_fige": 2681,
+     "source": "other/showdown/10252.gif"
+    },
+    "10253": {
+     "fige": "assets/sprites-figes/gen4/10253.png",
+     "poids_fige": 932,
+     "source": "versions/generation-v/black-white/animated/10253.gif"
+    },
+    "10255": {
+     "fige": "assets/sprites-figes/gen4/10255.png",
+     "poids_fige": 3895,
+     "source": "other/showdown/10255.gif"
+    },
+    "10257": {
+     "fige": "assets/sprites-figes/gen4/10257.png",
+     "poids_fige": 1483,
+     "source": "10257.png"
+    },
+    "10258": {
+     "fige": "assets/sprites-figes/gen4/10258.png",
+     "poids_fige": 832,
+     "source": "versions/generation-v/black-white/animated/10258.gif"
+    },
+    "10259": {
+     "fige": "assets/sprites-figes/gen4/10259.png",
+     "poids_fige": 750,
+     "source": "versions/generation-v/black-white/animated/10259.gif"
+    },
+    "10260": {
+     "fige": "assets/sprites-figes/gen4/10260.png",
+     "poids_fige": 3278,
+     "source": "other/showdown/10260.gif"
+    },
+    "10261": {
+     "fige": "assets/sprites-figes/gen4/10261.png",
+     "poids_fige": 3408,
+     "source": "other/showdown/10261.gif"
+    },
+    "10262": {
+     "fige": "assets/sprites-figes/gen4/10262.png",
+     "poids_fige": 3252,
+     "source": "other/showdown/10262.gif"
+    },
+    "10263": {
+     "fige": "assets/sprites-figes/gen4/10263.png",
+     "poids_fige": 725,
+     "source": "other/showdown/10263.gif"
+    },
+    "10272": {
+     "fige": "assets/sprites-figes/gen4/10272.png",
+     "poids_fige": 3236,
+     "source": "versions/generation-v/black-white/animated/10272.gif"
     },
     "103": {
      "fige": "assets/sprites-figes/gen4/103.png",
@@ -33587,6 +34953,81 @@
      "poids_fige": 2535,
      "source": "other/showdown/1000.gif"
     },
+    "10004": {
+     "fige": "assets/sprites-figes/gen6/10004.png",
+     "poids_fige": 3456,
+     "source": "versions/generation-vi/x-y/10004.png"
+    },
+    "10005": {
+     "fige": "assets/sprites-figes/gen6/10005.png",
+     "poids_fige": 3301,
+     "source": "versions/generation-vi/x-y/10005.png"
+    },
+    "10008": {
+     "fige": "assets/sprites-figes/gen6/10008.png",
+     "poids_fige": 3010,
+     "source": "versions/generation-vi/x-y/10008.png"
+    },
+    "10009": {
+     "fige": "assets/sprites-figes/gen6/10009.png",
+     "poids_fige": 4215,
+     "source": "versions/generation-vi/x-y/10009.png"
+    },
+    "10010": {
+     "fige": "assets/sprites-figes/gen6/10010.png",
+     "poids_fige": 2396,
+     "source": "versions/generation-vi/x-y/10010.png"
+    },
+    "10011": {
+     "fige": "assets/sprites-figes/gen6/10011.png",
+     "poids_fige": 3188,
+     "source": "versions/generation-vi/x-y/10011.png"
+    },
+    "10012": {
+     "fige": "assets/sprites-figes/gen6/10012.png",
+     "poids_fige": 3551,
+     "source": "versions/generation-vi/x-y/10012.png"
+    },
+    "10016": {
+     "fige": "assets/sprites-figes/gen6/10016.png",
+     "poids_fige": 4525,
+     "source": "versions/generation-vi/x-y/10016.png"
+    },
+    "10027": {
+     "fige": "assets/sprites-figes/gen6/10027.png",
+     "poids_fige": 1960,
+     "source": "versions/generation-vi/x-y/10027.png"
+    },
+    "10028": {
+     "fige": "assets/sprites-figes/gen6/10028.png",
+     "poids_fige": 2767,
+     "source": "versions/generation-vi/x-y/10028.png"
+    },
+    "10029": {
+     "fige": "assets/sprites-figes/gen6/10029.png",
+     "poids_fige": 4352,
+     "source": "versions/generation-vi/x-y/10029.png"
+    },
+    "10030": {
+     "fige": "assets/sprites-figes/gen6/10030.png",
+     "poids_fige": 4046,
+     "source": "versions/generation-vi/x-y/10030.png"
+    },
+    "10031": {
+     "fige": "assets/sprites-figes/gen6/10031.png",
+     "poids_fige": 5395,
+     "source": "versions/generation-vi/x-y/10031.png"
+    },
+    "10032": {
+     "fige": "assets/sprites-figes/gen6/10032.png",
+     "poids_fige": 7367,
+     "source": "versions/generation-vi/x-y/10032.png"
+    },
+    "10061": {
+     "fige": "assets/sprites-figes/gen6/10061.png",
+     "poids_fige": 4356,
+     "source": "versions/generation-vi/x-y/10061.png"
+    },
     "10091": {
      "fige": "assets/sprites-figes/gen6/10091.png",
      "poids_fige": 3122,
@@ -33687,6 +35128,11 @@
      "poids_fige": 5749,
      "source": "versions/generation-vii/ultra-sun-ultra-moon/10115.gif"
     },
+    "10116": {
+     "fige": "assets/sprites-figes/gen6/10116.png",
+     "poids_fige": 6854,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10116.gif"
+    },
     "1012": {
      "fige": "assets/sprites-figes/gen6/1012.png",
      "poids_fige": 1878,
@@ -33716,6 +35162,46 @@
      "fige": "assets/sprites-figes/gen6/1013.png",
      "poids_fige": 3233,
      "source": "other/showdown/1013.gif"
+    },
+    "10136": {
+     "fige": "assets/sprites-figes/gen6/10136.png",
+     "poids_fige": 3522,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10136.gif"
+    },
+    "10137": {
+     "fige": "assets/sprites-figes/gen6/10137.png",
+     "poids_fige": 3878,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10137.gif"
+    },
+    "10138": {
+     "fige": "assets/sprites-figes/gen6/10138.png",
+     "poids_fige": 3586,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10138.gif"
+    },
+    "10139": {
+     "fige": "assets/sprites-figes/gen6/10139.png",
+     "poids_fige": 3905,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10139.gif"
+    },
+    "10140": {
+     "fige": "assets/sprites-figes/gen6/10140.png",
+     "poids_fige": 3716,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10140.gif"
+    },
+    "10141": {
+     "fige": "assets/sprites-figes/gen6/10141.png",
+     "poids_fige": 3794,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10141.gif"
+    },
+    "10142": {
+     "fige": "assets/sprites-figes/gen6/10142.png",
+     "poids_fige": 4017,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10142.gif"
+    },
+    "10151": {
+     "fige": "assets/sprites-figes/gen6/10151.png",
+     "poids_fige": 3999,
+     "source": "versions/generation-vii/ultra-sun-ultra-moon/10151.gif"
     },
     "10152": {
      "fige": "assets/sprites-figes/gen6/10152.png",
@@ -33807,6 +35293,11 @@
      "poids_fige": 3995,
      "source": "other/showdown/10180.gif"
     },
+    "10184": {
+     "fige": "assets/sprites-figes/gen6/10184.png",
+     "poids_fige": 6739,
+     "source": "other/showdown/10184.gif"
+    },
     "1019": {
      "fige": "assets/sprites-figes/gen6/1019.png",
      "poids_fige": 2781,
@@ -33896,6 +35387,76 @@
      "fige": "assets/sprites-figes/gen6/10244.png",
      "poids_fige": 3370,
      "source": "other/showdown/10244.gif"
+    },
+    "10247": {
+     "fige": "assets/sprites-figes/gen6/10247.png",
+     "poids_fige": 1971,
+     "source": "other/showdown/10247.gif"
+    },
+    "10250": {
+     "fige": "assets/sprites-figes/gen6/10250.png",
+     "poids_fige": 2126,
+     "source": "other/showdown/10250.gif"
+    },
+    "10251": {
+     "fige": "assets/sprites-figes/gen6/10251.png",
+     "poids_fige": 2588,
+     "source": "other/showdown/10251.gif"
+    },
+    "10252": {
+     "fige": "assets/sprites-figes/gen6/10252.png",
+     "poids_fige": 2681,
+     "source": "other/showdown/10252.gif"
+    },
+    "10253": {
+     "fige": "assets/sprites-figes/gen6/10253.png",
+     "poids_fige": 2405,
+     "source": "other/showdown/10253.gif"
+    },
+    "10255": {
+     "fige": "assets/sprites-figes/gen6/10255.png",
+     "poids_fige": 3895,
+     "source": "other/showdown/10255.gif"
+    },
+    "10257": {
+     "fige": "assets/sprites-figes/gen6/10257.png",
+     "poids_fige": 1483,
+     "source": "10257.png"
+    },
+    "10258": {
+     "fige": "assets/sprites-figes/gen6/10258.png",
+     "poids_fige": 1532,
+     "source": "other/showdown/10258.gif"
+    },
+    "10259": {
+     "fige": "assets/sprites-figes/gen6/10259.png",
+     "poids_fige": 1494,
+     "source": "other/showdown/10259.gif"
+    },
+    "10260": {
+     "fige": "assets/sprites-figes/gen6/10260.png",
+     "poids_fige": 3278,
+     "source": "other/showdown/10260.gif"
+    },
+    "10261": {
+     "fige": "assets/sprites-figes/gen6/10261.png",
+     "poids_fige": 3408,
+     "source": "other/showdown/10261.gif"
+    },
+    "10262": {
+     "fige": "assets/sprites-figes/gen6/10262.png",
+     "poids_fige": 3252,
+     "source": "other/showdown/10262.gif"
+    },
+    "10263": {
+     "fige": "assets/sprites-figes/gen6/10263.png",
+     "poids_fige": 725,
+     "source": "other/showdown/10263.gif"
+    },
+    "10272": {
+     "fige": "assets/sprites-figes/gen6/10272.png",
+     "poids_fige": 6785,
+     "source": "other/showdown/10272.gif"
     },
     "103": {
      "fige": "assets/sprites-figes/gen6/103.png",
@@ -38369,6 +39930,81 @@
      "poids_fige": 16619,
      "source": "versions/generation-ix/scarlet-violet/1000.png"
     },
+    "10004": {
+     "fige": "assets/sprites-figes/gen9/10004.png",
+     "poids_fige": 1962,
+     "source": "other/showdown/10004.gif"
+    },
+    "10005": {
+     "fige": "assets/sprites-figes/gen9/10005.png",
+     "poids_fige": 1966,
+     "source": "other/showdown/10005.gif"
+    },
+    "10008": {
+     "fige": "assets/sprites-figes/gen9/10008.png",
+     "poids_fige": 17724,
+     "source": "versions/generation-ix/scarlet-violet/10008.png"
+    },
+    "10009": {
+     "fige": "assets/sprites-figes/gen9/10009.png",
+     "poids_fige": 16149,
+     "source": "versions/generation-ix/scarlet-violet/10009.png"
+    },
+    "10010": {
+     "fige": "assets/sprites-figes/gen9/10010.png",
+     "poids_fige": 17452,
+     "source": "versions/generation-ix/scarlet-violet/10010.png"
+    },
+    "10011": {
+     "fige": "assets/sprites-figes/gen9/10011.png",
+     "poids_fige": 19170,
+     "source": "versions/generation-ix/scarlet-violet/10011.png"
+    },
+    "10012": {
+     "fige": "assets/sprites-figes/gen9/10012.png",
+     "poids_fige": 17983,
+     "source": "versions/generation-ix/scarlet-violet/10012.png"
+    },
+    "10016": {
+     "fige": "assets/sprites-figes/gen9/10016.png",
+     "poids_fige": 15621,
+     "source": "versions/generation-ix/scarlet-violet/10016.png"
+    },
+    "10027": {
+     "fige": "assets/sprites-figes/gen9/10027.png",
+     "poids_fige": 1281,
+     "source": "other/showdown/10027.gif"
+    },
+    "10028": {
+     "fige": "assets/sprites-figes/gen9/10028.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10028.gif"
+    },
+    "10029": {
+     "fige": "assets/sprites-figes/gen9/10029.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10029.gif"
+    },
+    "10030": {
+     "fige": "assets/sprites-figes/gen9/10030.png",
+     "poids_fige": 2338,
+     "source": "other/showdown/10030.gif"
+    },
+    "10031": {
+     "fige": "assets/sprites-figes/gen9/10031.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10031.gif"
+    },
+    "10032": {
+     "fige": "assets/sprites-figes/gen9/10032.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10032.gif"
+    },
+    "10061": {
+     "fige": "assets/sprites-figes/gen9/10061.png",
+     "poids_fige": 2512,
+     "source": "other/showdown/10061.gif"
+    },
     "10091": {
      "fige": "assets/sprites-figes/gen9/10091.png",
      "poids_fige": 1788,
@@ -38469,6 +40105,11 @@
      "poids_fige": 2749,
      "source": "other/showdown/10115.gif"
     },
+    "10116": {
+     "fige": "assets/sprites-figes/gen9/10116.png",
+     "poids_fige": 3312,
+     "source": "other/showdown/10116.gif"
+    },
     "1012": {
      "fige": "assets/sprites-figes/gen9/1012.png",
      "poids_fige": 11228,
@@ -38498,6 +40139,46 @@
      "fige": "assets/sprites-figes/gen9/1013.png",
      "poids_fige": 18243,
      "source": "versions/generation-ix/scarlet-violet/1013.png"
+    },
+    "10136": {
+     "fige": "assets/sprites-figes/gen9/10136.png",
+     "poids_fige": 7458,
+     "source": "versions/generation-ix/scarlet-violet/10136.png"
+    },
+    "10137": {
+     "fige": "assets/sprites-figes/gen9/10137.png",
+     "poids_fige": 7287,
+     "source": "versions/generation-ix/scarlet-violet/10137.png"
+    },
+    "10138": {
+     "fige": "assets/sprites-figes/gen9/10138.png",
+     "poids_fige": 7659,
+     "source": "versions/generation-ix/scarlet-violet/10138.png"
+    },
+    "10139": {
+     "fige": "assets/sprites-figes/gen9/10139.png",
+     "poids_fige": 7739,
+     "source": "versions/generation-ix/scarlet-violet/10139.png"
+    },
+    "10140": {
+     "fige": "assets/sprites-figes/gen9/10140.png",
+     "poids_fige": 7361,
+     "source": "versions/generation-ix/scarlet-violet/10140.png"
+    },
+    "10141": {
+     "fige": "assets/sprites-figes/gen9/10141.png",
+     "poids_fige": 7508,
+     "source": "versions/generation-ix/scarlet-violet/10141.png"
+    },
+    "10142": {
+     "fige": "assets/sprites-figes/gen9/10142.png",
+     "poids_fige": 7516,
+     "source": "versions/generation-ix/scarlet-violet/10142.png"
+    },
+    "10151": {
+     "fige": "assets/sprites-figes/gen9/10151.png",
+     "poids_fige": 2321,
+     "source": "other/showdown/10151.gif"
     },
     "10152": {
      "fige": "assets/sprites-figes/gen9/10152.png",
@@ -38589,6 +40270,11 @@
      "poids_fige": 3995,
      "source": "other/showdown/10180.gif"
     },
+    "10184": {
+     "fige": "assets/sprites-figes/gen9/10184.png",
+     "poids_fige": 14675,
+     "source": "versions/generation-ix/scarlet-violet/10184.png"
+    },
     "1019": {
      "fige": "assets/sprites-figes/gen9/1019.png",
      "poids_fige": 12609,
@@ -38678,6 +40364,76 @@
      "fige": "assets/sprites-figes/gen9/10244.png",
      "poids_fige": 16572,
      "source": "versions/generation-ix/scarlet-violet/10244.png"
+    },
+    "10247": {
+     "fige": "assets/sprites-figes/gen9/10247.png",
+     "poids_fige": 12697,
+     "source": "versions/generation-ix/scarlet-violet/10247.png"
+    },
+    "10250": {
+     "fige": "assets/sprites-figes/gen9/10250.png",
+     "poids_fige": 17387,
+     "source": "versions/generation-ix/scarlet-violet/10250.png"
+    },
+    "10251": {
+     "fige": "assets/sprites-figes/gen9/10251.png",
+     "poids_fige": 16176,
+     "source": "versions/generation-ix/scarlet-violet/10251.png"
+    },
+    "10252": {
+     "fige": "assets/sprites-figes/gen9/10252.png",
+     "poids_fige": 18048,
+     "source": "versions/generation-ix/scarlet-violet/10252.png"
+    },
+    "10253": {
+     "fige": "assets/sprites-figes/gen9/10253.png",
+     "poids_fige": 9436,
+     "source": "versions/generation-ix/scarlet-violet/10253.png"
+    },
+    "10255": {
+     "fige": "assets/sprites-figes/gen9/10255.png",
+     "poids_fige": 3895,
+     "source": "other/showdown/10255.gif"
+    },
+    "10257": {
+     "fige": "assets/sprites-figes/gen9/10257.png",
+     "poids_fige": 17440,
+     "source": "versions/generation-ix/scarlet-violet/10257.png"
+    },
+    "10258": {
+     "fige": "assets/sprites-figes/gen9/10258.png",
+     "poids_fige": 9327,
+     "source": "versions/generation-ix/scarlet-violet/10258.png"
+    },
+    "10259": {
+     "fige": "assets/sprites-figes/gen9/10259.png",
+     "poids_fige": 8858,
+     "source": "versions/generation-ix/scarlet-violet/10259.png"
+    },
+    "10260": {
+     "fige": "assets/sprites-figes/gen9/10260.png",
+     "poids_fige": 8813,
+     "source": "versions/generation-ix/scarlet-violet/10260.png"
+    },
+    "10261": {
+     "fige": "assets/sprites-figes/gen9/10261.png",
+     "poids_fige": 8761,
+     "source": "versions/generation-ix/scarlet-violet/10261.png"
+    },
+    "10262": {
+     "fige": "assets/sprites-figes/gen9/10262.png",
+     "poids_fige": 8850,
+     "source": "versions/generation-ix/scarlet-violet/10262.png"
+    },
+    "10263": {
+     "fige": "assets/sprites-figes/gen9/10263.png",
+     "poids_fige": 8893,
+     "source": "versions/generation-ix/scarlet-violet/10263.png"
+    },
+    "10272": {
+     "fige": "assets/sprites-figes/gen9/10272.png",
+     "poids_fige": 29227,
+     "source": "versions/generation-ix/scarlet-violet/10272.png"
     },
     "103": {
      "fige": "assets/sprites-figes/gen9/103.png",
@@ -43151,6 +44907,81 @@
      "poids_fige": 2530,
      "source": "versions/generation-v/black-white/animated/1000.gif"
     },
+    "10004": {
+     "fige": "assets/sprites-figes/retro/10004.png",
+     "poids_fige": 1197,
+     "source": "versions/generation-v/black-white/animated/10004.gif"
+    },
+    "10005": {
+     "fige": "assets/sprites-figes/retro/10005.png",
+     "poids_fige": 1048,
+     "source": "versions/generation-v/black-white/animated/10005.gif"
+    },
+    "10008": {
+     "fige": "assets/sprites-figes/retro/10008.png",
+     "poids_fige": 1417,
+     "source": "versions/generation-v/black-white/animated/10008.gif"
+    },
+    "10009": {
+     "fige": "assets/sprites-figes/retro/10009.png",
+     "poids_fige": 1902,
+     "source": "versions/generation-v/black-white/animated/10009.gif"
+    },
+    "10010": {
+     "fige": "assets/sprites-figes/retro/10010.png",
+     "poids_fige": 1498,
+     "source": "versions/generation-v/black-white/animated/10010.gif"
+    },
+    "10011": {
+     "fige": "assets/sprites-figes/retro/10011.png",
+     "poids_fige": 1715,
+     "source": "versions/generation-v/black-white/animated/10011.gif"
+    },
+    "10012": {
+     "fige": "assets/sprites-figes/retro/10012.png",
+     "poids_fige": 1582,
+     "source": "versions/generation-v/black-white/animated/10012.gif"
+    },
+    "10016": {
+     "fige": "assets/sprites-figes/retro/10016.png",
+     "poids_fige": 1005,
+     "source": "versions/generation-v/black-white/animated/10016.gif"
+    },
+    "10027": {
+     "fige": "assets/sprites-figes/retro/10027.png",
+     "poids_fige": 1281,
+     "source": "other/showdown/10027.gif"
+    },
+    "10028": {
+     "fige": "assets/sprites-figes/retro/10028.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10028.gif"
+    },
+    "10029": {
+     "fige": "assets/sprites-figes/retro/10029.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10029.gif"
+    },
+    "10030": {
+     "fige": "assets/sprites-figes/retro/10030.png",
+     "poids_fige": 2338,
+     "source": "other/showdown/10030.gif"
+    },
+    "10031": {
+     "fige": "assets/sprites-figes/retro/10031.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10031.gif"
+    },
+    "10032": {
+     "fige": "assets/sprites-figes/retro/10032.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10032.gif"
+    },
+    "10061": {
+     "fige": "assets/sprites-figes/retro/10061.png",
+     "poids_fige": 2512,
+     "source": "other/showdown/10061.gif"
+    },
     "10091": {
      "fige": "assets/sprites-figes/retro/10091.png",
      "poids_fige": 1315,
@@ -43251,6 +45082,11 @@
      "poids_fige": 1884,
      "source": "versions/generation-v/black-white/animated/10115.gif"
     },
+    "10116": {
+     "fige": "assets/sprites-figes/retro/10116.png",
+     "poids_fige": 3312,
+     "source": "other/showdown/10116.gif"
+    },
     "1012": {
      "fige": "assets/sprites-figes/retro/1012.png",
      "poids_fige": 1874,
@@ -43280,6 +45116,46 @@
      "fige": "assets/sprites-figes/retro/1013.png",
      "poids_fige": 3237,
      "source": "other/showdown/1013.gif"
+    },
+    "10136": {
+     "fige": "assets/sprites-figes/retro/10136.png",
+     "poids_fige": 1638,
+     "source": "other/showdown/10136.gif"
+    },
+    "10137": {
+     "fige": "assets/sprites-figes/retro/10137.png",
+     "poids_fige": 826,
+     "source": "versions/generation-v/black-white/animated/10137.gif"
+    },
+    "10138": {
+     "fige": "assets/sprites-figes/retro/10138.png",
+     "poids_fige": 849,
+     "source": "versions/generation-v/black-white/animated/10138.gif"
+    },
+    "10139": {
+     "fige": "assets/sprites-figes/retro/10139.png",
+     "poids_fige": 815,
+     "source": "versions/generation-v/black-white/animated/10139.gif"
+    },
+    "10140": {
+     "fige": "assets/sprites-figes/retro/10140.png",
+     "poids_fige": 841,
+     "source": "versions/generation-v/black-white/animated/10140.gif"
+    },
+    "10141": {
+     "fige": "assets/sprites-figes/retro/10141.png",
+     "poids_fige": 835,
+     "source": "versions/generation-v/black-white/animated/10141.gif"
+    },
+    "10142": {
+     "fige": "assets/sprites-figes/retro/10142.png",
+     "poids_fige": 820,
+     "source": "versions/generation-v/black-white/animated/10142.gif"
+    },
+    "10151": {
+     "fige": "assets/sprites-figes/retro/10151.png",
+     "poids_fige": 2321,
+     "source": "other/showdown/10151.gif"
     },
     "10152": {
      "fige": "assets/sprites-figes/retro/10152.png",
@@ -43371,6 +45247,11 @@
      "poids_fige": 4023,
      "source": "other/showdown/10180.gif"
     },
+    "10184": {
+     "fige": "assets/sprites-figes/retro/10184.png",
+     "poids_fige": 6739,
+     "source": "other/showdown/10184.gif"
+    },
     "1019": {
      "fige": "assets/sprites-figes/retro/1019.png",
      "poids_fige": 1677,
@@ -43460,6 +45341,76 @@
      "fige": "assets/sprites-figes/retro/10244.png",
      "poids_fige": 3384,
      "source": "other/showdown/10244.gif"
+    },
+    "10247": {
+     "fige": "assets/sprites-figes/retro/10247.png",
+     "poids_fige": 1104,
+     "source": "versions/generation-v/black-white/animated/10247.gif"
+    },
+    "10250": {
+     "fige": "assets/sprites-figes/retro/10250.png",
+     "poids_fige": 2126,
+     "source": "other/showdown/10250.gif"
+    },
+    "10251": {
+     "fige": "assets/sprites-figes/retro/10251.png",
+     "poids_fige": 2588,
+     "source": "other/showdown/10251.gif"
+    },
+    "10252": {
+     "fige": "assets/sprites-figes/retro/10252.png",
+     "poids_fige": 2681,
+     "source": "other/showdown/10252.gif"
+    },
+    "10253": {
+     "fige": "assets/sprites-figes/retro/10253.png",
+     "poids_fige": 932,
+     "source": "versions/generation-v/black-white/animated/10253.gif"
+    },
+    "10255": {
+     "fige": "assets/sprites-figes/retro/10255.png",
+     "poids_fige": 3895,
+     "source": "other/showdown/10255.gif"
+    },
+    "10257": {
+     "fige": "assets/sprites-figes/retro/10257.png",
+     "poids_fige": 1483,
+     "source": "10257.png"
+    },
+    "10258": {
+     "fige": "assets/sprites-figes/retro/10258.png",
+     "poids_fige": 832,
+     "source": "versions/generation-v/black-white/animated/10258.gif"
+    },
+    "10259": {
+     "fige": "assets/sprites-figes/retro/10259.png",
+     "poids_fige": 750,
+     "source": "versions/generation-v/black-white/animated/10259.gif"
+    },
+    "10260": {
+     "fige": "assets/sprites-figes/retro/10260.png",
+     "poids_fige": 3278,
+     "source": "other/showdown/10260.gif"
+    },
+    "10261": {
+     "fige": "assets/sprites-figes/retro/10261.png",
+     "poids_fige": 3408,
+     "source": "other/showdown/10261.gif"
+    },
+    "10262": {
+     "fige": "assets/sprites-figes/retro/10262.png",
+     "poids_fige": 3252,
+     "source": "other/showdown/10262.gif"
+    },
+    "10263": {
+     "fige": "assets/sprites-figes/retro/10263.png",
+     "poids_fige": 725,
+     "source": "other/showdown/10263.gif"
+    },
+    "10272": {
+     "fige": "assets/sprites-figes/retro/10272.png",
+     "poids_fige": 3236,
+     "source": "versions/generation-v/black-white/animated/10272.gif"
     },
     "103": {
      "fige": "assets/sprites-figes/retro/103.png",
@@ -47933,6 +49884,81 @@
      "poids_fige": 2535,
      "source": "other/showdown/1000.gif"
     },
+    "10004": {
+     "fige": "assets/sprites-figes/showdown/10004.png",
+     "poids_fige": 1962,
+     "source": "other/showdown/10004.gif"
+    },
+    "10005": {
+     "fige": "assets/sprites-figes/showdown/10005.png",
+     "poids_fige": 1966,
+     "source": "other/showdown/10005.gif"
+    },
+    "10008": {
+     "fige": "assets/sprites-figes/showdown/10008.png",
+     "poids_fige": 1529,
+     "source": "other/showdown/10008.gif"
+    },
+    "10009": {
+     "fige": "assets/sprites-figes/showdown/10009.png",
+     "poids_fige": 2418,
+     "source": "other/showdown/10009.gif"
+    },
+    "10010": {
+     "fige": "assets/sprites-figes/showdown/10010.png",
+     "poids_fige": 1664,
+     "source": "other/showdown/10010.gif"
+    },
+    "10011": {
+     "fige": "assets/sprites-figes/showdown/10011.png",
+     "poids_fige": 1875,
+     "source": "other/showdown/10011.gif"
+    },
+    "10012": {
+     "fige": "assets/sprites-figes/showdown/10012.png",
+     "poids_fige": 1937,
+     "source": "other/showdown/10012.gif"
+    },
+    "10016": {
+     "fige": "assets/sprites-figes/showdown/10016.png",
+     "poids_fige": 2061,
+     "source": "other/showdown/10016.gif"
+    },
+    "10027": {
+     "fige": "assets/sprites-figes/showdown/10027.png",
+     "poids_fige": 1281,
+     "source": "other/showdown/10027.gif"
+    },
+    "10028": {
+     "fige": "assets/sprites-figes/showdown/10028.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10028.gif"
+    },
+    "10029": {
+     "fige": "assets/sprites-figes/showdown/10029.png",
+     "poids_fige": 1681,
+     "source": "other/showdown/10029.gif"
+    },
+    "10030": {
+     "fige": "assets/sprites-figes/showdown/10030.png",
+     "poids_fige": 2338,
+     "source": "other/showdown/10030.gif"
+    },
+    "10031": {
+     "fige": "assets/sprites-figes/showdown/10031.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10031.gif"
+    },
+    "10032": {
+     "fige": "assets/sprites-figes/showdown/10032.png",
+     "poids_fige": 2377,
+     "source": "other/showdown/10032.gif"
+    },
+    "10061": {
+     "fige": "assets/sprites-figes/showdown/10061.png",
+     "poids_fige": 2512,
+     "source": "other/showdown/10061.gif"
+    },
     "10091": {
      "fige": "assets/sprites-figes/showdown/10091.png",
      "poids_fige": 1788,
@@ -48033,6 +50059,11 @@
      "poids_fige": 2749,
      "source": "other/showdown/10115.gif"
     },
+    "10116": {
+     "fige": "assets/sprites-figes/showdown/10116.png",
+     "poids_fige": 3312,
+     "source": "other/showdown/10116.gif"
+    },
     "1012": {
      "fige": "assets/sprites-figes/showdown/1012.png",
      "poids_fige": 1878,
@@ -48062,6 +50093,46 @@
      "fige": "assets/sprites-figes/showdown/1013.png",
      "poids_fige": 3233,
      "source": "other/showdown/1013.gif"
+    },
+    "10136": {
+     "fige": "assets/sprites-figes/showdown/10136.png",
+     "poids_fige": 1638,
+     "source": "other/showdown/10136.gif"
+    },
+    "10137": {
+     "fige": "assets/sprites-figes/showdown/10137.png",
+     "poids_fige": 1749,
+     "source": "other/showdown/10137.gif"
+    },
+    "10138": {
+     "fige": "assets/sprites-figes/showdown/10138.png",
+     "poids_fige": 1669,
+     "source": "other/showdown/10138.gif"
+    },
+    "10139": {
+     "fige": "assets/sprites-figes/showdown/10139.png",
+     "poids_fige": 1714,
+     "source": "other/showdown/10139.gif"
+    },
+    "10140": {
+     "fige": "assets/sprites-figes/showdown/10140.png",
+     "poids_fige": 1642,
+     "source": "other/showdown/10140.gif"
+    },
+    "10141": {
+     "fige": "assets/sprites-figes/showdown/10141.png",
+     "poids_fige": 1730,
+     "source": "other/showdown/10141.gif"
+    },
+    "10142": {
+     "fige": "assets/sprites-figes/showdown/10142.png",
+     "poids_fige": 1982,
+     "source": "other/showdown/10142.gif"
+    },
+    "10151": {
+     "fige": "assets/sprites-figes/showdown/10151.png",
+     "poids_fige": 2321,
+     "source": "other/showdown/10151.gif"
     },
     "10152": {
      "fige": "assets/sprites-figes/showdown/10152.png",
@@ -48153,6 +50224,11 @@
      "poids_fige": 3995,
      "source": "other/showdown/10180.gif"
     },
+    "10184": {
+     "fige": "assets/sprites-figes/showdown/10184.png",
+     "poids_fige": 6739,
+     "source": "other/showdown/10184.gif"
+    },
     "1019": {
      "fige": "assets/sprites-figes/showdown/1019.png",
      "poids_fige": 2781,
@@ -48242,6 +50318,76 @@
      "fige": "assets/sprites-figes/showdown/10244.png",
      "poids_fige": 3370,
      "source": "other/showdown/10244.gif"
+    },
+    "10247": {
+     "fige": "assets/sprites-figes/showdown/10247.png",
+     "poids_fige": 1971,
+     "source": "other/showdown/10247.gif"
+    },
+    "10250": {
+     "fige": "assets/sprites-figes/showdown/10250.png",
+     "poids_fige": 2126,
+     "source": "other/showdown/10250.gif"
+    },
+    "10251": {
+     "fige": "assets/sprites-figes/showdown/10251.png",
+     "poids_fige": 2588,
+     "source": "other/showdown/10251.gif"
+    },
+    "10252": {
+     "fige": "assets/sprites-figes/showdown/10252.png",
+     "poids_fige": 2681,
+     "source": "other/showdown/10252.gif"
+    },
+    "10253": {
+     "fige": "assets/sprites-figes/showdown/10253.png",
+     "poids_fige": 2405,
+     "source": "other/showdown/10253.gif"
+    },
+    "10255": {
+     "fige": "assets/sprites-figes/showdown/10255.png",
+     "poids_fige": 3895,
+     "source": "other/showdown/10255.gif"
+    },
+    "10257": {
+     "fige": "assets/sprites-figes/showdown/10257.png",
+     "poids_fige": 1483,
+     "source": "10257.png"
+    },
+    "10258": {
+     "fige": "assets/sprites-figes/showdown/10258.png",
+     "poids_fige": 1532,
+     "source": "other/showdown/10258.gif"
+    },
+    "10259": {
+     "fige": "assets/sprites-figes/showdown/10259.png",
+     "poids_fige": 1494,
+     "source": "other/showdown/10259.gif"
+    },
+    "10260": {
+     "fige": "assets/sprites-figes/showdown/10260.png",
+     "poids_fige": 3278,
+     "source": "other/showdown/10260.gif"
+    },
+    "10261": {
+     "fige": "assets/sprites-figes/showdown/10261.png",
+     "poids_fige": 3408,
+     "source": "other/showdown/10261.gif"
+    },
+    "10262": {
+     "fige": "assets/sprites-figes/showdown/10262.png",
+     "poids_fige": 3252,
+     "source": "other/showdown/10262.gif"
+    },
+    "10263": {
+     "fige": "assets/sprites-figes/showdown/10263.png",
+     "poids_fige": 725,
+     "source": "other/showdown/10263.gif"
+    },
+    "10272": {
+     "fige": "assets/sprites-figes/showdown/10272.png",
+     "poids_fige": 6785,
+     "source": "other/showdown/10272.gif"
     },
     "103": {
      "fige": "assets/sprites-figes/showdown/103.png",

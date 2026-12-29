@@ -61,18 +61,20 @@ def construire():
             )
         numeros[id_national] = rang
 
-    rangs = sorted(numeros.values())
-    if rangs != list(range(1, len(especes) + 1)):
+    #  UN RANG PAR ESPÈCE, PARTAGÉ PAR SES FORMES (29 décembre) : on
+    #  vérifie donc les rangs DISTINCTS, de 1 au dernier, sans trou.
+    rangs = sorted(set(numeros.values()))
+    if rangs != list(range(1, len(rangs) + 1)):
         raise SystemExit(
             "dex-numeros : les rangs de "
-            f"{SOURCE.name} ne vont pas de 1 à {len(especes)} sans trou — "
+            f"{SOURCE.name} ne vont pas de 1 à {len(rangs)} sans trou — "
             "relance « python3 outils/pokedex-carnet.py »"
         )
 
     return {
         "_": (
             "Identifiant national → rang dans le Pokédex de Rhode (1 à "
-            f"{len(especes)}). Écrit par outils/dex-numeros.py depuis "
+            f"{len(rangs)}, une forme porte le rang de son espèce). Écrit par outils/dex-numeros.py depuis "
             "data/pokedex-carnet.json, qui décide de l'ordre. Ne pas "
             "modifier à la main."
         ),

@@ -115,7 +115,8 @@ Deno.test("LES VRAIES DONNÉES DE RHODE DONNENT UN SEXE ET UN TALENT À CHACUN",
     .talents;
 
   const ids = Object.keys(genres).map(Number);
-  assertEquals(ids.length, 955);
+  //  Les espèces ET les formes du Pokédex (994 depuis le 29 décembre).
+  assertEquals(ids.length, 994);
 
   let sansSexe = 0;
   for (const espece of ids) {
@@ -145,7 +146,9 @@ Deno.test("LES VRAIES DONNÉES DE RHODE DONNENT UN SEXE ET UN TALENT À CHACUN",
       assert(!tires.has("inconnu"), `espèce ${espece} a tiré « inconnu »`);
     }
   }
-  //  LES QUARANTE-SEPT SANS SEXE DE `genres.json`, retrouvées par le
-  //  tirage et pas recopiées du fichier.
-  assertEquals(sansSexe, 47);
+  //  LES SOIXANTE ET UNE SANS SEXE DE `genres.json` (Motisma et ses cinq
+  //  appareils, Météno et ses sept noyaux, Famignol à trois depuis le
+  //  29 décembre),
+  //  retrouvées par le tirage et pas recopiées du fichier.
+  assertEquals(sansSexe, 61);
 });

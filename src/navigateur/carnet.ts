@@ -506,6 +506,9 @@ export interface EspeceDeRhode {
   fossile?: string;
   /** L'espèce dont elle évolue, quand on ne l'obtient que comme ça. */
   de?: number;
+  /** Pour une forme (Rattata d'Alola), l'espèce qu'elle décline : son
+   *  numéro est le sien depuis le 29 décembre. */
+  espece?: number;
 }
 
 /** Par où l'on obtient une espèce qu'aucune zone ne porte.

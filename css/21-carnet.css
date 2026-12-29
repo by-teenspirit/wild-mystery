@@ -1281,6 +1281,18 @@
   object-fit: contain;
 }
 
+/*  LE PORTRAIT SUIT L'ÉTAT DE LA CASE (29 décembre) : « si le pokemon
+    est pas capturé […] ça doit pas afficher son sprite en couleur ».
+    Mêmes filtres que la grille, pour qu'un clic ne révèle rien. */
+#modernbb .wm-carnet__fiche-cadre--inconnu .wm-carnet__fiche-sprite {
+  filter: brightness(0) opacity(0.28);
+}
+
+#modernbb .wm-carnet__fiche-cadre--croise .wm-carnet__fiche-sprite {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
 #modernbb .wm-carnet__fiche-no {
   margin: 0;
   color: var(--wm-accent-terre, #8b4725);
@@ -6550,4 +6562,116 @@
 
 #modernbb .wm-boites__evolution-manque {
   font-style: italic;
+}
+
+/* ── 11 · le Pokédex des formes (29 décembre) ─────────────────────── */
+
+/*  « y'a le pokedex classique et le pokedex où on a toutes les
+    formes ». La bascule change ce que le Pokédex compte ; la grille
+    reste une case par espèce. */
+#modernbb .wm-dex__bascule {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  margin: 0 var(--wm-espace-12, 12px) 0 0;
+}
+
+#modernbb .wm-dex__bascule-bouton {
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-12, 12px);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-dex__bascule-bouton[aria-pressed="true"] {
+  background: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+/*  LA PASTILLE « 2/4 », en haut à gauche de la case (qui est déjà
+    `position: relative`, pour sa Poké Ball en haut à droite) : en bas,
+    elle mordait sur le nom. */
+#modernbb .wm-carnet__case-formes {
+  position: absolute;
+  top: var(--wm-espace-4, 4px);
+  left: var(--wm-espace-4, 4px);
+  padding: 0 var(--wm-espace-4, 4px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-carnet__case-formes--toutes {
+  border-color: var(--wm-accent-terre, #8b4725);
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+/*  LES FORMES DANS LA FICHE : un onglet par forme, une case par sexe. */
+#modernbb .wm-carnet__formes {
+  margin: 0 0 var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-carnet__formes-titre {
+  margin: 0 0 var(--wm-espace-6, 6px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-transform: uppercase;
+}
+
+#modernbb .wm-carnet__formes-onglets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-4, 4px);
+  margin: 0 0 var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-carnet__formes-onglets .wm-sous-onglets__onglet {
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-8, 8px);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-carnet__formes-sexes {
+  display: flex;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-carnet__forme {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-6, 6px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  font-size: var(--wm-taille-petit, 11.5px);
+  text-align: center;
+}
+
+/*  96 px chez PokéAPI : on ne l'agrandit jamais, on peut la réduire. */
+#modernbb .wm-carnet__forme-image {
+  width: 64px;
+  height: 64px;
+  object-fit: scale-down;
+}
+
+#modernbb .wm-carnet__forme--pas-encore .wm-carnet__forme-image {
+  filter: brightness(0) opacity(0.18);
+}
+
+#modernbb .wm-carnet__forme-dit {
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-carnet__forme--eue .wm-carnet__forme-dit {
+  color: var(--wm-accent-terre, #8b4725);
+  font-weight: var(--wm-graisse-gras, 700);
 }

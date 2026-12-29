@@ -133,6 +133,7 @@ import {
 } from "../src/navigateur/notifications.ts";
 import { avecLePseudoDuForum, type Carnet, nomAffiche } from "../src/navigateur/carnet.ts";
 import { lireLesEvolutions } from "../src/navigateur/evolutions.ts";
+import { lireLeCatalogueDesFormes } from "../src/navigateur/pokedex-des-formes.ts";
 import { ctDepuis, objetsDesCt } from "../src/navigateur/ct-du-sac.ts";
 import { fossilesDepuis, objetsDesFossiles } from "../src/navigateur/fossiles-du-sac.ts";
 import {
@@ -416,7 +417,7 @@ async function lire(nom: string): Promise<unknown> {
 }
 
 async function decorDuCarnet(): Promise<Decor> {
-  const [especes, objets, ct, fossiles, arenes, dex, groupes, couverture, evolutions] =
+  const [especes, objets, ct, fossiles, arenes, dex, groupes, couverture, evolutions, formes] =
     await Promise
       .all([
         lire("especes.json"),
@@ -451,6 +452,9 @@ async function decorDuCarnet(): Promise<Decor> {
         //  dupliquer en base ferait deux vérités à tenir d'accord. Une
         //  lecture ratée ne coûte que les deux blocs d'agrément.
         lire("evolutions.json"),
+        //  LES FORMES ET LES SEXES (29 décembre) : le second Pokédex et
+        //  les onglets de la fiche. Une lecture ratée ne coûte qu'eux.
+        lire("formes.json"),
       ]);
   const liste = (d: unknown, clef: string): unknown[] => {
     if (typeof d !== "object" || d === null) return [];
@@ -477,6 +481,7 @@ async function decorDuCarnet(): Promise<Decor> {
       ? null
       : new Sprites(couverture as CarteDeCouverture, mouvementRefuse()),
     evolutions: lireLesEvolutions(evolutions),
+    ...(formes === null ? {} : { formes: lireLeCatalogueDesFormes(formes) }),
     style: new Preferences(new StockageLocal()).styleDeSprite(),
   };
 }
@@ -1210,7 +1215,12 @@ async function ouvrirLeCarnet(): Promise<void> {
       attaques,
       engagementsDepuis(carnet.engagements) ?? undefined,
     );
-    poserMonPokedex(document, carnet, decor);
+    poserMonPokedex(document, carnet, decor, async () => {
+      const r = await appelerAvecLeJeton(config, laissez.jeton, "mon_pokedex_des_formes", {
+        forumUserId: compte.id,
+      }).catch(() => null);
+      return r === null || !r.ok ? null : await r.json().catch(() => null);
+    });
     //  ── LE BLOC « ON T'A RÉPONDU », DÈS L'ARRIVÉE ─────────────────
     //
     //  Les lignes viennent du carnet lui-même (0109), pas d'une

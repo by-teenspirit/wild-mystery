@@ -56,6 +56,14 @@ import { corpsDeLaCarte } from "../src/application/publier-les-cartes.ts";
     aperçoit jusqu'à ce qu'on vienne y ajouter un contrôle. */
 
 const R = new URL("..", import.meta.url).pathname;
+//  LES ESPÈCES DU POKÉDEX, lues et pas écrites : 955 jusqu'au 29
+//  décembre, où une forme cesse d'être une case (Rattata d'Alola est un
+//  Rattata).
+const AU_DEX = new Set(
+  JSON.parse(readFileSync(`${R}data/pokedex-carnet.json`, "utf8")).especes.map((e) =>
+    e.espece ?? e.id
+  ),
+).size;
 const PIXEL =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAD0lEQVR4nGP4z8DAxIAEAB0GAwMBHe4bAAAAAElFTkSuQmCC";
 
@@ -2161,7 +2169,7 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
   dire(
     "LES TROIS CHIFFRES DU POKÉDEX SONT LÀ SANS RIEN OUVRIR",
     releve?.dex?.attrapees === "2" && releve?.dex?.croisees === "3" &&
-      releve?.dex?.total === "955",
+      releve?.dex?.total === String(AU_DEX),
     JSON.stringify(releve?.dex),
   );
   dire(
@@ -2171,7 +2179,7 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
   );
   dire(
     "   le bouton dit combien d'espèces, et il désigne vraiment sa grille",
-    releve?.dex?.bouton === "Voir les 955 espèces" &&
+    releve?.dex?.bouton === `Voir les ${AU_DEX} espèces` &&
       releve?.dex?.viseLaGrille === true && releve?.dex?.deplieAvant === "false",
     JSON.stringify({
       bouton: releve?.dex?.bouton,
@@ -2225,8 +2233,8 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
     };
   });
   dire(
-    "AU CLIC, LES 955 CASES ARRIVENT, DANS LEURS TROIS ÉTATS",
-    ouvert.cases === 955 && ouvert.cachee === false &&
+    "AU CLIC, TOUTES LES CASES ARRIVENT, DANS LEURS TROIS ÉTATS",
+    ouvert.cases === AU_DEX && ouvert.cachee === false &&
       ouvert.etats[0] === "attrape" && ouvert.etats[1] === "croise" &&
       ouvert.etats[2] === "attrape" && ouvert.etats[3] === "inconnu",
     JSON.stringify({ cases: ouvert.cases, etats: ouvert.etats }),
@@ -2597,7 +2605,7 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
     "UN SECOND CLIC REFERME LE POKÉDEX, POUR DE VRAI",
     replie.attribut === true && replie.peinte === 0 &&
       replie.display === "none" && replie.deplie === "false" &&
-      replie.bouton === "Voir les 955 espèces",
+      replie.bouton === `Voir les ${AU_DEX} espèces`,
     JSON.stringify(replie),
   );
 
@@ -2640,8 +2648,8 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
   );
   dire(
     "   et la phrase s'accorde, sans perdre ses nombres",
-    jauge?.nombres?.join(" ") === "2 3 955" &&
-      jauge?.phrase === "2 attrapées · 3 croisées sur 955",
+    jauge?.nombres?.join(" ") === `2 3 ${AU_DEX}` &&
+      jauge?.phrase === `2 attrapées · 3 croisées sur ${AU_DEX}`,
     JSON.stringify({ phrase: jauge?.phrase, nombres: jauge?.nombres }),
   );
 
