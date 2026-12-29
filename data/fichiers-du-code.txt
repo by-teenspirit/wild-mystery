@@ -109,6 +109,7 @@ outils/boutique.mjs
 outils/breches.mjs
 outils/butin.py
 outils/capacites.py
+outils/captures-annexe-elever.mjs
 outils/carnet.mjs
 outils/carte-a-coller.mjs
 outils/carte-affiche.py

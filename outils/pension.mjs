@@ -206,7 +206,7 @@ dire("le bloc est équipé", pose !== null && pose.classe);
 dire("quatre lignes", pose?.lignes === 4, `${pose?.lignes}`);
 dire(
   "le compte dit combien, et combien attendent",
-  /4 pokémon en pension, dont 1 qui attend/.test(pose?.compte ?? ""),
+  /4 Pokémon en pension, dont 1 qui attend/.test(pose?.compte ?? ""),
   pose?.compte,
 );
 dire(
@@ -1609,7 +1609,7 @@ async function oeufsVus(mes, connecte) {
 if (Deno.args.includes("--photo")) {
   await p.evaluate((ma) => globalThis.wmPoserLaPlancheDePension(ma, true), MA_PENSION);
   await p.waitForTimeout(150);
-  await p.locator(".post").screenshot({ path: R + "apercu-pension-planche.png" });
+  await p.locator(".post").first().screenshot({ path: R + "apercu-pension-planche.png" });
   console.log("photo : apercu-pension-planche.png");
 }
 
