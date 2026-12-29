@@ -79,9 +79,13 @@ export type MessageVu = {
     `\[\[WM:` correspondrait au début de `[[WM-ACTION:` si on le mettait
     en tête, et un message d'action passerait pour un bilan. C'est la
     même précaution que dans `adaptateurs/navigateur/marqueurs.ts`, et
-    pour la même raison. */
+    pour la même raison.
+
+    `valider` N'ATTEND RIEN : il marque une présentation validée, et le
+    Maître du Jeu n'y répond pas (29 décembre, « pourquoi en dessous y'a
+    marqué que le MJ va passer ? »). */
 const EN_ATTENTE =
-  /\[\[WM-ACTION:[^\]]*\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-MIRACLE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PARTENAIRE:[^\]]*\]\]|\[\[WM-REFUGE:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]/;
+  /\[\[WM-ACTION:(?!valider\])[^\]]*\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-MIRACLE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PARTENAIRE:[^\]]*\]\]|\[\[WM-REFUGE:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]/;
 
 /** Le marqueur que la relève pose au bas de ses propres messages. */
 const REPONSE_DE_LA_RELEVE = /\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/;

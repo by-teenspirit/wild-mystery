@@ -419,6 +419,10 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     //  travail au premier passage suivant.
     "infobulles",
     "joueur_courant",
+    //  `les_evenements` (0196) : le calendrier du forum, lu sans compte.
+    //  Un visiteur ne reçoit que les évents visibles ; les brouillons
+    //  demandent `est_staff()`.
+    "les_evenements",
     //  `ma_pension` (0120) : « ma » est la garantie, comme pour
     //  `mon_sujet` et `mon_combat`. Elle part de `joueur_courant()` et
     //  d'aucun identifiant passé — un invité n'a pas de session, et

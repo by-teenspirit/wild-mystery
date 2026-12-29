@@ -866,8 +866,12 @@ for (const [nom, html] of [["LE FORUM", FORUM], ["UNE ANNEXE", ANNEXE]]) {
   await q.evaluate(() => document.activeElement?.blur());
   await q.evaluate(() => document.querySelector("#lien").focus());
   await q.keyboard.press("Tab");
-  const repere = await q.evaluate(() => {
+  const repere = await q.evaluate(async () => {
     const e = document.activeElement;
+    //  ON ATTEND LA FIN DE SA TRANSITION : sur une machine rapide, la
+    //  CI lisait le contour à sa première image, 0 px (29 décembre).
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    await Promise.all(e.getAnimations().map((a) => a.finished.catch(() => {})));
     const s = getComputedStyle(e);
     return {
       id: e.id,

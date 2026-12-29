@@ -176,11 +176,11 @@ essai("CENT CT, CENT OBJETS, ET L'APTITUDE QUI VA AVEC", async (url) => {
     await psql(url, `select count(*)::text from objet where famille = 'ct';`),
     "100",
   );
-  //  947 espèces sur 955 : les huit absentes n'apprennent aucune CT
-  //  dans aucun jeu. Voir l'en-tête de outils/ct.py.
+  //  986 espèces, formes régionales comprises (947 avant elles) : les
+  //  absentes n'apprennent aucune CT dans aucun jeu. Voir l'en-tête de outils/ct.py.
   assertEquals(
     await psql(url, `select count(distinct espece_id)::text from ct_espece;`),
-    "947",
+    "986",
   );
   //  CHAQUE CT ENSEIGNE UNE CAPACITÉ QUI EXISTE. Une clé étrangère le
   //  garantit, mais la clé ne dit pas que le seed des capacités a été

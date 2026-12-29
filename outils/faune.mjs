@@ -1867,7 +1867,8 @@ console.log("\n── la région de Rhode est présentée, et sans JavaScript �
       vu.roles.join("|") === roles.join("|"),
       { lu: vu.roles, attendu: roles },
     );
-    const pris = equipes.flatMap((e) => e.pilotes).filter((x) => x.lien);
+    const pris = equipes.flatMap((e) => [...e.pilotes, ...(e.encadrement ?? [])])
+      .filter((x) => x.lien);
     ok(
       "le pilote en place mène à son profil",
       vu.pilotes.length === pris.length &&

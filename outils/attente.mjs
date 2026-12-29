@@ -187,7 +187,9 @@ console.log("\nUNE FOUILLE QUI ATTEND SA RÉPONSE");
   let apres = await releve(p);
   dire(
     "QUARANTE-HUIT SECONDES PLUS TARD, ELLE A DESCENDU",
-    apres.texte === PHRASES.avant("2 min 12 s"),
+    //  Deux secondes de marge : l'horloge continue pendant la mesure, et
+    //  une machine chargée les prend.
+    [12, 11, 10].some((s) => apres.texte === PHRASES.avant(`2 min ${s} s`)),
     apres.texte,
   );
   //  LA MESURE QUI JUSTIFIE `tabular-nums` : la phrase ne doit pas

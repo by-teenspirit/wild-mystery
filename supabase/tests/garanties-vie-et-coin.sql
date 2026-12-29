@@ -52,7 +52,7 @@ select is((select string_agg(e->>'detail', ',') from vu where e->>'quoi' = 'rp_d
   'UNE DEMANDE DE RP DÉJÀ PRISE NE S''ANNONCE PLUS');
 
 --  ── les vieux jours ────────────────────────────────────────────────
-update joueur set cree_le = now() - interval '40 days' where forum_user_id = 9571;
+update joueur set cree_le = now() - interval '40 days', valide_le = now() - interval '40 days' where forum_user_id = 9571;
 select ok(not exists (select 1 from jsonb_array_elements(vie_de_rhode() -> 'lignes') e
                        where e->>'quoi' = 'bienvenue' and e->>'pseudo' = 'Lyra 0160'),
   'au-delà des derniers jours, une activité sort de l''encart');

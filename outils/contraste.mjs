@@ -711,7 +711,10 @@ if (polices !== null && polices.attendu !== "") {
 //  que le jeton annonce — un ecart signale que quelqu'un d'autre a
 //  mis la main sur la brique.
 const briques = await p.evaluate(() => {
-  const t = document.querySelector(".wm-annexe__carte-titre");
+  const t = document.querySelector(
+    //  `--grand` et `--sous` ont leur propre taille, voulue (08-annexes).
+    ".wm-annexe__carte-titre:not(.wm-annexe__carte-titre--grand):not(.wm-annexe__carte-titre--sous)",
+  );
   if (t === null) return null;
   const s = getComputedStyle(t);
   const attendu = s.getPropertyValue("--wm-taille-titre-section").trim();
@@ -849,7 +852,11 @@ if (lavis !== null) {
 //  reel entre le bas du voisin du dessus et le haut du bloc, puis
 //  entre son bas et le haut du voisin du dessous.
 const air = await p.evaluate(() =>
-  [...document.querySelectorAll("#modernbb .wm-encarts")].map((e) => {
+  //  Un encart dans un panneau replié mesure zéro partout : il n'a pas
+  //  d'air à mesurer.
+  [...document.querySelectorAll("#modernbb .wm-encarts")].filter((e) =>
+    e.getBoundingClientRect().width > 0
+  ).map((e) => {
     const b = e.getBoundingClientRect();
     const avant = e.previousElementSibling?.getBoundingClientRect() ?? null;
     const apres = e.nextElementSibling?.getBoundingClientRect() ?? null;

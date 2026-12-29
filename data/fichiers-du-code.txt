@@ -515,6 +515,7 @@ src/adaptateurs/systeme/donnees-livrees.test.ts
 src/adaptateurs/systeme/fichiers-derives.test.ts
 src/adaptateurs/systeme/horloge-et-signature.test.ts
 src/adaptateurs/systeme/horloge-et-signature.ts
+src/adaptateurs/systeme/motifs-du-marche.test.ts
 src/application/annonce.test.ts
 src/application/annonce.ts
 src/application/avantages.test.ts
@@ -1133,6 +1134,7 @@ supabase/seeds/fossiles.sql
 supabase/seeds/medailles.sql
 supabase/seeds/objets.sql
 supabase/seeds/zones.sql
+supabase/tests/000-pgtap-se-laisse-appeler.sql
 supabase/tests/garanties-annexe-du-combat.sql
 supabase/tests/garanties-appels.sql
 supabase/tests/garanties-avantages.sql

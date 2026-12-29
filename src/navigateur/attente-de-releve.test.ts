@@ -113,3 +113,9 @@ Deno.test("UN MARQUEUR D'UNE FAMILLE INCONNUE N'ATTEND RIEN", () => {
   //  joueuse attendrait pour rien — plus mauvais que pas de compteur.
   assertEquals(attendUneReaction("[[WM-INVENTE:quoi]]"), false);
 });
+
+Deno.test("UN MESSAGE DE VALIDATION N'ATTEND PAS LE MAÎTRE DU JEU", () => {
+  assertEquals(attendUneReaction("[[WM-ACTION:valider]]"), false);
+  assertEquals(attendUneReaction("[[WM-ACTION:fouiller]]"), true);
+  assertEquals(attendUneReaction("[[WM-ACTION:valider]] [[WM-ACTION:fouiller]]"), true);
+});

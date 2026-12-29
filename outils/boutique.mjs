@@ -402,6 +402,27 @@ await p.evaluate(async () => {
   for (const i of toutes) i.loading = "eager";
   await Promise.all(toutes.map((i) => i.decode().catch(() => {})));
 });
+//  UNE IMAGE RATÉE SE REDEMANDE, TROIS FOIS AU PLUS. Elles viennent du
+//  vrai réseau (voir la route) et l'une ou l'autre se perd au hasard ;
+//  celle qui n'existe pas répond 404 les trois fois, et reste accusée.
+for (let essai = 0; essai < 3; essai++) {
+  const ratees = await p.evaluate(async () => {
+    const r = [...document.querySelectorAll("img.wm-boutique__sprite")]
+      .filter((i) => i.complete && i.naturalWidth === 0);
+    await Promise.all(r.map((i) =>
+      new Promise((fini) => {
+        i.addEventListener("load", fini, { once: true });
+        i.addEventListener("error", fini, { once: true });
+        const u = i.src;
+        i.src = "";
+        i.src = u;
+        setTimeout(fini, 4000);
+      })
+    ));
+    return r.length;
+  });
+  if (ratees === 0) break;
+}
 const images = await p.evaluate(() => {
   //  LES DEUX RAYONS. La mesure ne visait que `.wm-boutique` depuis
   //  que le comptoir de rachat partage ses classes — et les sprites

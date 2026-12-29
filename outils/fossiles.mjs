@@ -442,7 +442,7 @@ console.log("\n── trois morceaux ──");
   );
   ok(
     "et la barre sort de sa cachette en disant combien",
-    parti.cache === false && parti.compte === "1 pokémon à réveiller" &&
+    parti.cache === false && parti.compte === "1 Pokémon à réveiller" &&
       parti.mot === "Faire la demande",
     JSON.stringify(parti),
   );
@@ -523,7 +523,7 @@ console.log("\n── deux à la fois ──");
   );
   ok(
     "et la barre compte au pluriel, les deux cases marquées",
-    deux.compte === "2 pokémons à réveiller" &&
+    deux.compte === "2 Pokémon à réveiller" &&
       deux.mot === "Faire la demande (2)" && deux.appuyes === 2,
     JSON.stringify(deux),
   );
@@ -542,7 +542,7 @@ console.log("\n── deux à la fois ──");
   ok(
     "LE MÊME BOUTON RETIRE CE QU'IL A MIS",
     retire.charge.d.length === 1 && retire.charge.d[0].f === "racine" &&
-      retire.compte === "1 pokémon à réveiller" && retire.cache === false,
+      retire.compte === "1 Pokémon à réveiller" && retire.cache === false,
     JSON.stringify(retire),
   );
 
@@ -601,7 +601,7 @@ console.log("\n── deux fossiles dans un seul message ──");
   const l = texte.split("\n");
   ok(
     "LE MESSAGE DIT LE NOMBRE, PUIS UNE LIGNE PAR POKÉMON",
-    l[0] === "Je souhaite ramener 2 pokémons à la vie :" &&
+    l[0] === "Je souhaite ramener 2 Pokémon à la vie :" &&
       l[1].startsWith("— Ptéra, avec mon Vieil Ambre.") &&
       l[2].startsWith("— "),
     texte,

@@ -62,21 +62,6 @@ Deno.test("ce qui manque est calculé pour le joueur", () => {
   );
 });
 
-Deno.test("TOUS LES MOTIFS DE LA BASE ONT LEUR PHRASE", async () => {
-  const sql = await Deno.readTextFile(
-    new URL("../../supabase/migrations/0140_le_marche_des_dresseurs.sql", import.meta.url),
-  );
-  const motifs = new Set([
-    ...[...sql.matchAll(/marche_refus\('([A-Z_]+)'/g)].map((m) => m[1]),
-    ...[...sql.matchAll(/return '([A-Z_]+)';/g)].map((m) => m[1]),
-  ]);
-  assert(motifs.size >= 15, [...motifs].join(" "));
-  for (const m of motifs) {
-    assert(!phraseDuRefus(refus(m)).includes("Préviens le staff"), m);
-  }
-  assertStringIncludes(redigerLaReponseDuMarche([refus("DERNIER")], RACINE), "Rien n'a bougé");
-});
-
 Deno.test("DEUX GESTES POUR LA MÊME PERSONNE : un seul message, deux encadrés titrés", () => {
   const html = redigerLaReponseDuMarche([
     { etat: "vendu", carte: PTERA, prix: 40, boite: 1, de: "Erin", a: "Jake" },

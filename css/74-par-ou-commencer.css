@@ -90,7 +90,7 @@
   margin-top: var(--wm-espace-16, 16px);
   padding: var(--wm-espace-16, 16px) var(--wm-espace-24, 24px);
   border-radius: var(--wm-rayon-lg, 10px);
-  background: linear-gradient(to top, rgb(18 12 10 / 82%), rgb(18 12 10 / 12%) 75%), var(--photo) center / cover;
+  background: linear-gradient(to top, rgb(18 12 10 / 82%), rgb(18 12 10 / 12%) 75%), var(--photo) center / cover #2b1f18;
 }
 
 #modernbb .wm-chapitre__titre {
