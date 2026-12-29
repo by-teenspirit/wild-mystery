@@ -591,7 +591,9 @@ const regarderLesChampions = () =>
           mot: n.textContent?.trim() ?? "",
           cle: n.dataset.wmType,
           classe: n.className,
-          fond: s.backgroundColor,
+          //  L'ÉTIQUETTE DU JEU (29 décembre) porte sa teinte en IMAGE :
+          //  deux types, deux images. Sans elle, la couleur de fond.
+          fond: s.backgroundImage !== "none" ? s.backgroundImage : s.backgroundColor,
           encre: s.color,
           //  La pastille est le PREMIER tag : le type et le niveau
           //  sont ce qu'on vient vérifier avant de défier.
@@ -914,6 +916,10 @@ if (ENGENDREE.ok) {
       for (const s of quoi) {
         for (const n of Array.from(document.querySelectorAll(s)).slice(0, 2)) {
           if ((n.textContent ?? "").trim() === "") continue;
+          //  UN NOM À TAILLE ZÉRO N'EST PAS DESSINÉ : c'est l'étiquette
+          //  de type du jeu qui le montre, en image, et le texte reste
+          //  pour les lecteurs d'écran (76-les-types-du-jeu.css).
+          if (Number.parseFloat(getComputedStyle(n).fontSize) === 0) continue;
           const [x, y] = [lum(getComputedStyle(n).color), lum(fond(n))].sort((a, b) => b - a);
           out.push({
             quoi: s,

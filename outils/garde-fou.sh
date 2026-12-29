@@ -255,7 +255,14 @@ for f in "${CSS[@]}"; do
   # autres. Une image découpée à la main, elle, resterait celle d'avant
   # le jour où la bannière change.
   sans_logo=$(perl -0pe 's{url\(\s*"\.\./img/logo-annexes\.png"\s*\)}{}g' <<< "$sans_nature")
-  if grep -qE '@import|url\(' <<< "$sans_logo"; then
+  # LA CINQUIÈME, le 29 décembre : les étiquettes de type des jeux
+  # français, `img/types-fr/<jeu>/<type>.png`, écrites par
+  # `outils/types-du-jeu.py`. Mêmes appuis : dans le dépôt, adresse
+  # relative, et une règle ne s'applique qu'au jeu posé sur <html> —
+  # une page charge les étiquettes d'UN jeu, et seulement celles des
+  # types qu'elle montre. En `data:`, ce seraient 140 Ko pour tous.
+  sans_types=$(perl -0pe 's{url\(\s*"\.\./img/types-fr/[a-z]+/[a-z]+\.png"\s*\)}{}g' <<< "$sans_logo")
+  if grep -qE '@import|url\(' <<< "$sans_types"; then
     gronde "$f fait une requête réseau — aucune feuille du dépôt n'a le droit"
   fi
 done
@@ -1019,7 +1026,7 @@ else
                annexe-credits \
                ct carte-zones carte-vignettes \
                equipes-de-champions hors-nature \
-               vignettes-objets logo-annexes formes annexe-formes; do
+               vignettes-objets logo-annexes formes annexe-formes types-du-jeu; do
     # LA PHRASE NE DEVINE PLUS LA CAUSE.
     #
     # Elle disait « un fichier dérivé a été modifié à la main » pour

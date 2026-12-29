@@ -84,6 +84,7 @@
      · css/74-les-fiches-de-rp.css
      · css/74-par-ou-commencer.css
      · css/75-le-message-de-validation.css
+     · css/76-les-types-du-jeu.css
    ════════════════════════════════════════════════════════════════════ */
 
 :where(:root) {
@@ -54735,5 +54736,791 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 
 #modernbb .wm-cds__apercu:empty {
   display: none;
+}
+
+
+html[data-wm-types] #modernbb .wm-type[data-wm-type],
+html[data-wm-types] #modernbb .wm-type[class*="wm-type--"] {
+  flex: 0 0 auto;
+  box-sizing: content-box;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  box-shadow: none;
+  color: transparent;
+  font-size: 0;
+  vertical-align: middle;
+}
+html[data-wm-types] #modernbb .wm-type[data-wm-type]::before,
+html[data-wm-types] #modernbb .wm-type[class*="wm-type--"]::before {
+  display: none;
+}
+
+html[data-wm-types="rfvf"] #modernbb .wm-type--normal,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="normal"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/normal.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--feu,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="feu"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/feu.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--eau,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="eau"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/eau.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--plante,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="plante"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/plante.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--electrik,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="electrik"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/electrik.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--glace,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="glace"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/glace.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--combat,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="combat"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/combat.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--poison,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="poison"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/poison.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--sol,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="sol"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/sol.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--vol,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="vol"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/vol.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--psy,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="psy"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/psy.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--insecte,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="insecte"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/insecte.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--roche,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="roche"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/roche.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--spectre,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="spectre"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/spectre.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--dragon,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="dragon"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/dragon.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--tenebres,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="tenebres"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/tenebres.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--acier,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="acier"] {
+  width: 32px;
+  height: 12px;
+  background-image: url("../img/types-fr/rfvf/acier.png");
+}
+html[data-wm-types="rfvf"] #modernbb .wm-type--fee,
+html[data-wm-types="rfvf"] #modernbb .wm-type[data-wm-type="fee"] {
+  width: 33px;
+  height: 12px;
+  background-image: url("../img/types-fr/xy/fee.png");
+}
+
+html[data-wm-types="rs"] #modernbb .wm-type--normal,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="normal"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/normal.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--feu,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="feu"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/feu.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--eau,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="eau"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/eau.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--plante,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="plante"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/plante.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--electrik,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="electrik"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/electrik.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--glace,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="glace"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/glace.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--combat,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="combat"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/combat.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--poison,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="poison"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/poison.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--sol,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="sol"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/sol.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--vol,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="vol"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/vol.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--psy,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="psy"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/psy.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--insecte,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="insecte"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/insecte.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--roche,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="roche"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/roche.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--spectre,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="spectre"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/spectre.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--dragon,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="dragon"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/dragon.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--tenebres,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="tenebres"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/tenebres.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--acier,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="acier"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/rs/acier.png");
+}
+html[data-wm-types="rs"] #modernbb .wm-type--fee,
+html[data-wm-types="rs"] #modernbb .wm-type[data-wm-type="fee"] {
+  width: 39px;
+  height: 14px;
+  background-image: url("../img/types-fr/xy/fee.png");
+}
+
+html[data-wm-types="nb"] #modernbb .wm-type--normal,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="normal"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/normal.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--feu,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="feu"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/feu.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--eau,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="eau"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/eau.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--plante,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="plante"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/plante.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--electrik,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="electrik"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/electrik.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--glace,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="glace"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/glace.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--combat,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="combat"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/combat.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--poison,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="poison"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/poison.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--sol,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="sol"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/sol.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--vol,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="vol"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/vol.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--psy,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="psy"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/psy.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--insecte,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="insecte"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/insecte.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--roche,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="roche"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/roche.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--spectre,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="spectre"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/spectre.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--dragon,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="dragon"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/dragon.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--tenebres,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="tenebres"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/tenebres.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--acier,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="acier"] {
+  width: 32px;
+  height: 14px;
+  background-image: url("../img/types-fr/nb/acier.png");
+}
+html[data-wm-types="nb"] #modernbb .wm-type--fee,
+html[data-wm-types="nb"] #modernbb .wm-type[data-wm-type="fee"] {
+  width: 39px;
+  height: 14px;
+  background-image: url("../img/types-fr/xy/fee.png");
+}
+
+html[data-wm-types="xy"] #modernbb .wm-type--normal,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="normal"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/normal.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--feu,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="feu"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/feu.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--eau,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="eau"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/eau.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--plante,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="plante"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/plante.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--electrik,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="electrik"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/electrik.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--glace,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="glace"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/glace.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--combat,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="combat"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/combat.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--poison,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="poison"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/poison.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--sol,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="sol"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/sol.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--vol,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="vol"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/vol.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--psy,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="psy"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/psy.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--insecte,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="insecte"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/insecte.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--roche,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="roche"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/roche.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--spectre,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="spectre"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/spectre.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--dragon,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="dragon"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/dragon.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--tenebres,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="tenebres"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/tenebres.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--acier,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="acier"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/acier.png");
+}
+html[data-wm-types="xy"] #modernbb .wm-type--fee,
+html[data-wm-types="xy"] #modernbb .wm-type[data-wm-type="fee"] {
+  width: 50px;
+  height: 18px;
+  background-image: url("../img/types-fr/xy/fee.png");
+}
+
+html[data-wm-types="sl"] #modernbb .wm-type--normal,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="normal"] {
+  width: 49px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/normal.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--feu,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="feu"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/feu.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--eau,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="eau"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/eau.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--plante,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="plante"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/plante.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--electrik,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="electrik"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/electrik.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--glace,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="glace"] {
+  width: 51px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/glace.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--combat,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="combat"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/combat.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--poison,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="poison"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/poison.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--sol,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="sol"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/sol.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--vol,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="vol"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/vol.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--psy,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="psy"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/psy.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--insecte,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="insecte"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/insecte.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--roche,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="roche"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/roche.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--spectre,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="spectre"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/spectre.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--dragon,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="dragon"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/dragon.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--tenebres,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="tenebres"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/tenebres.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--acier,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="acier"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/acier.png");
+}
+html[data-wm-types="sl"] #modernbb .wm-type--fee,
+html[data-wm-types="sl"] #modernbb .wm-type[data-wm-type="fee"] {
+  width: 50px;
+  height: 20px;
+  background-image: url("../img/types-fr/sl/fee.png");
+}
+
+html[data-wm-types="eb"] #modernbb .wm-type--normal,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="normal"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/normal.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--feu,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="feu"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/feu.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--eau,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="eau"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/eau.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--plante,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="plante"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/plante.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--electrik,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="electrik"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/electrik.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--glace,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="glace"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/glace.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--combat,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="combat"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/combat.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--poison,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="poison"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/poison.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--sol,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="sol"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/sol.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--vol,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="vol"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/vol.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--psy,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="psy"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/psy.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--insecte,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="insecte"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/insecte.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--roche,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="roche"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/roche.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--spectre,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="spectre"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/spectre.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--dragon,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="dragon"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/dragon.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--tenebres,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="tenebres"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/tenebres.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--acier,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="acier"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/acier.png");
+}
+html[data-wm-types="eb"] #modernbb .wm-type--fee,
+html[data-wm-types="eb"] #modernbb .wm-type[data-wm-type="fee"] {
+  width: 80px;
+  height: 18px;
+  background-image: url("../img/types-fr/eb/fee.png");
+}
+
+html[data-wm-types="ev"] #modernbb .wm-type--normal,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="normal"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/normal.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--feu,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="feu"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/feu.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--eau,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="eau"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/eau.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--plante,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="plante"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/plante.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--electrik,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="electrik"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/electrik.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--glace,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="glace"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/glace.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--combat,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="combat"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/combat.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--poison,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="poison"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/poison.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--sol,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="sol"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/sol.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--vol,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="vol"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/vol.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--psy,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="psy"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/psy.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--insecte,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="insecte"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/insecte.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--roche,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="roche"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/roche.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--spectre,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="spectre"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/spectre.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--dragon,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="dragon"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/dragon.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--tenebres,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="tenebres"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/tenebres.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--acier,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="acier"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/acier.png");
+}
+html[data-wm-types="ev"] #modernbb .wm-type--fee,
+html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="fee"] {
+  width: 80px;
+  height: 16px;
+  background-image: url("../img/types-fr/ev/fee.png");
 }
 

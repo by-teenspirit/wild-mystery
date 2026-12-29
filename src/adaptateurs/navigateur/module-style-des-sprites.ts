@@ -37,6 +37,7 @@ import {
 } from "../../navigateur/sprites.ts";
 import { adresseDansLeStyle } from "../../navigateur/style-des-sprites.ts";
 import { CLASSE_DE_CONFORT } from "../../navigateur/confort.ts";
+import { jeuDesTypes } from "../../navigateur/types-du-style.ts";
 
 /** L'événement que le panneau de confort envoie quand le joueur choisit. */
 export const EVENEMENT_STYLE = "wm:style-des-sprites";
@@ -52,9 +53,20 @@ export function poserLeStyleDesSprites(
   charger: (adresse: string) => Promise<unknown> = (a) => fetch(a).then((r) => r.json()),
 ): void {
   const fen = doc.defaultView as Fenetre | null;
-  if (fen === null || racine === null) return;
   //  UNE FOIS PAR PAGE : une annexe charge deux de nos scripts.
   const html = doc.documentElement;
+  /*  LES ÉTIQUETTES DE TYPE SUIVENT LE STYLE (29 décembre). Un seul
+      attribut sur <html> : `76-les-types-du-jeu.css` fait le reste, y
+      compris dans les messages déjà postés. Posé avant la sortie sans
+      racine : il ne dépend ni de la carte des sprites ni du dépôt. */
+  if (html.dataset.wmTypes === undefined) {
+    const poserLesTypes = (): void => {
+      html.dataset.wmTypes = jeuDesTypes(prefs.styleDeSprite());
+    };
+    poserLesTypes();
+    doc.addEventListener(EVENEMENT_STYLE, poserLesTypes);
+  }
+  if (fen === null || racine === null) return;
   if (html.dataset.wmStyleDesSprites === "1") return;
   html.dataset.wmStyleDesSprites = "1";
 
