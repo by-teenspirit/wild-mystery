@@ -1109,6 +1109,7 @@ supabase/migrations/0193_chaque_forme_evolue_dans_sa_lignee.sql
 supabase/migrations/0194_des_oeufs_dans_les_breches.sql
 supabase/migrations/0195_le_salon.sql
 supabase/migrations/0196_le_coin_du_staff.sql
+supabase/migrations/0197_la_bienvenue_a_la_validation.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1136,6 +1137,7 @@ supabase/tests/garanties-fiche-du-membre.sql
 supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-gestes-et-evolutions.sql
 supabase/tests/garanties-hors-rp.sql
+supabase/tests/garanties-la-bienvenue.sql
 supabase/tests/garanties-le-chat.sql
 supabase/tests/garanties-le-coin-du-staff.sql
 supabase/tests/garanties-le-salon.sql
