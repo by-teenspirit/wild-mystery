@@ -2,6 +2,7 @@ import { assertEquals } from "@std/assert";
 import {
   appelDeValidation,
   aVenir,
+  ceQuiAEteDonne,
   ceQuiManqueAValider,
   cheminDuSujet,
   codeDeMission,
@@ -275,4 +276,12 @@ Deno.test("UN STARTER ÉCRIT SANS NUMÉRO est lu dans la fiche, et ne se valide 
   assertEquals(ceQuiManqueAValider({ ...v, starter: 446, niveau: "5" }), []);
   //  SANS RIEN D'ÉCRIT, on peut valider : la personne arrive sans.
   assertEquals(ceQuiManqueAValider({ ...v, especeDuStarter: "" }), []);
+});
+
+Deno.test("on dit ce que la validation a vraiment donné", () => {
+  assertEquals(ceQuiAEteDonne({ dote: true }).recu, true);
+  assertEquals(ceQuiAEteDonne({ dote: false, dejaDote: true }).recu, true);
+  const rien = ceQuiAEteDonne({ dote: false, dejaDote: false });
+  assertEquals(rien.recu, false);
+  assertEquals(rien.dit.includes("valide encore"), true);
 });

@@ -1,0 +1,217 @@
+/* ════════════════════════════════════════════════════════════════════
+   75 · Le message de validation (29 décembre)
+
+   « Une couleur pour chaque groupe, un encart pour un message spécial,
+   et un gros bloc pour l'aider à le diriger un peu. »
+
+   Écrit par `messageDeBienvenue` (src/navigateur/message-de-bienvenue.ts).
+   La couleur du groupe entre par deux variables, une fois, en tête.
+   ════════════════════════════════════════════════════════════════════ */
+
+#modernbb .wm-bienvenue {
+  --bv-fond: var(--wm-groupe-hardi-fond, #d4e4ed);
+  --bv-texte: var(--wm-groupe-hardi-texte, #21658c);
+  box-sizing: border-box;
+  max-width: 44rem;
+  margin: 0 auto var(--wm-espace-8, 8px);
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-size: 14.5px;
+  line-height: 1.65;
+  text-align: left;
+}
+
+#modernbb .wm-bienvenue--serieux {
+  --bv-fond: var(--wm-groupe-serieux-fond, #ede6d4);
+  --bv-texte: var(--wm-groupe-serieux-texte, #7c611d);
+}
+
+#modernbb .wm-bienvenue--malin {
+  --bv-fond: var(--wm-groupe-malin-fond, #e1d4ed);
+  --bv-texte: var(--wm-groupe-malin-texte, #5a218c);
+}
+
+#modernbb .wm-bienvenue--doux {
+  --bv-fond: var(--wm-groupe-doux-fond, #d4edd4);
+  --bv-texte: var(--wm-groupe-doux-texte, #1b741b);
+}
+
+#modernbb .wm-bienvenue--brave {
+  --bv-fond: var(--wm-groupe-brave-fond, #edd4e0);
+  --bv-texte: var(--wm-groupe-brave-texte, #8c2157);
+}
+
+#modernbb .wm-bienvenue--jovial {
+  --bv-fond: var(--wm-groupe-jovial-fond, #d4ede8);
+  --bv-texte: var(--wm-groupe-jovial-texte, #1a705e);
+}
+
+#modernbb .wm-bienvenue .wm-bienvenue__mots p,
+#modernbb .wm-bienvenue .wm-bienvenue__mot p,
+#modernbb .wm-bienvenue .wm-bienvenue__guide p,
+#modernbb .wm-bienvenue p {
+  margin: 0;
+}
+
+/* ── la tête : la couleur du groupe et sa mascotte ─────────────────── */
+
+#modernbb .wm-bienvenue__tete {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--wm-espace-16, 16px);
+  padding: 26px 28px 0;
+  background: var(--bv-fond);
+}
+
+#modernbb .wm-bienvenue__mots {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-bottom: 26px;
+}
+
+#modernbb .wm-bienvenue__etiquette {
+  color: var(--bv-texte);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-bienvenue__titre {
+  color: var(--wm-encre, #2e2018);
+  font-family: Fraunces, Georgia, serif;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+#modernbb .wm-bienvenue .wm-bienvenue__mots p.wm-bienvenue__phrase {
+  margin-top: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-bienvenue img.wm-bienvenue__mascotte {
+  flex: none;
+  width: auto;
+  height: 150px;
+  max-width: 40%;
+  margin: 0 0 -18px;
+  object-fit: contain;
+}
+
+/* ── l'avantage, puis le mot du staff ──────────────────────────────── */
+
+#modernbb .wm-bienvenue p.wm-bienvenue__avantage {
+  padding: var(--wm-espace-12, 12px) 28px;
+  background: var(--bv-texte);
+  color: var(--wm-fond-surface, #fffbf7);
+  font-size: 13px;
+}
+
+#modernbb .wm-bienvenue__avantage b {
+  display: block;
+}
+
+#modernbb .wm-bienvenue__mot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  margin: 24px 28px 0;
+  padding: 18px 20px;
+  border: 2px dashed var(--bv-texte);
+  border-radius: 14px;
+  color: var(--wm-encre, #2e2018);
+  font-family: Fraunces, Georgia, serif;
+  font-size: 16px;
+}
+
+#modernbb .wm-bienvenue__mot .wm-bienvenue__etiquette {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+}
+
+/* ── le guide ──────────────────────────────────────────────────────── */
+
+#modernbb .wm-bienvenue__guide {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px 28px;
+}
+
+#modernbb .wm-bienvenue__sous-titre {
+  color: var(--wm-encre, #2e2018);
+  font-family: Fraunces, Georgia, serif;
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+#modernbb .wm-bienvenue__etape {
+  display: flex;
+  gap: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-bienvenue__numero {
+  flex: 0 0 30px;
+  color: var(--bv-texte);
+  font-family: Fraunces, Georgia, serif;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+#modernbb .wm-bienvenue__dit {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+#modernbb .wm-bienvenue__nom {
+  color: var(--wm-encre, #2e2018);
+  font-size: 15.5px;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-bienvenue__guide a,
+#modernbb .wm-bienvenue__fin a {
+  color: var(--bv-texte);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#modernbb .wm-bienvenue p.wm-bienvenue__fin {
+  padding: var(--wm-espace-16, 16px) 28px 20px;
+  background: var(--bv-fond);
+  color: var(--wm-encre, #2e2018);
+}
+
+@media (max-width: 560px) {
+  #modernbb .wm-bienvenue__tete {
+    padding: 20px 18px 0;
+  }
+
+  #modernbb .wm-bienvenue__titre {
+    font-size: 24px;
+  }
+
+  #modernbb .wm-bienvenue img.wm-bienvenue__mascotte {
+    height: 104px;
+  }
+
+  #modernbb .wm-bienvenue p.wm-bienvenue__avantage,
+  #modernbb .wm-bienvenue__guide,
+  #modernbb .wm-bienvenue p.wm-bienvenue__fin {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  #modernbb .wm-bienvenue__mot {
+    margin-right: 18px;
+    margin-left: 18px;
+  }
+}
+
+/* L'aperçu, dans « Valider et lier ». */
+#modernbb .wm-cds__apercu:empty {
+  display: none;
+}

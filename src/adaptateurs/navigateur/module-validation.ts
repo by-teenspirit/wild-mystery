@@ -45,6 +45,8 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { lireUneFiche } from "../../navigateur/fiche.ts";
+import { groupeDe } from "../../navigateur/coin-du-staff.ts";
+import { messageAPoster } from "../../navigateur/message-de-bienvenue.ts";
 import {
   ceQuiManque,
   lignesDeValidation,
@@ -144,10 +146,8 @@ function editeur(): any {
 // deno-lint-ignore no-explicit-any
 function ecrire(ed: any, texte: string): boolean {
   try {
-    //  ON N'ÉCRASE PAS UN BROUILLON : le staff a peut-être commencé à
-    //  écrire son mot de bienvenue avant de cliquer.
-    const dedans = String(ed.val() ?? "").trim();
-    ed.val(dedans === "" ? texte : `${dedans}\n\n${texte}`);
+    //  LE BROUILLON N'EST PAS PERDU : l'appelant l'a mis dans `texte`.
+    ed.val(texte);
     ed.focus();
     return true;
   } catch {
@@ -224,16 +224,32 @@ export function poserLaValidation(doc: Document = document): void {
         "L'éditeur n'a pas répondu. Recharge la page, ou écris le message à la main.";
       return;
     }
-    //  SANS MOT : la phrase de bienvenue se tape dans l'éditeur, où
-    //  elle se relit en contexte. `messageDeValidation` garde le petit
-    //  code de vérification, qui est tout l'objet du bouton.
-    if (!ecrire(ed, messageDeValidation(""))) {
+    //  CE QUI EST DÉJÀ TAPÉ DEVIENT LE MOT DU STAFF : il entre dans
+    //  l'encart de la carte (29 décembre). Sans rien, pas d'encart.
+    const brouillon = String(ed.val() ?? "").trim();
+    if (brouillon.includes("wm-bienvenue")) {
+      dit.textContent = "Le message est déjà écrit. Relis et envoie.";
+      return;
+    }
+    const groupe = groupeDe(fiche.joueur["j-groupe"] ?? "");
+    const texte = groupe === "" ? messageDeValidation(brouillon) : messageAPoster({
+      groupe,
+      nom: fiche.nom,
+      mot: brouillon,
+      avecPokemon: fiche.starter !== null,
+    });
+    if (!ecrire(ed, texte)) {
       dit.textContent = "Le message n'a pas pu être écrit.";
+      return;
+    }
+    if (groupe === "") {
+      dit.textContent =
+        "La fiche ne dit pas son groupe : le message est écrit sans la carte de bienvenue.";
       return;
     }
     const reste = ceQuiManque(lignes);
     dit.textContent = reste.length === 0
-      ? "Message écrit. Ajoute ton mot si tu veux, relis et envoie."
+      ? "Message écrit. Relis et envoie."
       : `Message écrit. La fiche ne dit toujours pas : ${reste.join(", ").toLowerCase()}.`;
   });
 

@@ -25,6 +25,7 @@
 import {
   appelDeValidation,
   aVenir,
+  ceQuiAEteDonne,
   ceQuiManqueAValider,
   cheminDuSujet,
   codeDeMission,
@@ -60,6 +61,7 @@ import { lireUneFiche, ressembleAUneFiche } from "../../navigateur/fiche.ts";
 import { especeEcrite, especeTapee, talentsDe } from "../../navigateur/donner-un-pokemon.ts";
 import { especesDepuis } from "./catalogue.ts";
 import { messageDeValidation } from "../../navigateur/validation.ts";
+import { messageAPoster, messageDeBienvenue } from "../../navigateur/message-de-bienvenue.ts";
 import { SUJET_SIGNALEMENT } from "../../navigateur/signalement-bouton.ts";
 import { lireLesMessages } from "../forumactif/lecture.ts";
 
@@ -636,9 +638,9 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
       valider.disabled = m.length > 0;
       manque.textContent = m.length > 0
         ? `Il manque ${m.join(", ")}.`
-        : `La validation donne 10 Poké Balls, 10 Potions et 1 000 ₽, ${
-          v.starter > 0 ? "le Pokémon de départ, " : "mais aucun Pokémon de départ, "
-        }et réserve le faceclaim.`;
+        : v.starter > 0
+        ? "La validation donne le Pokémon de départ, 10 Poké Balls, 10 Potions et 1 000 ₽, et réserve le faceclaim."
+        : "Sans Pokémon de départ, la validation ne donne RIEN : ni Poké Balls, ni Potions, ni argent.";
     }
 
     valider.addEventListener("click", async () => {
@@ -655,6 +657,8 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
           }),
         ) as Record<string, unknown>;
         peindreLeResultat(r);
+        //  On peut revalider : « Choisis son Pokémon et valide encore. »
+        juger();
         void chargerLaListe();
       } catch (e) {
         const code = o.direLeRefus(e);
@@ -673,6 +677,8 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
           "Validé·e. Il reste deux gestes, à faire toi-même :",
         ),
       );
+      const donne = ceQuiAEteDonne(r);
+      resultat.append(mot(doc, donne.dit, !donne.recu));
       const cle = typeof r.cle === "string" ? r.cle : "";
       const un = elt(doc, "div", "wm-cds__rang");
       un.append(
@@ -695,11 +701,44 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
         elt(doc, "span", "wm-cds__geste", "2. Le message de validation, dans sa présentation"),
       );
       const b2 = bouton(doc, "button2", "Copier le message");
-      b2.addEventListener("click", () => void copier(b2, messageDeValidation()));
+      //  LA CARTE DE BIENVENUE, À LA COULEUR DE SON GROUPE, et le mot du
+      //  staff dedans. Le HTML vient de `messageDeBienvenue`, qui échappe
+      //  le nom et le mot : c'est lui, et rien d'autre, qu'on affiche.
+      const mots = doc.createElement("textarea");
+      mots.className = "wm-cds__entree wm-cds__texte";
+      mots.setAttribute("data-wm-mot-du-staff", "");
+      mots.setAttribute("aria-label", "Un mot du staff, dans son encart");
+      mots.placeholder =
+        "Un mot rien que pour lui ou elle. Laisse vide pour ne pas mettre l'encart.";
+      const accueil = () => ({
+        groupe: v.groupe,
+        nom: v.pseudo,
+        mot: mots.value,
+        avecPokemon: donne.recu,
+      });
+      const apercu = elt(doc, "div", "wm-cds__apercu");
+      apercu.setAttribute("data-wm-apercu-du-message", "");
+      const montrer = () => {
+        const a = accueil();
+        apercu.innerHTML = a.groupe === ""
+          ? ""
+          : messageDeBienvenue({ ...a, groupe: a.groupe });
+      };
+      mots.addEventListener("input", montrer);
+      montrer();
+      b2.addEventListener("click", () => {
+        const a = accueil();
+        void copier(
+          b2,
+          a.groupe === ""
+            ? messageDeValidation(a.mot)
+            : messageAPoster({ ...a, groupe: a.groupe }),
+        );
+      });
       deux.append(b2);
       const t = /\/t(\d+)/.exec(v.presentation)?.[1];
       if (t !== undefined) deux.append(lien(doc, "Ouvrir le sujet", `/post?t=${t}&mode=reply`));
-      resultat.append(un, deux);
+      resultat.append(un, deux, mots, apercu);
       if (r.peutSeLier === false) {
         resultat.append(
           mot(

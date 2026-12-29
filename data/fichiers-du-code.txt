@@ -75,6 +75,7 @@ css/72-le-reste-du-monde.css
 css/73-le-coin-du-staff.css
 css/74-les-fiches-de-rp.css
 css/74-par-ou-commencer.css
+css/75-le-message-de-validation.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -205,6 +206,7 @@ outils/marche.mjs
 outils/medailles.py
 outils/membres.mjs
 outils/messagerie.mjs
+outils/messages-de-validation.ts
 outils/messenger-noms.py
 outils/messenger.mjs
 outils/migrations-rejouables.sh
@@ -813,6 +815,8 @@ src/navigateur/mes-onglets.test.ts
 src/navigateur/mes-onglets.ts
 src/navigateur/mes-rp-attente.test.ts
 src/navigateur/mes-rp-attente.ts
+src/navigateur/message-de-bienvenue.test.ts
+src/navigateur/message-de-bienvenue.ts
 src/navigateur/messagerie.test.ts
 src/navigateur/messagerie.ts
 src/navigateur/miracle.test.ts

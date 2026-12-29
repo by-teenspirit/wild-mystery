@@ -231,6 +231,9 @@ console.log("\n── le message écrit ──");
   //  PLUS DE MOT DU STAFF DANS LE CODE ÉCRIT : il se tape dans
   //  l'éditeur, à côté, où il se relit en contexte.
   ok("et rien n'a été inventé à la place du mot du staff", !e.includes("undefined"), e);
+  //  LA CARTE DE BIENVENUE (29 décembre), à la couleur de son groupe.
+  ok("la carte est à la couleur du groupe", /wm-bienvenue--(hardi|serieux|malin|doux|brave|jovial)"/.test(e), e.slice(0, 90));
+  ok("sans mot tapé, pas d'encart", !e.includes('"wm-bienvenue__mot"'), e.slice(0, 400));
   //  LE BLOC, EN TOUTES LETTRES : c'est lui que la relève lira.
   ok("le bloc est écrit en clair", e.includes("[[WM-ACTION:valider]]"), e.slice(-80));
   //  ET RIEN N'EST PARTI. « Aucun robot ne poste » : le staff relit et

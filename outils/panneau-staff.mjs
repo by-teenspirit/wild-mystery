@@ -2247,6 +2247,8 @@ const REPONSES_DU_COIN = {
   },
   valider_depuis_le_staff: {
     cle: "396aabcdc4fe",
+    dote: true,
+    dejaDote: false,
     peutSeLier: true,
     courrielRepris: true,
   },
@@ -2413,6 +2415,19 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
   const fini = await p.evaluate(() => document.querySelector(".wm-cds__resultat")?.textContent ?? "");
   ok("la clé se montre à copier, avec le profil", fini.includes("396a") && fini.includes("Copier la clé") &&
     fini.includes("Ouvrir son profil"), fini);
+
+  ok("ce qui a été donné est dit", fini.includes("Donné : son Pokémon de départ"), fini);
+  await p.fill("[data-wm-mot-du-staff]", "Bienvenue <b>toi</b> !");
+  const carte = await p.evaluate(() => {
+    const b = document.querySelector("[data-wm-apercu-du-message] .wm-bienvenue");
+    return { classe: b?.className, mot: b?.querySelector(".wm-bienvenue__mot")?.textContent,
+      large: b ? b.scrollWidth <= b.clientWidth + 1 : null };
+  });
+  ok("L'APERÇU DU MESSAGE : la couleur du groupe et le mot du staff, tel quel",
+    carte.classe === "wm-bienvenue wm-bienvenue--doux" && carte.mot?.includes("<b>toi</b>") && carte.large, carte);
+  if (Deno.args.includes("--photo-coin")) {
+    await p.locator(".wm-cds__resultat").screenshot({ path: "/tmp/coin-message.png" });
+  }
 
   // ── les missions ────────────────────────────────────────────────
   await onglet(p, "missions");

@@ -271,6 +271,32 @@ export function ceQuiManqueAValider(v: Validation): readonly string[] {
   return manque;
 }
 
+/** Ce que la validation a vraiment donné, dit après coup.
+ *
+ *  « J'ai validé Ozias : je dois voir déjà son Pokémon dans son équipe,
+ *  non ? » — 29 décembre. Il n'avait rien : la base ne donne le kit
+ *  (argent, Balls, Potions) QU'AVEC un Pokémon de départ, et l'écran
+ *  annonçait l'inverse. */
+export function ceQuiAEteDonne(
+  r: Readonly<Record<string, unknown>>,
+): { readonly dit: string; readonly recu: boolean } {
+  if (r.dote === true) {
+    return {
+      dit: "Donné : son Pokémon de départ, 10 Poké Balls, 10 Potions et 1 000 ₽. " +
+        "C'est déjà dans son carnet.",
+      recu: true,
+    };
+  }
+  if (r.dejaDote === true) {
+    return { dit: "Son kit de départ lui avait déjà été donné : rien de plus.", recu: true };
+  }
+  return {
+    dit: "Rien n'a été donné : ni Pokémon, ni Poké Balls, ni argent. Choisis son Pokémon de " +
+      "départ ci-dessus et valide encore, il recevra tout.",
+    recu: false,
+  };
+}
+
 /** L'appel à `valider_depuis_le_staff`. Un champ vide n'est pas envoyé :
  *  « UN CHAMP ABSENT NE VIDE PAS CELUI QUI EST LÀ » (0041). */
 export function appelDeValidation(
