@@ -1170,6 +1170,29 @@ html:has(body.wm-sombre) {
   pointer-events: none;
 }
 
+/*  ── EN SOMBRE, LE FONDU EST PLUS LONG ─────────────────────────────
+
+    « En mode sombre, la bannière se fond pas bien avec le fond du
+    forum », 29 décembre. Les dunes de la bannière sombre sont d'un
+    gris clair, le fond de page presque noir et brun : 96 px ne
+    suffisaient pas, on voyait une bande sous les dunes.
+
+    Essayé sur le forum à 1 024 px : un fondu sur 42 % de la hauteur,
+    en trois paliers, efface la bande. Un filtre sépia sur l'image
+    rapprochait aussi la couleur des dunes, mais il ternissait Lugia :
+    écarté. */
+html.wm-sombre #modernbb a#logo::after,
+html:has(body.wm-sombre) #modernbb a#logo::after {
+  height: 42%;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--wm-fond-page) 35%, transparent) 35%,
+    color-mix(in srgb, var(--wm-fond-page) 75%, transparent) 65%,
+    var(--wm-fond-page) 100%
+  );
+}
+
 /*  ── ET MODERNBB CACHE LA BANNIÈRE QUAND IL SE COLLE ──────────────
 
     Le défaut que Callista décrit comme « la bannière saute quand tu
