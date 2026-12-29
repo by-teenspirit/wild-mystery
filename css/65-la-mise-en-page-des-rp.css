@@ -114,6 +114,12 @@
   margin-top: -44px;
 }
 
+/*  L'AVATAR MORD L'EN-TÊTE DE 32 px : le texte s'arrête au-dessus. Une
+    ligne « lieu · date · heure » un peu longue passait dessous. */
+#modernbb .wm-rpm__tete:has(+ .wm-rpm__visages) {
+  padding-bottom: 42px;
+}
+
 #modernbb .wm-rpm__visage {
   display: flex;
   flex-direction: column;
@@ -299,6 +305,20 @@
   padding: 0 96px;
 }
 
+#modernbb .wm-rpm--face .wm-rpm__tete:has(+ .wm-rpm__visages) {
+  padding-bottom: 18px;
+}
+
+/*  À TROIS OU PLUS, celui du milieu tomberait sur le titre : tout le
+    monde se range dessous. */
+#modernbb .wm-rpm--face .wm-rpm__tete:has(+ .wm-rpm__visages > :nth-child(3)) {
+  padding-bottom: 42px;
+}
+
+#modernbb .wm-rpm--face .wm-rpm__tete + .wm-rpm__visages:has(> :nth-child(3)) {
+  margin-top: -32px;
+}
+
 /*  LE TRIO : les visages d'abord, en grandes vignettes carrées. */
 #modernbb .wm-rpm--trio {
   display: flex;
@@ -357,6 +377,10 @@
 
 #modernbb .wm-rpm--groupe .wm-rpm__tete + .wm-rpm__visages {
   margin-top: -36px;
+}
+
+#modernbb .wm-rpm--groupe .wm-rpm__tete:has(+ .wm-rpm__visages) {
+  padding-bottom: 34px;
 }
 
 /*  L'IMAGE À CÔTÉ : le premier visage en grand portrait, à gauche. */
@@ -465,6 +489,16 @@
   margin-top: -20px;
 }
 
+#modernbb .wm-rpm--nuit .wm-rpm__tete:has(+ .wm-rpm__visages) {
+  padding-bottom: 18px;
+}
+
+/*  « Nuit » est aussi une teinte : le grand portrait à côté, lui, ne
+    mord jamais l'en-tête. */
+#modernbb .wm-rpm--image.wm-rpm--nuit .wm-rpm__tete + .wm-rpm__visages {
+  margin-top: 0;
+}
+
 #modernbb .wm-rpm--nuit .wm-rpm__voix--bulle {
   background: color-mix(in srgb, currentColor 18%, #1f1a17);
 }
@@ -485,8 +519,17 @@
     font-size: 20px;
   }
 
+  /*  Pas la place pour un titre ENTRE deux visages : ils passent dessous. */
   #modernbb .wm-rpm--face .wm-rpm__tete-mots {
-    padding: 0 64px;
+    padding: 0;
+  }
+
+  #modernbb .wm-rpm--face .wm-rpm__tete:has(+ .wm-rpm__visages) {
+    padding-bottom: 42px;
+  }
+
+  #modernbb .wm-rpm--face .wm-rpm__tete + .wm-rpm__visages {
+    margin-top: -32px;
   }
 
   #modernbb .wm-rpm--image {
