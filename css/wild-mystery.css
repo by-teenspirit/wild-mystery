@@ -54536,9 +54536,10 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   --bv-fond: var(--wm-groupe-hardi-fond, #d4e4ed);
   --bv-texte: var(--wm-groupe-hardi-texte, #21658c);
   box-sizing: border-box;
-  max-width: 44rem;
+  max-width: 704px;
   margin: 0 auto var(--wm-espace-8, 8px);
   overflow: hidden;
+  border: 2px solid var(--bv-fond);
   border-radius: 18px;
   background: var(--wm-fond-surface, #fffbf7);
   color: var(--wm-texte-corps, #4e3b30);
@@ -54573,10 +54574,13 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   --bv-texte: var(--wm-groupe-jovial-texte, #1a705e);
 }
 
-#modernbb .wm-bienvenue .wm-bienvenue__mots p,
-#modernbb .wm-bienvenue .wm-bienvenue__mot p,
-#modernbb .wm-bienvenue .wm-bienvenue__guide p,
-#modernbb .wm-bienvenue p {
+#modernbb .wm-bienvenue :where(p) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+#modernbb .wm-bienvenue.wm-bienvenue p {
   margin: 0;
 }
 

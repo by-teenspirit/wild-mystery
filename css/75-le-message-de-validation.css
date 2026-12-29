@@ -12,9 +12,12 @@
   --bv-fond: var(--wm-groupe-hardi-fond, #d4e4ed);
   --bv-texte: var(--wm-groupe-hardi-texte, #21658c);
   box-sizing: border-box;
-  max-width: 44rem;
+  /*  EN PIXELS : sur ModernBB, 1rem vaut 10 px. 44rem faisaient 440 px. */
+  max-width: 704px;
   margin: 0 auto var(--wm-espace-8, 8px);
   overflow: hidden;
+  /*  Sans lui, le corps se confond avec la page du sujet. */
+  border: 2px solid var(--bv-fond);
   border-radius: 18px;
   background: var(--wm-fond-surface, #fffbf7);
   color: var(--wm-texte-corps, #4e3b30);
@@ -49,10 +52,17 @@
   --bv-texte: var(--wm-groupe-jovial-texte, #1a705e);
 }
 
-#modernbb .wm-bienvenue .wm-bienvenue__mots p,
-#modernbb .wm-bienvenue .wm-bienvenue__mot p,
-#modernbb .wm-bienvenue .wm-bienvenue__guide p,
-#modernbb .wm-bienvenue p {
+/*  LE FORUM HABILLE LES PARAGRAPHES D'UN MESSAGE à sa façon : Roboto, en
+    1,2 fois plus grand, et `#modernbb .postbody .content p` pour la marge.
+    On reprend les deux. `:where` laisse chaque texte choisir sa police et
+    sa taille plus bas. */
+#modernbb .wm-bienvenue :where(p) {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+#modernbb .wm-bienvenue.wm-bienvenue p {
   margin: 0;
 }
 
