@@ -512,6 +512,13 @@ function pageDesHabitations(
       img.src = p.avatar;
       img.alt = "";
       img.loading = "lazy";
+      //  UNE ADRESSE MORTE NE LAISSE PAS D'IMAGE CASSÉE : le rond vide,
+      //  comme pour qui n'a pas d'avatar.
+      img.addEventListener("error", () => {
+        img.replaceWith(
+          elt(doc, "span", "wm-bottin-habitant__avatar wm-bottin-habitant__avatar--vide"),
+        );
+      }, { once: true });
       rang.append(img);
     } else {
       rang.append(

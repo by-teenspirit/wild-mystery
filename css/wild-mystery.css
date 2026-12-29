@@ -31056,6 +31056,7 @@ body.wm-focus-visible #modernbb :focus-visible {
   border-radius: 50%;
   background: var(--wm-bord-net, #d9c3b1);
   object-fit: cover;
+  object-position: 50% 18%;
 }
 
 #modernbb .wm-bottin-habitant .wm-bottin-rang__quoi {

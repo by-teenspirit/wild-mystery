@@ -1278,6 +1278,10 @@
   border-radius: 50%;
   background: var(--wm-bord-net, #d9c3b1);
   object-fit: cover;
+  /*  UN AVATAR DE FORUM EST UN PORTRAIT DEBOUT (200 × 320, 400 × 640) :
+      dans un rond de 26 px, le centre tombe sur la poitrine. Le visage
+      est dans le quart du haut. */
+  object-position: 50% 18%;
 }
 
 #modernbb .wm-bottin-habitant .wm-bottin-rang__quoi {
