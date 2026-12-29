@@ -1,0 +1,57 @@
+# Wild Mystery
+
+> Wild Mystery, forum RPG Pokémon francophone. 10 ans après la chute de la Team Ombre, la région de Rhode se reconstruit. Captures, combats, arènes et Ligue, six groupes et des annexes pour tout comprendre.
+
+Wild Mystery est un forum de jeu de rôle (RPG) Pokémon en français, sur Forumactif : https://mysteryinrhode.forumactif.com/
+
+## Le contexte
+
+10 ans après la chute de la Team Ombre, la région de Rhode se reconstruit.
+
+Pendant longtemps, la Région de Rhode était connue pour son inhospitalité et son hostilité. Abandonnée par les Pokémon sauvages et les humains, elle était en proie aux méfaits d'un groupe, la Team Ombre.
+
+Heureusement, les temps ont changé. La TO est tombée et la région est de nouveau peuplée. Mais il se murmure que certains membres seraient encore en vie et s'en prendraient toujours aux Pokémon sauvages…
+
+## L'actualité
+
+Ouverture de la V2 avec un tout nouveau système de jeu. Nous poursuivons sur le même contexte, quelques années plus tard. On a hâte de vous voir vous immerger dans le contexte et faire partie des acteurs majeurs de celui-ci !
+
+## S'inscrire
+
+- [Par où commencer](https://mysteryinrhode.forumactif.com/h1-par-ou-commencer) : le guide des premiers pas.
+- [Créer sa présentation](https://mysteryinrhode.forumactif.com/t50-informations-sur-les-presentations)
+- [S'enregistrer](https://mysteryinrhode.forumactif.com/register)
+
+## Les annexes
+
+### Bien démarrer
+
+- [01 · Par où commencer](https://mysteryinrhode.forumactif.com/h1-par-ou-commencer) : Tu débarques sur Wild Mystery et tu ne sais pas encore par où commencer ? Ce petit guide t'accompagne dans tes premiers pas sur le forum, de la découverte de Rhode et de ses annexes jusqu'à la création de ton personnage et tes premières aventures parmi nous.
+- [02 · Le contexte & la chronologie](https://mysteryinrhode.forumactif.com/h2-contexte-chronologie) : L'histoire de Rhode, ce qui s'y passe en 2026 et la chronologie du forum.
+- [03 · Le règlement](https://mysteryinrhode.forumactif.com/h3-reglement) : Huit points : les règles entre joueurs, puis celles du jeu.
+
+### Le monde
+
+- [04 · La région et ses zones](https://mysteryinrhode.forumactif.com/h4-la-region-et-ses-zones) : La géographie, les évènements, et la carte avec les Pokémon de chaque zone sauvage.
+- [05 · Les groupes](https://mysteryinrhode.forumactif.com/h5-les-groupes) : Les six groupes, leurs qualités, leurs défauts, leur avantage, et un test pour trouver le tien.
+- [06 · Personnages jouables, champions & célébrités](https://mysteryinrhode.forumactif.com/h6-personnages-jouables-champions-celebrites) : Qui est connu à Rhode, qui tu peux jouer, et qui tient les arènes.
+- [07 · Organisations et Pokémon Obscurs](https://mysteryinrhode.forumactif.com/h7-organisations-pokemons-obscurs) : La Team Ombre, les Fidèles de Michael, le Clan de la Nuit. Reconnaître, obtenir et purifier un Pokémon Obscur.
+
+### Jouer
+
+- [08 · Progresser dans Rhode](https://mysteryinrhode.forumactif.com/h8-progresser-dans-rhode) : Les trois paliers, les objectifs et les missions pour passer au suivant, et les médailles.
+- [09 · Monnaie et marché](https://mysteryinrhode.forumactif.com/h9-monnaie-et-marche) : Gagner et dépenser des pokédollars, les boutiques, les pensions et le marchand de Pokémon.
+- [10 · Combattre et s'entraîner](https://mysteryinrhode.forumactif.com/h10-combattre-et-sentrainer) : L'expérience, les combats en 1v1 et en 2v2, la table et la maîtrise des types.
+- [11 · Trouver et capturer des Pokémon](https://mysteryinrhode.forumactif.com/h11-trouver-et-capturer-des-pokemons) : Zones sauvages, œufs, fossiles, refuge, transactions, échange miracle, et le rôle des scientifiques.
+- [12 · Élever ses Pokémon](https://mysteryinrhode.forumactif.com/h12-elever-ses-pokemon) : L'évolution des Pokémon, la pension et le bonheur.
+- [13 · Arènes, colosseums et Ligue](https://mysteryinrhode.forumactif.com/h13-arenes-colosseums-ligue) : Les sept arènes, les quatre colosseums et la Ligue, avec leurs champions et leurs règles.
+
+### La maison
+
+- [14 · Le staff](https://mysteryinrhode.forumactif.com/h14-le-staff) : Qui tient le forum, et à qui écrire.
+- [15 · Les crédits](https://mysteryinrhode.forumactif.com/h15-les-credits) : Qui a fait le code, les images et les designs du forum.
+
+## Plus
+
+- [Présentation du forum en une page](https://by-teenspirit.github.io/wild-mystery/rhode/)
+- [Demandes](https://mysteryinrhode.forumactif.com/t995-demandes) et [FAQ & suggestions](https://mysteryinrhode.forumactif.com/t997-faq-suggestions)
