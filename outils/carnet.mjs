@@ -6004,6 +6004,38 @@ const RP = [
 }
 
 {
+  //  « Fais le tuto de la page du carnet "Écrire" » — 29 décembre. Les
+  //  captures font 1 500 px : le lien les ouvre en grand, et sur un
+  //  écran fin une image à sa taille simple se lit floue.
+  const { q } = await monter({ brouillons: TROIS });
+  await q.click('[data-wm-carnet-onglet="ecrire"]');
+  await q.waitForTimeout(300);
+  await q.click('[data-wm-carnet-page="ecrire"] .wm-tuto__bouton');
+  await q.waitForTimeout(200);
+  const vu = await q.evaluate(() => {
+    const a = document.getElementById("wm-aide-ecrire");
+    return {
+      ouvert: a?.hidden === false,
+      etapes: [...(a?.querySelectorAll(".wm-aide__etape") ?? [])].map((e) => ({
+        image: e.querySelector("img")?.src.match(/img\/aide\/ecrire-[a-z-]+\.png$/)?.[0] ?? "",
+        points: e.querySelectorAll(".wm-aide__reperes li").length,
+      })),
+    };
+  });
+  const larges = vu.etapes.map((e) =>
+    e.image === "" ? 0 : new DataView(Deno.readFileSync(R + e.image).buffer).getUint32(16)
+  );
+  dire(
+    "LE « ? » D'ÉCRIRE : DOUZE ÉTAPES, CHACUNE AVEC SA CAPTURE NETTE",
+    vu.ouvert && vu.etapes.length === 12 && vu.etapes.every((e) => e.points >= 3) &&
+      new Set(vu.etapes.map((e) => e.image)).size === 12 && larges.every((l) => l >= 1400),
+    JSON.stringify({ ...vu, larges }),
+  );
+  if (Deno.args.includes("--photo")) await q.screenshot({ path: "/tmp/tuto-ecrire.png" });
+  await q.close();
+}
+
+{
   //  LE TIRET N'EST PAS DÉCORATIF (13 novembre : `/t996` rend 404). On
   //  vérifie la RÈGLE sur toutes les adresses de sujet de l'onglet, des
   //  deux vues.
@@ -8181,7 +8213,9 @@ await p.close();
 if (Deno.args.includes("--captures")) {
   //  CELLES QUI N'ONT PAS LEUR PAS À PAS : les autres ont leurs propres
   //  captures d'étape, prises à part.
-  const PAGES = ["ecrire"];
+  //  Depuis le 29 décembre, toutes l'ont : la liste est vide, et une
+  //  page neuve sans pas à pas s'y ajoute.
+  const PAGES = [];
   const { q } = await monter({ brouillons: TROIS });
   //  UNE FENÊTRE LARGE : la capture sert à reconnaître la page d'un
   //  coup d'œil dans un panneau d'aide, pas à lire son texte. En
