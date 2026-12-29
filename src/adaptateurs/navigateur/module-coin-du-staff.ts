@@ -630,6 +630,38 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
       juger();
     }
 
+    // ── son rôle (0201) ────────────────────────────────────────────
+    //
+    //  « Dans valider et lier aussi tu permets le fait de donner un
+    //  rôle ? » — 29 décembre. Facultatif : un champion, une célébrité,
+    //  un pré-lien, une place de la Team Ombre. Il est posé « joué »,
+    //  au nom du personnage, une fois la validation passée.
+    const blocDuRole = elt(doc, "div", "wm-cds__bloc");
+    fiche.append(blocDuRole);
+    const role = menu(doc, [["", "Aucun rôle"]], "");
+    blocDuRole.append(
+      champ(doc, "Son rôle", role, "facultatif"),
+      mot(doc, "Il apparaît « Joué » dans le bottin des rôles dès la validation."),
+    );
+    void (async () => {
+      try {
+        const places = rolesDepuis(await o.appeler("les_roles", {})).filter((r) => !r.pnj);
+        for (const r of places) {
+          const opt = elt(
+            doc,
+            "option",
+            "",
+            [r.groupe, r.titre].filter((x) => x !== "").join(" · "),
+          );
+          opt.value = r.cle;
+          if (!r.plusieurs && r.tenus.some((t) => t.etat === "joue")) {
+            opt.textContent += " (déjà jouée)";
+          }
+          role.append(opt);
+        }
+      } catch { /* sans les rôles, on valide quand même */ }
+    })();
+
     // ── valider ────────────────────────────────────────────────────
     const pied = elt(doc, "div", "wm-cds__pied");
     const manque = elt(doc, "p", "wm-cds__note");
@@ -665,6 +697,27 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
           }),
         ) as Record<string, unknown>;
         peindreLeResultat(r);
+        if (role.value !== "") {
+          try {
+            await o.appeler("role_tenir", {
+              cle: role.value,
+              etat: "joue",
+              qui: v.pseudo,
+              compte: v.forumUserId,
+            });
+            resultat.prepend(
+              mot(doc, `Son rôle est posé : ${role.selectedOptions[0]?.textContent ?? ""}.`),
+            );
+          } catch (e) {
+            resultat.prepend(
+              mot(
+                doc,
+                `Validé, mais le rôle n'est pas posé : ${refusDesRoles(o.direLeRefus(e))}`,
+                true,
+              ),
+            );
+          }
+        }
         //  On peut revalider : « Choisis son Pokémon et valide encore. »
         juger();
         void chargerLaListe();

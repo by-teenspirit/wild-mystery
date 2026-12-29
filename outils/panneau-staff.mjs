@@ -2521,9 +2521,33 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
   await p.fill(STARTER, "goinfrex");
   await p.check(".wm-cds__alerte input[type=checkbox]");
   await p.waitForTimeout(80);
+  //  SON RÔLE (0201) : facultatif, une place de PNJ ne se propose pas.
+  const options = await p.evaluate(() =>
+    [...document.querySelectorAll("select")]
+      .map((m) => [...m.options].map((o) => o.textContent))
+      .find((l) => l[0] === "Aucun rôle") ?? []
+  );
+  ok(
+    "VALIDER PROPOSE UN RÔLE, facultatif, sans les places de PNJ",
+    options.join() === "Aucun rôle,Lieutenants · Lieutenant Premier",
+    options,
+  );
+  await p.selectOption(
+    ".wm-staff__panneau--valider select:has(option:text('Aucun rôle'))",
+    "ombre:lieutenant-premier",
+  );
   await p.click(".wm-cds__principal");
   await p.waitForTimeout(400);
   const parti = envois.find((e) => e.fonction === "valider_depuis_le_staff")?.p ?? null;
+  const role = envois.find((e) => e.fonction === "role_tenir")?.p ?? null;
+  ok(
+    "LE RÔLE EST POSÉ APRÈS LA VALIDATION, joué, au nom du personnage et de son compte",
+    role?.cle === "ombre:lieutenant-premier" && role?.etat === "joue" && role?.compte === 12 &&
+      typeof role?.qui === "string" && role.qui !== "" &&
+      envois.findIndex((e) => e.fonction === "role_tenir") >
+        envois.findIndex((e) => e.fonction === "valider_depuis_le_staff"),
+    role,
+  );
   ok(
     "ce qui part : le compte, les autres comptes, « ils vivent ensemble », sans adresse",
     parti !== null && parti.forumUserId === 12 &&
@@ -2623,7 +2647,7 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
   await p.fill('.wm-staff__panneau--roles input[placeholder^="Jake"]', "Jake Dalziel");
   await p.click('.wm-staff__panneau--roles button:has-text("Enregistrer")');
   await p.waitForTimeout(300);
-  const tenu = envois.find((e) => e.fonction === "role_tenir")?.p ?? null;
+  const tenu = envois.findLast((e) => e.fonction === "role_tenir")?.p ?? null;
   ok(
     "une place se donne",
     tenu?.cle === "ombre:lieutenant-premier" && tenu?.qui === "Jake Dalziel" &&
