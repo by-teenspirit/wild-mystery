@@ -99,6 +99,36 @@ export function especeTapee(
   return null;
 }
 
+/** L'espèce d'un nom écrit À LA MAIN par un joueur.
+ *
+ *  « La personne a rempli le champ pour Goinfrex » (29 décembre) : elle
+ *  l'avait tapé au lieu de le choisir, la fiche n'avait pas de numéro,
+ *  et rien n'aurait été donné. On accepte donc « Goinfrex (#446) »,
+ *  « un goinfrex ! » ou « Goinfrex shiny ». DEUX ESPÈCES DANS LA PHRASE
+ *  ne se devinent pas : `null`, et le staff choisit. */
+export function especeEcrite(
+  ecrit: string,
+  especes: ReadonlyMap<number, string>,
+): number | null {
+  const exacte = especeTapee(ecrit, especes);
+  if (exacte !== null) return exacte;
+  const n = /#\s?(\d{1,5})\b/.exec(ecrit)?.[1];
+  if (n !== undefined && especes.has(Number(n))) return Number(n);
+  const plat = (x: string) =>
+    ` ${
+      x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+        .replace(/[^a-z0-9♀♂]+/g, " ").trim()
+    } `;
+  const phrase = plat(ecrit);
+  const vues = [...especes].map(([id, nom]) => ({ id, nom: plat(nom) }))
+    .filter((e) => e.nom.trim() !== "" && phrase.includes(e.nom));
+  //  « Zorua de Hisui » contient « Zorua » : le plus long gagne, à
+  //  condition de contenir tous les autres.
+  vues.sort((a, b) => b.nom.length - a.nom.length);
+  const long = vues[0];
+  return long !== undefined && vues.every((e) => long.nom.includes(e.nom)) ? long.id : null;
+}
+
 export type DemandeDeDon = {
   readonly forumUserId: number;
   readonly especeId: number | null;

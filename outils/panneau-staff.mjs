@@ -2215,7 +2215,8 @@ const PRESENTATION_D_ERIN = pageDeSujet(messageLu(
   `<wmf-nom>Erin Kavanagh</wmf-nom><wmf-naissance>38 ans</wmf-naissance>
    <wmf-h-ville>Port-Amarée</wmf-h-ville><wmf-h-type>Appartement</wmf-h-type>
    <wmf-h-numero>1007</wmf-h-numero><wmf-h-appart>7</wmf-h-appart>
-   <wmf-j-avatar>Lily Collins</wmf-j-avatar>`,
+   <wmf-j-avatar>Lily Collins</wmf-j-avatar>
+   <wmf-s-espece>un goinfrex</wmf-s-espece><wmf-s-talent>Ramassage</wmf-s-talent>`,
 ));
 
 //  LE HAUT ET LE BAS DU FORUM, relevés comme dans `navigation.mjs` : la
@@ -2373,6 +2374,30 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
     rempli.bloque === true, rempli);
   ok("L'ADRESSE DES AUTRES COMPTES EST REPRISE : aucune case à taper", !rempli.courriel &&
     rempli.bulles.some((b) => b.includes("Ozias")), rempli);
+  //  « C'est la personne qui a rempli le champ pour Goinfrex » — 29 déc.
+  const STARTER = ".wm-cds__starter input";
+  const leStarter = () => p.evaluate(() => {
+    const c = document.querySelector(".wm-cds__starter");
+    const t = c.nextElementSibling;
+    return { nom: c.querySelector("input").value, dit: c.querySelector(".wm-cds__note").textContent,
+      talent: t.offsetHeight > 0 ? t.querySelector("option:checked")?.textContent : null,
+      pied: document.querySelector(".wm-cds__pied .wm-cds__note").textContent };
+  });
+  const tape = await leStarter();
+  ok("UN POKÉMON TAPÉ À LA MAIN EST RECONNU, avec son talent", tape.nom === "Goinfrex" &&
+    tape.dit.includes("446") && tape.talent === "Ramassage", tape);
+  if (Deno.args.includes("--photo-coin")) {
+    await p.locator(".wm-cds-valider__fiche").screenshot({ path: "/tmp/coin-starter.png" });
+  }
+  await p.fill(STARTER, "Goinfre");
+  const mal = await leStarter();
+  ok("un nom inconnu se dit et bloque", mal.dit.includes("pas reconnu") && mal.talent === null &&
+    mal.pied.includes("Pokémon de départ reconnu"), mal);
+  await p.fill(STARTER, "Évoli");
+  const autre = await leStarter();
+  ok("LE STAFF PEUT LE CHANGER : l'espèce et le talent suivent", autre.dit.includes("133") &&
+    autre.talent !== "Ramassage", autre);
+  await p.fill(STARTER, "goinfrex");
   await p.check(".wm-cds__alerte input[type=checkbox]");
   await p.waitForTimeout(80);
   await p.click(".wm-cds__principal");
@@ -2384,6 +2409,7 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
       parti.viventEnsemble === true && parti.appartement === "7" && !("courriel" in parti),
     parti,
   );
+  ok("le Pokémon part avec son numéro et son talent", parti?.starter === 446 && parti?.talentId > 0, parti);
   const fini = await p.evaluate(() => document.querySelector(".wm-cds__resultat")?.textContent ?? "");
   ok("la clé se montre à copier, avec le profil", fini.includes("396a") && fini.includes("Copier la clé") &&
     fini.includes("Ouvrir son profil"), fini);

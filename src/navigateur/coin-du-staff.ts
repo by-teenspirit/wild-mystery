@@ -146,6 +146,8 @@ export type Validation = {
   readonly especeDuStarter: string;
   readonly surnom: string;
   readonly talentId: number;
+  /** Le talent tel qu'il est écrit dans la fiche, s'il l'est. */
+  readonly talentEcrit: string;
   readonly niveau: string;
   readonly pseudoDeLaJoueuse: string;
   /** Le dire sur sa fiche : sa réponse au signalement, oui par défaut. */
@@ -175,12 +177,30 @@ export const VALIDATION_VIDE: Validation = {
   especeDuStarter: "",
   surnom: "",
   talentId: 0,
+  talentEcrit: "",
   niveau: "5",
   pseudoDeLaJoueuse: "",
   direLaJoueuse: true,
   comptes: [],
   presentation: "",
 };
+
+/** Ce que la fiche dit du compagnon quand il n'a PAS de numéro.
+ *
+ *  `lireUneFiche` ne rend un starter que s'il a été choisi dans le menu.
+ *  Tapé à la main, il est pourtant écrit au même endroit. */
+export function starterEcrit(corps: string): {
+  readonly espece: string;
+  readonly surnom: string;
+  readonly talent: string;
+} {
+  const lu = (clef: string) =>
+    repondu(texteSimple(
+      new RegExp(`<wmf-${clef}(?:\\s[^>]*)?>([\\s\\S]*?)</wmf-${clef}>`, "i").exec(corps)
+        ?.[1] ?? "",
+    ));
+  return { espece: lu("s-espece"), surnom: lu("s-surnom"), talent: lu("s-talent") };
+}
 
 const premier = (...v: readonly (string | undefined)[]): string =>
   v.map((x) => repondu(texteSimple(x ?? ""))).find((x) => x !== "") ?? "";
@@ -195,6 +215,7 @@ export function validationDepuis(
   s: Readonly<Record<string, string>>,
   f: Fiche | null,
   villes: readonly string[],
+  ecrit: ReturnType<typeof starterEcrit> = { espece: "", surnom: "", talent: "" },
 ): Validation {
   const i = f?.identite ?? {};
   const j = f?.joueur ?? {};
@@ -221,9 +242,10 @@ export function validationDepuis(
     //  le numéro que la base attend. La réponse au signalement ne sert
     //  qu'à la nommer quand la fiche ne l'a pas.
     starter: f?.starter?.especeId ?? 0,
-    especeDuStarter: f?.starter?.espece || premier(s.starter),
-    surnom: premier(s.surnom, f?.starter?.surnom),
+    especeDuStarter: f?.starter?.espece || premier(ecrit.espece, s.starter),
+    surnom: premier(s.surnom, f?.starter?.surnom, ecrit.surnom),
     talentId: f?.starter?.talentId ?? 0,
+    talentEcrit: premier(f?.starter?.talent, ecrit.talent),
     pseudoDeLaJoueuse: premier(s.joueuse, j["j-pseudo"]),
     direLaJoueuse: !/^\s*non\b/i.test(s.dire ?? ""),
     comptes: comptesNommes(s.comptes ?? ""),
@@ -237,6 +259,11 @@ export function ceQuiManqueAValider(v: Validation): readonly string[] {
   if (!(v.forumUserId > 0)) manque.push("le numéro du compte");
   if (v.pseudo.trim() === "") manque.push("le pseudo");
   if (v.groupe === "") manque.push("le groupe");
+  //  UN NOM SANS NUMÉRO NE DONNE RIEN, et la validation passait quand
+  //  même : la personne arrivait sans Pokémon, sans un mot.
+  if (v.starter <= 0 && v.especeDuStarter.trim() !== "") {
+    manque.push("un Pokémon de départ reconnu");
+  }
   const n = Number(v.niveau);
   if (v.starter > 0 && !(Number.isInteger(n) && n >= 1 && n <= 100)) {
     manque.push("un niveau entre 1 et 100");

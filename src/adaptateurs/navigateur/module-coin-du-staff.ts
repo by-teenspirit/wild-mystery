@@ -40,6 +40,7 @@ import {
   NOMS_DES_SORTES,
   refusDeValidation,
   type Sorte,
+  starterEcrit,
   titreDeMission,
   tourDeLaMission,
   valeursDuSignalement,
@@ -56,6 +57,8 @@ import {
   villesHabitables,
 } from "../../navigateur/bottins.ts";
 import { lireUneFiche, ressembleAUneFiche } from "../../navigateur/fiche.ts";
+import { especeEcrite, especeTapee, talentsDe } from "../../navigateur/donner-un-pokemon.ts";
+import { especesDepuis } from "./catalogue.ts";
 import { messageDeValidation } from "../../navigateur/validation.ts";
 import { SUJET_SIGNALEMENT } from "../../navigateur/signalement-bouton.ts";
 import { lireLesMessages } from "../forumactif/lecture.ts";
@@ -307,9 +310,82 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
     grille.append(champ(doc, "Groupe", groupe));
     texte("naissance", "Âge");
     const espece = entree(doc, v.especeDuStarter || (v.starter > 0 ? `n° ${v.starter}` : ""));
-    espece.readOnly = true;
-    espece.placeholder = "lu dans sa fiche";
-    grille.append(champ(doc, "Pokémon de départ", espece));
+    espece.placeholder = "Un nom ou un numéro : Pikachu, 25";
+    espece.autocomplete = "off";
+    const noms = elt(doc, "datalist");
+    numero += 1;
+    noms.id = `wm-cds-especes-${numero}`;
+    espece.setAttribute("list", noms.id);
+    const leStarter = champ(doc, "Pokémon de départ", espece);
+    leStarter.classList.add("wm-cds__starter");
+    const donne = elt(doc, "span", "wm-cds__note");
+    donne.setAttribute("aria-live", "polite");
+    leStarter.append(donne, noms);
+    const talent = elt(doc, "select", "inputbox wm-cds__entree");
+    talent.addEventListener("change", () => (v.talentId = Number(talent.value)));
+    const leTalent = champ(doc, "Son talent", talent);
+    grille.append(leStarter, leTalent);
+    let catalogue: ReadonlyMap<number, string> | null = null;
+    let talents: unknown = null;
+    const direLeStarter = () => {
+      const nom = catalogue?.get(v.starter) ?? v.especeDuStarter;
+      donne.className = "wm-cds__note";
+      if (v.starter > 0) {
+        donne.textContent = `✓ ${nom} (n° ${v.starter}) sera donné.`;
+      } else if (espece.value.trim() === "") {
+        donne.textContent = "Vide : aucun Pokémon ne sera donné.";
+      } else if (catalogue === null) {
+        donne.textContent = "On cherche dans le catalogue…";
+      } else {
+        donne.className = "wm-cds__note wm-cds__note--mal";
+        donne.textContent = "Nom pas reconnu : choisis-le dans la liste.";
+      }
+    };
+    const peindreLeTalent = () => {
+      const l = v.starter > 0 ? talentsDe(talents, v.starter) : [];
+      leTalent.hidden = l.length === 0;
+      if (l.length === 0) return;
+      const ecrit = v.talentEcrit.trim().toLowerCase();
+      const choisi = l.find((t) => t.id === v.talentId) ??
+        l.find((t) => t.nom.toLowerCase() === ecrit) ?? l[0];
+      v.talentId = choisi.id;
+      talent.replaceChildren(...l.map((t) => {
+        const x = elt(doc, "option", "", t.cache ? `${t.nom} (caché)` : t.nom);
+        x.value = String(t.id);
+        x.selected = t.id === choisi.id;
+        return x;
+      }));
+    };
+    const changerDeStarter = (id: number) => {
+      //  LE TALENT EST CELUI D'UNE ESPÈCE : il part avec elle.
+      if (id !== v.starter) v.talentId = 0;
+      v.starter = id;
+      v.especeDuStarter = id > 0 ? catalogue?.get(id) ?? espece.value : espece.value;
+      peindreLeTalent();
+      direLeStarter();
+      juger();
+    };
+    espece.addEventListener("input", () => {
+      changerDeStarter(catalogue === null ? 0 : especeTapee(espece.value, catalogue) ?? 0);
+    });
+    peindreLeTalent();
+    direLeStarter();
+    void Promise.all([o.fichier("especes.json"), o.fichier("talents.json")]).then(([e, t]) => {
+      catalogue = especesDepuis(e);
+      talents = t;
+      noms.replaceChildren(
+        ...[...catalogue.values()].sort((a, b) => a.localeCompare(b, "fr")).map((n) => {
+          const x = elt(doc, "option");
+          x.value = n;
+          return x;
+        }),
+      );
+      //  TAPÉ À LA MAIN par la personne : on le reconnaît et on l'écrit
+      //  comme le catalogue. Choisi dans le menu, son numéro suffit.
+      const id = v.starter > 0 ? v.starter : especeEcrite(espece.value, catalogue) ?? 0;
+      if (id > 0) espece.value = catalogue.get(id) ?? espece.value;
+      changerDeStarter(id);
+    });
     texte("niveau", "Son niveau", "selon l'âge et le passé", "number");
     texte("faceclaim", "Faceclaim");
     texte("metier", "Métier");
@@ -560,8 +636,9 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
       valider.disabled = m.length > 0;
       manque.textContent = m.length > 0
         ? `Il manque ${m.join(", ")}.`
-        : "La validation donne 10 Poké Balls, 10 Potions et 1 000 ₽, le Pokémon de départ, " +
-          "et réserve le faceclaim.";
+        : `La validation donne 10 Poké Balls, 10 Potions et 1 000 ₽, ${
+          v.starter > 0 ? "le Pokémon de départ, " : "mais aucun Pokémon de départ, "
+        }et réserve le faceclaim.`;
     }
 
     valider.addEventListener("click", async () => {
@@ -648,7 +725,13 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
       const f = p !== null && ressembleAUneFiche(p.corps) ? lireUneFiche(p.corps) : null;
       const id = s?.forumUserId ?? p?.forumUserId ?? 0;
       ouvrirLeFormulaire(
-        validationDepuis(id, { ...(s?.valeurs ?? {}), presentation: chemin }, f, villes),
+        validationDepuis(
+          id,
+          { ...(s?.valeurs ?? {}), presentation: chemin },
+          f,
+          villes,
+          starterEcrit(p?.corps ?? ""),
+        ),
       );
     } catch (e) {
       fiche.replaceChildren(

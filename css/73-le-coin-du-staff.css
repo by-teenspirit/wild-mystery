@@ -199,6 +199,11 @@
   line-height: 1.5;
 }
 
+#modernbb .wm-cds__note--mal {
+  color: var(--wm-rarete-rare-texte, #ad3c2b);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
 #modernbb .wm-cds__mot--refus {
   color: var(--wm-rarete-rare-texte, #ad3c2b);
   font-weight: var(--wm-graisse-demi, 600);
@@ -246,6 +251,11 @@
 #modernbb .wm-cds__aide {
   color: var(--wm-texte-doux, #6e5749);
   font-weight: var(--wm-graisse-demi, 600);
+}
+
+/*  `display: flex` gagnerait sur l'attribut `hidden`. */
+#modernbb .wm-cds__champ[hidden] {
+  display: none;
 }
 
 #modernbb .wm-cds .wm-cds__entree {

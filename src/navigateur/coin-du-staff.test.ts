@@ -14,6 +14,7 @@ import {
   type Mission,
   missionsDepuis,
   refusDeValidation,
+  starterEcrit,
   titreDeMission,
   tourDeLaMission,
   valeursDuSignalement,
@@ -252,4 +253,26 @@ Deno.test("LES HUIT RÉPONSES DU 28 DÉCEMBRE remplissent le formulaire", () => 
     validationDepuis(1, valeursDuSignalement(corps), null, VILLES).direLaJoueuse,
     true,
   );
+});
+
+Deno.test("UN STARTER ÉCRIT SANS NUMÉRO est lu dans la fiche, et ne se valide pas tel quel", () => {
+  const corps = "<wmf-nom>Freddie</wmf-nom><wmf-s-espece>Goinfrex</wmf-s-espece>" +
+    "<wmf-s-surnom>Miette</wmf-s-surnom><wmf-s-talent>Isograisse</wmf-s-talent>";
+  const v = validationDepuis(
+    9,
+    { groupe: "doux", prenom: "Freddie" },
+    null,
+    VILLES,
+    starterEcrit(corps),
+  );
+  assertEquals([v.starter, v.especeDuStarter, v.surnom, v.talentEcrit], [
+    0,
+    "Goinfrex",
+    "Miette",
+    "Isograisse",
+  ]);
+  assertEquals(ceQuiManqueAValider(v), ["un Pokémon de départ reconnu"]);
+  assertEquals(ceQuiManqueAValider({ ...v, starter: 446, niveau: "5" }), []);
+  //  SANS RIEN D'ÉCRIT, on peut valider : la personne arrive sans.
+  assertEquals(ceQuiManqueAValider({ ...v, especeDuStarter: "" }), []);
 });

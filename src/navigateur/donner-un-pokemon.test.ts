@@ -1,6 +1,7 @@
 import { assertEquals } from "@std/assert";
 import {
   donArrive,
+  especeEcrite,
   especeTapee,
   preparerLeDon,
   sexesDe,
@@ -113,4 +114,36 @@ Deno.test("LA RÉPONSE EN UNE PHRASE", () => {
     "Mew niveau 1 est arrivé dans sa boîte 2, avec 1 attaque.",
   );
   assertEquals(donArrive({}), null);
+});
+
+Deno.test("UN NOM ÉCRIT À LA MAIN est reconnu, et deux noms ne se devinent pas", () => {
+  const e = new Map([
+    [446, "Goinfrex"],
+    [143, "Ronflex"],
+    [570, "Zorua"],
+    [
+      10238,
+      "Zorua de Hisui",
+    ],
+    [122, "M. Mime"],
+    [151, "Mew"],
+    [150, "Mewtwo"],
+    [29, "Nidoran♀"],
+    [32, "Nidoran♂"],
+  ]);
+  for (
+    const [ecrit, attendu] of [
+      ["goinfrex", 446],
+      ["Goinfrex.", 446],
+      ["un Goinfrex shiny !", 446],
+      ["Goinfrex (#446)", 446],
+      ["Zorua de Hisui, femelle", 10238],
+      ["M Mime", 122],
+      ["mewtwo !", 150],
+      ["Nidoran♀ timide", 29],
+      ["Goinfrex ou Ronflex", null],
+      ["je ne sais pas", null],
+      ["", null],
+    ] as const
+  ) assertEquals([ecrit, especeEcrite(ecrit, e)], [ecrit, attendu]);
 });
