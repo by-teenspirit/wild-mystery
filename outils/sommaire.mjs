@@ -514,6 +514,22 @@ q = await trouves(p);
 dire("UNE ANNEXE EN PANNE SE DIT, les autres répondent", q.etat.includes("Une annexe n'a pas pu être lue") && q.annexes.length > 1, q.etat);
 await p.close();
 
+//  LE TRAJET DE L'ANNEXE 01 mène à des étapes repliées.
+p = await monterLaRecherche("par-ou-commencer", { largeur: 390, hauteur: 844 });
+await p.evaluate(() => globalThis.wmPoserLeTelephone("annexe"));
+const trajet = [];
+for (const h of ["#pokemon", "#premiers-rp"]) {
+  await p.evaluate(() => scrollTo(0, 0));
+  await p.click(`.wm-trajet a[href="${h}"]`);
+  await p.waitForTimeout(250);
+  trajet.push(await p.evaluate((h) => {
+    const e = document.querySelector(h);
+    return { ferme: e.classList.contains("wm-repli--ferme"), haut: Math.round(e.getBoundingClientRect().top) };
+  }, h));
+}
+dire("AU TÉLÉPHONE, UN ARRÊT DU TRAJET OUVRE SON ÉTAPE", trajet.every((t) => !t.ferme && t.haut >= 0 && t.haut < 200), JSON.stringify(trajet));
+await p.close();
+
 //  AU TÉLÉPHONE, depuis le tiroir, jusqu'à un bloc replié de la même page.
 p = await monterLaRecherche("trouver-et-capturer", { largeur: 390, hauteur: 844 });
 await p.evaluate(() => globalThis.wmPoserLeTelephone("annexe"));

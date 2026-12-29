@@ -407,8 +407,8 @@
 }
 
 #modernbb .wm-salon__puce[aria-selected="true"] {
-  border-color: var(--wm-fond-nuit);
-  background: var(--wm-fond-nuit);
+  border-color: var(--wm-encre);
+  background: var(--wm-encre);
   color: var(--wm-texte-inverse);
 }
 

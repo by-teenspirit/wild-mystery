@@ -74,6 +74,7 @@ css/71-le-salon.css
 css/72-le-reste-du-monde.css
 css/73-le-coin-du-staff.css
 css/74-les-fiches-de-rp.css
+css/74-par-ou-commencer.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -712,6 +713,7 @@ src/domaine/soin.ts
 src/navigateur/accueil.test.ts
 src/navigateur/accueil.ts
 src/navigateur/annexe-maitrise-des-types.test.ts
+src/navigateur/annexe-par-ou-commencer.test.ts
 src/navigateur/annexes.test.ts
 src/navigateur/annexes.ts
 src/navigateur/arbre.test.ts

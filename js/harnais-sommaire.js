@@ -264,7 +264,9 @@
     for (let n = noeud; n !== null; n = n.parentElement) {
       if (n.classList.contains("wm-repli--ferme")) {
         n.classList.remove("wm-repli--ferme");
-        n.querySelector(".wm-repli__bouton")?.setAttribute("aria-expanded", "true");
+        const b = n.querySelector(".wm-repli__bouton");
+        b?.setAttribute("aria-expanded", "true");
+        b?.setAttribute("aria-label", "Replier ce bloc");
       }
     }
   }
@@ -291,7 +293,15 @@
         }
       }
     }
-    if (poses > 0) ouvrirVersLAncre(doc, doc.location?.hash ?? "");
+    if (poses > 0) {
+      ouvrirVersLAncre(doc, doc.location?.hash ?? "");
+      doc.addEventListener("click", (ev) => {
+        const a = ev.target?.closest?.("a[href*='#']");
+        if (a === null || a === void 0 || a.hash.length < 2) return;
+        if (a.pathname !== doc.location.pathname || a.host !== doc.location.host) return;
+        ouvrirVersLAncre(doc, a.hash);
+      });
+    }
     return poses;
   }
   function poserLaRechercheDeBoutique(doc) {

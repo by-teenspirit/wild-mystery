@@ -162,7 +162,9 @@ export function ouvrirLesReplisAutour(noeud: Element | null): void {
   for (let n = noeud; n !== null; n = n.parentElement) {
     if (n.classList.contains("wm-repli--ferme")) {
       n.classList.remove("wm-repli--ferme");
-      n.querySelector(".wm-repli__bouton")?.setAttribute("aria-expanded", "true");
+      const b = n.querySelector(".wm-repli__bouton");
+      b?.setAttribute("aria-expanded", "true");
+      b?.setAttribute("aria-label", "Replier ce bloc");
     }
   }
 }
@@ -196,7 +198,20 @@ export function poserLesReplis(doc: Document): number {
       }
     }
   }
-  if (poses > 0) ouvrirVersLAncre(doc, doc.location?.hash ?? "");
+  if (poses > 0) {
+    ouvrirVersLAncre(doc, doc.location?.hash ?? "");
+    //  Un lien vers un bloc de la même page l'ouvre AVANT que le
+    //  navigateur y descende ; un second appui aussi, l'adresse n'ayant
+    //  pas changé — d'où le clic, et pas `hashchange`.
+    doc.addEventListener("click", (ev) => {
+      const a = (ev.target as Element | null)?.closest?.("a[href*='#']") as
+        | HTMLAnchorElement
+        | null;
+      if (a === null || a === undefined || a.hash.length < 2) return;
+      if (a.pathname !== doc.location.pathname || a.host !== doc.location.host) return;
+      ouvrirVersLAncre(doc, a.hash);
+    });
+  }
   return poses;
 }
 
