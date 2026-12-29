@@ -15,12 +15,16 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { lirePreLien, ressembleAUnPreLien } from "./pre-lien.ts";
+import { cleDeRole, type EtatDuRole, etatDuRole, parCle, type Role } from "./roles.ts";
 
 export type Personnage = {
   readonly nom: string;
   readonly image: string | null;
   readonly info: string;
   readonly texte: string;
+  /** Pour un personnage jouable du staff : l'état de sa place (0201). */
+  readonly etat?: EtatDuRole;
+  readonly tenuPar?: string;
 };
 
 export type PreLienLu = {
@@ -95,6 +99,8 @@ export type Champion = {
   /** Qui l'a réservé, ou `null` quand le poste est libre. */
   readonly reservePar: string | null;
   readonly libre: boolean;
+  /** Qui le joue, depuis le bottin des rôles (0201). */
+  readonly jouePar?: string | null;
 };
 
 export type PreLiensDuStaff = {
@@ -107,6 +113,8 @@ export type PreLiensDuStaff = {
       readonly nom: string;
       readonly age: string;
       readonly texte: string;
+      /** Ceux qui l'ont pris, depuis le bottin des rôles (0201). */
+      readonly pris?: readonly string[];
     }[];
   }[];
 };
@@ -170,3 +178,42 @@ export function preLiensDuStaff(
 export const combienDuStaff = (s: PreLiensDuStaff): number =>
   s.champions.length + s.jouables.length +
   s.intrigues.reduce((n, i) => n + i.roles.length, 0);
+
+// ── les rôles posés par le staff (0201) ─────────────────────────────
+//
+//  « Ici, faut que les rôles soient actualisés aussi » — t28, 29
+//  décembre. Les données des annexes disent ce qui existe ; le bottin des
+//  rôles dit qui tient quoi, et c'est lui qui gagne quand il répond.
+//  Sans lui (`roles` vide), on garde ce que disent les données.
+
+export function avecLesRoles(s: PreLiensDuStaff, roles: readonly Role[]): PreLiensDuStaff {
+  if (roles.length === 0) return s;
+  const places = parCle(roles);
+  const champions = s.champions.map((c) => {
+    const r = places.get(`champion:${c.slug}`);
+    if (r === undefined) return c;
+    const t = r.tenus[0];
+    const etat = etatDuRole(r);
+    return {
+      ...c,
+      libre: etat === "libre",
+      reservePar: etat === "reserve" && t !== undefined && t.qui !== "" ? t.qui : null,
+      jouePar: etat === "joue" && t !== undefined ? t.qui : null,
+    };
+  });
+  const jouables = s.jouables.map((p) => {
+    const r = places.get(`jouable:${cleDeRole(p.nom)}`);
+    if (r === undefined) return p;
+    return { ...p, etat: etatDuRole(r), tenuPar: r.tenus[0]?.qui ?? "" };
+  });
+  const intrigues = s.intrigues.map((i) => ({
+    ...i,
+    roles: i.roles.map((x) => {
+      const r = places.get(`pre-lien:${cleDeRole(i.titre)}:${cleDeRole(x.nom)}`);
+      return r === undefined
+        ? x
+        : { ...x, pris: r.tenus.map((t) => t.qui).filter((q) => q !== "") };
+    }),
+  }));
+  return { champions, jouables, intrigues };
+}

@@ -1,9 +1,11 @@
 import { assertEquals } from "@std/assert";
 import {
   chercherUnMembre,
+  cleDeRole,
   etatDuRole,
   finEnClair,
   lignesDesRoles,
+  motDuPoste,
   quiTient,
   rangees,
   refusDesRoles,
@@ -186,4 +188,21 @@ Deno.test("LE PSEUDO DE LA JOUEUSE ET LE VISAGE TROUVENT AUSSI, et on dit pourqu
     "Boyd Holbrook",
   ]]);
   assertEquals(noms("sans"), []);
+});
+
+Deno.test("LA CLÉ D'UN NOM est celle qu'écrit outils/roles.py", () => {
+  assertEquals(cleDeRole("Émilie"), "emilie");
+  assertEquals(cleDeRole("Prof. Syrus"), "prof-syrus");
+  assertEquals(cleDeRole("Les Meurtres du Canyon"), "les-meurtres-du-canyon");
+  assertEquals(cleDeRole("Témoins et habitués du Canyon"), "temoins-et-habitues-du-canyon");
+});
+
+Deno.test("UN POSTE DIT les mots du sujet des champions", () => {
+  const [eau] = rolesDepuis(BRUT);
+  const vide = { ...eau, tenus: [] };
+  assertEquals(motDuPoste(vide), { mot: "poste vacant", reserve: false });
+  const joue = { ...eau, tenus: [{ id: 1, etat: "joue" as const, qui: "Ondine", compte: 4 }] };
+  assertEquals(motDuPoste(joue), { mot: "poste pris", reserve: false });
+  const pris = { ...eau, tenus: [{ id: 2, etat: "reserve" as const, qui: "", compte: 0 }] };
+  assertEquals(motDuPoste(pris), { mot: "poste réservé", reserve: true });
 });

@@ -1170,27 +1170,62 @@ html:has(body.wm-sombre) {
   pointer-events: none;
 }
 
-/*  ── EN SOMBRE, LE FONDU EST PLUS LONG ─────────────────────────────
+/*  ── EN SOMBRE, L'IMAGE SE DISSOUT, ELLE N'EST PLUS RECOUVERTE ─────
 
     « En mode sombre, la bannière se fond pas bien avec le fond du
-    forum », 29 décembre. Les dunes de la bannière sombre sont d'un
-    gris clair, le fond de page presque noir et brun : 96 px ne
-    suffisaient pas, on voyait une bande sous les dunes.
+    forum », puis « le dégradé n'est pas ouf » — 29 décembre. Les
+    dunes de la bannière sombre sont d'un gris froid, le fond de page
+    presque noir et brun. Le premier essai posait un voile de la
+    couleur du fond sur 42 % de la hauteur : il éteignait la queue de
+    Lugia avec les dunes, et laissait une bande grise boueuse entre les
+    deux teintes.
 
-    Essayé sur le forum à 1 024 px : un fondu sur 42 % de la hauteur,
-    en trois paliers, efface la bande. Un filtre sépia sur l'image
-    rapprochait aussi la couleur des dunes, mais il ternissait Lugia :
-    écarté. */
+    DEUX GESTES À LA PLACE :
+
+    · L'IMAGE ELLE-MÊME DEVIENT TRANSPARENTE sur son dernier tiers
+      (`mask-image`), avec une courbe adoucie : c'est le fond de la
+      page qui apparaît à travers, donc le raccord est exact, au pixel,
+      sans couleur à deviner.
+    · LES DUNES SE RÉCHAUFFENT : un voile brun en `multiply` sur la même
+      zone fonce le gris froid vers la teinte du fond, sans toucher aux
+      blancs de Lugia autant qu'un voile opaque. Il retombe à zéro tout
+      en bas, là où l'image a disparu, pour ne pas assombrir le fond.
+
+    Essayé sur la bannière à 831 px : plus de bande, et la dernière
+    ligne vaut exactement le fond de page. */
+html.wm-sombre #modernbb a#logo img,
+html:has(body.wm-sombre) #modernbb a#logo img {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 68%,
+    rgb(0 0 0 / 86%) 77%,
+    rgb(0 0 0 / 60%) 84%,
+    rgb(0 0 0 / 32%) 90%,
+    rgb(0 0 0 / 12%) 95%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 68%,
+    rgb(0 0 0 / 86%) 77%,
+    rgb(0 0 0 / 60%) 84%,
+    rgb(0 0 0 / 32%) 90%,
+    rgb(0 0 0 / 12%) 95%,
+    transparent 100%
+  );
+}
+
 html.wm-sombre #modernbb a#logo::after,
 html:has(body.wm-sombre) #modernbb a#logo::after {
-  height: 42%;
+  height: 45%;
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    color-mix(in srgb, var(--wm-fond-page) 35%, transparent) 35%,
-    color-mix(in srgb, var(--wm-fond-page) 75%, transparent) 65%,
-    var(--wm-fond-page) 100%
+    color-mix(in srgb, var(--wm-fond-terre, #f8eae1) 50%, transparent) 45%,
+    color-mix(in srgb, var(--wm-fond-terre, #f8eae1) 60%, transparent) 70%,
+    transparent 100%
   );
+  mix-blend-mode: multiply;
 }
 
 /*  ── ET MODERNBB CACHE LA BANNIÈRE QUAND IL SE COLLE ──────────────

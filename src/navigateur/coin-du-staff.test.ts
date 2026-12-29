@@ -11,10 +11,12 @@ import {
   evenementsDepuis,
   grilleDuMois,
   groupeDe,
+  insererAuCurseur,
   metierEtLieu,
   type Mission,
   missionsDepuis,
   refusDeValidation,
+  SMILEYS,
   starterEcrit,
   titreDeMission,
   tourDeLaMission,
@@ -284,4 +286,17 @@ Deno.test("on dit ce que la validation a vraiment donné", () => {
   const rien = ceQuiAEteDonne({ dote: false, dejaDote: false });
   assertEquals(rien.recu, false);
   assertEquals(rien.dit.includes("valide encore"), true);
+});
+
+Deno.test("UN SMILEY SE POSE AU CURSEUR, et remplace la sélection", () => {
+  assertEquals(insererAuCurseur("Bienvenue !", 10, 10, "😊 "), {
+    texte: "Bienvenue 😊 !",
+    curseur: 13,
+  });
+  assertEquals(insererAuCurseur("Bienvenue XX", 10, 12, "🎉"), {
+    texte: "Bienvenue 🎉",
+    curseur: 12,
+  });
+  assertEquals(insererAuCurseur("", 5, 9, "✨"), { texte: "✨", curseur: 1 });
+  assertEquals(SMILEYS.length, new Set(SMILEYS).size);
 });

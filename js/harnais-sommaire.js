@@ -11,7 +11,7 @@
       bouton4.className = "wm-codes-copier";
       bouton4.textContent = "Copier le code";
       bouton4.addEventListener("click", async () => {
-        const texte6 = code.textContent ?? "";
+        const texte7 = code.textContent ?? "";
         const dire = (mot5, etat) => {
           bouton4.textContent = mot5;
           bouton4.dataset.wmCopie = etat;
@@ -21,7 +21,7 @@
           }, 2200);
         };
         try {
-          await doc.defaultView?.navigator.clipboard.writeText(texte6);
+          await doc.defaultView?.navigator.clipboard.writeText(texte7);
           dire("Copi\xE9 !", "ok");
         } catch {
           bloc2.open = true;
@@ -143,8 +143,8 @@
     return !(repli.premierOuvert && rang === 0);
   }
   var nu = (t) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  function correspond(requete, texte6) {
-    const t = nu(texte6);
+  function correspond(requete, texte7) {
+    const t = nu(texte7);
     return nu(requete).split(/\s+/).every((mot5) => t.includes(mot5));
   }
 
@@ -454,11 +454,11 @@
     }
     return INVITES[clef] ?? "";
   }
-  function echappe(texte6) {
-    return texte6.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  function echappe(texte7) {
+    return texte7.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
-  function sur(texte6) {
-    return echappe(texte6).replace(/\r\n|\r|\n/g, "<br />");
+  function sur(texte7) {
+    return echappe(texte7).replace(/\r\n|\r|\n/g, "<br />");
   }
   function debalise(html) {
     return html.replace(/<br\s*\/?>/gi, "\n").replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
@@ -606,9 +606,84 @@
     return out;
   }
 
+  // src/navigateur/roles.ts
+  var FAMILLES = [
+    "champion",
+    "jouable",
+    "pre-lien",
+    "ombre"
+  ];
+  var texte = (v) => typeof v === "string" ? v.trim() : "";
+  function rolesDepuis(brut) {
+    if (!Array.isArray(brut)) return [];
+    return brut.flatMap((r) => {
+      if (r === null || typeof r !== "object") return [];
+      const o = r;
+      const famille = FAMILLES.find((f) => f === o.famille);
+      const titre2 = texte(o.titre);
+      if (famille === void 0 || titre2 === "" || texte(o.cle) === "") return [];
+      const tenus = (Array.isArray(o.tenus) ? o.tenus : []).flatMap((t) => {
+        if (t === null || typeof t !== "object") return [];
+        const x = t;
+        const etat = x.etat === "joue" ? "joue" : x.etat === "reserve" ? "reserve" : null;
+        if (etat === null) return [];
+        return [
+          {
+            id: Number(x.id) || 0,
+            etat,
+            qui: texte(x.qui),
+            compte: Number(x.compte) > 0 ? Number(x.compte) : 0
+          }
+        ];
+      });
+      return [
+        {
+          cle: texte(o.cle),
+          famille,
+          groupe: texte(o.groupe),
+          titre: titre2,
+          sousTitre: texte(o.sousTitre),
+          pnj: o.pnj === true,
+          plusieurs: o.plusieurs === true,
+          tenus
+        }
+      ];
+    });
+  }
+  function etatDuRole(r) {
+    if (r.pnj) return "pnj";
+    if (r.plusieurs) return "ouvert";
+    const t = r.tenus[0];
+    return t === void 0 ? "libre" : t.etat;
+  }
+  function cleDeRole(texte7) {
+    return texte7.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+  function parCle(roles) {
+    return new Map(roles.map((r) => [
+      r.cle,
+      r
+    ]));
+  }
+  function motDuPoste(r) {
+    const e = etatDuRole(r);
+    if (e === "joue") return {
+      mot: "poste pris",
+      reserve: false
+    };
+    if (e === "reserve") return {
+      mot: "poste r\xE9serv\xE9",
+      reserve: true
+    };
+    return {
+      mot: "poste vacant",
+      reserve: false
+    };
+  }
+
   // src/navigateur/repertoire-des-pre-liens.ts
-  function debutDe(texte6, longueur) {
-    const net = texte6.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  function debutDe(texte7, longueur) {
+    const net = texte7.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     if (net.length <= longueur) return net;
     const coupe = net.slice(0, longueur + 1);
     const espace = coupe.lastIndexOf(" ");
@@ -644,8 +719,8 @@
   var objet = (x) => typeof x === "object" && x !== null ? x : {};
   var liste = (x) => Array.isArray(x) ? x : [];
   var mot = (x) => typeof x === "string" ? x.trim() : "";
-  function enPhrase(texte6) {
-    const bas = texte6.toLowerCase().replace(/\s+-\s+/g, ", ").replace(/^f\/m/, "F/M");
+  function enPhrase(texte7) {
+    const bas = texte7.toLowerCase().replace(/\s+-\s+/g, ", ").replace(/^f\/m/, "F/M");
     return bas.charAt(0).toUpperCase() + bas.slice(1);
   }
   function preLiensDuStaff(brut) {
@@ -688,14 +763,72 @@
     };
   }
   var combienDuStaff = (s) => s.champions.length + s.jouables.length + s.intrigues.reduce((n, i) => n + i.roles.length, 0);
+  function avecLesRoles(s, roles) {
+    if (roles.length === 0) return s;
+    const places2 = parCle(roles);
+    const champions = s.champions.map((c) => {
+      const r = places2.get(`champion:${c.slug}`);
+      if (r === void 0) return c;
+      const t = r.tenus[0];
+      const etat = etatDuRole(r);
+      return {
+        ...c,
+        libre: etat === "libre",
+        reservePar: etat === "reserve" && t !== void 0 && t.qui !== "" ? t.qui : null,
+        jouePar: etat === "joue" && t !== void 0 ? t.qui : null
+      };
+    });
+    const jouables = s.jouables.map((p) => {
+      const r = places2.get(`jouable:${cleDeRole(p.nom)}`);
+      if (r === void 0) return p;
+      return {
+        ...p,
+        etat: etatDuRole(r),
+        tenuPar: r.tenus[0]?.qui ?? ""
+      };
+    });
+    const intrigues = s.intrigues.map((i) => ({
+      ...i,
+      roles: i.roles.map((x) => {
+        const r = places2.get(`pre-lien:${cleDeRole(i.titre)}:${cleDeRole(x.nom)}`);
+        return r === void 0 ? x : {
+          ...x,
+          pris: r.tenus.map((t) => t.qui).filter((q) => q !== "")
+        };
+      })
+    }));
+    return {
+      champions,
+      jouables,
+      intrigues
+    };
+  }
+
+  // src/adaptateurs/navigateur/module-postes-des-roles.ts
+  var POSTES_DES_ROLES = "[data-wm-role]";
+  function poserLesPostesDesRoles(doc, roles) {
+    if (roles.length === 0) return 0;
+    const places2 = parCle(roles);
+    let n = 0;
+    for (const poste of doc.querySelectorAll(POSTES_DES_ROLES)) {
+      const r = places2.get(poste.dataset.wmRole ?? "");
+      const etat = poste.querySelector(".wm-poste__etat");
+      if (r === void 0 || etat === null) continue;
+      const { mot: mot5, reserve } = motDuPoste(r);
+      etat.textContent = mot5;
+      etat.classList.toggle("wm-poste__etat--reserve", reserve);
+      n++;
+    }
+    return n;
+  }
 
   // src/domaine/marche.ts
   var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var TYPE = /^[a-z]{3,12}$/;
   var MOT_MAX = 200;
   var PRIX_MAX = 9999999;
-  function encoder(texte6) {
-    return encodeURIComponent(texte6).replace(/[!'()*.~_-]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  function encoder(texte7) {
+    return encodeURIComponent(texte7).replace(/[!'()*.~_-]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
   }
   function decoder(brut) {
     try {
@@ -796,9 +929,9 @@
     };
   }
   var GESTES_MAX = 10;
-  function lireLesGestes(texte6) {
+  function lireLesGestes(texte7) {
     return [
-      ...texte6.matchAll(/\[\[WM-MARCHE:([^\]]*)\]\]/g)
+      ...texte7.matchAll(/\[\[WM-MARCHE:([^\]]*)\]\]/g)
     ].map((m) => lireUnMarqueur(m[1]));
   }
   function lireUnMarqueur(contenu) {
@@ -896,18 +1029,18 @@
   var objet2 = (v) => v !== null && typeof v === "object" && !Array.isArray(v) ? v : {};
   var liste2 = (v) => Array.isArray(v) ? v : [];
   var entier2 = (v) => typeof v === "number" && Number.isInteger(v) ? v : null;
-  var texte = (v) => typeof v === "string" ? v : "";
+  var texte2 = (v) => typeof v === "string" ? v : "";
   function carteDepuis(v) {
     const o = objet2(v);
     const especeId = entier2(o.especeId);
     const niveau = entier2(o.niveau);
-    if (especeId === null || niveau === null || texte(o.espece) === "") return null;
+    if (especeId === null || niveau === null || texte2(o.espece) === "") return null;
     return {
       especeId,
-      espece: texte(o.espece),
+      espece: texte2(o.espece),
       niveau,
       sexe: o.sexe === "m" || o.sexe === "f" ? o.sexe : "inconnu",
-      surnom: texte(o.surnom) === "" ? null : texte(o.surnom),
+      surnom: texte2(o.surnom) === "" ? null : texte2(o.surnom),
       types: liste2(o.types).filter((t) => typeof t === "string"),
       chromatique: o.chromatique === true
     };
@@ -920,22 +1053,22 @@
       const sorte = a.sorte;
       const messageId = entier2(a.messageId);
       if (sorte !== "echange" && sorte !== "vente" && sorte !== "don") return [];
-      if (carte2 === null || messageId === null || texte(a.id) === "") return [];
+      if (carte2 === null || messageId === null || texte2(a.id) === "") return [];
       return [
         {
-          id: texte(a.id),
+          id: texte2(a.id),
           messageId,
           sorte,
-          pseudo: texte(a.pseudo),
+          pseudo: texte2(a.pseudo),
           forumUserId: entier2(a.forumUserId) ?? 0,
           carte: carte2,
           voeuEspeceId: entier2(a.voeuEspeceId),
-          voeuEspece: texte(a.voeuEspece) || null,
+          voeuEspece: texte2(a.voeuEspece) || null,
           voeuNiveau: entier2(a.voeuNiveau) ?? 1,
-          voeuType: texte(a.voeuType) || null,
+          voeuType: texte2(a.voeuType) || null,
           prix: entier2(a.prix) ?? 0,
-          mot: texte(a.mot),
-          jusquAu: texte(a.jusquAu),
+          mot: texte2(a.mot),
+          jusquAu: texte2(a.jusquAu),
           propositions: entier2(a.propositions) ?? 0
         }
       ];
@@ -946,7 +1079,7 @@
       const id = entier2(m.messageId);
       if (id === null) continue;
       messages2.set(clefDuGeste(id, entier2(m.rang) ?? 1), {
-        etat: texte(m.etat),
+        etat: texte2(m.etat),
         reponseDe: entier2(m.reponseDe)
       });
     }
@@ -963,13 +1096,13 @@
       pokemon: liste2(o.pokemon).flatMap((x) => {
         const p = objet2(x);
         const carte2 = carteDepuis(p);
-        if (carte2 === null || texte(p.id) === "") return [];
+        if (carte2 === null || texte2(p.id) === "") return [];
         return [
           {
             ...carte2,
-            id: texte(p.id),
+            id: texte2(p.id),
             rang: p.ou === "equipe" ? "\xC9quipe" : p.ou === "pension" ? "Pension" : `Bo\xEEte ${entier2(p.boite) ?? 1}`,
-            empeche: texte(p.empeche) || null
+            empeche: texte2(p.empeche) || null
           }
         ];
       })
@@ -1136,8 +1269,8 @@
 ${ecrireLeGeste(g2)}`;
   }
   var CITATION = /\[quote[^\]]*\][\s\S]*?\[\/quote\]/gi;
-  function gestesDeLaReponse(texte6) {
-    return lireLesGestes(texte6.replace(CITATION, "")).filter((g2) => g2 !== "illisible");
+  function gestesDeLaReponse(texte7) {
+    return lireLesGestes(texte7.replace(CITATION, "")).filter((g2) => g2 !== "illisible");
   }
   function ecrireLesGestes(avant, gestes, espece) {
     const citations = [];
@@ -1277,10 +1410,10 @@ ${ecrireLeGeste(g2)}`;
       }
     };
   }
-  function el(doc, nom, classe = "", texte6) {
+  function el(doc, nom, classe = "", texte7) {
     const e = doc.createElement(nom);
     if (classe !== "") e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function cadre2(doc, adresse2, classe) {
@@ -1300,8 +1433,8 @@ ${ecrireLeGeste(g2)}`;
     a.setAttribute("aria-label", `${mot5} : ${de}`);
     return a;
   }
-  var ligne = (doc, classe, texte6) => texte6 === "" ? [] : [
-    el(doc, "p", classe, texte6)
+  var ligne = (doc, classe, texte7) => texte7 === "" ? [] : [
+    el(doc, "p", classe, texte7)
   ];
   function titre(doc, mot5, combien) {
     const t = el(doc, "h3", "wm-prl__titre", mot5);
@@ -1405,7 +1538,7 @@ ${ecrireLeGeste(g2)}`;
     const rayons = [];
     if (s.champions.length > 0) {
       rayons.push(rayon("Champions", `${compter(s.champions.filter((c) => c.libre).length, "libre")} sur ${s.champions.length}`, paire(s.champions.map((c) => {
-        const etat = c.libre ? "Libre" : c.reservePar === null ? "R\xE9serv\xE9" : `R\xE9serv\xE9 par ${c.reservePar}`;
+        const etat = c.libre ? "Libre" : c.jouePar !== void 0 && c.jouePar !== null ? c.jouePar === "" ? "Jou\xE9" : `Jou\xE9 par ${c.jouePar}` : c.reservePar === null ? "R\xE9serv\xE9" : `R\xE9serv\xE9 par ${c.reservePar}`;
         const faits = el(doc, "p", "wm-prl__faits");
         const type = el(doc, "span", `wm-type wm-type--${c.type}`, nomDuType(c.type));
         type.dataset.wmType = c.type;
@@ -1433,7 +1566,16 @@ ${ecrireLeGeste(g2)}`;
       }))));
     }
     if (s.jouables.length > 0) {
-      rayons.push(rayon("Personnages des jeux", compter(s.jouables.length, "personnage"), paire(s.jouables.map((p) => fiche(doc, p, JOUABLES, "Voir sa fiche")))));
+      rayons.push(rayon("Personnages des jeux", compter(s.jouables.length, "personnage"), paire(s.jouables.map((p) => {
+        if (p.etat === void 0) return fiche(doc, p, JOUABLES, "Voir sa fiche");
+        const qui = p.tenuPar ?? "";
+        const mot5 = p.etat === "joue" ? qui === "" ? "Jou\xE9" : `Jou\xE9 par ${qui}` : p.etat === "reserve" ? qui === "" ? "R\xE9serv\xE9" : `R\xE9serv\xE9 par ${qui}` : p.etat === "pnj" ? "PNJ" : "Libre";
+        const pastille2 = el(doc, "span", "wm-prl__etat", mot5);
+        if (p.etat === "libre") pastille2.classList.add("wm-prl__etat--libre");
+        return fiche(doc, p, JOUABLES, "Voir sa fiche", [], [
+          pastille2
+        ]);
+      }))));
     }
     if (s.intrigues.length > 0) {
       rayons.push(rayon("Li\xE9s \xE0 l'intrigue", compter(s.intrigues.reduce((n, i) => n + i.roles.length, 0), "r\xF4le"), ...s.intrigues.map((i) => {
@@ -1442,7 +1584,11 @@ ${ecrireLeGeste(g2)}`;
         for (const r of i.roles) {
           const un = el(doc, "div", "wm-prl__role");
           const qui = el(doc, "div");
-          qui.append(el(doc, "h5", "wm-prl__nom", r.nom), ...ligne(doc, "wm-prl__info", r.age));
+          qui.append(
+            el(doc, "h5", "wm-prl__nom", r.nom),
+            ...ligne(doc, "wm-prl__info", r.age),
+            ...ligne(doc, "wm-prl__info wm-prl__pris", r.pris === void 0 || r.pris.length === 0 ? "" : `Pris par ${r.pris.join(", ")}`)
+          );
           un.append(qui, el(doc, "p", "wm-prl__debut wm-prl__debut--3", r.texte));
           roles.append(un);
         }
@@ -1520,10 +1666,10 @@ ${ecrireLeGeste(g2)}`;
 
   // src/adaptateurs/navigateur/choix-de-pokemon.ts
   var RECHERCHE_DES = 12;
-  function el2(doc, nom, classe = "", texte6) {
+  function el2(doc, nom, classe = "", texte7) {
     const e = doc.createElement(nom);
     if (classe !== "") e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function sprite(o, especeId) {
@@ -1859,7 +2005,7 @@ ${ecrireLeGeste(g2)}`;
     }
     return sortie;
   }
-  var FAMILLES = [
+  var FAMILLES2 = [
     [
       "ball",
       "Pour attraper"
@@ -1892,7 +2038,7 @@ ${ecrireLeGeste(g2)}`;
   function sacDuRecap(sac) {
     const sections = [];
     const vues = /* @__PURE__ */ new Set();
-    for (const [famille, titre2] of FAMILLES) {
+    for (const [famille, titre2] of FAMILLES2) {
       vues.add(famille);
       const lignes = sac.filter((l) => l.famille === famille && l.quantite > 0);
       if (lignes.length > 0) sections.push({
@@ -2206,10 +2352,10 @@ ${ecrireLeGeste(g2)}`;
   }
 
   // src/adaptateurs/navigateur/module-recap.ts
-  function element(doc, balise2, classe, texte6) {
+  function element(doc, balise2, classe, texte7) {
     const e = doc.createElement(balise2);
     e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function adresseDuSprite(depot, especeId) {
@@ -2242,11 +2388,11 @@ ${ecrireLeGeste(g2)}`;
       li.setAttribute("aria-current", "true");
     }
     li.appendChild(sprite2(doc, decor, m.especeId, "wm-recap__sprite"));
-    const texte6 = element(doc, "span", "wm-recap__texte");
-    texte6.appendChild(element(doc, "span", "wm-recap__nom", nomDuMembre(m)));
-    texte6.appendChild(jauge(doc, m.pv, m.pvMax));
-    texte6.appendChild(element(doc, "span", "wm-recap__pv", `${m.pv}/${m.pvMax} PV`));
-    li.appendChild(texte6);
+    const texte7 = element(doc, "span", "wm-recap__texte");
+    texte7.appendChild(element(doc, "span", "wm-recap__nom", nomDuMembre(m)));
+    texte7.appendChild(jauge(doc, m.pv, m.pvMax));
+    texte7.appendChild(element(doc, "span", "wm-recap__pv", `${m.pv}/${m.pvMax} PV`));
+    li.appendChild(texte7);
     return li;
   }
   function bloc(doc, titre2) {
@@ -2289,10 +2435,10 @@ ${ecrireLeGeste(g2)}`;
       const liste4 = element(doc, "ul", "wm-recap__liste");
       const li = element(doc, "li", "wm-recap__membre");
       li.appendChild(sprite2(doc, decor, b.fini.especeId, "wm-recap__sprite"));
-      const texte6 = element(doc, "span", "wm-recap__texte");
-      texte6.appendChild(element(doc, "span", "wm-recap__nom", b.fini.nom));
-      texte6.appendChild(element(doc, "span", "wm-recap__pv", `niv. ${b.fini.niveau}`));
-      li.appendChild(texte6);
+      const texte7 = element(doc, "span", "wm-recap__texte");
+      texte7.appendChild(element(doc, "span", "wm-recap__nom", b.fini.nom));
+      texte7.appendChild(element(doc, "span", "wm-recap__pv", `niv. ${b.fini.niveau}`));
+      li.appendChild(texte7);
       liste4.appendChild(li);
       section2.appendChild(liste4);
       return section2;
@@ -2336,8 +2482,8 @@ ${ecrireLeGeste(g2)}`;
       for (const g2 of b.gains) {
         const li = element(doc, "li", "wm-recap__membre");
         li.appendChild(sprite2(doc, decor, g2.membre.especeId, "wm-recap__sprite"));
-        const texte6 = element(doc, "span", "wm-recap__texte");
-        texte6.appendChild(element(doc, "span", "wm-recap__nom", nomDuMembre(g2.membre)));
+        const texte7 = element(doc, "span", "wm-recap__texte");
+        texte7.appendChild(element(doc, "span", "wm-recap__nom", nomDuMembre(g2.membre)));
         const boite = element(doc, "span", "wm-recap__jauge");
         boite.dataset.wmXp = "oui";
         const acquis = element(doc, "span", "wm-recap__barre");
@@ -2345,12 +2491,12 @@ ${ecrireLeGeste(g2)}`;
         const attendu = element(doc, "span", "wm-recap__barre wm-recap__barre--attente");
         attendu.style.width = `${g2.partEnAttente}%`;
         boite.append(acquis, attendu);
-        texte6.appendChild(boite);
+        texte7.appendChild(boite);
         const dit = g2.niveauApres === null ? `niv. ${g2.membre.niveau} \xB7 +${g2.gain} XP` : `niv. ${g2.membre.niveau} \u2192 ${g2.niveauApres} \xB7 +${g2.gain} XP`;
         const ligne3 = element(doc, "span", "wm-recap__pv", dit);
         if (g2.niveauApres !== null) ligne3.dataset.wmMonte = "oui";
-        texte6.appendChild(ligne3);
-        li.appendChild(texte6);
+        texte7.appendChild(ligne3);
+        li.appendChild(texte7);
         liste4.appendChild(li);
       }
       section2.appendChild(liste4);
@@ -2577,7 +2723,7 @@ ${ecrireLeGeste(g2)}`;
     const n = entier3(valeur);
     return n !== null && Number.isInteger(n) && n > 0 ? n : null;
   }
-  function texte2(valeur) {
+  function texte3(valeur) {
     return typeof valeur === "string" && valeur !== "" ? valeur : null;
   }
   function evenementDepuis(type, charge) {
@@ -2606,7 +2752,7 @@ ${ecrireLeGeste(g2)}`;
         };
       }
       case "xp": {
-        const pokemonId = texte2(c.pokemonId);
+        const pokemonId = texte3(c.pokemonId);
         const gain = entier3(c.gain);
         return pokemonId === null || gain === null ? null : {
           type: "xp",
@@ -2648,7 +2794,7 @@ ${ecrireLeGeste(g2)}`;
     for (const brut of donnees) {
       if (typeof brut !== "object" || brut === null) continue;
       const r = brut;
-      const joueurId = texte2(r.joueur_id);
+      const joueurId = texte3(r.joueur_id);
       const messageId = entierPositif(r.message_id);
       if (joueurId === null || messageId === null) continue;
       const evenement = evenementDepuis(r.type, r.charge);
@@ -2797,21 +2943,21 @@ ${ecrireLeGeste(g2)}`;
   // src/navigateur/redaction.ts
   var MOT_DE_CLOTURE = "[cloture]";
   var EST_UNE_CLOTURE = /\[\s*cl[oô]ture\s*\]/i;
-  function clotureDemandee(texte6) {
-    return EST_UNE_CLOTURE.test(texte6);
+  function clotureDemandee(texte7) {
+    return EST_UNE_CLOTURE.test(texte7);
   }
-  function avecLaCloture(texte6) {
-    if (clotureDemandee(texte6)) return texte6;
-    const propre = texte6.replace(/\s+$/, "");
+  function avecLaCloture(texte7) {
+    if (clotureDemandee(texte7)) return texte7;
+    const propre = texte7.replace(/\s+$/, "");
     return propre === "" ? MOT_DE_CLOTURE : `${propre}
 
 ${MOT_DE_CLOTURE}`;
   }
-  function sansLaCloture(texte6) {
-    return texte6.replace(EST_UNE_CLOTURE, "").replace(/\s+$/, "");
+  function sansLaCloture(texte7) {
+    return texte7.replace(EST_UNE_CLOTURE, "").replace(/\s+$/, "");
   }
-  function basculerLaCloture(texte6) {
-    return clotureDemandee(texte6) ? sansLaCloture(texte6) : avecLaCloture(texte6);
+  function basculerLaCloture(texte7) {
+    return clotureDemandee(texte7) ? sansLaCloture(texte7) : avecLaCloture(texte7);
   }
 
   // src/adaptateurs/navigateur/module-bilan.ts
@@ -2961,15 +3107,15 @@ ${MOT_DE_CLOTURE}`;
     for (const post of doc.querySelectorAll('[class*="post--"]')) {
       const trouve = /post--(\d+)/.exec(post.className);
       if (trouve === null) continue;
-      const texte6 = pseudoLu(sansDecor(post.querySelector(".postprofile-name")));
-      if (texte6 !== "") pseudos.set(Number(trouve[1]), texte6);
+      const texte7 = pseudoLu(sansDecor(post.querySelector(".postprofile-name")));
+      if (texte7 !== "") pseudos.set(Number(trouve[1]), texte7);
     }
     return (messageId) => pseudos.get(messageId) ?? null;
   }
-  function element2(doc, balise2, classe, texte6) {
+  function element2(doc, balise2, classe, texte7) {
     const e = doc.createElement(balise2);
     e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function premierMessage(doc) {
@@ -2982,11 +3128,11 @@ ${MOT_DE_CLOTURE}`;
     bouton4.className = "wm-bilan__bouton";
     const note = element2(doc, "p", "wm-bilan__cloture-note");
     const rafraichir = () => {
-      const { demandee, libelle: libelle2, note: texte6 } = etatDuBoutonDeCloture(clotureDemandee(brouillon.lire()));
+      const { demandee, libelle: libelle2, note: texte7 } = etatDuBoutonDeCloture(clotureDemandee(brouillon.lire()));
       bouton4.textContent = libelle2;
       bouton4.setAttribute("aria-pressed", String(demandee));
       bouton4.classList.toggle("wm-bilan__bouton--pose", demandee);
-      note.textContent = texte6;
+      note.textContent = texte7;
     };
     bouton4.addEventListener("click", () => {
       brouillon.ecrire(basculerLaCloture(brouillon.lire()));
@@ -3137,10 +3283,10 @@ ${MOT_DE_CLOTURE}`;
   // src/adaptateurs/navigateur/module-marche.ts
   var TABLEAU = "[data-wm-marche]";
   var CORPS = ".postbody .content";
-  function el3(doc, nom, classe = "", texte6) {
+  function el3(doc, nom, classe = "", texte7) {
     const e = doc.createElement(nom);
     if (classe !== "") e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function bouton2(doc, mot5, faire2, style = "plein") {
@@ -3717,8 +3863,8 @@ ${MOT_DE_CLOTURE}`;
       const marqueurs = [
         ...corps.querySelectorAll(".wm-marqueur")
       ].filter((m) => m.closest("blockquote") === null && (m.textContent ?? "").includes("[[WM-MARCHE:"));
-      const texte6 = marqueurs.map((m) => m.textContent ?? "").join("");
-      return lireLesGestes(texte6).flatMap((geste, i) => geste === "illisible" ? [] : [
+      const texte7 = marqueurs.map((m) => m.textContent ?? "").join("");
+      return lireLesGestes(texte7).flatMap((geste, i) => geste === "illisible" ? [] : [
         {
           corps,
           id: Number(id[1]),
@@ -3747,15 +3893,15 @@ ${MOT_DE_CLOTURE}`;
       return n;
     };
     sauts(marqueur, "nextSibling");
-    const texte6 = sauts(marqueur, "previousSibling");
-    if (texte6 === null || texte6.nodeType !== 3) return;
-    const lu3 = seul(texte6.textContent ?? "");
+    const texte7 = sauts(marqueur, "previousSibling");
+    if (texte7 === null || texte7.nodeType !== 3) return;
+    const lu3 = seul(texte7.textContent ?? "");
     if (!lu3.endsWith(seul(phrase))) return;
     const reste = lu3.slice(0, lu3.length - seul(phrase).length).trim();
     if (reste !== "" && !reste.startsWith("@")) return;
-    const avant = texte6.previousSibling;
-    const cache = el3(doc, "span", "wm-troc__cache", texte6.textContent ?? "");
-    texte6.replaceWith(cache);
+    const avant = texte7.previousSibling;
+    const cache = el3(doc, "span", "wm-troc__cache", texte7.textContent ?? "");
+    texte7.replaceWith(cache);
     if (avant !== null && avant.nodeType === 1 && (avant.textContent ?? "").startsWith("@")) {
       const lien3 = el3(doc, "span", "wm-troc__cache");
       avant.replaceWith(lien3);
@@ -3955,8 +4101,8 @@ ${MOT_DE_CLOTURE}`;
   var IDEE_MAX = 3e3;
   var TITRE_MAX = 160;
   var AVATAR_MAX = 500;
-  function encoder2(texte6) {
-    return encodeURIComponent(texte6).replace(/[!'()*.~_-]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  function encoder2(texte7) {
+    return encodeURIComponent(texte7).replace(/[!'()*.~_-]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
   }
   function avatarSur(brut) {
     const a = (brut ?? "").trim();
@@ -3999,22 +4145,22 @@ ${MOT_DE_CLOTURE}`;
       if (typeof o.messageId !== "number" || !TYPES_DE_RP.includes(type) || o.quoi !== "partenaire" && o.quoi !== "libre" || typeof o.forumUserId !== "number" || typeof o.deposeLe !== "string") {
         return [];
       }
-      const texte6 = (v) => typeof v === "string" ? v : "";
+      const texte7 = (v) => typeof v === "string" ? v : "";
       return [
         {
           messageId: o.messageId,
           quoi: o.quoi,
           type,
           contexte: o.contexte === true,
-          idee: texte6(o.idee),
-          pseudo: texte6(o.pseudo),
+          idee: texte7(o.idee),
+          pseudo: texte7(o.pseudo),
           forumUserId: o.forumUserId,
-          avatar: avatarSur(texte6(o.avatar)),
+          avatar: avatarSur(texte7(o.avatar)),
           deposeLe: o.deposeLe,
           trouve: o.trouve === true,
           rpSujetId: typeof o.rpSujetId === "number" ? o.rpSujetId : null,
-          rpTitre: texte6(o.rpTitre),
-          rpLieu: texte6(o.rpLieu)
+          rpTitre: texte7(o.rpTitre),
+          rpLieu: texte7(o.rpLieu)
         }
       ];
     });
@@ -4058,8 +4204,8 @@ ${MOT_DE_CLOTURE}`;
       "retire"
     ];
   }
-  function sujetColle(texte6) {
-    const t = texte6.trim();
+  function sujetColle(texte7) {
+    const t = texte7.trim();
     const m = /(?:^|\/)t(\d{1,9})(?:[-#?p/]|$)/.exec(t) ?? /^(\d{1,9})$/.exec(t);
     if (m === null) return null;
     const n = Number(m[1]);
@@ -4084,10 +4230,10 @@ ${ecrireLaDemande(d)}`;
   // src/adaptateurs/navigateur/module-demandes-de-rp.ts
   var TABLEAU2 = "[data-wm-demandes-rp]";
   var FORMULAIRE = "wm-demandes-rp-formulaire";
-  function el4(doc, tag, classe, texte6) {
+  function el4(doc, tag, classe, texte7) {
     const e = doc.createElement(tag);
     e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function initiales(pseudo) {
@@ -4275,7 +4421,7 @@ ${ecrireLaDemande(d)}`;
     const bloc2 = el4(doc, "div", "wm-demandes-rp__choix");
     bloc2.setAttribute("role", "radiogroup");
     const ecouteurs = [];
-    for (const [valeur, texte6] of options) {
+    for (const [valeur, texte7] of options) {
       const label = el4(doc, "label", "wm-demandes-rp__option");
       const input = el4(doc, "input", "wm-demandes-rp__radio");
       input.type = "radio";
@@ -4283,7 +4429,7 @@ ${ecrireLaDemande(d)}`;
       input.value = valeur;
       input.checked = valeur === defaut;
       input.addEventListener("change", () => ecouteurs.forEach((f) => f()));
-      label.append(input, el4(doc, "span", "wm-demandes-rp__option-mot", texte6));
+      label.append(input, el4(doc, "span", "wm-demandes-rp__option-mot", texte7));
       bloc2.append(label);
     }
     return {
@@ -4372,11 +4518,11 @@ ${ecrireLaDemande(d)}`;
       montrer();
     });
     montrer();
-    const ajouter2 = (texte6) => {
+    const ajouter2 = (texte7) => {
       const avant = d.brouillon.lire().trim();
-      d.brouillon.ecrire(avant === "" ? texte6 : `${avant}
+      d.brouillon.ecrire(avant === "" ? texte7 : `${avant}
 
-${texte6}`);
+${texte7}`);
     };
     ecrire.addEventListener("click", () => {
       if (!libre) {
@@ -4438,8 +4584,8 @@ ${texte6}`);
   var MARQUEUR = /\[\[WM-MIRACLE:([^\]]*)\]\]/;
   var UUID2 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var SURNOM_MAX = 40;
-  function encoder3(texte6) {
-    return encodeURIComponent(texte6).replace(/[!'()*.~_-]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  function encoder3(texte7) {
+    return encodeURIComponent(texte7).replace(/[!'()*.~_-]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
   }
   function decoder2(brut) {
     try {
@@ -4458,8 +4604,8 @@ ${texte6}`);
     const surnom = encoder3((c.surnom ?? "").slice(0, SURNOM_MAX));
     return `[[WM-MIRACLE:${d.pokemonId},${c.especeId},${c.niveau},${c.sexe},${surnom}]]`;
   }
-  function lireLaDemande(texte6) {
-    const m = MARQUEUR.exec(texte6);
+  function lireLaDemande(texte7) {
+    const m = MARQUEUR.exec(texte7);
     if (m === null) return null;
     const [pokemonId, espece, niveau, sexe, surnom] = m[1].split(",");
     const especeId = entier4(espece, 1, 99999);
@@ -4533,8 +4679,8 @@ ${texte6}`);
     return `J'envoie ${nom} \xE0 l'\xE9change miracle.`;
   }
   var MARQUEUR2 = /\[\[WM-MIRACLE:[^\]]*\]\]/g;
-  function avecLaDemande(texte6, pokemonId, carte2, nom) {
-    const sans = sansLaDemande(texte6);
+  function avecLaDemande(texte7, pokemonId, carte2, nom) {
+    const sans = sansLaDemande(texte7);
     const demande = `${phraseDeLaDemande(nom)}
 ${ecrireLaDemande2({
       pokemonId,
@@ -4544,21 +4690,21 @@ ${ecrireLaDemande2({
 
 ${demande}`;
   }
-  function sansLaDemande(texte6) {
-    return texte6.replace(/J'envoie [^\n]* à l'échange miracle\.\n?(?=\[\[WM-MIRACLE:)/g, "").replace(MARQUEUR2, "").trim();
+  function sansLaDemande(texte7) {
+    return texte7.replace(/J'envoie [^\n]* à l'échange miracle\.\n?(?=\[\[WM-MIRACLE:)/g, "").replace(MARQUEUR2, "").trim();
   }
-  function pokemonDeLaReponse(texte6) {
-    const d = lireLaDemande(texte6);
+  function pokemonDeLaReponse(texte7) {
+    const d = lireLaDemande(texte7);
     return d === null || d === "illisible" ? null : d.pokemonId;
   }
 
   // src/adaptateurs/navigateur/module-miracle.ts
   var GUICHET = "[data-wm-miracle]";
   var CORPS2 = ".postbody .content";
-  function el5(doc, nom, classe = "", texte6) {
+  function el5(doc, nom, classe = "", texte7) {
     const e = doc.createElement(nom);
     if (classe !== "") e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function sprite4(d, especeId) {
@@ -4580,8 +4726,8 @@ ${demande}`;
     });
     doc.querySelector("#text_editor_textarea")?.focus?.();
   }
-  function mot2(doc, texte6) {
-    return el5(doc, "p", "wm-marche__mot", texte6);
+  function mot2(doc, texte7) {
+    return el5(doc, "p", "wm-marche__mot", texte7);
   }
   function choisir2(d, mien, b) {
     const { doc } = d;
@@ -4737,8 +4883,8 @@ ${demande}`;
   function ecrireLaDemande3(d) {
     return `[[WM-REFUGE:${d.offreId},${d.especeId},${d.palier}]]`;
   }
-  function lireLaDemande2(texte6) {
-    const m = MARQUEUR3.exec(texte6);
+  function lireLaDemande2(texte7) {
+    const m = MARQUEUR3.exec(texte7);
     if (m === null) return null;
     const [offreId, espece, palier] = m[1].split(",");
     const especeId = /^\d{1,5}$/.test(espece ?? "") ? Number(espece) : 0;
@@ -4853,8 +4999,8 @@ ${demande}`;
     return `J'adopte ${espece} au refuge.`;
   }
   var MARQUEUR4 = /\[\[WM-REFUGE:[^\]]*\]\]/g;
-  function avecLaDemande2(texte6, o) {
-    const sans = sansLaDemande2(texte6);
+  function avecLaDemande2(texte7, o) {
+    const sans = sansLaDemande2(texte7);
     const demande = `${phraseDeLaDemande2(o.espece)}
 ${ecrireLaDemande3({
       offreId: o.id,
@@ -4865,21 +5011,21 @@ ${ecrireLaDemande3({
 
 ${demande}`;
   }
-  function sansLaDemande2(texte6) {
-    return texte6.replace(/J'adopte [^\n]* au refuge\.\n?(?=\[\[WM-REFUGE:)/g, "").replace(MARQUEUR4, "").trim();
+  function sansLaDemande2(texte7) {
+    return texte7.replace(/J'adopte [^\n]* au refuge\.\n?(?=\[\[WM-REFUGE:)/g, "").replace(MARQUEUR4, "").trim();
   }
-  function offreDeLaReponse(texte6) {
-    const d = lireLaDemande2(texte6);
+  function offreDeLaReponse(texte7) {
+    const d = lireLaDemande2(texte7);
     return d === null || d === "illisible" ? null : d.offreId;
   }
 
   // src/adaptateurs/navigateur/module-refuge.ts
   var GUICHET2 = "[data-wm-refuge]";
   var CORPS3 = ".postbody .content";
-  function el6(doc, nom, classe = "", texte6) {
+  function el6(doc, nom, classe = "", texte7) {
     const e = doc.createElement(nom);
     if (classe !== "") e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function sprite5(d, especeId) {
@@ -4901,7 +5047,7 @@ ${demande}`;
     });
     doc.querySelector("#text_editor_textarea")?.focus?.();
   }
-  var mot3 = (doc, texte6) => el6(doc, "p", "wm-marche__mot", texte6);
+  var mot3 = (doc, texte7) => el6(doc, "p", "wm-marche__mot", texte7);
   function pensionnaires(d, refuge, agir) {
     const { doc } = d;
     const bloc2 = el6(doc, "div", "wm-marche__choix");
@@ -5178,21 +5324,21 @@ ${demande}`;
   var VIDE = {
     sections: []
   };
-  function texte3(v) {
+  function texte4(v) {
     return typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
   }
   function adresse(v) {
-    const a = texte3(v);
+    const a = texte4(v);
     return /^\/(?!\/)[^\s]*$/.test(a) ? a : null;
   }
   function entreeDepuis(brute) {
     if (typeof brute !== "object" || brute === null) return null;
     const r = brute;
-    const titre2 = texte3(r.titre);
-    const slug2 = texte3(r.slug);
+    const titre2 = texte4(r.titre);
+    const slug2 = texte4(r.slug);
     if (titre2 === "" || slug2 === "") return null;
     return {
-      numero: texte3(r.numero),
+      numero: texte4(r.numero),
       slug: slug2,
       titre: titre2,
       adresse: adresse(r.adresse)
@@ -5209,7 +5355,7 @@ ${demande}`;
       if (!Array.isArray(s.entrees)) continue;
       const entrees = s.entrees.map(entreeDepuis).filter((e) => e !== null);
       if (entrees.length > 0) sections.push({
-        titre: texte3(s.titre),
+        titre: texte4(s.titre),
         entrees
       });
     }
@@ -5267,10 +5413,10 @@ ${demande}`;
   }
 
   // src/adaptateurs/navigateur/module-annexes.ts
-  function element3(doc, balise2, classe, texte6) {
+  function element3(doc, balise2, classe, texte7) {
     const e = doc.createElement(balise2);
     e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function entreeEnDOM2(doc, e) {
@@ -5429,14 +5575,14 @@ ${demande}`;
   var MARQUEUR_DE_REPRISE = /\[\[WM-REPRISE:([^\]]+)\]\]/;
   var UUID5 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var DEPOTS_PAR_MESSAGE_MAX = 2;
-  function lireLaReprise(texte6) {
-    return lireAvec(MARQUEUR_DE_REPRISE, texte6);
+  function lireLaReprise(texte7) {
+    return lireAvec(MARQUEUR_DE_REPRISE, texte7);
   }
-  function lireLesDepots(texte6) {
-    return lireAvec(MARQUEUR_DE_DEPOT, texte6);
+  function lireLesDepots(texte7) {
+    return lireAvec(MARQUEUR_DE_DEPOT, texte7);
   }
-  function lireAvec(marqueur, texte6) {
-    const m = marqueur.exec(texte6);
+  function lireAvec(marqueur, texte7) {
+    const m = marqueur.exec(texte7);
     if (m === null) return null;
     const depots = [];
     const ecartees = [];
@@ -5493,10 +5639,10 @@ ${demande}`;
   // src/adaptateurs/navigateur/module-depot.ts
   var CORPS4 = ".postbody .content";
   var LIGNE = /^\s*—\s*(.+?)\s*$/;
-  function el7(doc, nom, classe, texte6) {
+  function el7(doc, nom, classe, texte7) {
     const e = doc.createElement(nom);
     e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function nomEtEspece(d, nomDEspece) {
@@ -5669,13 +5815,13 @@ ${demande}`;
     lire() {
       return instance(this.#champ)?.val() ?? this.#champ.value;
     }
-    ecrire(texte6) {
+    ecrire(texte7) {
       const edit = instance(this.#champ);
       if (edit) {
-        edit.val(texte6);
+        edit.val(texte7);
         edit.updateOriginal?.();
       } else {
-        this.#champ.value = texte6;
+        this.#champ.value = texte7;
       }
       this.#prevenir();
     }
@@ -5711,8 +5857,8 @@ ${demande}`;
   // src/adaptateurs/navigateur/marqueurs.ts
   var MARQUEUR5 = /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-MIRACLE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PARTENAIRE:[^\]]*\]\]|\[\[WM-REFUGE:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
   var CORPS5 = ".postbody .content";
-  function masquerDansUnNoeud(texte6, doc) {
-    const contenu = texte6.data;
+  function masquerDansUnNoeud(texte7, doc) {
+    const contenu = texte7.data;
     MARQUEUR5.lastIndex = 0;
     if (!MARQUEUR5.test(contenu)) return;
     MARQUEUR5.lastIndex = 0;
@@ -5733,7 +5879,7 @@ ${demande}`;
     if (curseur < contenu.length) {
       morceaux2.appendChild(doc.createTextNode(contenu.slice(curseur)));
     }
-    texte6.replaceWith(morceaux2);
+    texte7.replaceWith(morceaux2);
   }
   function masquerLesMarqueurs(doc) {
     let masques = 0;
@@ -5741,11 +5887,11 @@ ${demande}`;
       const parcours = doc.createTreeWalker(corps, NodeFilter.SHOW_TEXT);
       const textes = [];
       while (parcours.nextNode()) textes.push(parcours.currentNode);
-      for (const texte6 of textes) {
+      for (const texte7 of textes) {
         MARQUEUR5.lastIndex = 0;
-        const combien = (texte6.data.match(MARQUEUR5) ?? []).length;
+        const combien = (texte7.data.match(MARQUEUR5) ?? []).length;
         if (combien === 0) continue;
-        masquerDansUnNoeud(texte6, doc);
+        masquerDansUnNoeud(texte7, doc);
         masques += combien;
       }
     }
@@ -5753,11 +5899,11 @@ ${demande}`;
   }
 
   // src/navigateur/recherche-annexes.ts
-  function plier2(texte6) {
+  function plier2(texte7) {
     let plat = "";
     const vers = [];
-    for (let i = 0; i < texte6.length; i++) {
-      const c = texte6[i].toLowerCase().replace("\u0153", "oe").replace("\xE6", "ae").normalize("NFD").replace(/\p{M}/gu, "");
+    for (let i = 0; i < texte7.length; i++) {
+      const c = texte7[i].toLowerCase().replace("\u0153", "oe").replace("\xE6", "ae").normalize("NFD").replace(/\p{M}/gu, "");
       for (const l of c) {
         plat += /[a-z0-9]/.test(l) ? l : " ";
         vers.push(i);
@@ -5772,13 +5918,13 @@ ${demande}`;
     return plier2(titre2).plat.replace(/ /g, "");
   }
   var VIDES = new Set("a au aux ce ces d dans de des du elle en est et il je l la le les leur m ma mes mon n ne ou par pas pour qu que qui s sa se ses son sur t ta te tes ton tu un une y".split(" "));
-  function motsDe(texte6) {
+  function motsDe(texte7) {
     return [
-      ...new Set(plier2(texte6).plat.split(/ +/).filter((m) => m !== ""))
+      ...new Set(plier2(texte7).plat.split(/ +/).filter((m) => m !== ""))
     ];
   }
-  function motsUtiles(texte6) {
-    const tous = motsDe(texte6);
+  function motsUtiles(texte7) {
+    const tous = motsDe(texte7);
     const utiles = tous.filter((m) => !VIDES.has(m));
     return utiles.length > 0 ? utiles : tous;
   }
@@ -5806,46 +5952,46 @@ ${demande}`;
     }
     return trouvees.sort((a, b) => a[0] - b[0]);
   }
-  function placesDans(texte6, mots, mode) {
-    return places(plier2(texte6), motifs(mots, mode));
+  function placesDans(texte7, mots, mode) {
+    return places(plier2(texte7), motifs(mots, mode));
   }
-  function decouper(texte6, ou, de = 0, a = texte6.length) {
+  function decouper(texte7, ou, de = 0, a = texte7.length) {
     const sortie = [];
     let ici = de;
     for (const [debut, fin] of ou) {
       if (debut < ici || fin > a) continue;
       if (debut > ici) sortie.push({
-        texte: texte6.slice(ici, debut),
+        texte: texte7.slice(ici, debut),
         trouve: false
       });
       sortie.push({
-        texte: texte6.slice(debut, fin),
+        texte: texte7.slice(debut, fin),
         trouve: true
       });
       ici = fin;
     }
     if (ici < a) sortie.push({
-      texte: texte6.slice(ici, a),
+      texte: texte7.slice(ici, a),
       trouve: false
     });
     return sortie;
   }
   var LARGEUR2 = 190;
-  function extraire(texte6, ou) {
-    if (texte6 === "") return [];
+  function extraire(texte7, ou) {
+    if (texte7 === "") return [];
     let de = Math.max(0, (ou[0]?.[0] ?? 0) - 60);
-    if (de > 0) de = texte6.indexOf(" ", de) + 1;
-    let a = Math.min(texte6.length, de + LARGEUR2);
-    if (a < texte6.length) {
-      const espace = texte6.lastIndexOf(" ", a);
+    if (de > 0) de = texte7.indexOf(" ", de) + 1;
+    let a = Math.min(texte7.length, de + LARGEUR2);
+    if (a < texte7.length) {
+      const espace = texte7.lastIndexOf(" ", a);
       if (espace > (ou[0]?.[1] ?? de)) a = espace;
     }
-    const morceaux2 = decouper(texte6, ou, de, a);
+    const morceaux2 = decouper(texte7, ou, de, a);
     if (de > 0) morceaux2.unshift({
       texte: "\u2026 ",
       trouve: false
     });
-    if (a < texte6.length) morceaux2.push({
+    if (a < texte7.length) morceaux2.push({
       texte: " \u2026",
       trouve: false
     });
@@ -5854,28 +6000,28 @@ ${demande}`;
   function chercherDansLeBloc(bloc2, ms, refus, r) {
     const titre2 = plier2(bloc2.titre);
     const chemin = plier2(bloc2.chemin.join(" "));
-    const texte6 = plier2(bloc2.texte);
+    const texte7 = plier2(bloc2.texte);
     const champs = r.titresSeuls ? [
       titre2
     ] : [
       titre2,
       chemin,
-      texte6
+      texte7
     ];
     const dedans = (m, p) => p.plat.search(m) !== -1;
     const trouves = ms.filter((m) => champs.some((c) => dedans(m, c)));
     if (trouves.length === 0) return null;
     if (r.mode !== "un" && trouves.length < ms.length) return null;
-    if (!trouves.some((m) => dedans(m, titre2) || !r.titresSeuls && dedans(m, texte6))) {
+    if (!trouves.some((m) => dedans(m, titre2) || !r.titresSeuls && dedans(m, texte7))) {
       return null;
     }
     if (refus.some((m) => [
       titre2,
       chemin,
-      texte6
+      texte7
     ].some((c) => dedans(m, c)))) return null;
     const dansLeTitre = places(titre2, ms);
-    const dansLeTexte = r.titresSeuls ? [] : places(texte6, ms);
+    const dansLeTexte = r.titresSeuls ? [] : places(texte7, ms);
     return {
       bloc: bloc2,
       titre: decouper(bloc2.titre, dansLeTitre),
@@ -5976,10 +6122,10 @@ ${demande}`;
     "SUB",
     "SMALL"
   ]);
-  function element4(doc, balise2, classe, texte6) {
+  function element4(doc, balise2, classe, texte7) {
     const e = doc.createElement(balise2);
     e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function lireLesBlocs(page) {
@@ -6161,10 +6307,10 @@ ${demande}`;
     return bloc2;
   }
   function choix3(doc, options) {
-    return options.map(([valeur, texte6]) => {
+    return options.map(([valeur, texte7]) => {
       const o = doc.createElement("option");
       o.value = valeur;
-      o.textContent = texte6;
+      o.textContent = texte7;
       return o;
     });
   }
@@ -6180,9 +6326,9 @@ ${demande}`;
     if (entete === null || doc.querySelector(".wm-rech-ouvrir") !== null) return false;
     const sommaire = sommaireDepuis(donnees);
     let ouvrirLaFenetre = null;
-    const ouvrir = (texte6) => {
+    const ouvrir = (texte7) => {
       ouvrirLaFenetre ??= construire(doc, sommaire, lire4);
-      ouvrirLaFenetre(texte6);
+      ouvrirLaFenetre(texte7);
     };
     const bouton4 = element4(doc, "button", "wm-rech-ouvrir");
     bouton4.type = "button";
@@ -6364,8 +6510,8 @@ ${demande}`;
       allerAuPassage(doc, lien3.hash);
       doc.defaultView?.history.replaceState(null, "", lien3.hash);
     });
-    return (texte6) => {
-      if (texte6 !== void 0) mots.value = texte6;
+    return (texte7) => {
+      if (texte7 !== void 0) mots.value = texte7;
       if (lecture === null || lecture.manquantes > 0) lancer();
       montrer();
       fenetre.showModal();
@@ -6500,16 +6646,16 @@ ${demande}`;
     bouton4.className = "wm-tw-mot";
     bouton4.setAttribute("aria-expanded", "false");
     bouton4.setAttribute("aria-label", "Passage masqu\xE9, afficher");
-    const texte6 = doc.createElement("span");
-    texte6.className = "wm-tw-mot__texte";
-    texte6.setAttribute("aria-hidden", "true");
-    while (balise2.firstChild !== null) texte6.appendChild(balise2.firstChild);
-    bouton4.appendChild(texte6);
+    const texte7 = doc.createElement("span");
+    texte7.className = "wm-tw-mot__texte";
+    texte7.setAttribute("aria-hidden", "true");
+    while (balise2.firstChild !== null) texte7.appendChild(balise2.firstChild);
+    bouton4.appendChild(texte7);
     let epingle = false;
     const montrer = (ouvert) => {
       bouton4.classList.toggle("wm-tw-mot--ouvert", ouvert);
       bouton4.setAttribute("aria-expanded", ouvert ? "true" : "false");
-      texte6.setAttribute("aria-hidden", ouvert ? "false" : "true");
+      texte7.setAttribute("aria-hidden", ouvert ? "false" : "true");
       if (ouvert) bouton4.removeAttribute("aria-label");
       else bouton4.setAttribute("aria-label", "Passage masqu\xE9, afficher");
     };
@@ -6577,8 +6723,8 @@ ${demande}`;
     const n = Number(trouve[1]);
     return Number.isInteger(n) && n > 0 ? n : null;
   }
-  function sansLeLibelle(texte6) {
-    return texte6.replace(/^[^:]*:\s*/, "").trim();
+  function sansLeLibelle(texte7) {
+    return texte7.replace(/^[^:]*:\s*/, "").trim();
   }
   function champ3(racine, libelle2) {
     for (const dl of Array.from(racine.querySelectorAll("dl"))) {
@@ -6603,10 +6749,10 @@ ${demande}`;
     if (dt === null) return;
     for (const n of Array.from(dt.childNodes)) {
       if (n.nodeType !== 3) continue;
-      const texte6 = n.textContent ?? "";
-      if (!texte6.includes("*")) continue;
-      const avant = texte6.slice(0, texte6.indexOf("*"));
-      const apres = texte6.slice(texte6.indexOf("*") + 1);
+      const texte7 = n.textContent ?? "";
+      if (!texte7.includes("*")) continue;
+      const avant = texte7.slice(0, texte7.indexOf("*"));
+      const apres = texte7.slice(texte7.indexOf("*") + 1);
       const etoile = dt.ownerDocument.createElement("span");
       etoile.className = "wm-profil-page__requis";
       etoile.textContent = "*";
@@ -7243,10 +7389,10 @@ ${demande}`;
     }
     return null;
   }
-  function surtitre(doc, texte6) {
+  function surtitre(doc, texte7) {
     const s = doc.createElement("span");
     s.className = "wm-infobulle__surtitre";
-    s.textContent = texte6;
+    s.textContent = texte7;
     return s;
   }
   function deuxStats(doc, lignes) {
@@ -7431,9 +7577,9 @@ ${demande}`;
     }
     return bouts.join(" \xB7 ");
   }
-  function messagesDepuis(texte6) {
-    if (typeof texte6 !== "string") return null;
-    const m = /(\d[\d   ]*)/.exec(texte6);
+  function messagesDepuis(texte7) {
+    if (typeof texte7 !== "string") return null;
+    const m = /(\d[\d   ]*)/.exec(texte7);
     if (m === null) return null;
     const n = Number(m[1].replace(/[  \s]/g, ""));
     return Number.isFinite(n) ? n : null;
@@ -7705,10 +7851,10 @@ ${demande}`;
       }
     };
   }
-  function el8(doc, balise2, classe = "", texte6 = "") {
+  function el8(doc, balise2, classe = "", texte7 = "") {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
-    if (texte6 !== "") e.textContent = texte6;
+    if (texte7 !== "") e.textContent = texte7;
     return e;
   }
   function icone2(doc, dessin) {
@@ -7719,8 +7865,8 @@ ${demande}`;
     svg2.innerHTML = dessin;
     return svg2;
   }
-  function petitBouton(doc, texte6, clic, classe) {
-    const b = el8(doc, "button", classe, texte6);
+  function petitBouton(doc, texte7, clic, classe) {
+    const b = el8(doc, "button", classe, texte7);
     b.type = "button";
     b.addEventListener("click", clic);
     return b;
@@ -7866,10 +8012,10 @@ ${demande}`;
   function memePreLien(a, b) {
     return JSON.stringify(a) === JSON.stringify(b);
   }
-  function el9(doc, balise2, classe, texte6) {
+  function el9(doc, balise2, classe, texte7) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   var HORS_APERCU = "script, iframe, object, embed, link, meta, base, form";
@@ -7889,14 +8035,14 @@ ${demande}`;
   function lu2(z) {
     return (z.textContent ?? "").replace(/ /g, " ").trim() === "" ? "" : z.innerText ?? z.textContent ?? "";
   }
-  function boutonPlat(doc, texte6, quoi) {
-    const b = el9(doc, "button", "wmp-form__bouton", texte6);
+  function boutonPlat(doc, texte7, quoi) {
+    const b = el9(doc, "button", "wmp-form__bouton", texte7);
     b.type = "button";
     b.addEventListener("click", quoi);
     return b;
   }
-  function boutonChoix(doc, texte6, choisi, quoi) {
-    const b = boutonPlat(doc, texte6, quoi);
+  function boutonChoix(doc, texte7, choisi, quoi) {
+    const b = boutonPlat(doc, texte7, quoi);
     b.setAttribute("aria-pressed", String(choisi));
     return b;
   }
@@ -7936,10 +8082,10 @@ ${demande}`;
     }
     return svg2;
   }
-  function boutonAjouter(doc, texte6, quoi) {
+  function boutonAjouter(doc, texte7, quoi) {
     const b = el9(doc, "button", "wmp-form__ajouter");
     b.type = "button";
-    b.append(plusDessine(doc), doc.createTextNode(texte6));
+    b.append(plusDessine(doc), doc.createTextNode(texte7));
     b.addEventListener("click", quoi);
     return b;
   }
@@ -7954,7 +8100,7 @@ ${demande}`;
   }
   function poserLaConfirmation(doc) {
     const boite = el9(doc, "dialog", "wmp-form__confirme");
-    const texte6 = el9(doc, "p", "wmp-form__confirme-dit");
+    const texte7 = el9(doc, "p", "wmp-form__confirme-dit");
     const rangee = el9(doc, "div", "wmp-form__confirme-boutons");
     const non = el9(doc, "button", "wmp-form__bouton", "Annuler");
     non.type = "button";
@@ -7962,7 +8108,7 @@ ${demande}`;
     oui.type = "button";
     oui.textContent = "Supprimer";
     rangee.append(non, oui);
-    boite.append(texte6, rangee);
+    boite.append(texte7, rangee);
     let fait = null;
     const fermer = () => {
       fait = null;
@@ -7983,7 +8129,7 @@ ${demande}`;
       n\u0153ud: boite,
       demander(question, quoi) {
         fait = quoi;
-        texte6.textContent = question;
+        texte7.textContent = question;
         const b = boite;
         if (typeof b.showModal === "function") b.showModal();
         else boite.setAttribute("open", "");
@@ -8881,10 +9027,10 @@ ${demande}`;
 
   // src/adaptateurs/navigateur/module-fossiles.ts
   var CIBLE = "[data-wm-fossiles]";
-  function el10(doc, balise2, classe, texte6) {
+  function el10(doc, balise2, classe, texte7) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function cadreDuFossile(doc, c, decor) {
@@ -9246,7 +9392,7 @@ ${demande}`;
     }
     return svg2;
   }
-  function texte4(doc, tag, classe, contenu) {
+  function texte5(doc, tag, classe, contenu) {
     const e = doc.createElement(tag);
     e.className = classe;
     e.textContent = contenu;
@@ -9259,11 +9405,11 @@ ${demande}`;
     carte2.append(dessinDOeuf(doc));
     const mots = doc.createElement("div");
     mots.className = "wm-oeuf__mots";
-    mots.append(texte4(doc, "span", "wm-oeuf__titre", titreDeLOeuf(o)));
+    mots.append(texte5(doc, "span", "wm-oeuf__titre", titreDeLOeuf(o)));
     const d = provenanceDeLOeuf(o, noms);
-    if (d !== null) mots.append(texte4(doc, "span", "wm-oeuf__sous", d));
+    if (d !== null) mots.append(texte5(doc, "span", "wm-oeuf__sous", d));
     const quand = trouveLe(o);
-    if (quand !== null) mots.append(texte4(doc, "span", "wm-oeuf__sous", quand));
+    if (quand !== null) mots.append(texte5(doc, "span", "wm-oeuf__sous", quand));
     carte2.append(mots);
     return carte2;
   }
@@ -9429,10 +9575,10 @@ ${demande}`;
 
   // src/adaptateurs/navigateur/module-pension.ts
   var CIBLE2 = "[data-wm-pension]";
-  function el11(doc, balise2, classe, texte6) {
+  function el11(doc, balise2, classe, texte7) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   function ligneDuTableau(doc, l, decor, reprise = null) {
@@ -9775,7 +9921,7 @@ ${demande}`;
   // src/navigateur/engagements.ts
   var entierPositif2 = (v) => Number.isInteger(v) && v > 0;
   var entierOuZero = (v) => Number.isInteger(v) && v >= 0;
-  var texte5 = (v) => typeof v === "string" ? v.trim() : "";
+  var texte6 = (v) => typeof v === "string" ? v.trim() : "";
   function engagementsDepuis(brut) {
     if (typeof brut !== "object" || brut === null) return null;
     const objets = brut.objets;
@@ -9795,8 +9941,8 @@ ${demande}`;
         sujets.push({
           sujetId: x.sujetId,
           quantite: x.quantite,
-          titre: texte5(x.titre),
-          zone: texte5(x.zone)
+          titre: texte6(x.titre),
+          zone: texte6(x.zone)
         });
       }
       if (sujets.length === 0) continue;
@@ -9849,10 +9995,10 @@ ${demande}`;
   }
 
   // src/adaptateurs/navigateur/module-engagements.ts
-  function element5(doc, balise2, classe, texte6) {
+  function element5(doc, balise2, classe, texte7) {
     const e = doc.createElement(balise2);
     if (classe !== "") e.className = classe;
-    if (texte6 !== void 0) e.textContent = texte6;
+    if (texte7 !== void 0) e.textContent = texte7;
     return e;
   }
   async function poserLesEngagements(x) {
@@ -9996,13 +10142,13 @@ ${demande}`;
       spriteDe: (id) => `/sprites/${id}.png`
     };
   }
-  g.wmRemplirLaReponse = (fossiles) => remplirLaReponse(document, lireLesFossiles(fossiles), (texte6) => {
+  g.wmRemplirLaReponse = (fossiles) => remplirLaReponse(document, lireLesFossiles(fossiles), (texte7) => {
     const zone = document.querySelector("#text_editor_textarea");
     if (zone === null) return false;
     const dedans = zone.value.trim();
-    zone.value = dedans === "" ? texte6 : `${dedans}
+    zone.value = dedans === "" ? texte7 : `${dedans}
 
-${texte6}`;
+${texte7}`;
     return true;
   });
   g.wmPoserLeBilan = (decor, lignes, especes, objets) => poserLeBilan({
@@ -10039,11 +10185,13 @@ ${texte6}`;
     poserLeRepertoireDesPreLiens({
       doc: document,
       membres,
-      staff: preLiensDuStaff(donnees),
+      //  `donnees.roles` : la réponse brute de `les_roles()` (0201).
+      staff: avecLesRoles(preLiensDuStaff(donnees), rolesDepuis(donnees.roles)),
       photo: (slug2) => `/img/arenes/${slug2}.jpg`
     });
     return lues;
   };
+  g.wmPoserLesPostes = (brut) => poserLesPostesDesRoles(document, rolesDepuis(brut));
   g.wmPoserLesDemandes = (brut, moi, maintenant, avatar) => {
     masquerLesMarqueurs(document);
     const brouillon = BrouillonForumactif.surLaPage(document);

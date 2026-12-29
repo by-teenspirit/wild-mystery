@@ -571,3 +571,66 @@ export function nomDuSignalement(s: Readonly<Record<string, string>>, repli: str
   const n = [s.prenom ?? "", s.famille ?? ""].join(" ").trim();
   return n === "" ? repli : coupeLeNom(n).prenom === "" ? repli : n;
 }
+
+// ── les smileys du mot du staff ─────────────────────────────────────
+//
+//  « Ajoute la possibilité d'utiliser des smileys quand on écrit le
+//  message pour valider une présentation » — 29 décembre. Des emoji, et
+//  pas les images de Forumactif : ils passent tels quels dans le message
+//  copié, dans l'aperçu, et dans n'importe quel éditeur.
+
+export const SMILEYS = [
+  "😊",
+  "😄",
+  "😁",
+  "🥰",
+  "😍",
+  "😉",
+  "😎",
+  "🤩",
+  "🥳",
+  "😇",
+  "🤗",
+  "😌",
+  "😂",
+  "😅",
+  "🥹",
+  "😢",
+  "😮",
+  "🤔",
+  "😏",
+  "😈",
+  "❤️",
+  "💖",
+  "✨",
+  "🌟",
+  "🎉",
+  "🎊",
+  "🔥",
+  "🌙",
+  "🌸",
+  "🍀",
+  "👋",
+  "👏",
+  "🙌",
+  "💪",
+  "🙏",
+  "👀",
+  "⚡",
+  "🌊",
+  "🍂",
+  "❄️",
+] as const;
+
+/** Pose `ajout` à la place de la sélection, et rend le texte et la place
+ *  du curseur, juste après ce qu'on a posé. */
+export function insererAuCurseur(
+  texte: string,
+  debut: number,
+  fin: number,
+  ajout: string,
+): { readonly texte: string; readonly curseur: number } {
+  const a = Math.max(0, Math.min(debut, texte.length));
+  const b = Math.max(a, Math.min(fin, texte.length));
+  return { texte: texte.slice(0, a) + ajout + texte.slice(b), curseur: a + ajout.length };
+}

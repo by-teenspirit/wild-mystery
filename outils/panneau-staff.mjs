@@ -2695,6 +2695,49 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
       envois.some((e) => e.fonction === "visage_lever" && e.p?.id === 8),
   );
 
+  // ── en sombre, rien ne reste blanc (29 décembre) ────────────────
+  //
+  //  « Le coin du staff est en blanc pour certains endroits » : des
+  //  teintes claires écrites en dur, qui ne se retournaient pas.
+  const clairs = [];
+  for (const cle of ["valider", "missions", "calendrier", "salon", "roles"]) {
+    await onglet(p, cle);
+    await p.waitForTimeout(250);
+    clairs.push(
+      ...(await p.evaluate((c) => {
+        document.documentElement.classList.add("wm-sombre");
+        document.body.classList.add("wm-sombre");
+        const lum = (x) => {
+          const m = x.match(/[\d.]+/g);
+          if (m === null) return -1;
+          const [r, g, b, a] = m.map(Number);
+          if (a !== undefined && a < 0.3) return -1;
+          return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+        };
+        const pan = document.querySelector(`.wm-staff__panneau--${c}`);
+        return [...(pan?.querySelectorAll("*") ?? [])].filter((e) => {
+          const r = e.getBoundingClientRect();
+          //  LES CARRÉS DE LA LÉGENDE ont une couleur à dire : ils restent.
+          return r.width > 16 && r.height > 16 &&
+            lum(getComputedStyle(e).backgroundColor) > 0.7;
+        }).map((e) =>
+          `${c} : ${e.tagName.toLowerCase()}.${[...e.classList].join(".")} ${
+            getComputedStyle(e).backgroundColor
+          }`
+        );
+      }, cle)),
+    );
+    await p.evaluate(() => {
+      document.documentElement.classList.remove("wm-sombre");
+      document.body.classList.remove("wm-sombre");
+    });
+  }
+  ok(
+    "EN SOMBRE, AUCUN FOND CLAIR dans les outils du coin",
+    clairs.length === 0,
+    clairs.slice(0, 12),
+  );
+
   // ── le calendrier ───────────────────────────────────────────────
   await onglet(p, "calendrier");
   await p.waitForTimeout(400);

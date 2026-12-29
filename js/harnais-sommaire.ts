@@ -16,7 +16,9 @@ import {
   poserLaRechercheDeBoutique,
   poserLesReplis,
 } from "../src/adaptateurs/navigateur/module-telephone.ts";
-import { preLiensDuStaff } from "../src/navigateur/repertoire-des-pre-liens.ts";
+import { avecLesRoles, preLiensDuStaff } from "../src/navigateur/repertoire-des-pre-liens.ts";
+import { rolesDepuis } from "../src/navigateur/roles.ts";
+import { poserLesPostesDesRoles } from "../src/adaptateurs/navigateur/module-postes-des-roles.ts";
 import {
   forumDuRepertoire,
   lireLesPreLiens,
@@ -411,11 +413,17 @@ g.wmPoserLesPreLiens = async (donnees: any): Promise<unknown> => {
   poserLeRepertoireDesPreLiens({
     doc: document,
     membres,
-    staff: preLiensDuStaff(donnees),
+    //  `donnees.roles` : la réponse brute de `les_roles()` (0201).
+    staff: avecLesRoles(preLiensDuStaff(donnees), rolesDepuis(donnees.roles)),
     photo: (slug) => `/img/arenes/${slug}.jpg`,
   });
   return lues;
 };
+
+/*  LES POSTES DE t1002 (29 décembre), pour `outils/pre-liens.mjs` :
+    la réponse brute de `les_roles()`. */
+g.wmPoserLesPostes = (brut: unknown): number =>
+  poserLesPostesDesRoles(document, rolesDepuis(brut));
 
 /*  LES DEMANDES DE RP (23 décembre), pour `outils/demandes-de-rp.mjs` :
     la réponse brute de `rp_demandes_du_sujet`, par sa vraie porte. Les

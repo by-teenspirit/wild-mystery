@@ -1409,6 +1409,140 @@ if (Deno.args.includes("--photo")) {
   await photo("repertoire-staff-nuit");
 }
 
+// ════════════════════════════════════════════════════════════════════
+//  t1002 ET t28 SUIVENT LE BOTTIN DES RÔLES (0201)
+//
+//  « Ici, faut que les rôles soient actualisés aussi » — 29 décembre
+//  2026. Le vrai premier message de t1002 et le vrai répertoire de t28
+//  reçoivent une réponse de `les_roles()` de la forme relevée sur la
+//  0201 contre PostgreSQL. Un bloc à lui : ses noms ne croisent pas ceux
+//  du reste du banc.
+// ════════════════════════════════════════════════════════════════════
+{
+  const place = (cle, famille, titre, plusieurs, tenus) => ({
+    cle,
+    famille,
+    groupe: "",
+    titre,
+    sousTitre: "",
+    pnj: false,
+    plusieurs,
+    tenus,
+  });
+  const ROLES = [
+    place("champion:eau", "champion", "Arène Eau", false, [
+      { id: 1, etat: "joue", qui: "Ondine", compte: 4 },
+    ]),
+    place("champion:feu", "champion", "Arène Feu", false, [
+      { id: 2, etat: "reserve", qui: "Lou", compte: null },
+    ]),
+    place("champion:dragon", "champion", "Arène Dragon", false, []),
+    place("jouable:angeline", "jouable", "Angéline", false, [
+      { id: 3, etat: "joue", qui: "Mira", compte: 7 },
+    ]),
+    place("pre-lien:les-meurtres-du-canyon:journalistes", "pre-lien", "Journalistes", true, [
+      { id: 4, etat: "joue", qui: "Ana", compte: 9 },
+      { id: 5, etat: "reserve", qui: "Zed", compte: null },
+    ]),
+  ];
+
+  const coquille = (corps) =>
+    `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+  <style>${lire("panneau-admin/jetons.css")}</style><style>${
+      lire("css/wild-mystery.css")
+    }</style>
+  </head><body id="modernbb"><div class="post post--1"><div class="postbody"><div class="content">
+  ${corps}</div></div></div></body></html>`;
+
+  // ── t1002 ─────────────────────────────────────────────────────────────
+  const p = await nav.newPage({ viewport: { width: 1000, height: 1200 } });
+  p.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
+  await p.route("**/*", (q) =>
+    new URL(q.request().url()).pathname === "/t1002"
+      ? q.fulfill({
+        contentType: "text/html; charset=utf-8",
+        body: coquille(lire("templates/champions-1-postes.min.html")),
+      })
+      : q.fulfill({ status: 404, body: "" }));
+  await p.goto("https://exemple.test/t1002", { waitUntil: "load" });
+  await p.addScriptTag({ path: R + "js/harnais-sommaire.js" });
+  const etat = (slug) =>
+    p.evaluate((s) => {
+      const e = document.querySelector(`[data-wm-role="champion:${s}"] .wm-poste__etat`);
+      return e === null
+        ? null
+        : [e.textContent, e.classList.contains("wm-poste__etat--reserve")];
+    }, slug);
+
+  const postes = await p.evaluate(() => document.querySelectorAll("[data-wm-role]").length);
+  ok("chaque poste de t1002 porte sa clé du bottin", postes === 11, postes);
+  const avant = await etat("eau");
+  ok("sans bottin, le message dit ce qu'il dit", avant?.[0] === "poste réservé", avant);
+  ok(
+    "une réponse vide ne touche à rien",
+    await p.evaluate(() => globalThis.wmPoserLesPostes([])) === 0,
+  );
+  ok(
+    "…et l'état reste celui du message",
+    JSON.stringify(await etat("eau")) === JSON.stringify(avant),
+  );
+  const n = await p.evaluate((r) => globalThis.wmPoserLesPostes(r), ROLES);
+  ok("les trois postes connus du bottin sont réécrits", n === 3, n);
+  ok(
+    "un poste joué se dit pris",
+    JSON.stringify(await etat("eau")) === '["poste pris",false]',
+    await etat("eau"),
+  );
+  ok(
+    "un poste réservé garde sa pastille",
+    JSON.stringify(await etat("feu")) === '["poste réservé",true]',
+    await etat("feu"),
+  );
+  ok(
+    "un poste libéré redevient vacant",
+    JSON.stringify(await etat("dragon")) === '["poste vacant",false]',
+    await etat("dragon"),
+  );
+  const plante = await etat("plante");
+  ok(
+    "un poste absent du bottin reste comme dans le message",
+    plante !== null && plante[0].startsWith("poste "),
+    plante,
+  );
+
+  // ── t28 ───────────────────────────────────────────────────────────────
+  const DONNEES_R = Object.fromEntries(
+    [["champions", "champions"], ["arenes", "arenes"], ["personnages", "personnages"], [
+      "preLiens",
+      "pre-liens",
+    ]].map(([c, f]) => [c, JSON.parse(lire(`data/${f}.json`))]),
+  );
+  const r = await nav.newPage({ viewport: { width: 1130, height: 1200 } });
+  r.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
+  await r.route("**/*", (q) => {
+    const u = new URL(q.request().url());
+    if (u.pathname === "/t28") {
+      return q.fulfill({
+        contentType: "text/html; charset=utf-8",
+        body: coquille(lire("templates/repertoire-des-pre-liens.a-coller.min.html")),
+      });
+    }
+    //  LE FORUM DES PRÉ-LIENS EST VIDE : on ne regarde que ceux du staff.
+    return u.pathname.startsWith("/f")
+      ? q.fulfill({ contentType: "text/html; charset=utf-8", body: "<p></p>" })
+      : q.fulfill({ status: 404, body: "" });
+  });
+  await r.goto("https://exemple.test/t28", { waitUntil: "load" });
+  await r.addScriptTag({ path: R + "js/harnais-sommaire.js" });
+  await r.evaluate((d) => globalThis.wmPoserLesPreLiens(d), { ...DONNEES_R, roles: ROLES });
+  await r.waitForTimeout(200);
+  const vu = await r.evaluate(() => document.querySelector(".wm-prl")?.textContent ?? "");
+  ok("t28 : le champion joué dit qui le joue", vu.includes("Joué par Ondine"));
+  ok("t28 : le champion réservé dit pour qui", vu.includes("Réservé par Lou"));
+  ok("t28 : la célébrité tenue dit par qui", vu.includes("Joué par Mira"));
+  ok("t28 : le rôle d'intrigue dit qui l'a pris", vu.includes("Pris par Ana, Zed"));
+}
+
 await nav.close();
 console.log(
   soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`,

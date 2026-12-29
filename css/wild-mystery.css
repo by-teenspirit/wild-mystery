@@ -1021,16 +1021,39 @@ html:has(body.wm-sombre) {
   pointer-events: none;
 }
 
+html.wm-sombre #modernbb a#logo img,
+html:has(body.wm-sombre) #modernbb a#logo img {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 68%,
+    rgb(0 0 0 / 86%) 77%,
+    rgb(0 0 0 / 60%) 84%,
+    rgb(0 0 0 / 32%) 90%,
+    rgb(0 0 0 / 12%) 95%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 68%,
+    rgb(0 0 0 / 86%) 77%,
+    rgb(0 0 0 / 60%) 84%,
+    rgb(0 0 0 / 32%) 90%,
+    rgb(0 0 0 / 12%) 95%,
+    transparent 100%
+  );
+}
+
 html.wm-sombre #modernbb a#logo::after,
 html:has(body.wm-sombre) #modernbb a#logo::after {
-  height: 42%;
+  height: 45%;
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    color-mix(in srgb, var(--wm-fond-page) 35%, transparent) 35%,
-    color-mix(in srgb, var(--wm-fond-page) 75%, transparent) 65%,
-    var(--wm-fond-page) 100%
+    color-mix(in srgb, var(--wm-fond-terre, #f8eae1) 50%, transparent) 45%,
+    color-mix(in srgb, var(--wm-fond-terre, #f8eae1) 60%, transparent) 70%,
+    transparent 100%
   );
+  mix-blend-mode: multiply;
 }
 
 #modernbb #headerbar-top.is-sticky {
@@ -53158,7 +53181,7 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 }
 
 #modernbb .wm-cds__bloc--bleu {
-  background: #eef4f7;
+  background: var(--wm-tag-pension-fond, #e3ecf3);
   box-shadow: none;
 }
 
@@ -53327,12 +53350,12 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 }
 
 #modernbb .wm-cds__pastille--bleu {
-  background: #e3eef4;
+  background: var(--wm-tag-pension-fond, #e3ecf3);
   color: var(--wm-accent-fort, #1f5470);
 }
 
 #modernbb .wm-cds__pastille--bon {
-  background: #e3efe5;
+  background: var(--wm-rarete-commun-fond, #dce4d9);
   color: var(--wm-danger-paisible, #4f7a52);
 }
 
@@ -53383,7 +53406,7 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   gap: var(--wm-espace-10, 10px);
   padding: var(--wm-espace-16, 16px);
   border-radius: var(--wm-espace-14, 14px);
-  background: #eef6f0;
+  background: var(--wm-rarete-commun-fond, #dce4d9);
   box-shadow: inset 0 0 0 2px var(--wm-danger-paisible, #4f7a52);
 }
 
@@ -53447,7 +53470,7 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 
 #modernbb .wm-cds button.wm-cds__signale[aria-pressed="true"] {
   border: 2px solid var(--wm-accent-primaire, #275e7a);
-  background: #eef4f7;
+  background: var(--wm-tag-pension-fond, #e3ecf3);
 }
 
 #modernbb .wm-cds-valider__tete {
@@ -53522,7 +53545,7 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 #modernbb .wm-cds button.wm-cds__proposition {
   min-height: 32px;
   padding: 0 var(--wm-espace-12, 12px);
-  border: 1px solid #c9d6de;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: 999px;
   background: var(--wm-fond-surface, #fffbf7);
   cursor: pointer;
@@ -54055,6 +54078,32 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
 
 #modernbb .wm-cds__rang--fin > h3.wm-cds__titre {
   flex: 1 1 auto;
+}
+
+#modernbb .wm-cds__smileys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-2, 2px);
+}
+
+#modernbb .wm-cds button.wm-cds__smiley {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: transparent;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+#modernbb .wm-cds button.wm-cds__smiley:hover,
+#modernbb .wm-cds button.wm-cds__smiley:focus-visible {
+  background: var(--wm-fond-douce, #f3e1d2);
 }
 
 

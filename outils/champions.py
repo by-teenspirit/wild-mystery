@@ -144,7 +144,10 @@ def message_des_postes(d, arenes):
             #  de défi : on lit cette liste pour savoir où le rôle se
             #  joue, pas pour aller le combattre. L'adresse vient de
             #  `arenes.json`, comme tout le reste de la ligne.
-            w(f'    <li><a class="wm-poste" href="{e(a["forum"])}">'
+            #  `data-wm-role` : le bottin des rôles (0201) réécrit l'état
+            #  du poste à l'affichage, sans recoller le sujet.
+            w(f'    <li><a class="wm-poste" data-wm-role="champion:{e(a["slug"])}" '
+              f'href="{e(a["forum"])}">'
               '<span class="wm-poste__vignette">'
               f'<img class="wm-poste__type" src="{e(TYPE_IMG.format(a["type"]))}" '
               'alt="" loading="lazy" width="28" height="28"></span>'

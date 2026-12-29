@@ -74,7 +74,8 @@
         "Duplex",
         "Appartement",
         "Ferme",
-        "Chambre d'hôtel"
+        "Chambre d'hôtel",
+        "Caravane"
       ],
       "description": "Ancien coin désertique et mal famée, c'est désormais une ville moderne qui contient de jolies maisons, des duplexs, des appartements, des fermes et quelques hôtels."
     },

@@ -253,3 +253,26 @@ export function chercherUnMembre(
     .slice(0, combien)
     .map((x) => x.m);
 }
+
+/** La clé d'un nom, telle que `outils/roles.py` l'écrit : sans accents,
+ *  en minuscules, des tirets à la place du reste. JUMELLE de `cle()`
+ *  dans cet outil : les deux doivent rendre la même chose. */
+export function cleDeRole(texte: string): string {
+  return texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+/** Une place, par sa clé. */
+export function parCle(roles: readonly Role[]): ReadonlyMap<string, Role> {
+  return new Map(roles.map((r) => [r.cle, r]));
+}
+
+/** L'état d'un poste écrit dans un sujet (t1002) : « poste pris »,
+ *  « poste réservé », « poste vacant ». Mêmes mots que
+ *  `outils/champions.py`, pour que rien ne saute à l'affichage. */
+export function motDuPoste(r: Role): { readonly mot: string; readonly reserve: boolean } {
+  const e = etatDuRole(r);
+  if (e === "joue") return { mot: "poste pris", reserve: false };
+  if (e === "reserve") return { mot: "poste réservé", reserve: true };
+  return { mot: "poste vacant", reserve: false };
+}

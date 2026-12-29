@@ -34,12 +34,14 @@ import {
   evenementsDepuis,
   grilleDuMois,
   GROUPES,
+  insererAuCurseur,
   isoDuJour,
   type Mission,
   missionsDepuis,
   MOIS,
   NOMS_DES_SORTES,
   refusDeValidation,
+  SMILEYS,
   type Sorte,
   starterEcrit,
   titreDeMission,
@@ -789,6 +791,31 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
       };
       mots.addEventListener("input", montrer);
       montrer();
+      //  LES SMILEYS (29 décembre) : un clic les pose là où est le
+      //  curseur, et l'aperçu suit comme s'ils avaient été tapés.
+      const smileys = elt(doc, "div", "wm-cds__smileys");
+      smileys.setAttribute("role", "toolbar");
+      smileys.setAttribute("aria-label", "Ajouter un smiley au mot du staff");
+      for (const s of SMILEYS) {
+        const b = bouton(doc, "wm-cds__smiley", s);
+        b.setAttribute("aria-label", `Ajouter ${s}`);
+        //  LE CURSEUR NE PART PAS : sans ça, le clic vide la sélection
+        //  de la zone de texte avant qu'on la lise.
+        b.addEventListener("mousedown", (ev) => ev.preventDefault());
+        b.addEventListener("click", () => {
+          const r = insererAuCurseur(
+            mots.value,
+            mots.selectionStart ?? mots.value.length,
+            mots.selectionEnd ?? mots.value.length,
+            s,
+          );
+          mots.value = r.texte;
+          mots.focus();
+          mots.setSelectionRange(r.curseur, r.curseur);
+          mots.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        smileys.append(b);
+      }
       b2.addEventListener("click", () => {
         const a = accueil();
         void copier(
@@ -801,7 +828,7 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
       deux.append(b2);
       const t = /\/t(\d+)/.exec(v.presentation)?.[1];
       if (t !== undefined) deux.append(lien(doc, "Ouvrir le sujet", `/post?t=${t}&mode=reply`));
-      resultat.append(un, deux, mots, apercu);
+      resultat.append(un, deux, mots, smileys, apercu);
       if (r.peutSeLier === false) {
         resultat.append(
           mot(

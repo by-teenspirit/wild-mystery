@@ -4,7 +4,9 @@ import personnages from "../../data/personnages.json" with { type: "json" };
 import preLiens from "../../data/pre-liens.json" with { type: "json" };
 import { assert, assertEquals } from "@std/assert";
 import { personneVide, preLienVide, publier } from "./pre-lien.ts";
+import { rolesDepuis } from "./roles.ts";
 import {
+  avecLesRoles,
   combienDuStaff,
   debutDe,
   preLienDuSujet,
@@ -88,4 +90,67 @@ Deno.test("des données illisibles ne cassent rien", () => {
     preLiens: undefined,
   });
   assertEquals(combienDuStaff(vide), 0);
+});
+
+Deno.test("LE BOTTIN DES RÔLES GAGNE sur les données : champion joué, célébrité réservée, rôle pris", () => {
+  const s = preLiensDuStaff({ champions, arenes, personnages, preLiens });
+  const roles = rolesDepuis([
+    {
+      cle: "champion:eau",
+      famille: "champion",
+      groupe: "",
+      titre: "Arène Eau",
+      sousTitre: "",
+      pnj: false,
+      plusieurs: false,
+      tenus: [{ id: 1, etat: "joue", qui: "Ondine", compte: 4 }],
+    },
+    {
+      cle: "champion:feu",
+      famille: "champion",
+      groupe: "",
+      titre: "Arène Feu",
+      sousTitre: "",
+      pnj: false,
+      plusieurs: false,
+      tenus: [],
+    },
+    {
+      cle: "jouable:angeline",
+      famille: "jouable",
+      groupe: "",
+      titre: "Angéline",
+      sousTitre: "",
+      pnj: false,
+      plusieurs: false,
+      tenus: [{ id: 2, etat: "reserve", qui: "Lou", compte: 0 }],
+    },
+    {
+      cle: "pre-lien:les-meurtres-du-canyon:journalistes",
+      famille: "pre-lien",
+      groupe: "",
+      titre: "Journalistes",
+      sousTitre: "",
+      pnj: false,
+      plusieurs: true,
+      tenus: [{ id: 3, etat: "joue", qui: "Ana", compte: 9 }, {
+        id: 4,
+        etat: "reserve",
+        qui: "Zed",
+        compte: null,
+      }],
+    },
+  ]);
+  const r = avecLesRoles(s, roles);
+  const eau = r.champions.find((c) => c.slug === "eau")!;
+  assertEquals([eau.libre, eau.jouePar, eau.reservePar], [false, "Ondine", null]);
+  const feu = r.champions.find((c) => c.slug === "feu")!;
+  assertEquals([feu.libre, feu.reservePar], [true, null]);
+  const angeline = r.jouables.find((p) => p.nom === "Angéline")!;
+  assertEquals([angeline.etat, angeline.tenuPar], ["reserve", "Lou"]);
+  const journalistes = r.intrigues.find((i) => i.titre === "Les Meurtres du Canyon")!
+    .roles.find((x) => x.nom === "Journalistes")!;
+  assertEquals(journalistes.pris, ["Ana", "Zed"]);
+  //  SANS LE BOTTIN, rien ne bouge.
+  assertEquals(avecLesRoles(s, []), s);
 });

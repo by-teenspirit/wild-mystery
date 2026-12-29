@@ -287,7 +287,12 @@ import { lireLeTableau } from "../src/navigateur/demandes-de-rp.ts";
 import { sujetsDeDemandesDepuis } from "../src/adaptateurs/faune/demandes-de-rp.ts";
 import { poserLInfobulle } from "../src/adaptateurs/navigateur/module-infobulle.ts";
 import { poserLePreLien } from "../src/adaptateurs/navigateur/module-pre-lien.ts";
-import { preLiensDuStaff } from "../src/navigateur/repertoire-des-pre-liens.ts";
+import { avecLesRoles, preLiensDuStaff } from "../src/navigateur/repertoire-des-pre-liens.ts";
+import { rolesDepuis } from "../src/navigateur/roles.ts";
+import {
+  poserLesPostesDesRoles,
+  POSTES_DES_ROLES,
+} from "../src/adaptateurs/navigateur/module-postes-des-roles.ts";
 import {
   forumDuRepertoire,
   lireLesPreLiens,
@@ -1728,19 +1733,38 @@ async function poserLesPreLiens(): Promise<void> {
     getItem: (c: string) => sessionStorage.getItem(c),
     setItem: (c: string, v: string) => sessionStorage.setItem(c, v),
   };
-  const [membres, champions, arenes, personnages, preLiens] = await Promise.all([
+  //  LE BOTTIN DES RÔLES (0201) dit qui tient quoi ; sans lui, les données.
+  const lesRoles = async (): Promise<unknown> => {
+    const config = await configSupabase();
+    return config === null ? null : await appeler(config, "les_roles", {}).catch(() => null);
+  };
+  const [membres, champions, arenes, personnages, preLiens, roles] = await Promise.all([
     lireLesPreLiens(forumId, page, memoireDeSession(coffre, Date.now)).catch(() => null),
     donnees("champions"),
     donnees("arenes"),
     donnees("personnages"),
     donnees("pre-liens"),
+    lesRoles(),
   ]);
   poserLeRepertoireDesPreLiens({
     doc: document,
     membres,
-    staff: preLiensDuStaff({ champions, arenes, personnages, preLiens }),
+    staff: avecLesRoles(
+      preLiensDuStaff({ champions, arenes, personnages, preLiens }),
+      rolesDepuis(roles),
+    ),
     photo: (slug) => DEPOT === null ? null : `${DEPOT}img/arenes/${slug}.jpg`,
   });
+}
+
+/** LES POSTES D'UN SUJET (t1002 et ceux qui portent `data-wm-role`) :
+ *  leur état vient du bottin des rôles (0201). */
+async function poserLesPostes(): Promise<void> {
+  if (document.querySelector(POSTES_DES_ROLES) === null) return;
+  const config = await configSupabase();
+  if (config === null) return;
+  const brut = await appeler(config, "les_roles", {}).catch(() => null);
+  poserLesPostesDesRoles(document, rolesDepuis(brut));
 }
 
 /** LE MARCHÉ DES DRESSEURS (0140) : le tableau du premier message, et la
@@ -2825,6 +2849,9 @@ desQueLeCorpsEstLa(() => {
 
   //  LE RÉPERTOIRE DES PRÉ-LIENS : rien non plus hors de son sujet.
   poserLesPreLiens().catch(() => {});
+
+  //  LES POSTES ÉCRITS DANS UN SUJET (t1002) suivent le bottin des rôles.
+  poserLesPostes().catch(() => {});
 
   //  L'accueil en dernier : il remplace un bloc déjà lisible, donc rien
   //  ne presse, et il ne doit pas retarder la barre.

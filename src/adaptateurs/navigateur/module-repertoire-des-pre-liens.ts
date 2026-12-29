@@ -317,6 +317,8 @@ function leRegistre(
       paire(s.champions.map((c) => {
         const etat = c.libre
           ? "Libre"
+          : c.jouePar !== undefined && c.jouePar !== null
+          ? (c.jouePar === "" ? "Joué" : `Joué par ${c.jouePar}`)
           : c.reservePar === null
           ? "Réservé"
           : `Réservé par ${c.reservePar}`;
@@ -343,7 +345,21 @@ function leRegistre(
     rayons.push(rayon(
       "Personnages des jeux",
       compter(s.jouables.length, "personnage"),
-      paire(s.jouables.map((p) => fiche(doc, p, JOUABLES, "Voir sa fiche"))),
+      paire(s.jouables.map((p) => {
+        //  L'ÉTAT DE SA PLACE, quand le bottin des rôles le connaît.
+        if (p.etat === undefined) return fiche(doc, p, JOUABLES, "Voir sa fiche");
+        const qui = p.tenuPar ?? "";
+        const mot = p.etat === "joue"
+          ? (qui === "" ? "Joué" : `Joué par ${qui}`)
+          : p.etat === "reserve"
+          ? (qui === "" ? "Réservé" : `Réservé par ${qui}`)
+          : p.etat === "pnj"
+          ? "PNJ"
+          : "Libre";
+        const pastille = el(doc, "span", "wm-prl__etat", mot);
+        if (p.etat === "libre") pastille.classList.add("wm-prl__etat--libre");
+        return fiche(doc, p, JOUABLES, "Voir sa fiche", [], [pastille]);
+      })),
     ));
   }
   if (s.intrigues.length > 0) {
@@ -359,6 +375,15 @@ function leRegistre(
           qui.append(
             el(doc, "h5", "wm-prl__nom", r.nom),
             ...ligne(doc, "wm-prl__info", r.age),
+            //  QUI L'A PRIS, depuis le bottin des rôles : sans compter de
+            //  places (« t'occupe pas du nombre de places par rôle »).
+            ...ligne(
+              doc,
+              "wm-prl__info wm-prl__pris",
+              r.pris === undefined || r.pris.length === 0
+                ? ""
+                : `Pris par ${r.pris.join(", ")}`,
+            ),
           );
           un.append(qui, el(doc, "p", "wm-prl__debut wm-prl__debut--3", r.texte));
           roles.append(un);

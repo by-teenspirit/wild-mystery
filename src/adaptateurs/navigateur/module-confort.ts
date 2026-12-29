@@ -431,11 +431,29 @@ export function poserLeConfortDansLaChatbox(doc: Document, prefs: Preferences): 
       cd.head?.appendChild(feuille);
     }
     appliquerTout(cd, prefs);
+    //  LE THÈME SOMBRE SUIT AUSSI (29 décembre) : « la chatbox est en
+    //  blanc ». La bascule pose la classe sur le corps du forum ; celui
+    //  de la chatbox est un autre. On recopie l'état de la page, et les
+    //  jetons sombres, déclarés dans la feuille qu'elle charge déjà, font
+    //  le reste.
+    const sombre = doc.documentElement.classList.contains("wm-sombre") ||
+      (doc.body?.classList.contains("wm-sombre") ?? false);
+    cd.documentElement.classList.toggle("wm-sombre", sombre);
+    cd.body.classList.toggle("wm-sombre", sombre);
   };
   habiller();
   if (objet.dataset.wmConfort === "1") return;
   objet.dataset.wmConfort = "1";
   objet.addEventListener("load", habiller);
+  //  ET QUAND ON BASCULE LE THÈME, sans recharger la page.
+  const vue = doc.defaultView;
+  if (vue !== null) {
+    const veille = new vue.MutationObserver(habiller);
+    veille.observe(doc.documentElement, { attributes: true, attributeFilter: ["class"] });
+    if (doc.body !== null) {
+      veille.observe(doc.body, { attributes: true, attributeFilter: ["class"] });
+    }
+  }
   //  Dix passages, à trois secondes : un minuteur qui se rappelle lui-
   //  même plutôt qu'un intervalle qu'il faudrait savoir arrêter.
   const fen = doc.defaultView;
@@ -473,6 +491,12 @@ body.chatbox .cb_connect_button span{display:inline-flex;min-height:44px;box-siz
 body.chatbox #message{font-size:16px!important}
 }
 body.${C.contraste} :is(.date-and-time,.chatbox-date,.msg){opacity:1!important}
+body.chatbox.wm-sombre{color-scheme:dark}
+body.chatbox.wm-sombre #chatbox_header{background:var(--wm-fond-terre,#f8eae1)!important;color:var(--wm-texte-corps,#4e3b30)!important}
+body.chatbox.wm-sombre #chatbox_header :is(a,i,span,strong),body.chatbox.wm-sombre :is(.chatbox-options,.chatbox-options a,.title_channel_selected){color:var(--wm-texte-corps,#4e3b30)!important}
+body.chatbox.wm-sombre :is(#chatbox_members,#chatbox_members *,#chatbox .msg,#chatbox strong,#message){color:var(--wm-texte-corps,#4e3b30)!important}
+body.chatbox.wm-sombre :is(#message,#divsmilies,#divgifs,#divcolor,#fa_gif_picker,#chatbox_footer){background-color:var(--wm-fond-douce,#f3e1d2)!important}
+body.chatbox.wm-sombre :is(.date-and-time,.chatbox-date){color:var(--wm-texte-doux,#6e5749)!important}
 body.${C.liens} a{text-decoration:underline!important}
 body.${C.focus} :focus-visible{outline:3px solid currentcolor!important;outline-offset:2px!important}
 body.${C.animations} *,body.${C.animations} *::before,body.${C.animations} *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
