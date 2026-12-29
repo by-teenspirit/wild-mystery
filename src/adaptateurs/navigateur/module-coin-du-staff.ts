@@ -560,7 +560,7 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
       valider.disabled = m.length > 0;
       manque.textContent = m.length > 0
         ? `Il manque ${m.join(", ")}.`
-        : "La validation donne 5 Poké Balls, 5 Potions et 1 000 ₽, le pokémon de départ, " +
+        : "La validation donne 10 Poké Balls, 10 Potions et 1 000 ₽, le pokémon de départ, " +
           "et réserve le faceclaim.";
     }
 
