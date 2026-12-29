@@ -76,6 +76,7 @@ css/73-le-coin-du-staff.css
 css/74-les-fiches-de-rp.css
 css/74-par-ou-commencer.css
 css/75-le-message-de-validation.css
+css/76-les-types-du-jeu.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -269,6 +270,7 @@ outils/talents.py
 outils/tcard.mjs
 outils/theme.mjs
 outils/tuto-fiche-de-liens.mjs
+outils/types-du-jeu.py
 outils/types-efficacite.py
 outils/types.mjs
 outils/validation.mjs
@@ -913,6 +915,8 @@ src/navigateur/texte-riche.test.ts
 src/navigateur/texte-riche.ts
 src/navigateur/theme.test.ts
 src/navigateur/theme.ts
+src/navigateur/types-du-style.test.ts
+src/navigateur/types-du-style.ts
 src/navigateur/usage-lecture.test.ts
 src/navigateur/usage-lecture.ts
 src/navigateur/usage.test.ts
