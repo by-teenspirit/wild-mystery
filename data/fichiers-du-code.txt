@@ -728,6 +728,8 @@ src/navigateur/atelier-chat.test.ts
 src/navigateur/atelier-chat.ts
 src/navigateur/attente-de-releve.test.ts
 src/navigateur/attente-de-releve.ts
+src/navigateur/avatars-du-forum.test.ts
+src/navigateur/avatars-du-forum.ts
 src/navigateur/balises.test.ts
 src/navigateur/bilan.test.ts
 src/navigateur/bilan.ts
