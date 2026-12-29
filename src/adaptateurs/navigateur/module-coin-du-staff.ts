@@ -1606,3 +1606,175 @@ export function poserLeSalonDuStaff(hote: HTMLElement, o: OutilsDuCoin): () => v
     void charger();
   };
 }
+
+// ── 5 · LE GUIDE : les numéros et les PNJ ───────────────────────────
+
+/** Le rôle de chaque PNJ, dans les mots du 28 décembre : « c'est le
+ *  Professeur Syrus qui va donner les missions (sauf pour les missions
+ *  de la Team Ombre) ». Les gardiens et le Conseil 4 se disent par
+ *  leur sorte. */
+const ROLES_DES_PNJ: Readonly<Record<string, string>> = {
+  boss: "les missions de la Team Ombre, les apparitions d'Obscurs",
+  michael: "les annonces officielles, la Ligue",
+  syrus: "les missions, les fossiles, la purification",
+  aulne: "la pension et les œufs",
+  refuge: "les adoptions et les abandons",
+};
+
+function roleDuPnj(cle: string): string {
+  if (cle.startsWith("gardien-")) return "prend le défi quand le champion n'est pas joué";
+  if (cle.startsWith("conseil-")) return "les combats de la Ligue";
+  return ROLES_DES_PNJ[cle] ?? "";
+}
+
+/** Les quatre codes de « Parler en PNJ » (templates/parler-en-pnj). */
+const CODES_DES_PNJ: readonly (readonly [string, string])[] = [
+  ["Le PNJ qui parle", '<div data-wm-pnj="syrus">Votre texte.</div>'],
+  [
+    "L'annonce officielle",
+    '<div data-wm-pnj="michael"><div data-wm-annonce data-wm-titre="Le titre" ' +
+    'data-wm-image="phenacit">Le texte d\'intro.<div data-wm-parole>Ce que dit le PNJ.</div>' +
+    "</div></div>",
+  ],
+  [
+    "Un Pokémon Obscur apparaît",
+    '<div data-wm-pnj="boss"><div data-wm-obscur="359" data-wm-niveau="32" ' +
+    'data-wm-etoiles="4" data-wm-lieu="Île Ténèbra">Votre texte.</div></div>',
+  ],
+  [
+    "Une mission",
+    '<div data-wm-pnj="syrus"><div data-wm-mission="014" data-wm-pour="Le personnage" ' +
+    'data-wm-ou="Le lieu" data-wm-avant="La date" data-wm-gain="Ce que ça rapporte">' +
+    "Votre texte.</div></div>",
+  ],
+];
+
+function blocDeCode(doc: Document, titre: string, code: string): HTMLElement {
+  const b = elt(doc, "div", "wm-cds__bloc-code");
+  const tete = elt(doc, "div", "wm-cds__rang wm-cds__rang--fin");
+  const copie = bouton(doc, "button2", "Copier le code");
+  copie.addEventListener("click", () => void copier(copie, code));
+  tete.append(elt(doc, "strong", "wm-cds__bloc-titre", titre), copie);
+  b.append(tete, elt(doc, "pre", "wm-cds__code", code));
+  return b;
+}
+
+/** Les numéros d'espèces et de talents, à chercher par le nom : ce que
+ *  le SQL de secours attend (`starter`, `talentId`). */
+function poserLesNumeros(hote: HTMLElement, especes: unknown, talents: unknown): void {
+  const doc = hote.ownerDocument;
+  const liste: { nom: string; dit: string }[] = [];
+  const e = (especes as { especes?: Record<string, unknown> } | null)?.especes ?? {};
+  for (const [id, nom] of Object.entries(e)) {
+    if (typeof nom === "string") liste.push({ nom, dit: `espèce ${id}` });
+  }
+  const vus = new Map<number, string>();
+  const t = (talents as { talents?: Record<string, unknown> } | null)?.talents ?? {};
+  for (const l of Object.values(t)) {
+    for (const x of Array.isArray(l) ? l : []) {
+      const o = x as { id?: unknown; nom?: unknown };
+      if (typeof o.nom === "string" && Number(o.id) > 0) vus.set(Number(o.id), o.nom);
+    }
+  }
+  for (const [id, nom] of vus) liste.push({ nom, dit: `talent ${id}` });
+  const sans = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const q = entree(doc, "", "search");
+  q.placeholder = "Évoli, Zorua de Hisui, Engrais…";
+  const sortie = elt(doc, "div", "wm-cds__trouves");
+  q.addEventListener("input", () => {
+    sortie.replaceChildren();
+    const m = sans(q.value.trim());
+    if (m.length < 2) return;
+    const r = liste.filter((x) => sans(x.nom).includes(m))
+      .sort((a, b) =>
+        Number(!sans(a.nom).startsWith(m)) - Number(!sans(b.nom).startsWith(m)) ||
+        a.nom.localeCompare(b.nom)
+      )
+      .slice(0, 12);
+    if (r.length === 0) sortie.append(mot(doc, "Rien de ce nom."));
+    for (const x of r) {
+      const l = elt(doc, "span", "wm-cds__bulle");
+      l.append(doc.createTextNode(`${x.nom} · `), elt(doc, "strong", "", x.dit));
+      sortie.append(l);
+    }
+  });
+  hote.replaceChildren(
+    champ(
+      doc,
+      "Chercher une espèce ou un talent",
+      q,
+      `${e ? Object.keys(e).length : 0} espèces, ${vus.size} talents`,
+    ),
+    sortie,
+  );
+}
+
+/** Le guide du coin : les numéros, et le casting des PNJ avec leurs
+ *  codes. Rien ne se pose si la page n'a pas ces zones. */
+export async function poserLeGuideDuCoin(
+  doc: Document,
+  fichier: (nom: string) => Promise<unknown>,
+  lesPnjDe: (pnj: unknown, arenes: unknown, equipes: unknown) => readonly {
+    cle: string;
+    nom: string;
+    titre: string;
+    lieu: string;
+  }[],
+): Promise<void> {
+  //  UN LIEN DU SOMMAIRE OUVRE SA CARTE : les cartes du guide sont
+  //  repliées, et un lien vers une carte fermée ne montrerait rien.
+  const ouvrirLaCarte = (id: string) => {
+    const d = doc.getElementById(id);
+    if (d instanceof HTMLDetailsElement) d.open = true;
+  };
+  doc.addEventListener("click", (ev) => {
+    const a = (ev.target as Element | null)?.closest?.('a[href^="#guide-"]');
+    const id = a?.getAttribute("href")?.slice(1) ?? "";
+    if (id !== "") ouvrirLaCarte(id);
+  });
+  if (doc.location.hash.startsWith("#guide-")) ouvrirLaCarte(doc.location.hash.slice(1));
+
+  const numeros = doc.querySelector<HTMLElement>("[data-wm-cds-numeros]");
+  if (numeros !== null) {
+    const [especes, talents] = await Promise.all([
+      fichier("especes.json"),
+      fichier("talents.json"),
+    ]);
+    poserLesNumeros(numeros, especes, talents);
+  }
+  const hote = doc.querySelector<HTMLElement>("[data-wm-cds-pnj]");
+  if (hote !== null) {
+    const [p, a, e] = await Promise.all([
+      fichier("pnj.json"),
+      fichier("arenes.json"),
+      fichier("equipes-de-champions.json"),
+    ]);
+    const pnj = lesPnjDe(p, a, e);
+    const codes = elt(doc, "div", "wm-cds__codes");
+    for (const [titre, code] of CODES_DES_PNJ) codes.append(blocDeCode(doc, titre, code));
+    const casting = elt(doc, "div", "wm-cds__casting");
+    for (const x of pnj) {
+      const c = elt(doc, "div", "wm-cds__pnj");
+      const quoi = elt(doc, "div", "wm-cds__ligne-quoi");
+      quoi.append(
+        elt(doc, "strong", "", x.nom),
+        elt(doc, "span", "wm-cds__note", [x.titre, x.lieu].filter((y) => y !== "").join(" · ")),
+      );
+      const role = roleDuPnj(x.cle);
+      if (role !== "") quoi.append(elt(doc, "span", "wm-cds__note", role));
+      const code = `<div data-wm-pnj="${x.cle}">Votre texte.</div>`;
+      const copie = bouton(doc, "button2", "Copier");
+      copie.setAttribute("aria-label", `Copier le code de ${x.nom}`);
+      copie.addEventListener("click", () => void copier(copie, code));
+      c.append(quoi, elt(doc, "code", "wm-cds__cle", x.cle), copie);
+      casting.append(c);
+    }
+    hote.replaceChildren(
+      elt(doc, "p", "wm-cds__sous-titre", "Les quatre codes"),
+      codes,
+      elt(doc, "p", "wm-cds__sous-titre", `Les PNJ · ${pnj.length}`),
+      mot(doc, "Remplacez la clé du code par celle du PNJ qui parle."),
+      casting,
+    );
+  }
+}

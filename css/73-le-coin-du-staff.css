@@ -842,36 +842,207 @@
 
 #modernbb .wm-cds__cartes {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--wm-espace-12, 12px);
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
 }
 
+/*  LES CARTES DU GUIDE SE DÉPLIENT : les textes du staff sont longs, et
+    le sommaire en ouvre une à la fois. */
 #modernbb .wm-cds__carte {
-  flex: 1 1 280px;
-  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
   border-radius: var(--wm-espace-12, 12px);
   background: var(--wm-fond-surface-haute, #fcf4ec);
   scroll-margin-top: var(--wm-espace-16, 16px);
 }
 
-#modernbb .wm-cds__carte--attente {
-  background: #fbf3df;
+#modernbb .wm-cds__carte > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  min-height: 48px;
+  padding: 0 var(--wm-espace-16, 16px);
+  cursor: pointer;
+  list-style: none;
+}
+
+#modernbb .wm-cds__carte > summary::-webkit-details-marker {
+  display: none;
+}
+
+#modernbb .wm-cds__carte > summary::after {
+  margin-left: auto;
+  color: var(--wm-accent-terre, #8b4725);
+  content: "+";
+  font-size: 20px;
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-cds__carte[open] > summary::after {
+  content: "−";
+}
+
+#modernbb .wm-cds__carte > summary:focus-visible {
+  outline: 2px solid var(--wm-accent-primaire, #275e7a);
+  outline-offset: -2px;
+  border-radius: var(--wm-espace-12, 12px);
 }
 
 #modernbb .wm-cds__carte h3 {
-  margin: 0 0 var(--wm-espace-4, 4px);
+  margin: 0;
   padding: 0;
   border: 0;
   background: none;
   color: var(--wm-encre, #2e2018);
   font-family: inherit;
-  font-size: var(--wm-taille-normal, 13.5px);
+  font-size: var(--wm-taille-titre-section, 19px);
   font-weight: var(--wm-graisse-gras, 700);
 }
 
-#modernbb .wm-cds__carte p {
-  margin: 0;
+#modernbb .wm-cds__texte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-8, 8px);
+  padding: 0 var(--wm-espace-16, 16px) var(--wm-espace-16, 16px);
   font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.6;
+}
+
+#modernbb .wm-cds__texte p,
+#modernbb .wm-cds__texte ul,
+#modernbb .wm-cds__texte ol,
+#modernbb .wm-cds__texte dl {
+  margin: 0;
+}
+
+#modernbb .wm-cds__texte ul,
+#modernbb .wm-cds__texte ol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+  padding-left: var(--wm-espace-20, 20px);
+}
+
+#modernbb .wm-cds__texte h4 {
+  margin: var(--wm-espace-10, 10px) 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--wm-accent-terre, #8b4725);
+  font-family: inherit;
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-cds__texte dl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-2, 2px);
+}
+
+#modernbb .wm-cds__texte dt {
+  margin-top: var(--wm-espace-6, 6px);
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-cds__texte dd {
+  margin: 0;
+}
+
+#modernbb .wm-cds pre.wm-cds__code {
+  margin: 0;
+  padding: var(--wm-espace-12, 12px);
+  overflow-x: auto;
+  border-radius: var(--wm-espace-10, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: inset 0 0 0 1px var(--wm-bord-fin, #eadacd);
+  color: var(--wm-encre, #2e2018);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--wm-taille-petit, 11.5px);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#modernbb .wm-cds__important {
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-14, 14px);
+  border-radius: var(--wm-espace-10, 10px);
+  background: var(--wm-famille-signalement-fond, #f6e3dc);
+}
+
+/*  LA GRILLE DU NIVEAU : quatre tranches côte à côte, les points à
+    gauche de chaque ligne pour qu'on additionne d'un coup d'œil. */
+#modernbb .wm-cds__grille-niveau {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-cds__tranche {
+  flex: 1 1 240px;
+  padding: var(--wm-espace-12, 12px);
+  border-radius: var(--wm-espace-10, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-cds__tranche-titre {
+  margin: 0 0 var(--wm-espace-6, 6px);
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-cds__texte .wm-cds__tranche ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+#modernbb .wm-cds__tranche li {
+  display: flex;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-cds__points {
+  flex: 0 0 30px;
+  color: var(--wm-accent-terre, #8b4725);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-align: right;
+}
+
+/*  LES NUMÉROS ET LES PNJ */
+#modernbb .wm-cds__trouves,
+#modernbb .wm-cds__codes,
+#modernbb .wm-cds__casting {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-cds__codes,
+#modernbb .wm-cds__casting {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-cds__bloc-code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-cds__bloc-titre {
+  flex: 1 1 auto;
+}
+
+#modernbb .wm-cds__pnj {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border-radius: var(--wm-espace-10, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
 /*  ── AU TÉLÉPHONE ───────────────────────────────────────────────── */

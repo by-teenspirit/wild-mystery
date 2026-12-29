@@ -2307,6 +2307,34 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
   ok("les neuf outils sont dans le sommaire, à gauche, et le guide dessous", cote.onglets === 9 &&
     cote.guide && cote.aGauche, cote);
 
+  // ── le guide ─────────────────────────────────────────────────────
+  await p.click('.wm-staff__cote a[href="#guide-pnj"]');
+  await p.waitForTimeout(600);
+  const guide = await p.evaluate(() => ({
+    ouverte: document.getElementById("guide-pnj")?.open === true,
+    pnj: document.querySelectorAll("[data-wm-cds-pnj] .wm-cds__pnj").length,
+    syrus: [...document.querySelectorAll("[data-wm-cds-pnj] .wm-cds__pnj")]
+      .find((x) => x.textContent?.includes("Prof. Syrus"))?.textContent ?? "",
+    codes: document.querySelectorAll("[data-wm-cds-pnj] .wm-cds__bloc-code").length,
+  }));
+  ok("UN LIEN DU SOMMAIRE OUVRE SA CARTE du guide", guide.ouverte, guide);
+  ok("le casting des PNJ, avec leur rôle et leur clé", guide.pnj >= 5 && guide.codes === 4 &&
+    guide.syrus.includes("les missions") && guide.syrus.includes("syrus"), guide);
+  await p.evaluate(() => (document.getElementById("guide-valider").open = true));
+  await p.fill("[data-wm-cds-numeros] input", "zorua de");
+  await p.waitForTimeout(100);
+  const trouve = await p.evaluate(() =>
+    document.querySelector("[data-wm-cds-numeros] .wm-cds__trouves")?.textContent ?? ""
+  );
+  ok("le numéro d'une espèce se trouve par son nom", trouve.includes("espèce 10238"), trouve);
+  await p.fill("[data-wm-cds-numeros] input", "engrais");
+  await p.waitForTimeout(100);
+  const talent = await p.evaluate(() =>
+    document.querySelector("[data-wm-cds-numeros] .wm-cds__trouves")?.textContent ?? ""
+  );
+  ok("et celui d'un talent", talent.includes("talent 65"), talent);
+  await p.evaluate(() => scrollTo(0, 0));
+
   // ── valider et lier ──────────────────────────────────────────────
   if (Deno.args.includes("--photo-coin")) {
     await p.screenshot({ path: "/tmp/coin-depart.png", fullPage: true });
@@ -2421,6 +2449,10 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
     annonce?.texte === "Le concours commence !", annonce);
   ok("aucune erreur dans la page", erreurs.length === 0, erreurs);
   if (Deno.args.includes("--photo-coin")) {
+    await p.evaluate(() => {
+      for (const d of document.querySelectorAll(".wm-cds__carte")) d.open = d.id !== "guide-valider";
+    });
+    await p.locator("#guide").screenshot({ path: "/tmp/coin-guide.png" });
     for (const cle of ["valider", "missions", "calendrier", "salon"]) {
       await onglet(p, cle);
       await p.waitForTimeout(300);

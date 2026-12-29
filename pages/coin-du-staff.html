@@ -18,7 +18,8 @@
      Pas la page : un invité qui l'ouvre ne voit qu'un message. Ce qui
      protège est `est_staff()`, côté base — chaque outil le demande.
 
-     Les textes entre crochets sont à écrire par le staff.
+     Les textes entre crochets sont à écrire par le staff. Les textes du
+     guide sont ceux du staff, mot pour mot (29 décembre 2026).
      ═══════════════════════════════════════════════════════════════════ -->
 
 <div class="wm-cds">
@@ -35,7 +36,7 @@
     <a href="#guide-niveau">Le niveau du pokémon de départ</a>
     <a href="#guide-roles">Les rôles de l'administration</a>
     <a href="#guide-codes">Les codes des fiches</a>
-    <a href="#guide-pnj">Les PNJ et leurs codes <span class="wm-cds__bientot">bientôt</span></a>
+    <a href="#guide-pnj">Les PNJ et leurs codes</a>
   </nav>
 
   <div class="wm-staff" data-wm-staff data-wm-coin>
@@ -45,27 +46,236 @@
   <section class="wm-cds__guide" id="guide" aria-labelledby="guide-titre">
     <h2 class="wm-cds__guide-titre" id="guide-titre">Le guide</h2>
     <div class="wm-cds__cartes">
-      <article class="wm-cds__carte" id="guide-valider">
-        <h3>Valider un membre et lier son compte</h3>
-        <p>[Tes étapes.]</p>
-        <p><a href="#wm-staff-onglet-valider" data-wm-ouvrir="valider">Ouvrir « Valider et lier »</a></p>
-      </article>
-      <article class="wm-cds__carte" id="guide-niveau">
-        <h3>Le niveau du pokémon de départ</h3>
-        <p>[Ta grille : selon l'âge, le métier et le passé du personnage.]</p>
-      </article>
-      <article class="wm-cds__carte" id="guide-roles">
-        <h3>Les rôles de l'administration</h3>
-        <p>[Qui fait quoi, qui contacter pour quoi.]</p>
-      </article>
-      <article class="wm-cds__carte" id="guide-codes">
-        <h3>Les codes des fiches</h3>
-        <p>[Présentation, liens, partenaires : les codes à copier.]</p>
-      </article>
-      <article class="wm-cds__carte wm-cds__carte--attente" id="guide-pnj">
-        <h3>Les PNJ et leurs codes</h3>
-        <p>En préparation. Sa place est prête.</p>
-      </article>
+
+      <details class="wm-cds__carte" id="guide-valider">
+        <summary><h3>Valider un membre, et lier son compte</h3></summary>
+        <div class="wm-cds__texte">
+          <p><a href="#wm-staff-onglet-valider" data-wm-ouvrir="valider">Ouvrir « Valider et lier »</a></p>
+          <p>Valider demande deux gestes. Le premier est celui du forum — le groupe, la présentation, le reste. Le second se fait dans Supabase, et c'est lui qui ouvre le carnet de bord. Tant qu'il manque, le joueur a tout fait correctement et sa page lui répond qu'il n'est pas validé : c'est arrivé, trois jours durant, parce que l'adresse ne s'enregistrait pas.</p>
+
+          <h4>Ce qu'il faut sous la main</h4>
+          <dl>
+            <dt>Son numéro de membre</dt>
+            <dd>Le nombre de /u5 sur son profil. C'est lui qui désigne le personnage, et pas le pseudo : un pseudo se change, un numéro non.</dd>
+            <dt>Son adresse e-mail</dt>
+            <dd>Celle avec laquelle il ouvrira son carnet. C'est toi qui la certifies — le forum ne la prouve pas. Les majuscules et les espaces n'ont pas d'importance, elle est rangée en minuscules.</dd>
+            <dt>Sa maison</dt>
+            <dd>Le nom interne, en minuscules et sans accent : hardi, serieux, malin, doux, brave ou jovial. Tout le reste est refusé.</dd>
+          </dl>
+
+          <h4>Les six étapes</h4>
+          <ol>
+            <li><strong>Il s'inscrit.</strong> Rien à faire de notre côté. On note son numéro.</li>
+            <li><strong>On le valide sur le forum.</strong> Comme d'habitude : le groupe, la présentation, le reste.</li>
+            <li><strong>On enregistre le personnage.</strong> Dans l'éditeur SQL de Supabase, avec la commande juste en dessous.</li>
+            <li><strong>On lit la réponse.</strong> Elle rend la clé du carnet, et elle dit tout de suite si la liaison pourra aboutir.</li>
+            <li><strong>On colle la clé.</strong> Dans le champ clé de liaison de son profil, côté forum. C'est le seul endroit où elle va.</li>
+            <li><strong>Il ouvre son carnet.</strong> Il entre son adresse, reçoit un lien, clique, et c'est fini.</li>
+          </ol>
+
+          <h4>La commande</h4>
+          <p>À coller dans l'éditeur SQL</p>
+          <pre class="wm-cds__code">select valider_le_personnage('{
+  "forumUserId": 5,
+  "pseudo": "Nom Prénom",
+  "groupe": "doux",
+  "courriel": "son-adresse@exemple.fr"
+}'::jsonb);</pre>
+          <p>Les quatre champs sont ceux du dessus. pseudo et courriel peuvent être omis quand on revalide quelqu'un dont ils n'ont pas changé : ce qu'on ne donne pas n'efface rien.</p>
+
+          <h4>La commande complète</h4>
+          <p>Celle qui remplit aussi le répertoire et l'équipe</p>
+          <p>Depuis le 30 novembre, le même appel sait tout poser d'un coup : le premier Pokémon dans l'équipe et le Pokédex, avec son surnom, son talent et son niveau, et les six colonnes du répertoire des personnages.</p>
+          <pre class="wm-cds__code">select valider_le_personnage('{
+  "forumUserId": 5,
+  "pseudo": "Nom Prénom",
+  "groupe": "doux",
+  "courriel": "son-adresse@exemple.fr",
+  "starter": 10238,
+  "surnom": "Ziggy",
+  "talentId": 149,
+  "avatar": "https://exemple.fr/son-image.jpg",
+  "faceclaim": "Cillian Murphy",
+  "origine": "Alola",
+  "metier": "Chercheuse pokémon",
+  "statut": "Célibataire",
+  "lieuDeVie": "Samaragd",
+  "typeDeLogement": "Maison",
+  "numeroDeLogement": 7,
+  "lieuDuMetier": "Le Club Krabby",
+  "villeDuMetier": "Port-Amarée",
+  "pseudoDeLaJoueuse": "Plumyts",
+  "naissance": "13 novembre 1988 (38 ans)",
+  "niveau": 20
+}'::jsonb);</pre>
+          <p>Tous les champs après courriel sont facultatifs, et aucun n'efface ce qui est déjà là. On peut donc valider d'abord, et compléter le répertoire plus tard avec un appel qui ne porte que ce qui manque.</p>
+
+          <h4>Où trouver ces valeurs</h4>
+          <p>Dans la fiche, et dans le signalement</p>
+          <p>starter, surnom et talent sont dans la fiche de présentation, écrits par la joueuse au moment de la créer.</p>
+          <p>origine, statut, lieu de vie, métier, lieu où il exerce, date de naissance et groupe sont les réponses courtes du formulaire de signalement, dans Informations sur les présentations. Les champs de la fiche qui portent les mêmes noms sont de la prose — on n'y touche pas.</p>
+          <p>lieuDuMetier et villeDuMetier vont ENSEMBLE, et ce ne sont pas le lieu de vie : on peut habiter Samaragd et tenir un bar à Port-Amarée. La ville est nécessaire parce que trois enseignes sont des chaînes — Les Galeries Leuphorie existent dans quatre villes. Les deux valeurs se recopient telles que le sujet Liste des commerces et lieux de la ville les écrit : une orthographe approchante range le personnage à part, dans « Hors des sujets de ville », où il se voit et se corrige.</p>
+          <p>pseudoDeLaJoueuse est ce qui regroupe les multi-comptes dans le bottin. C'est le staff qui l'écrit, et seulement ce que la joueuse a déclaré — la réponse à Autres comptes sur le forum dit qui va avec qui. La base saurait le deviner toute seule, par la connexion ; elle ne le fait pas, parce qu'un compte secondaire ne se publie que si on a choisi de le dire.</p>
+          <p>talentId est un numéro, pas un nom : les 260 talents vivent dans le dépôt, pas dans la base. Omettre le champ pose le Pokémon sans talent, et il se complète ensuite.</p>
+          <p>avatar et faceclaim sont DEUX champs : l'un est l'adresse de l'image du personnage, celle du forum ; l'autre est le nom de la vraie personne. Le répertoire écrit qui c'est, il ne va pas chercher sa photo — et une adresse dans la colonne du nom afficherait une adresse en toutes lettres sur sa carte.</p>
+          <p>Depuis le 23 décembre, le faceclaim et l'adresse se remplissent tout seuls : la relève les lit dans la présentation une fois qu'elle est rangée dans les présentations validées. Les écrire ici ne sert qu'à les corriger. typeDeLogement est l'un des mots de la liste (Maison, Appartement, Chambre d'hôtel, Ferme, Caravane, Logement de fonction), et numeroDeLogement un nombre.</p>
+          <p>niveau ne se trouve nulle part : c'est le staff qui le décide, « selon l'âge, le métier et le passé du personnage ». La fiche ne le demande pas et ne le demandera pas. Omettre le champ pose le Pokémon au niveau 5, et un appel qui ne porte que forumUserId et niveau le corrige ensuite.</p>
+
+          <h4>Les numéros des espèces et des talents</h4>
+          <div class="wm-cds__numeros" data-wm-cds-numeros>
+            <p class="wm-cds__mot">La recherche se charge.</p>
+          </div>
+
+          <h4>Ce que la réponse dit</h4>
+          <dl>
+            <dt>cle</dt>
+            <dd>Les trente-deux caractères à coller dans son profil. C'est la seule sortie : elle ne se retrouve nulle part ailleurs, et elle ne se redemande pas.</dd>
+            <dt>peutSeLier</dt>
+            <dd>À false, le personnage n'ouvrira pas son carnet, quoi qu'il tente : il manque l'adresse. C'est le seul chiffre à regarder avant de refermer l'onglet.</dd>
+            <dt>creee</dt>
+            <dd>À false, le personnage existait déjà et on vient de le mettre à jour. Ce n'est pas une erreur.</dd>
+            <dt>groupe</dt>
+            <dd>La maison telle qu'elle a été comprise. On la relit : c'est là qu'une faute de frappe se voit, avant que le joueur ne la découvre sur son carnet.</dd>
+            <dt>joueurId</dt>
+            <dd>L'identifiant interne du personnage. On n'en fait rien : il ne sert qu'aux requêtes de la base.</dd>
+            <dt>manque</dt>
+            <dd>La liste des colonnes du répertoire encore vides pour ce personnage. Une liste vide veut dire que sa carte est complète. C'est le second chiffre à regarder, après peutSeLier.</dd>
+            <dt>niveau</dt>
+            <dd>Le niveau de son premier Pokémon, tel qu'il est maintenant. À 5 alors qu'on en voulait un autre, c'est que le champ n'a pas été donné — un appel qui ne porte que son numéro de membre et niveau le corrige.</dd>
+            <dt>niveauPose</dt>
+            <dd>À true, cet appel vient de poser le niveau. À false alors qu'on l'a donné, c'est que le premier Pokémon n'est plus en première place de son équipe : on ne touche alors à rien plutôt que de monter le niveau d'un autre.</dd>
+            <dt>dote</dt>
+            <dd>À true, le personnage vient de recevoir son premier Pokémon, ses cinq Poké Balls, ses cinq Potions et ses mille pokédollars.</dd>
+            <dt>dejaDote</dt>
+            <dd>À true, il avait déjà été doté et ne l'est pas une seconde fois. C'est ce qui permet de revalider sans distribuer deux starters et deux mille pokédollars.</dd>
+            <dt>capacites</dt>
+            <dd>Combien d'attaques son premier Pokémon connaît. À 0, il ne peut pas se battre : autant le voir ici qu'au premier combat.</dd>
+          </dl>
+
+          <h4>Revalider ne casse rien</h4>
+          <p>C'est voulu, et on s'en sert : on corrige un pseudo, on change une maison, on repasse la commande. La clé n'est refaite que si elle manque — sinon on couperait le carnet de quelqu'un qui jouait très bien. Et une adresse absente n'efface jamais celle qui est là.</p>
+
+          <h4>Les personnages validés avant le 16 novembre</h4>
+          <p>Ils ont été créés sans adresse, et l'adresse n'est écrite nulle part dans la base : c'est le staff qui la connaît. Pour savoir qui est bloqué sans attendre qu'il écrive :</p>
+          <p>Qui ne pourra pas ouvrir son carnet</p>
+          <pre class="wm-cds__code">select * from joueur_sans_adresse;</pre>
+          <p>Pour chacun, la même commande qu'à l'étape 3 : elle met à jour au lieu de créer.</p>
+
+          <h4>Si un joueur reste bloqué</h4>
+          <p>On regarde sa ligne, et elle dit laquelle des quatre pannes c'est :</p>
+          <p>Ce qu'on lit</p>
+          <pre class="wm-cds__code">select pseudo, forum_user_id, courriel,
+       auth_id is not null as deja_lie, lie_le
+  from joueur where forum_user_id = 5;</pre>
+          <dl>
+            <dt>Aucune ligne</dt>
+            <dd>Le personnage n'existe pas dans Supabase. C'est l'étape 3, et elle n'a jamais été faite.</dd>
+            <dt>courriel vide</dt>
+            <dd>Il a été validé avant le correctif. L'étape 3 le met à jour, sans rien perdre.</dd>
+            <dt>courriel différent du sien</dt>
+            <dd>Il se connecte avec une autre boîte que celle qu'on a certifiée. On corrige l'une ou l'autre, et les deux se valent.</dd>
+            <dt>deja_lie à true</dt>
+            <dd>Le personnage est déjà accroché à un autre compte. On détache auth_id et lie_le, puis il recommence.</dd>
+          </dl>
+          <p>Dans tous les cas, il recharge la page après : la liaison se rejoue toute seule, il n'a rien à redemander.</p>
+
+          <h4>Ce que le joueur fait, lui</h4>
+          <p>Il ouvre son carnet, entre l'adresse qu'on a certifiée, et reçoit un lien. Il tombe souvent dans les spams, et il ne vaut qu'un quart d'heure : passé ce délai, il en redemande un, et rien n'est perdu. Le lien le ramène sur son carnet, déjà ouvert.</p>
+          <p>S'il joue plusieurs personnages, tous ceux qui portent cette adresse sont rattachés d'un seul clic. La même adresse sur plusieurs personnages est le chemin prévu — les alias du genre mon-adresse+perso@ marchent aussi, à condition que ce soit exactement la même chaîne des deux côtés.</p>
+          <p>Et s'il change de boîte après sa validation, il nous le dit : on repasse la commande avec la nouvelle adresse, et son carnet le suit.</p>
+
+          <p class="wm-cds__important"><strong>La clé ne se colle qu'à un seul endroit.</strong> Le champ clé de liaison de son profil, et nulle part ailleurs : pas dans un message, pas dans la chatbox, pas dans une réponse à sa demande. C'est elle qui ouvre son carnet, et elle n'ouvre que le sien.</p>
+        </div>
+      </details>
+
+      <details class="wm-cds__carte" id="guide-niveau">
+        <summary><h3>Le niveau du pokémon de départ</h3></summary>
+        <div class="wm-cds__texte">
+          <p>À la validation, c'est nous qui donnons le niveau du pokémon de départ, d'après l'âge du personnage, son métier, son passé et le pokémon lui-même. Cette grille sert à ce que deux membres du staff donnent à peu près le même niveau à la même fiche. Elle est volontairement grossière : on regarde dans quelle tranche tombe la fiche, on additionne, et c'est tout.</p>
+          <p>Le calcul : le niveau de l'âge, plus le bonus du métier, plus celui du passé, plus l'ajustement du pokémon. Le résultat reste entre 5 et 25 : en dessous de 5, on donne 5 ; au-dessus de 25, on donne 25. Les zones du palier 1 vont du niveau 1 au niveau 20, et un personnage expérimenté doit avoir un peu d'avance, pas les vider.</p>
+
+          <h4>La grille</h4>
+          <div class="wm-cds__grille-niveau">
+            <div class="wm-cds__tranche">
+              <p class="wm-cds__tranche-titre">1 · L'âge du personnage</p>
+              <ul>
+                <li><span class="wm-cds__points">5</span> moins de 16 ans</li>
+                <li><span class="wm-cds__points">8</span> de 16 à 20 ans</li>
+                <li><span class="wm-cds__points">12</span> de 21 à 30 ans</li>
+                <li><span class="wm-cds__points">15</span> de 31 à 45 ans</li>
+                <li><span class="wm-cds__points">18</span> 46 ans et plus</li>
+              </ul>
+            </div>
+            <div class="wm-cds__tranche">
+              <p class="wm-cds__tranche-titre">2 · Le corps de métier</p>
+              <ul>
+                <li><span class="wm-cds__points">+5</span> terrain et combat : ranger, sécurité, sauveteur, pilote, dresseur de métier</li>
+                <li><span class="wm-cds__points">+3</span> au contact des pokémon : éleveur, gérant de pension, soigneur, infirmier, coach d'écurie</li>
+                <li><span class="wm-cds__points">+1</span> science et études : chercheur, étudiant, ingénieur</li>
+                <li><span class="wm-cds__points">0</span> les autres : commerce, artisanat, arts, bureau, sans emploi</li>
+              </ul>
+            </div>
+            <div class="wm-cds__tranche">
+              <p class="wm-cds__tranche-titre">3 · Le passé avec ce pokémon</p>
+              <ul>
+                <li><span class="wm-cds__points">+5</span> ils ont souvent combattu : tournois, arènes, défis</li>
+                <li><span class="wm-cds__points">+2</span> ils ont combattu de temps en temps</li>
+                <li><span class="wm-cds__points">0</span> un compagnon de vie, ils ne combattent pas</li>
+                <li><span class="wm-cds__points">−5</span> ils se connaissent depuis moins d'un an</li>
+              </ul>
+            </div>
+            <div class="wm-cds__tranche">
+              <p class="wm-cds__tranche-titre">4 · Le pokémon, en très gros</p>
+              <ul>
+                <li><span class="wm-cds__points">−5</span> lignée de pseudo-légendaire : Minidraco, Embrylex, Draby, Terhal, Griknot, Solochi, Bébécaille, Mucuscule, Fragroin, Frigodo</li>
+                <li><span class="wm-cds__points">−3</span> fort et sans évolution : Tauros, Lokhlass, Scarhino, Absol</li>
+                <li><span class="wm-cds__points">0</span> une lignée ordinaire, c'est-à-dire la plupart</li>
+                <li><span class="wm-cds__points">+2</span> fragile ou bébé : Magicarpe, Chenipan, Pichu, Toudoudou</li>
+              </ul>
+            </div>
+          </div>
+          <p>Et en plus, −2 pour une forme régionale (Alola, Galar, Hisui, Paldea) : on ne la croise pas à Rhode, et elle doit déjà se justifier dans la fiche. Ce malus s'ajoute à la ligne de sa lignée : un Caninos de Hisui fait 0 − 2 = −2.</p>
+
+          <h4>Deux exemples</h4>
+          <ul>
+            <li><strong>Une ranger de 34 ans.</strong> Son Caninos l'accompagne en mission depuis dix ans. 15 (âge) + 5 (métier) + 5 (passé) + 0 (pokémon) = niveau 25.</li>
+            <li><strong>Un étudiant de 19 ans.</strong> Il a eu son Draby il y a six mois. 8 (âge) + 1 (métier) − 5 (passé) − 5 (pokémon) = −1, qu'on remonte au minimum : niveau 5.</li>
+          </ul>
+
+          <h4>Les pokémon de la vie d'avant</h4>
+          <p>Les deux pokémon que le joueur décrit dans sa fiche le rejoignent au palier 2 puis au palier 3. Ils arrivent au niveau de son meilleur pokémon moins 5, en restant dans les bornes de leur palier :</p>
+          <ul>
+            <li>Palier 2 · entre le niveau 15 et le niveau 35</li>
+            <li>Palier 3 · entre le niveau 35 et le niveau 50</li>
+          </ul>
+
+          <h4>En cas de doute</h4>
+          <p>La grille donne une tranche, pas une vérité : si l'histoire de la fiche justifie autre chose, on peut s'en écarter.</p>
+        </div>
+      </details>
+
+      <details class="wm-cds__carte" id="guide-roles">
+        <summary><h3>Les rôles de l'administration</h3></summary>
+        <div class="wm-cds__texte">
+          <p>Rien de fou : teenspirit fait davantage de code, ekko du graphisme, mais sinon, tout le monde s'occupe de tout.</p>
+        </div>
+      </details>
+
+      <details class="wm-cds__carte" id="guide-codes">
+        <summary><h3>Les codes des fiches</h3></summary>
+        <div class="wm-cds__texte" data-wm-cds-fiches>
+          <p>[Les fiches Annonce arrivent ici.]</p>
+        </div>
+      </details>
+
+      <details class="wm-cds__carte" id="guide-pnj">
+        <summary><h3>Les PNJ et leurs codes</h3></summary>
+        <div class="wm-cds__texte">
+          <p>On poste avec le compte du Maître du Jeu, en mode HTML.</p>
+          <div data-wm-cds-pnj><p class="wm-cds__mot">Les PNJ se chargent.</p></div>
+        </div>
+      </details>
+
     </div>
   </section>
 

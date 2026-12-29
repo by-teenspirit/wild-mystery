@@ -55,10 +55,12 @@ import { poserLUsageDuStaff } from "./module-usage-staff.ts";
 import {
   type OutilsDuCoin,
   poserLeCalendrierDuStaff,
+  poserLeGuideDuCoin,
   poserLeSalonDuStaff,
   poserLesMissions,
   poserValiderEtLier,
 } from "./module-coin-du-staff.ts";
+import { lesPnj } from "../../navigateur/pnj.ts";
 import {
   adresseDuScript,
   especesDepuis,
@@ -2244,6 +2246,7 @@ export function poserLePanneauDuStaff(
     droite.append(...panneaux.values(), motDErreur);
     barreDOnglets.setAttribute("aria-orientation", "vertical");
     corps.append(cote, droite);
+    void poserLeGuideDuCoin(document, coin.fichier, lesPnj);
     //  « Ouvrir Valider et lier », depuis le guide plus bas.
     document.addEventListener("click", (ev) => {
       const a = (ev.target as Element | null)?.closest?.("[data-wm-ouvrir]");
