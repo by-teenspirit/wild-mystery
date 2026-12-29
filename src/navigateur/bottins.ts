@@ -22,6 +22,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { adresseDe, type PersonnageDuRepertoire, sansAccent } from "./repertoire.ts";
+import { lignesDesRoles, type Role } from "./roles.ts";
 
 const mot = (x: unknown): string => (typeof x === "string" ? x.trim() : "");
 
@@ -196,6 +197,16 @@ export function reservationsDepuis(brut: unknown): Reservation[] {
   });
 }
 
+/** Lit `visages_reserves()` (0201) : les visages que le staff a
+ *  réservés depuis son coin, pour un membre ou pour un pseudo. */
+export function reservesDepuis(brut: unknown): Reservation[] {
+  if (!Array.isArray(brut)) return [];
+  return objets(brut).flatMap((r) => {
+    const faceclaim = mot(r.faceclaim);
+    return faceclaim === "" ? [] : [{ faceclaim, pseudo: mot(r.pour) }];
+  });
+}
+
 /** Tout ce que les bottins savent. */
 export type Savoir = {
   readonly personnages: readonly PersonnageDuRepertoire[];
@@ -203,6 +214,8 @@ export type Savoir = {
   readonly reservations: readonly Reservation[];
   readonly villes: readonly VilleConnue[];
   readonly logements: Logements;
+  /** Le bottin des rôles (0201). Absent : l'onglet dit qu'il n'y a rien. */
+  readonly roles?: readonly Role[];
 };
 
 // ── chercher ────────────────────────────────────────────────────────
@@ -593,12 +606,13 @@ export const BOTTINS = [
   "metiers",
   "habitations",
   "multicomptes",
+  "roles",
 ] as const;
 export type CleDeBottin = typeof BOTTINS[number];
 
 export type Sommaire = ReadonlyMap<CleDeBottin, readonly Ligne[]>;
 
-/** Les six bottins, à plat : une ligne par chose prise. C'est ce que
+/** Les sept bottins, à plat : une ligne par chose prise. C'est ce que
  *  la recherche complète parcourt, et ce que comptent les onglets. */
 export function toutesLesLignes(s: Savoir): Sommaire {
   const gens = [...s.personnages].sort((a, b) => parOrdre(a.nom, b.nom));
@@ -630,6 +644,7 @@ export function toutesLesLignes(s: Savoir): Sommaire {
         compte: 0,
       })),
     ],
+    ["roles", lignesDesRoles(s.roles ?? [])],
   ]);
 }
 

@@ -15,6 +15,7 @@ import {
   parLettre,
   repond,
   reservationsDepuis,
+  reservesDepuis,
   retenusDepuis,
   SANS_LOGEMENTS,
   type Savoir,
@@ -26,6 +27,7 @@ import {
   villesHabitables,
 } from "./bottins.ts";
 import { type PersonnageDuRepertoire, personnagesDepuis } from "./repertoire.ts";
+import { rolesDepuis } from "./roles.ts";
 
 const p = (nom: string, reste: Record<string, unknown> = {}): PersonnageDuRepertoire =>
   personnagesDepuis([{ nom, ...reste }])[0];
@@ -288,8 +290,18 @@ Deno.test("LES MULTICOMPTES SONT CEUX QUI SE DÉCLARENT, à deux ou plus", () =>
 
 // ── la recherche complète ───────────────────────────────────────────
 
-Deno.test("LA RECHERCHE COMPLÈTE TRAVERSE LES SIX BOTTINS", () => {
-  const tout = toutesLesLignes(SAVOIR);
+Deno.test("LA RECHERCHE COMPLÈTE TRAVERSE LES SEPT BOTTINS", () => {
+  const tout = toutesLesLignes({
+    ...SAVOIR,
+    roles: rolesDepuis([{
+      cle: "ombre:sbires",
+      famille: "ombre",
+      groupe: "Sbires",
+      titre: "Sbires",
+      plusieurs: true,
+      tenus: [{ id: 1, etat: "joue", qui: "Nora Vasseur", compte: 12 }],
+    }]),
+  });
   assertEquals([...tout].map(([k, l]) => [k, l.length]), [
     ["faceclaims", 5],
     ["noms", 2],
@@ -297,6 +309,7 @@ Deno.test("LA RECHERCHE COMPLÈTE TRAVERSE LES SIX BOTTINS", () => {
     ["metiers", 3],
     ["habitations", 4],
     ["multicomptes", 1],
+    ["roles", 1],
   ]);
   assertEquals(chercherPartout("nora", tout).map((r) => [r.bottin, r.quoi]), [
     ["faceclaims", "Florence Pugh"],
@@ -305,6 +318,7 @@ Deno.test("LA RECHERCHE COMPLÈTE TRAVERSE LES SIX BOTTINS", () => {
     ["metiers", "Barmaid"],
     ["habitations", "Maison 7, Port-Amarée"],
     ["multicomptes", "Noctali"],
+    ["roles", "Sbires"],
   ]);
   assertEquals(chercherPartout("  ", tout), []);
   assertEquals(chercherPartout("zzz", tout), []);
@@ -432,4 +446,13 @@ Deno.test("LE BOTTIN DES VISAGES MONTRE LA FORME HARMONISÉE", () => {
     reservations: [],
   });
   assertEquals(lignes.map((l) => l.quoi), ["Florence Pugh"]);
+});
+
+Deno.test("LES VISAGES RÉSERVÉS PAR LE STAFF ENTRENT DANS LE BOTTIN (0201)", () => {
+  const r = reservesDepuis([
+    { faceclaim: "Florence Pugh", pour: "lune", jusquAu: "2027-01-05T10:00:00Z" },
+    { faceclaim: "", pour: "x" },
+  ]);
+  assertEquals(r, [{ faceclaim: "Florence Pugh", pseudo: "lune" }]);
+  assertEquals(reservesDepuis(null), []);
 });

@@ -64,6 +64,14 @@ import { messageDeValidation } from "../../navigateur/validation.ts";
 import { messageAPoster, messageDeBienvenue } from "../../navigateur/message-de-bienvenue.ts";
 import { SUJET_SIGNALEMENT } from "../../navigateur/signalement-bouton.ts";
 import { lireLesMessages } from "../forumactif/lecture.ts";
+import {
+  finEnClair,
+  refusDesRoles,
+  type Role,
+  rolesDepuis,
+  type VisageReserve,
+  visagesReservesDepuis,
+} from "../../navigateur/roles.ts";
 
 export type OutilsDuCoin = {
   readonly doc: Document;
@@ -1196,6 +1204,213 @@ export function poserLesMissions(hote: HTMLElement, o: OutilsDuCoin): () => void
         : [];
       await charger();
     })();
+  };
+}
+
+// ── 2 bis · LES RÔLES ET LES VISAGES RÉSERVÉS (0201) ────────────────
+//
+//  « Est-ce que à partir du coin du staff on peut faire une réservation
+//  d'avatar ? » et le bottin des rôles — 29 décembre. Deux blocs : qui
+//  tient chaque place, et les visages gardés pour quelqu'un, un membre
+//  ou un pseudo, sept jours par défaut.
+
+export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
+  const { doc } = o;
+  let roles: Role[] = [];
+  let reserves: VisageReserve[] = [];
+  const blocRoles = elt(doc, "section", "wm-cds__bloc");
+  const blocVisages = elt(doc, "section", "wm-cds__bloc wm-cds__bloc--terre");
+  const refus = (e: unknown): string => refusDesRoles(o.direLeRefus(e));
+
+  /** Retirer en deux clics, sans boîte de dialogue qui figerait la page. */
+  function retirer(texte: string, faire: () => Promise<void>): HTMLButtonElement {
+    const b = bouton(doc, "wm-cds__creux", texte);
+    let arme = false;
+    b.addEventListener("click", async () => {
+      if (!arme) {
+        arme = true;
+        b.textContent = "Confirmer";
+        return;
+      }
+      b.disabled = true;
+      await faire();
+    });
+    return b;
+  }
+
+  function peindreLesRoles(): void {
+    blocRoles.replaceChildren(
+      elt(doc, "h3", "wm-cds__titre", "Les rôles"),
+      mot(
+        doc,
+        "Le bottin des rôles du répertoire les affiche tout de suite. Une place seule " +
+          "garde une personne ; un pré-lien ou les sbires en prennent autant qu'il en vient.",
+      ),
+    );
+    const donnables = roles.filter((r) => !r.pnj);
+    const place = menu(
+      doc,
+      donnables.map((r) => [r.cle, [r.groupe, r.titre].filter((x) => x !== "").join(" · ")]),
+      "",
+    );
+    const etat = menu(doc, [["joue", "Joué"], ["reserve", "Réservé"]], "joue");
+    const qui = entree(doc);
+    qui.placeholder = "Jake Dalziel, ou un pseudo";
+    const dit = elt(doc, "div", "wm-cds__dit");
+    const poser = bouton(doc, "button1", "Enregistrer");
+    poser.addEventListener("click", async () => {
+      dit.replaceChildren();
+      if (qui.value.trim() === "") {
+        dit.append(mot(doc, refusDesRoles("QUI"), true));
+        return;
+      }
+      try {
+        await o.appeler("role_tenir", { cle: place.value, etat: etat.value, qui: qui.value });
+        await charger();
+      } catch (e) {
+        dit.append(mot(doc, refus(e), true));
+      }
+    });
+    const rang = elt(doc, "div", "wm-cds__rang");
+    rang.append(champ(doc, "Place", place), champ(doc, "État", etat), champ(doc, "Qui", qui));
+    const fin = elt(doc, "div", "wm-cds__rang wm-cds__rang--fin");
+    fin.append(poser);
+    blocRoles.append(rang, fin, dit);
+
+    const tenues = roles.flatMap((r) => r.tenus.map((t) => ({ r, t })));
+    if (tenues.length === 0) {
+      blocRoles.append(mot(doc, "Personne sur une place pour l'instant."));
+    }
+    for (const { r, t } of tenues) {
+      const ligne = elt(doc, "div", "wm-cds__ligne");
+      const quoi = elt(doc, "div", "wm-cds__ligne-quoi");
+      quoi.append(
+        elt(doc, "strong", "", [r.groupe, r.titre].filter((x) => x !== "").join(" · ")),
+        elt(
+          doc,
+          "span",
+          "wm-cds__note",
+          `${t.etat === "joue" ? "Joué" : "Réservé"}${t.qui === "" ? "" : ` · ${t.qui}`}`,
+        ),
+      );
+      ligne.append(
+        quoi,
+        retirer(r.plusieurs ? "Retirer" : "Libérer", async () => {
+          try {
+            await o.appeler("role_lacher", { id: t.id });
+            await charger();
+          } catch (e) {
+            dit.replaceChildren(mot(doc, refus(e), true));
+          }
+        }),
+      );
+      blocRoles.append(ligne);
+    }
+  }
+
+  function peindreLesVisages(): void {
+    blocVisages.replaceChildren(
+      elt(doc, "h3", "wm-cds__titre", "Réserver un avatar"),
+      mot(
+        doc,
+        "Le visage passe « Réservé » dans le bottin, et la relève ne le laisse retenir " +
+          "par aucune autre présentation tant que la réservation court.",
+      ),
+    );
+    const visage = entree(doc);
+    visage.placeholder = "Florence Pugh";
+    const pour = entree(doc);
+    pour.placeholder = "un membre ou un pseudo";
+    const jours = entree(doc, "7", "number");
+    jours.min = "1";
+    jours.max = "365";
+    const motif = entree(doc);
+    motif.placeholder = "facultatif";
+    const dit = elt(doc, "div", "wm-cds__dit");
+    const reserver = bouton(doc, "button1", "Réserver");
+    reserver.addEventListener("click", async () => {
+      dit.replaceChildren();
+      if (visage.value.trim() === "" || pour.value.trim() === "") {
+        dit.append(
+          mot(doc, refusDesRoles(visage.value.trim() === "" ? "VISAGE" : "POUR_QUI"), true),
+        );
+        return;
+      }
+      try {
+        await o.appeler("visage_reserver", {
+          faceclaim: visage.value,
+          pour: pour.value,
+          jours: Number(jours.value) || 7,
+          motif: motif.value,
+        });
+        await charger();
+      } catch (e) {
+        dit.append(mot(doc, refus(e), true));
+      }
+    });
+    const r1 = elt(doc, "div", "wm-cds__rang");
+    r1.append(champ(doc, "Visage", visage), champ(doc, "Pour", pour));
+    const r2 = elt(doc, "div", "wm-cds__rang");
+    r2.append(champ(doc, "Jours", jours), champ(doc, "Motif", motif, "vu du staff"));
+    const fin = elt(doc, "div", "wm-cds__rang wm-cds__rang--fin");
+    fin.append(reserver);
+    blocVisages.append(r1, r2, fin, dit);
+
+    if (reserves.length === 0) blocVisages.append(mot(doc, "Aucun visage réservé."));
+    for (const v of reserves) {
+      const ligne = elt(doc, "div", "wm-cds__ligne");
+      const quoi = elt(doc, "div", "wm-cds__ligne-quoi");
+      quoi.append(
+        elt(doc, "strong", "", v.faceclaim),
+        elt(
+          doc,
+          "span",
+          "wm-cds__note",
+          [`pour ${v.pour}`, finEnClair(v.jusquAu), v.motif].filter((x) => x !== "").join(
+            " · ",
+          ),
+        ),
+      );
+      ligne.append(
+        quoi,
+        retirer("Lever", async () => {
+          try {
+            await o.appeler("visage_lever", { id: v.id });
+            await charger();
+          } catch (e) {
+            dit.replaceChildren(mot(doc, refus(e), true));
+          }
+        }),
+      );
+      blocVisages.append(ligne);
+    }
+  }
+
+  async function charger(): Promise<void> {
+    try {
+      const [r, v] = await Promise.all([
+        o.appeler("les_roles", {}),
+        o.appeler("visages_reserves_du_staff", {}),
+      ]);
+      roles = rolesDepuis(r);
+      reserves = visagesReservesDepuis(v);
+    } catch (e) {
+      blocRoles.replaceChildren(mot(doc, refus(e), true));
+      return;
+    }
+    peindreLesRoles();
+    peindreLesVisages();
+  }
+
+  let pose = false;
+  return () => {
+    if (pose) return;
+    pose = true;
+    const deux = elt(doc, "div", "wm-cds__deux");
+    deux.append(blocRoles, blocVisages);
+    hote.replaceChildren(deux);
+    blocRoles.append(mot(doc, "on regarde…"));
+    void charger();
   };
 }
 

@@ -467,10 +467,10 @@ console.log("\n── le panneau se pose, et seulement où il doit ──");
     ),
   }));
   ok(
-    "NEUF ONGLETS, dans l'ordre de la maquette du coin (28 décembre)",
+    "DIX ONGLETS, dans l'ordre de la maquette du coin (28 décembre), et les rôles (29)",
     JSON.stringify(vu.onglets) ===
       '["La relève","À ranger","À répondre","Valider et lier","Membres","Missions",' +
-        '"Le calendrier","Le salon","Le carnet"]',
+        '"Le calendrier","Le salon","Les rôles","Le carnet"]',
     vu.onglets,
   );
   ok("la relève est ouverte d'abord", vu.choisi === "releve", vu);
@@ -1069,7 +1069,8 @@ console.log("\n── membres : chercher par le début du nom ──");
   ok("avec un lien vers son profil", tete.profil === "/u7", tete);
   ok(
     "OFFRIR VIENT EN PREMIER, puis le palier, les badges, les médailles et les événements",
-    JSON.stringify(tete.ordre) === '["Offrir quelque chose","Son palier et ses missions","Ses badges et son palier","Médailles à décerner toi-même","Les événements du forum"]',
+    JSON.stringify(tete.ordre) ===
+      '["Offrir quelque chose","Son palier et ses missions","Ses badges et son palier","Médailles à décerner toi-même","Les événements du forum"]',
     tete.ordre,
   );
   ok("« A-t-elle écrit… » n'est plus là", !tete.ecrit, tete);
@@ -1580,9 +1581,9 @@ console.log("\n── les médailles à décerner à la main ──");
 
   await p.click(".wm-staff__medailles .wm-staff__puce:has-text('Écriture')");
   const visibles = await p.evaluate(() =>
-    [...document.querySelectorAll(".wm-staff__medailles .wm-staff__ligne")].filter((l) => !l.hidden).map((l) =>
-      l.querySelector(".wm-staff__nom")?.textContent
-    )
+    [...document.querySelectorAll(".wm-staff__medailles .wm-staff__ligne")].filter((l) =>
+      !l.hidden
+    ).map((l) => l.querySelector(".wm-staff__nom")?.textContent)
   );
   ok(
     "une famille filtre la liste",
@@ -1765,7 +1766,9 @@ const contraste = (p, sel) =>
         )]
           //  `__autre` est un lien au milieu d'une phrase, comme « voir le
           //  profil » : il a la hauteur de sa ligne.
-          .filter((e) => e.offsetParent !== null && !e.matches(".wm-staff__autre, input[type=checkbox]"))
+          .filter((e) =>
+            e.offsetParent !== null && !e.matches(".wm-staff__autre, input[type=checkbox]")
+          )
           .map((e) => [e.className, Math.round(e.getBoundingClientRect().height)])
           .filter(([, h]) => h < 44)
       )),
@@ -1820,8 +1823,22 @@ const contraste = (p, sel) =>
         seuil: 1,
         fait: i < 5,
       })),
-      { clef: "mission-2-1", titre: "M", genre: "mission", vaut: null, seuil: null, fait: faite },
-      { clef: "mission-2-2", titre: "M", genre: "mission", vaut: null, seuil: null, fait: false },
+      {
+        clef: "mission-2-1",
+        titre: "M",
+        genre: "mission",
+        vaut: null,
+        seuil: null,
+        fait: faite,
+      },
+      {
+        clef: "mission-2-2",
+        titre: "M",
+        genre: "mission",
+        vaut: null,
+        seuil: null,
+        fait: false,
+      },
     ],
   });
   const { p, envois, erreurs } = await monter(nav, {
@@ -1836,7 +1853,10 @@ const contraste = (p, sel) =>
   await chercher(p, "win");
   await volet(p, "progres");
   await p.waitForSelector(".wm-staff__mission");
-  const suivis = await p.$$eval(".wm-staff__objectif", (l) => l.map((x) => x.querySelector(".wm-staff__objectif-compte").textContent));
+  const suivis = await p.$$eval(
+    ".wm-staff__objectif",
+    (l) => l.map((x) => x.querySelector(".wm-staff__objectif-compte").textContent),
+  );
   ok(
     "SES HUIT OBJECTIFS se lisent un par un, faits ou pas",
     suivis.length === 8 && suivis.filter((x) => x === "fait").length === 5,
@@ -1847,9 +1867,15 @@ const contraste = (p, sel) =>
   const avant = await mot();
   ok(
     "AU TÉLÉPHONE, « Missions du palier » garde sa largeur à côté des boutons",
-    await p.$eval(".wm-staff__palier .wm-staff__ligne-texte", (e) => e.getBoundingClientRect().width) >= 140,
+    await p.$eval(
+      ".wm-staff__palier .wm-staff__ligne-texte",
+      (e) => e.getBoundingClientRect().width,
+    ) >= 140,
   );
-  const boutonsAvant = await p.$$eval(".wm-staff__palier button", (bs) => bs.map((b) => b.textContent));
+  const boutonsAvant = await p.$$eval(
+    ".wm-staff__palier button",
+    (bs) => bs.map((b) => b.textContent),
+  );
   await p.click(".wm-staff__mission");
   await p.waitForTimeout(150);
   const note = envois.filter((e) => e.fonction === "noter_une_mission").map((e) => e.p);
@@ -1879,15 +1905,26 @@ const contraste = (p, sel) =>
 // ── LES BADGES, LE PALIER À LA MAIN, LES MÉDAILLES FORCÉES (0188) ───
 {
   const ARENES = [
-    "Arène Eau", "Arène Feu", "Colosseum de Targare", "Arène Plante", "Arène Roche",
-    "Arène Acier", "Colosseum de Phenacit", "Colosseum de Rhode", "Arène Vol",
-    "Arène Ténèbres", "Colosseum de Titanite",
+    "Arène Eau",
+    "Arène Feu",
+    "Colosseum de Targare",
+    "Arène Plante",
+    "Arène Roche",
+    "Arène Acier",
+    "Colosseum de Phenacit",
+    "Colosseum de Rhode",
+    "Arène Vol",
+    "Arène Ténèbres",
+    "Colosseum de Titanite",
   ];
   let gagnes = new Set(["Arène Eau"]);
   let palier = 1;
   const etat = () => ({
     palier,
-    badges: ARENES.map((a) => ({ arene: a, obtenuLe: gagnes.has(a) ? "2026-12-20T12:00:00Z" : null })),
+    badges: ARENES.map((a) => ({
+      arene: a,
+      obtenuLe: gagnes.has(a) ? "2026-12-20T12:00:00Z" : null,
+    })),
   });
   const base = vuDeBase();
   const { p, envois, erreurs } = await monter(nav, {
@@ -1895,8 +1932,13 @@ const contraste = (p, sel) =>
     reponses: {
       medailles_a_decerner: () => ({
         ...(typeof base === "function" ? base() : base),
-        automatiques: [{ slug: "premiers-mots", nom: "Premiers mots", categorie: "rp",
-          exigence: "Avoir posté 10 RP", recompense: "200 ₽" }],
+        automatiques: [{
+          slug: "premiers-mots",
+          nom: "Premiers mots",
+          categorie: "rp",
+          exigence: "Avoir posté 10 RP",
+          recompense: "200 ₽",
+        }],
       }),
       evenements_du_membre: () => [],
       badges_du_membre: () => etat(),
@@ -2105,9 +2147,10 @@ console.log("\n── la fiche d'un membre (0191) ──");
   const formulaire = await p.evaluate(() => ({
     pokemon: document.querySelector(".wm-staff__don-espece")?.offsetParent !== null,
     argent: document.querySelector(".wm-staff__montant")?.offsetParent !== null,
-    boutons: [...document.querySelectorAll(".wm-staff__vue .wm-staff__donner")].filter((b) =>
-      b.offsetParent !== null
-    ).length,
+    boutons:
+      [...document.querySelectorAll(".wm-staff__vue .wm-staff__donner")].filter((b) =>
+        b.offsetParent !== null
+      ).length,
   }));
   ok(
     "« UN POKÉMON » MONTRE SON FORMULAIRE, et lui seul",
@@ -2136,7 +2179,10 @@ console.log("\n── la fiche d'un membre (0191) ──");
   await volet(p, "historique");
   const gestes = await p.$$eval(
     ".wm-staff__geste",
-    (l) => l.map((g) => [...g.querySelectorAll(".wm-staff__ligne-texte > *")].map((x) => x.textContent)),
+    (l) =>
+      l.map((g) =>
+        [...g.querySelectorAll(".wm-staff__ligne-texte > *")].map((x) => x.textContent)
+      ),
   );
   ok(
     "L'HISTORIQUE DIT QUOI, QUAND, QUI ET POURQUOI",
@@ -2152,7 +2198,8 @@ console.log("\n── la fiche d'un membre (0191) ──");
   await p.waitForTimeout(250);
   const autre = envois.filter((l) => l.fonction === "medailles_a_decerner").at(-1)?.p;
   const etat = await p.evaluate(() => ({
-    volet: document.querySelector('.wm-staff__volet-bouton[aria-selected="true"]')?.dataset.wmVolet,
+    volet: document.querySelector('.wm-staff__volet-bouton[aria-selected="true"]')?.dataset
+      .wmVolet,
     recents: document.querySelectorAll(".wm-staff__recent").length,
   }));
   ok(
@@ -2221,7 +2268,8 @@ const PRESENTATION_D_ERIN = pageDeSujet(messageLu(
 
 //  LE HAUT ET LE BAS DU FORUM, relevés comme dans `navigation.mjs` : la
 //  page HTML est posée « avec le header et le footer du forum ».
-const SQUELETTE_AVANT = `<div id="page-header"><div class="headerbar"><div id="headerbar-top" class="responsive-headerbar w-toolbar"><div class="wrap"><a id="logo"></a><ul id="modernbb-nav-menu"><li><a href="/">Accueil</a></li></ul></div></div></div></div>
+const SQUELETTE_AVANT =
+  `<div id="page-header"><div class="headerbar"><div id="headerbar-top" class="responsive-headerbar w-toolbar"><div class="wrap"><a id="logo"></a><ul id="modernbb-nav-menu"><li><a href="/">Accueil</a></li></ul></div></div></div></div>
 <div id="page-body">`;
 const SQUELETTE_APRES = `</div>
 <div id="page-footer"><div class="wrap"><ul class="footerbar-system"><li class="footer-home"><a href="/">Accueil</a></li></ul></div></div>`;
@@ -2283,6 +2331,40 @@ const REPONSES_DU_COIN = {
   ],
   salon_enregistrer: { id: 1 },
   salon_annoncer: { id: 9 },
+  les_roles: [
+    {
+      cle: "ombre:lieutenant-premier",
+      famille: "ombre",
+      groupe: "Lieutenants",
+      titre: "Lieutenant Premier",
+      sousTitre: "",
+      pnj: false,
+      plusieurs: false,
+      tenus: [{ id: 4, etat: "reserve", qui: "Plumtys", compte: null }],
+    },
+    {
+      cle: "ombre:boss",
+      famille: "ombre",
+      groupe: "Boss",
+      titre: "Boss",
+      sousTitre: "",
+      pnj: true,
+      plusieurs: false,
+      tenus: [],
+    },
+  ],
+  visages_reserves_du_staff: [
+    {
+      id: 8,
+      faceclaim: "Paul Mescal",
+      pour: "lune",
+      motif: "Discord",
+      jusquAu: "2027-01-05T10:00:00Z",
+    },
+  ],
+  role_tenir: { id: 5 },
+  role_lacher: true,
+  visage_reserver: { id: 9 },
 };
 
 console.log("\n── le coin du staff : la page, et le sommaire à gauche ──");
@@ -2307,8 +2389,12 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
       return a !== undefined && b !== undefined && a.right <= b.left;
     })(),
   }));
-  ok("les neuf outils sont dans le sommaire, à gauche, et le guide dessous", cote.onglets === 9 &&
-    cote.guide && cote.aGauche, cote);
+  ok(
+    "les dix outils sont dans le sommaire, à gauche, et le guide dessous",
+    cote.onglets === 10 &&
+      cote.guide && cote.aGauche,
+    cote,
+  );
 
   // ── le guide ─────────────────────────────────────────────────────
   await p.click('.wm-staff__cote a[href="#guide-pnj"]');
@@ -2321,8 +2407,12 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
     codes: document.querySelectorAll("[data-wm-cds-pnj] .wm-cds__bloc-code").length,
   }));
   ok("UN LIEN DU SOMMAIRE OUVRE SA CARTE du guide", guide.ouverte, guide);
-  ok("le casting des PNJ, avec leur rôle et leur clé", guide.pnj >= 5 && guide.codes === 4 &&
-    guide.syrus.includes("les missions") && guide.syrus.includes("syrus"), guide);
+  ok(
+    "le casting des PNJ, avec leur rôle et leur clé",
+    guide.pnj >= 5 && guide.codes === 4 &&
+      guide.syrus.includes("les missions") && guide.syrus.includes("syrus"),
+    guide,
+  );
   await p.evaluate(() => (document.getElementById("guide-valider").open = true));
   await p.fill("[data-wm-cds-numeros] input", "zorua de");
   await p.waitForTimeout(100);
@@ -2345,8 +2435,12 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
   const liste = await p.evaluate(() =>
     [...document.querySelectorAll(".wm-cds__signale")].map((b) => b.textContent)
   );
-  ok("la liste montre qui n'est pas validé, pas les autres", liste.length === 1 &&
-    liste[0].includes("Erin Kavanagh") && liste[0].includes("u12"), liste);
+  ok(
+    "la liste montre qui n'est pas validé, pas les autres",
+    liste.length === 1 &&
+      liste[0].includes("Erin Kavanagh") && liste[0].includes("u12"),
+    liste,
+  );
   await p.click(".wm-cds__signale");
   await p.waitForTimeout(700);
   const rempli = await p.evaluate(() => {
@@ -2367,38 +2461,63 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
   ok(
     "le formulaire se remplit depuis le signalement et la fiche",
     rempli.champs["Pseudo"] === "Erin Kavanagh" && rempli.champs["Groupe"] === "doux" &&
-      rempli.champs["Région d'origine"] === "Alola" && rempli.champs["Ville"] === "Port-Amarée" &&
+      rempli.champs["Région d'origine"] === "Alola" &&
+      rempli.champs["Ville"] === "Port-Amarée" &&
       rempli.champs["N° de l'immeuble"] === "1007" && rempli.champs["Appartement n°"] === "7" &&
       rempli.champs["Ville du métier"] === "Port-Amarée",
     rempli.champs,
   );
-  ok("UN NUMÉRO PRIS BLOQUE LA VALIDATION, et dit par qui", rempli.alerte.includes("Ozias") &&
-    rempli.bloque === true, rempli);
-  ok("L'ADRESSE DES AUTRES COMPTES EST REPRISE : aucune case à taper", !rempli.courriel &&
-    rempli.bulles.some((b) => b.includes("Ozias")), rempli);
+  ok(
+    "UN NUMÉRO PRIS BLOQUE LA VALIDATION, et dit par qui",
+    rempli.alerte.includes("Ozias") &&
+      rempli.bloque === true,
+    rempli,
+  );
+  ok(
+    "L'ADRESSE DES AUTRES COMPTES EST REPRISE : aucune case à taper",
+    !rempli.courriel &&
+      rempli.bulles.some((b) => b.includes("Ozias")),
+    rempli,
+  );
   //  « C'est la personne qui a rempli le champ pour Goinfrex » — 29 déc.
   const STARTER = ".wm-cds__starter input";
-  const leStarter = () => p.evaluate(() => {
-    const c = document.querySelector(".wm-cds__starter");
-    const t = c.nextElementSibling;
-    return { nom: c.querySelector("input").value, dit: c.querySelector(".wm-cds__note").textContent,
-      talent: t.offsetHeight > 0 ? t.querySelector("option:checked")?.textContent : null,
-      pied: document.querySelector(".wm-cds__pied .wm-cds__note").textContent };
-  });
+  const leStarter = () =>
+    p.evaluate(() => {
+      const c = document.querySelector(".wm-cds__starter");
+      const t = c.nextElementSibling;
+      return {
+        nom: c.querySelector("input").value,
+        dit: c.querySelector(".wm-cds__note").textContent,
+        talent: t.offsetHeight > 0 ? t.querySelector("option:checked")?.textContent : null,
+        pied: document.querySelector(".wm-cds__pied .wm-cds__note").textContent,
+      };
+    });
   const tape = await leStarter();
-  ok("UN POKÉMON TAPÉ À LA MAIN EST RECONNU, avec son talent", tape.nom === "Goinfrex" &&
-    tape.dit.includes("446") && tape.talent === "Ramassage", tape);
+  ok(
+    "UN POKÉMON TAPÉ À LA MAIN EST RECONNU, avec son talent",
+    tape.nom === "Goinfrex" &&
+      tape.dit.includes("446") && tape.talent === "Ramassage",
+    tape,
+  );
   if (Deno.args.includes("--photo-coin")) {
     await p.locator(".wm-cds-valider__fiche").screenshot({ path: "/tmp/coin-starter.png" });
   }
   await p.fill(STARTER, "Goinfre");
   const mal = await leStarter();
-  ok("un nom inconnu se dit et bloque", mal.dit.includes("pas reconnu") && mal.talent === null &&
-    mal.pied.includes("Pokémon de départ reconnu"), mal);
+  ok(
+    "un nom inconnu se dit et bloque",
+    mal.dit.includes("pas reconnu") && mal.talent === null &&
+      mal.pied.includes("Pokémon de départ reconnu"),
+    mal,
+  );
   await p.fill(STARTER, "Évoli");
   const autre = await leStarter();
-  ok("LE STAFF PEUT LE CHANGER : l'espèce et le talent suivent", autre.dit.includes("133") &&
-    autre.talent !== "Ramassage", autre);
+  ok(
+    "LE STAFF PEUT LE CHANGER : l'espèce et le talent suivent",
+    autre.dit.includes("133") &&
+      autre.talent !== "Ramassage",
+    autre,
+  );
   await p.fill(STARTER, "goinfrex");
   await p.check(".wm-cds__alerte input[type=checkbox]");
   await p.waitForTimeout(80);
@@ -2407,24 +2526,42 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
   const parti = envois.find((e) => e.fonction === "valider_depuis_le_staff")?.p ?? null;
   ok(
     "ce qui part : le compte, les autres comptes, « ils vivent ensemble », sans adresse",
-    parti !== null && parti.forumUserId === 12 && JSON.stringify(parti.autresComptes) === "[7]" &&
+    parti !== null && parti.forumUserId === 12 &&
+      JSON.stringify(parti.autresComptes) === "[7]" &&
       parti.viventEnsemble === true && parti.appartement === "7" && !("courriel" in parti),
     parti,
   );
-  ok("le Pokémon part avec son numéro et son talent", parti?.starter === 446 && parti?.talentId > 0, parti);
-  const fini = await p.evaluate(() => document.querySelector(".wm-cds__resultat")?.textContent ?? "");
-  ok("la clé se montre à copier, avec le profil", fini.includes("396a") && fini.includes("Copier la clé") &&
-    fini.includes("Ouvrir son profil"), fini);
+  ok(
+    "le Pokémon part avec son numéro et son talent",
+    parti?.starter === 446 && parti?.talentId > 0,
+    parti,
+  );
+  const fini = await p.evaluate(() =>
+    document.querySelector(".wm-cds__resultat")?.textContent ?? ""
+  );
+  ok(
+    "la clé se montre à copier, avec le profil",
+    fini.includes("396a") && fini.includes("Copier la clé") &&
+      fini.includes("Ouvrir son profil"),
+    fini,
+  );
 
   ok("ce qui a été donné est dit", fini.includes("Donné : son Pokémon de départ"), fini);
   await p.fill("[data-wm-mot-du-staff]", "Bienvenue <b>toi</b> !");
   const carte = await p.evaluate(() => {
     const b = document.querySelector("[data-wm-apercu-du-message] .wm-bienvenue");
-    return { classe: b?.className, mot: b?.querySelector(".wm-bienvenue__mot")?.textContent,
-      large: b ? b.scrollWidth <= b.clientWidth + 1 : null };
+    return {
+      classe: b?.className,
+      mot: b?.querySelector(".wm-bienvenue__mot")?.textContent,
+      large: b ? b.scrollWidth <= b.clientWidth + 1 : null,
+    };
   });
-  ok("L'APERÇU DU MESSAGE : la couleur du groupe et le mot du staff, tel quel",
-    carte.classe === "wm-bienvenue wm-bienvenue--doux" && carte.mot?.includes("<b>toi</b>") && carte.large, carte);
+  ok(
+    "L'APERÇU DU MESSAGE : la couleur du groupe et le mot du staff, tel quel",
+    carte.classe === "wm-bienvenue wm-bienvenue--doux" && carte.mot?.includes("<b>toi</b>") &&
+      carte.large,
+    carte,
+  );
   if (Deno.args.includes("--photo-coin")) {
     await p.locator(".wm-cds__resultat").screenshot({ path: "/tmp/coin-message.png" });
   }
@@ -2437,24 +2574,84 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
     aNous: [...document.querySelectorAll(".wm-cds__chiffre")].map((c) => c.textContent),
     combien: document.querySelector(".wm-cds__compte")?.textContent ?? "",
   }));
-  ok("LE DERNIER MESSAGE EST DU JOUEUR : c'est à nous", suivi.pastille === "À nous" &&
-    suivi.aNous.some((t) => t.includes("À nous de répondre") && t.endsWith("1")), suivi);
+  ok(
+    "LE DERNIER MESSAGE EST DU JOUEUR : c'est à nous",
+    suivi.pastille === "À nous" &&
+      suivi.aNous.some((t) => t.includes("À nous de répondre") && t.endsWith("1")),
+    suivi,
+  );
   ok("qui en a fait combien", suivi.combien.includes("3 finies"), suivi.combien);
   await p.click(".wm-cds__ligne button.button2");
   await p.waitForTimeout(300);
-  ok("« Confirmer finie » part avec le numéro", envois.some((e) =>
-    e.fonction === "mission_finie" && e.p?.id === 14 && e.p?.finie === true));
+  ok(
+    "« Confirmer finie » part avec le numéro",
+    envois.some((e) => e.fonction === "mission_finie" && e.p?.id === 14 && e.p?.finie === true),
+  );
   await p.selectOption(".wm-staff__panneau--missions select >> nth=0", "12");
   await p.fill('.wm-staff__panneau--missions input[placeholder^="Le titre"]', "La grotte");
   await p.click('.wm-staff__panneau--missions button:has-text("Copier le code à poster")');
   await p.waitForTimeout(300);
   const mission = envois.find((e) => e.fonction === "mission_enregistrer")?.p ?? null;
-  ok("une mission préparée part en brouillon, pour le bon joueur", mission?.pour === 12 &&
-    mission?.titre === "La grotte", mission);
+  ok(
+    "une mission préparée part en brouillon, pour le bon joueur",
+    mission?.pour === 12 &&
+      mission?.titre === "La grotte",
+    mission,
+  );
   const titre = await p.evaluate(() =>
     document.querySelector(".wm-staff__panneau--missions .wm-cds__dit")?.textContent ?? ""
   );
   ok("on dit le titre à donner au sujet", titre.includes("[Mission] La grotte"), titre);
+
+  // ── les rôles et les visages réservés (0201) ───────────────────
+  await onglet(p, "roles");
+  await p.waitForTimeout(400);
+  const roles = await p.evaluate(() => {
+    const pan = document.querySelector(".wm-staff__panneau--roles");
+    return {
+      options: [...(pan?.querySelector("select")?.options ?? [])].map((o) => o.textContent),
+      lignes: [...(pan?.querySelectorAll(".wm-cds__ligne") ?? [])].map((l) => l.textContent),
+    };
+  });
+  ok(
+    "LES RÔLES : une place de PNJ ne se propose pas, et qui tient quoi se lit",
+    roles.options.join() === "Lieutenants · Lieutenant Premier" &&
+      roles.lignes.some((t) => t.includes("Lieutenant Premier") && t.includes("Plumtys")) &&
+      roles.lignes.some((t) => t.includes("Paul Mescal") && t.includes("pour lune")),
+    roles,
+  );
+  await p.fill('.wm-staff__panneau--roles input[placeholder^="Jake"]', "Jake Dalziel");
+  await p.click('.wm-staff__panneau--roles button:has-text("Enregistrer")');
+  await p.waitForTimeout(300);
+  const tenu = envois.find((e) => e.fonction === "role_tenir")?.p ?? null;
+  ok(
+    "une place se donne",
+    tenu?.cle === "ombre:lieutenant-premier" && tenu?.qui === "Jake Dalziel" &&
+      tenu?.etat === "joue",
+    tenu,
+  );
+  await p.fill('.wm-staff__panneau--roles input[placeholder="Florence Pugh"]', "Ana de Armas");
+  await p.fill('.wm-staff__panneau--roles input[placeholder^="un membre"]', "Erin Kavanagh");
+  await p.click('.wm-staff__panneau--roles button:has-text("Réserver")');
+  await p.waitForTimeout(300);
+  const garde = envois.find((e) => e.fonction === "visage_reserver")?.p ?? null;
+  ok(
+    "UN VISAGE SE RÉSERVE, sept jours par défaut",
+    garde?.faceclaim === "Ana de Armas" &&
+      garde?.pour === "Erin Kavanagh" && garde?.jours === 7,
+    garde,
+  );
+  const lever = '.wm-staff__panneau--roles .wm-cds__ligne:has-text("Paul Mescal") button';
+  await p.click(lever);
+  await p.waitForTimeout(80);
+  const avant = envois.filter((e) => e.fonction === "visage_lever").length;
+  await p.click(lever);
+  await p.waitForTimeout(300);
+  ok(
+    "LEVER DEMANDE DEUX CLICS",
+    avant === 0 &&
+      envois.some((e) => e.fonction === "visage_lever" && e.p?.id === 8),
+  );
 
   // ── le calendrier ───────────────────────────────────────────────
   await onglet(p, "calendrier");
@@ -2463,15 +2660,23 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
     [...document.querySelectorAll(".wm-staff__panneau--calendrier .wm-calendrier__puce")]
       .map((x) => x.textContent)
   );
-  ok("l'évent tient trois jours dans la grille", puces.length === 3 && puces[0] === "Concours", puces);
-  await p.click('.wm-staff__panneau--calendrier button.wm-calendrier__date >> nth=10');
+  ok(
+    "l'évent tient trois jours dans la grille",
+    puces.length === 3 && puces[0] === "Concours",
+    puces,
+  );
+  await p.click(".wm-staff__panneau--calendrier button.wm-calendrier__date >> nth=10");
   await p.waitForTimeout(80);
   await p.fill(".wm-staff__panneau--calendrier .wm-cds__champ input >> nth=0", "Évent du port");
   await p.click('.wm-staff__panneau--calendrier button:has-text("Enregistrer")');
   await p.waitForTimeout(300);
   const ev = envois.find((e) => e.fonction === "evenement_enregistrer")?.p ?? null;
-  ok("un jour cliqué devient la date de l'évent", ev?.titre === "Évent du port" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(ev?.du ?? "") && ev?.du === ev?.au, ev);
+  ok(
+    "un jour cliqué devient la date de l'évent",
+    ev?.titre === "Évent du port" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(ev?.du ?? "") && ev?.du === ev?.au,
+    ev,
+  );
 
   // ── le salon ────────────────────────────────────────────────────
   await onglet(p, "salon");
@@ -2486,12 +2691,18 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
   await p.click('.wm-staff__panneau--salon button:has-text("Publier")');
   await p.waitForTimeout(300);
   const annonce = envois.find((e) => e.fonction === "salon_annoncer")?.p ?? null;
-  ok("l'annonce part au nom du compte connecté", annonce?.forumUserId === 4 &&
-    annonce?.texte === "Le concours commence !", annonce);
+  ok(
+    "l'annonce part au nom du compte connecté",
+    annonce?.forumUserId === 4 &&
+      annonce?.texte === "Le concours commence !",
+    annonce,
+  );
   ok("aucune erreur dans la page", erreurs.length === 0, erreurs);
   if (Deno.args.includes("--photo-coin")) {
     await p.evaluate(() => {
-      for (const d of document.querySelectorAll(".wm-cds__carte")) d.open = d.id !== "guide-valider";
+      for (const d of document.querySelectorAll(".wm-cds__carte")) {
+        d.open = d.id !== "guide-valider";
+      }
     });
     await p.locator("#guide").screenshot({ path: "/tmp/coin-guide.png" });
     for (const cle of ["valider", "missions", "calendrier", "salon"]) {
@@ -2533,26 +2744,57 @@ console.log("\n── les évents de Rhode, pour les membres ──");
   });
   await p.waitForTimeout(500);
   const vu = await p.evaluate(() => ({
-    lien: document.querySelector(".wm-evenements__mois a.wm-calendrier__puce")?.getAttribute("href"),
+    lien: document.querySelector(".wm-evenements__mois a.wm-calendrier__puce")?.getAttribute(
+      "href",
+    ),
     carte: document.querySelector(".wm-evenements__carte")?.textContent ?? "",
   }));
   ok("un évent du calendrier ouvre son sujet", vu.lien === "/t99-concours", vu);
-  ok("SANS COMPTE, LE CALENDRIER SE LIT : aucun jeton envoyé", envois.filter((e) =>
-    e.fonction === "les_evenements").every((e) => !(e.auth ?? "").includes("jeton-du-staff")) &&
-    envois.some((e) => e.fonction === "les_evenements"), envois);
+  ok(
+    "SANS COMPTE, LE CALENDRIER SE LIT : aucun jeton envoyé",
+    envois.filter((e) => e.fonction === "les_evenements").every((e) =>
+      !(e.auth ?? "").includes("jeton-du-staff")
+    ) &&
+      envois.some((e) => e.fonction === "les_evenements"),
+    envois,
+  );
   ok("aucune erreur sur la page des évents", erreurs.length === 0, erreurs);
   await p.close();
 }
 
 if (Deno.args.includes("--photo-fiche")) {
   const suivi = {
-    palier: 1, vers: 2, auPlusTot: "2027-02-14T10:00:00+00:00", coupDePouce: "2027-08-14T10:00:00+00:00",
+    palier: 1,
+    vers: 2,
+    auPlusTot: "2027-02-14T10:00:00+00:00",
+    coupDePouce: "2027-08-14T10:00:00+00:00",
     objectifs: [
-      ["Fouiller 4 fois", 4, 4], ["Attraper 6 espèces", 3, 6], ["Écrire 15 réponses", 12, 15],
-      ["Croiser 5 espèces dans une même zone", 5, 5], ["Gagner 3 combats", 1, 3], ["Avoir 3 types différents en équipe", 2, 3],
-      ["Finir 3 RP", 1, 3], ["Monter un Pokémon au niveau 20", 12, 20],
-    ].map(([titre, vaut, seuil], i) => ({ clef: `o${i}`, titre, genre: "commun", vaut, seuil, fait: vaut >= seuil }))
-      .concat([1, 2].map((n) => ({ clef: `m${n}`, titre: "M", genre: "mission", vaut: null, seuil: null, fait: n === 1 }))),
+      ["Fouiller 4 fois", 4, 4],
+      ["Attraper 6 espèces", 3, 6],
+      ["Écrire 15 réponses", 12, 15],
+      ["Croiser 5 espèces dans une même zone", 5, 5],
+      ["Gagner 3 combats", 1, 3],
+      ["Avoir 3 types différents en équipe", 2, 3],
+      ["Finir 3 RP", 1, 3],
+      ["Monter un Pokémon au niveau 20", 12, 20],
+    ].map(([titre, vaut, seuil], i) => ({
+      clef: `o${i}`,
+      titre,
+      genre: "commun",
+      vaut,
+      seuil,
+      fait: vaut >= seuil,
+    }))
+      .concat(
+        [1, 2].map((n) => ({
+          clef: `m${n}`,
+          titre: "M",
+          genre: "mission",
+          vaut: null,
+          seuil: null,
+          fait: n === 1,
+        })),
+      ),
   };
   for (const [largeur, sombre] of [[700, false], [700, true], [390, false]]) {
     const { p } = await monter(nav, {
@@ -2560,14 +2802,22 @@ if (Deno.args.includes("--photo-fiche")) {
       reponses: {
         medailles_a_decerner: vuDeBase(),
         missions_du_membre: suivi,
-        badges_du_membre: { palier: 1, badges: [{ arene: "Arène Eau", obtenuLe: "2026-12-01T10:00:00+00:00" }, { arene: "Arène Feu", obtenuLe: null }] },
+        badges_du_membre: {
+          palier: 1,
+          badges: [{ arene: "Arène Eau", obtenuLe: "2026-12-01T10:00:00+00:00" }, {
+            arene: "Arène Feu",
+            obtenuLe: null,
+          }],
+        },
       },
     });
     if (sombre) await p.evaluate(() => document.body.classList.add("wm-sombre"));
     await chercher(p, "win");
     for (const v of ["donner", "progres", "historique"]) {
       await volet(p, v);
-      await p.locator(".wm-staff").screenshot({ path: `/tmp/fiche-${v}-${largeur}${sombre ? "-sombre" : ""}.png` });
+      await p.locator(".wm-staff").screenshot({
+        path: `/tmp/fiche-${v}-${largeur}${sombre ? "-sombre" : ""}.png`,
+      });
     }
     await p.close();
   }

@@ -1,0 +1,151 @@
+/* ════════════════════════════════════════════════════════════════════
+   77 · LE BOTTIN DES RÔLES — la page « Les rôles » du répertoire (0201)
+
+   « Un bottin des rôles pris qui marquent les champions, les personnages
+   jouables, les pré-liens du contexte & les rôles de la team ombre (avec
+   l'organigramme, ce serait plus propre). » — 29 décembre 2026.
+
+   Les cartes et les pastilles reprennent celles des autres bottins
+   (`27-repertoire.css` § 5) ; ce fichier n'ajoute que la grille des
+   places, l'organigramme, et les deux états que les visages n'ont pas :
+   libre et PNJ.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · les deux états de plus ──────────────────────────────────── */
+
+/*  LIBRE, C'EST LA BONNE NOUVELLE : un contour tireté, comme une place
+    qui attend quelqu'un. */
+#modernbb .wm-bottin-pastille--libre {
+  border-style: dashed;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+}
+
+#modernbb .wm-bottin-pastille--pnj {
+  border-color: var(--wm-bord-net, #d9c3b1);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-doux, #6e5749);
+}
+
+/* ── 2 · une famille de rôles ────────────────────────────────────── */
+
+#modernbb .wm-roles {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 var(--wm-espace-24, 24px);
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-annexe .wm-bottin-page h2.wm-roles__titre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-annexe .wm-bottin-page h3.wm-roles__groupe {
+  margin: var(--wm-espace-6, 6px) 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-roles__grille {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-10, 10px);
+}
+
+/* ── 3 · une place ───────────────────────────────────────────────── */
+
+#modernbb .wm-role {
+  display: flex;
+  box-sizing: border-box;
+  min-width: min(100%, 170px);
+  flex: 0 1 calc((100% - 3 * var(--wm-espace-10, 10px)) / 4);
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb .wm-role__titre {
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-role__sous,
+#modernbb .wm-role__qui {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-role__qui--personne {
+  font-style: italic;
+}
+
+#modernbb .wm-role__gens {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  gap: 2px;
+  list-style: none;
+}
+
+#modernbb .wm-role__un {
+  display: flex;
+  align-items: baseline;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-role__reserve {
+  color: var(--wm-tag-pension-texte, #1f5470);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+/* ── 4 · l'organigramme de la Team Ombre ─────────────────────────── */
+
+#modernbb .wm-roles__organigramme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--wm-espace-18, 18px);
+}
+
+#modernbb .wm-roles__rang {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--wm-espace-10, 10px);
+}
+
+/*  LE TRAIT QUI RELIE UN RANG À CELUI DU DESSUS, au milieu de l'espace
+    qui les sépare. */
+#modernbb .wm-roles__rang + .wm-roles__rang::before {
+  position: absolute;
+  top: calc(-1 * var(--wm-espace-18, 18px));
+  left: 50%;
+  width: 1px;
+  height: var(--wm-espace-18, 18px);
+  background: var(--wm-bord-net, #d9c3b1);
+  content: "";
+}
+
+#modernbb .wm-roles__organigramme .wm-role {
+  min-width: 160px;
+  flex: 0 1 200px;
+  align-items: center;
+  text-align: center;
+}

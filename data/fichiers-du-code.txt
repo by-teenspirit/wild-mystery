@@ -77,6 +77,7 @@ css/74-les-fiches-de-rp.css
 css/74-par-ou-commencer.css
 css/75-le-message-de-validation.css
 css/76-les-types-du-jeu.css
+css/77-le-bottin-des-roles.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -255,6 +256,7 @@ outils/repertoire.py
 outils/reste-du-monde.mjs
 outils/reste-du-monde.py
 outils/retour-du-labo.mjs
+outils/roles.py
 outils/semer.sh
 outils/signalement.mjs
 outils/sommaire.mjs
@@ -881,6 +883,8 @@ src/navigateur/repertoire.test.ts
 src/navigateur/repertoire.ts
 src/navigateur/reveil.test.ts
 src/navigateur/reveil.ts
+src/navigateur/roles.test.ts
+src/navigateur/roles.ts
 src/navigateur/sac-de-jeu.test.ts
 src/navigateur/sac-de-jeu.ts
 src/navigateur/salon.test.ts
@@ -1130,6 +1134,7 @@ supabase/migrations/0197_la_bienvenue_a_la_validation.sql
 supabase/migrations/0198_l_objet_tenu_et_les_evolutions_qui_manquaient.sql
 supabase/migrations/0199_des_objectifs_plus_clairs.sql
 supabase/migrations/0200_les_formes.sql
+supabase/migrations/0201_le_bottin_des_roles_et_les_visages_reserves.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1163,6 +1168,7 @@ supabase/tests/garanties-le-chat.sql
 supabase/tests/garanties-le-coin-du-staff.sql
 supabase/tests/garanties-le-salon.sql
 supabase/tests/garanties-les-formes.sql
+supabase/tests/garanties-les-roles.sql
 supabase/tests/garanties-marche.sql
 supabase/tests/garanties-medailles.sql
 supabase/tests/garanties-miracle.sql

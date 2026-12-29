@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0200 ».
+--  ligne, « la base porte les 0001 à 0201 ».
 --
---  592 repères, tirés de 199 migrations.
+--  602 repères, tirés de 200 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -380,6 +380,13 @@ with attendu (migration, genre, nom, detail) as (values
   ('0200', 'fonction', 'pokedex_forme_noter', ''),
   ('0200', 'fonction', 'pokemon_tenir_sa_forme', ''),
   ('0200', 'fonction', 'saison_de_rhode', ''),
+  ('0201', 'fonction', 'les_roles', ''),
+  ('0201', 'fonction', 'role_lacher', ''),
+  ('0201', 'fonction', 'role_tenir', ''),
+  ('0201', 'fonction', 'visage_lever', ''),
+  ('0201', 'fonction', 'visage_reserver', ''),
+  ('0201', 'fonction', 'visages_reserves', ''),
+  ('0201', 'fonction', 'visages_reserves_du_staff', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -603,7 +610,10 @@ with attendu (migration, genre, nom, detail) as (values
   ('0196', 'table', 'evenement_du_calendrier', ''),
   ('0196', 'table', 'mission', ''),
   ('0200', 'table', 'forme_possible', ''),
-  ('0200', 'table', 'pokedex_forme', '')
+  ('0200', 'table', 'pokedex_forme', ''),
+  ('0201', 'table', 'role_du_jeu', ''),
+  ('0201', 'table', 'role_tenu', ''),
+  ('0201', 'table', 'visage_reserve', '')
 ),
 manquant as (
   select * from attendu a
@@ -627,5 +637,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0200 — rien ne manque'
+  'la base porte les 0001 à 0201 — rien ne manque'
 ) as "où en est la base";

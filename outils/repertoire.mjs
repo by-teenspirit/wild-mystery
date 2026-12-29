@@ -501,6 +501,53 @@ const RETENUS = [
 const GARDES = JSON.parse(readFileSync(`${R}data/reservations-avatars.json`, "utf8"))
   .reservations;
 
+/*  LE BOTTIN DES RÔLES (0201), dans la forme de `les_roles()` relevée
+    contre PostgreSQL : une place réservée, une jouée, une de PNJ, et un
+    rôle à plusieurs. Et un visage réservé depuis le coin du staff. */
+const ROLES = [
+  {
+    cle: "champion:eau",
+    famille: "champion",
+    groupe: "Palier 1",
+    titre: "Arène Eau",
+    sousTitre: "Port-Amarée",
+    pnj: false,
+    plusieurs: false,
+    tenus: [{ id: 1, etat: "reserve", qui: "Plumtys", compte: null }],
+  },
+  {
+    cle: "ombre:boss",
+    famille: "ombre",
+    groupe: "Boss",
+    titre: "Boss",
+    sousTitre: "Identité inconnue",
+    pnj: true,
+    plusieurs: false,
+    tenus: [],
+  },
+  {
+    cle: "ombre:admin-premier",
+    famille: "ombre",
+    groupe: "Admins",
+    titre: "Admin Premier",
+    sousTitre: "",
+    pnj: false,
+    plusieurs: false,
+    tenus: [{ id: 2, etat: "joue", qui: "Nora Vasseur", compte: 12 }],
+  },
+  {
+    cle: "ombre:sbires",
+    famille: "ombre",
+    groupe: "Sbires",
+    titre: "Sbires",
+    sousTitre: "",
+    pnj: false,
+    plusieurs: true,
+    tenus: [{ id: 3, etat: "joue", qui: "Zed", compte: null }],
+  },
+];
+const RESERVES = [{ faceclaim: "Paul Mescal", pour: "lune", jusquAu: "2027-01-05T10:00:00Z" }];
+
 /*  LA SECTION DES PRÉSENTATIONS VALIDÉES, telle que Forumactif la
     rend. DEUX LIENS `/uN` PAR LIGNE, et c'est le piège mesuré sur
     `/f49` le 1er décembre : celui qui a OUVERT le sujet est dans
@@ -557,6 +604,7 @@ async function ouvrir(
     f49 = true,
     page = "personnages",
     retenus = RETENUS,
+    roles = ROLES,
   } = {},
 ) {
   const p = await nav.newPage({
@@ -604,6 +652,14 @@ async function ouvrir(
     if (/\/rpc\/repertoire$/.test(u)) {
       if (base === null) return r.fulfill({ status: 503, body: "" });
       return rendre("application/json", JSON.stringify(base ?? REPONSE_REPERTOIRE));
+    }
+    if (/\/rpc\/les_roles$/.test(u)) {
+      return roles === null
+        ? r.fulfill({ status: 503, body: "" })
+        : rendre("application/json", JSON.stringify(roles));
+    }
+    if (/\/rpc\/visages_reserves$/.test(u)) {
+      return rendre("application/json", JSON.stringify(RESERVES));
     }
     if (/\/rpc\/visages_retenus$/.test(u)) {
       return retenus === null
@@ -1233,9 +1289,10 @@ console.log("\n── les bottins ──");
 
   let vu = await lireB();
   ok(
-    "huit onglets à gauche, « Tout chercher » ouvert en arrivant",
+    "neuf onglets à gauche, « Tout chercher » ouvert en arrivant",
     vu.menu.map((m) => m.mot).join(",") ===
-        "Tout chercher,Personnages,Faceclaims,Noms,Prénoms,Métiers,Habitations,Multicomptes" &&
+        "Tout chercher,Personnages,Faceclaims,Noms,Prénoms,Métiers,Habitations,Multicomptes," +
+          "Les rôles" &&
       vu.menu.filter((m) => m.ouvert).map((m) => m.mot).join() === "Tout chercher" &&
       vu.ouvertes.join() === "tout-chercher",
     vu.menu,
@@ -1269,6 +1326,7 @@ console.log("\n── les bottins ──");
     ...TOUS.map((g) => g[7]).filter((x) => x !== ""),
     ...RETENUS.map((x) => x.faceclaim),
     ...GARDES.map((x) => x.faceclaim),
+    ...RESERVES.map((x) => x.faceclaim),
   ].map(cle));
   ok(
     "chaque visage a une ligne et une seule, qu'il soit joué, en cours ou réservé",
@@ -1486,7 +1544,8 @@ console.log("\n── les bottins ──");
         //  Ce qui défile au doigt depuis le 26 décembre : la barre, le
         //  sommaire, les choix et les portraits.
         if (
-          e.closest(".wm-retour, .wm-annexe__sommaire, .wm-bottin-choix, .wm-bottin-gens") !== null
+          e.closest(".wm-retour, .wm-annexe__sommaire, .wm-bottin-choix, .wm-bottin-gens") !==
+            null
         ) return false;
         return b.width > 0 && b.right > document.documentElement.clientWidth + 1;
       }).map((e) => e.className).slice(0, 4),
@@ -1538,6 +1597,74 @@ console.log("\n── les bottins ──");
     );
   }
   await b.close();
+}
+{
+  //  ── LE BOTTIN DES RÔLES (0201) ─────────────────────────────────
+  const q = await ouvrir(nav, { page: "roles" });
+  const vu = await q.evaluate(() => {
+    const page = document.querySelector('.wm-bottin-page[data-wm-bottin="roles"]');
+    const carte = (cle) => page?.querySelector(`[data-wm-role="${cle}"]`) ?? null;
+    const mot = (e) => (e?.innerText ?? "").trim().replace(/\s+/g, " ");
+    const rangs = Array.from(
+      page?.querySelectorAll(".wm-roles__organigramme .wm-roles__rang") ?? [],
+    );
+    return {
+      visible: page !== null && page.getBoundingClientRect().height > 0,
+      familles: Array.from(page?.querySelectorAll(".wm-roles__titre") ?? []).map(mot),
+      eau: mot(carte("champion:eau")),
+      boss: mot(carte("ombre:boss")?.querySelector(".wm-bottin-pastille")),
+      admin: carte("ombre:admin-premier")?.querySelector("a")?.getAttribute("href") ?? null,
+      sbires: mot(carte("ombre:sbires")),
+      rangs: rangs.map((r) => r.getAttribute("aria-label")),
+      traits: rangs.slice(1).map((r) => getComputedStyle(r, "::before").content),
+    };
+  });
+  ok(
+    "LE BOTTIN DES RÔLES montre les champions et la Team Ombre",
+    vu.visible && vu.familles.join() === "Les champions,La Team Ombre",
+    vu.familles,
+  );
+  ok(
+    "une place réservée dit pour qui",
+    vu.eau === "Arène Eau Port-Amarée Réservé pour Plumtys",
+    vu.eau,
+  );
+  ok("le Boss est un PNJ", vu.boss === "PNJ", vu.boss);
+  ok("qui joue une place mène à son profil", vu.admin === "/u12", vu.admin);
+  ok(
+    "un rôle à plusieurs dit qui l'a pris, sans compter",
+    vu.sbires === "Sbires Zed",
+    vu.sbires,
+  );
+  ok(
+    "L'ORGANIGRAMME range les rangs l'un sous l'autre, reliés par un trait",
+    vu.rangs.join() === "Boss,Admins,Sbires" && vu.traits.every((c) => c === '""'),
+    vu,
+  );
+  await q.close();
+  const v = await ouvrir(nav, { page: "faceclaims" });
+  const visages = await v.evaluate(regarderLesBottins);
+  ok(
+    "UN VISAGE RÉSERVÉ DEPUIS LE COIN DU STAFF est dans le bottin des visages",
+    visages.rangs.some((x) => x.quoi === "Paul Mescal" && x.pastille === "Réservé"),
+    visages.rangs.filter((x) => x.pastille === "Réservé"),
+  );
+  await v.close();
+  if (Deno.args.includes("--photo")) {
+    const ph = await ouvrir(nav, { page: "roles" });
+    await ph.locator('.wm-bottin-page[data-wm-bottin="roles"]').screenshot({
+      path: `${R}apercu-bottin-des-roles.png`,
+    });
+    await ph.close();
+  }
+  const sans = await ouvrir(nav, { page: "roles", roles: null });
+  const vide = await sans.evaluate(regarderLesBottins);
+  ok(
+    "sans `les_roles`, l'onglet tient et le dit",
+    vide.dit === "Personne pour l'instant.",
+    vide.dit,
+  );
+  await sans.close();
 }
 {
   //  LES VISAGES RETENUS SONT UN BONUS : la base d'avant la 0139 ne
@@ -1690,7 +1817,7 @@ console.log("\n── la mise à jour sans recollage ──");
   );
   ok(
     "la coquille remplacée se remplit quand même, et n'a qu'un menu",
-    b2.menu.length === 8 &&
+    b2.menu.length === 9 &&
       await q.evaluate(() =>
           document.querySelectorAll(".wm-bottins .wm-bottins__menu").length
         ) === 1,
@@ -1728,7 +1855,7 @@ console.log("\n── la mise à jour sans recollage ──");
     "un cadre changé remplace la colonne, et elle se remplit quand même",
     JSON.stringify(await r.evaluate(() => globalThis.__remplaces)) ===
         JSON.stringify(["bottins"]) &&
-      b3.menu.length === 8,
+      b3.menu.length === 9,
     {
       remplaces: await r.evaluate(() => globalThis.__remplaces),
       menu: b3.menu.length,
@@ -1743,7 +1870,7 @@ console.log("\n── la mise à jour sans recollage ──");
   const b = await q.evaluate(regarderLesBottins);
   ok(
     "et des bottins abîmés laissent la colonne tranquille",
-    b.menu.length === 8,
+    b.menu.length === 9,
     { menu: b.menu.length },
   );
   await q.close();

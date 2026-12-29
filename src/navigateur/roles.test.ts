@@ -1,0 +1,140 @@
+import { assertEquals } from "@std/assert";
+import {
+  etatDuRole,
+  finEnClair,
+  lignesDesRoles,
+  quiTient,
+  rangees,
+  refusDesRoles,
+  rolesDepuis,
+  visagesReservesDepuis,
+} from "./roles.ts";
+
+//  LA FORME DE `les_roles()`, relevée sur la 0201 contre PostgreSQL.
+const BRUT = [
+  {
+    cle: "champion:eau",
+    famille: "champion",
+    groupe: "Palier 1",
+    titre: "Arène Eau",
+    sousTitre: "Port-Amarée",
+    pnj: false,
+    plusieurs: false,
+    tenus: [{ id: 1, etat: "reserve", qui: "", compte: null }],
+  },
+  {
+    cle: "ombre:boss",
+    famille: "ombre",
+    groupe: "Boss",
+    titre: "Boss",
+    sousTitre: "Identité inconnue",
+    pnj: true,
+    plusieurs: false,
+    tenus: [],
+  },
+  {
+    cle: "ombre:admin-premier",
+    famille: "ombre",
+    groupe: "Admins",
+    titre: "Admin Premier",
+    sousTitre: "",
+    pnj: false,
+    plusieurs: false,
+    tenus: [{ id: 5, etat: "joue", qui: "Erin Kavanagh", compte: 5 }],
+  },
+  {
+    cle: "ombre:admin-second",
+    famille: "ombre",
+    groupe: "Admins",
+    titre: "Admin Second",
+    sousTitre: "",
+    pnj: false,
+    plusieurs: false,
+    tenus: [],
+  },
+  {
+    cle: "ombre:sbires",
+    famille: "ombre",
+    groupe: "Sbires",
+    titre: "Sbires",
+    sousTitre: "",
+    pnj: false,
+    plusieurs: true,
+    tenus: [{ id: 7, etat: "joue", qui: "Zed", compte: null }],
+  },
+  {
+    cle: "pre-lien:canyon:journalistes",
+    famille: "pre-lien",
+    groupe: "Les Meurtres du Canyon",
+    titre: "Journalistes",
+    sousTitre: "",
+    pnj: false,
+    plusieurs: true,
+    tenus: [],
+  },
+  { cle: "", famille: "ombre", titre: "Sans clé" },
+  { cle: "x:y", famille: "inconnue", titre: "Mauvaise famille" },
+];
+
+Deno.test("UNE PLACE MAL FORMÉE EST LAISSÉE DE CÔTÉ", () => {
+  assertEquals(rolesDepuis(BRUT).length, 6);
+  assertEquals(rolesDepuis(null), []);
+});
+
+Deno.test("CHAQUE PLACE A SON ÉTAT", () => {
+  const r = rolesDepuis(BRUT);
+  assertEquals(r.map(etatDuRole), ["reserve", "pnj", "joue", "libre", "ouvert", "ouvert"]);
+});
+
+Deno.test("ON DIT POUR QUI ON RÉSERVE, PAR QUI ON JOUE, ET RIEN QUAND ON NE SAIT PAS", () => {
+  const r = rolesDepuis(BRUT);
+  assertEquals(quiTient(r[0].tenus[0]), "");
+  assertEquals(quiTient(r[2].tenus[0]), "par Erin Kavanagh");
+  assertEquals(quiTient({ id: 1, etat: "reserve", qui: "Plumtys", compte: 0 }), "pour Plumtys");
+});
+
+Deno.test("L'ORGANIGRAMME SE RANGE PAR RANG, DANS L'ORDRE REÇU", () => {
+  const r = rolesDepuis(BRUT);
+  assertEquals(rangees(r, "ombre").map((x) => [x.groupe, x.roles.length]), [
+    ["Boss", 1],
+    ["Admins", 2],
+    ["Sbires", 1],
+  ]);
+});
+
+Deno.test("LA RECHERCHE TROUVE QUI TIENT QUOI", () => {
+  const l = lignesDesRoles(rolesDepuis(BRUT));
+  assertEquals(l.map((x) => [x.quoi, x.qui, x.compte]), [
+    ["Arène Eau", "", 0],
+    ["Admin Premier", "Erin Kavanagh", 5],
+    ["Sbires", "Zed", 0],
+  ]);
+});
+
+Deno.test("UN REFUS DE LA BASE SE DIT EN FRANÇAIS", () => {
+  assertEquals(
+    refusDesRoles("VISAGE_JOUE"),
+    "Ce visage est déjà joué : il n'est plus à réserver.",
+  );
+  assertEquals(
+    refusDesRoles("P0001: ROLE_PNJ"),
+    "Cette place est tenue par le staff, elle ne se donne pas.",
+  );
+  assertEquals(refusDesRoles("HTTP_500"), "HTTP_500");
+});
+
+Deno.test("LES VISAGES RÉSERVÉS PAR LE STAFF SE LISENT, et une ligne sans visage tombe", () => {
+  const v = visagesReservesDepuis([
+    {
+      id: 3,
+      faceclaim: "Florence Pugh",
+      pour: "lune",
+      motif: "Fiche en cours",
+      jusquAu: "2027-01-05T10:00:00Z",
+    },
+    { id: 4, faceclaim: "", pour: "x" },
+  ]);
+  assertEquals(v.map((x) => [x.id, x.faceclaim, x.pour]), [[3, "Florence Pugh", "lune"]]);
+  assertEquals(finEnClair(v[0].jusquAu), "jusqu'au 5 janvier");
+  assertEquals(finEnClair("pas une date"), "");
+});

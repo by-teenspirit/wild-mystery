@@ -58,6 +58,7 @@ import {
   poserLeGuideDuCoin,
   poserLeSalonDuStaff,
   poserLesMissions,
+  poserLesRoles,
   poserValiderEtLier,
 } from "./module-coin-du-staff.ts";
 import { lesPnj } from "../../navigateur/pnj.ts";
@@ -157,6 +158,7 @@ const ONGLETS = [
   { cle: "missions", nom: "Missions" },
   { cle: "calendrier", nom: "Le calendrier" },
   { cle: "salon", nom: "Le salon" },
+  { cle: "roles", nom: "Les rôles" },
   { cle: "carnet", nom: "Le carnet" },
 ] as const;
 type CleDOnglet = typeof ONGLETS[number]["cle"];
@@ -2225,6 +2227,7 @@ export function poserLePanneauDuStaff(
     ["missions", poserLesMissions(panneaux.get("missions")!, outils)],
     ["calendrier", poserLeCalendrierDuStaff(panneaux.get("calendrier")!, outils)],
     ["salon", poserLeSalonDuStaff(panneaux.get("salon")!, outils)],
+    ["roles", poserLesRoles(panneaux.get("roles")!, outils)],
   ]);
 
   // ── MONTAGE ────────────────────────────────────────────────────────

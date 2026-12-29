@@ -53,6 +53,14 @@ import {
   nomDuGroupe,
   type PersonnageDuRepertoire,
 } from "../../navigateur/repertoire.ts";
+import {
+  etatDuRole,
+  type Famille,
+  motDuRole,
+  quiTient,
+  rangees,
+  type Role,
+} from "../../navigateur/roles.ts";
 
 type ClePage = "tout-chercher" | "personnages" | CleDeBottin;
 const PAGES: readonly ClePage[] = ["tout-chercher", "personnages", ...BOTTINS];
@@ -112,6 +120,14 @@ const TEXTES: Record<ClePage, Texte> = {
     exemple: "une ville, un numéro, un nom…",
     rien: "ne correspond à aucune adresse habitée.",
   },
+  roles: {
+    mot: "Les rôles",
+    phrase: "Les champions, les personnages jouables, les pré-liens du contexte et la Team " +
+      "Ombre : ce qui est libre, réservé ou joué.",
+    etiquette: "Chercher un rôle",
+    exemple: "un rôle, une arène, un personnage…",
+    rien: "ne correspond à aucun rôle.",
+  },
   multicomptes: {
     mot: "Multicomptes",
     phrase: "Les joueuses et joueurs qui ont plusieurs personnages, quand ils l'ont dit.",
@@ -146,6 +162,7 @@ const DESSINS: Record<ClePage, string> = {
   metiers: "M4 8h16v11H4zM9 8V5h6v3M4 13h16",
   habitations: "M4 11.5L12 5l8 6.5M6 10v9h12v-9M10 19v-5h4v5",
   multicomptes: "M8 4h12v12H8zM16 16v4H4V8h4",
+  roles: "M12 3.5l2.5 5l5.5.8l-4 3.9l1 5.5l-5-2.6l-5 2.6l1-5.5l-4-3.9l5.5-.8z",
 };
 function dessin(doc: Document, cle: ClePage): SVGElement {
   const NS = "http://www.w3.org/2000/svg";
@@ -730,6 +747,89 @@ function pageDesMulticomptes(
   }).page;
 }
 
+// ── les rôles ───────────────────────────────────────────────────────
+
+const TITRES_DES_FAMILLES: Record<Famille, string> = {
+  champion: "Les champions",
+  jouable: "Les personnages jouables",
+  "pre-lien": "Les pré-liens du contexte",
+  ombre: "La Team Ombre",
+};
+
+/** Une place : son nom, ce qu'elle est, son état, et qui la tient. */
+function carteDuRole(doc: Document, r: Role): HTMLElement {
+  const etat = etatDuRole(r);
+  const carte = elt(doc, "div", `wm-role wm-role--${etat}`);
+  carte.dataset.wmRole = r.cle;
+  carte.append(elt(doc, "span", "wm-role__titre", r.titre));
+  if (r.sousTitre !== "" && r.famille !== "pre-lien") {
+    carte.append(elt(doc, "span", "wm-role__sous", r.sousTitre));
+  }
+  if (!r.plusieurs) {
+    carte.append(
+      elt(doc, "span", `wm-bottin-pastille wm-bottin-pastille--${etat}`, motDuRole(etat)),
+    );
+    const t = r.tenus[0];
+    if (t !== undefined && quiTient(t) !== "") {
+      const qui = elt(doc, "span", "wm-role__qui", t.etat === "reserve" ? "pour " : "par ");
+      qui.append(nomLie(doc, t.qui, t.compte, "wm-role__nom"));
+      carte.append(qui);
+    }
+    return carte;
+  }
+  //  UN RÔLE À PLUSIEURS dit qui l'a pris, sans compter de places.
+  if (r.tenus.length === 0) {
+    carte.append(elt(doc, "span", "wm-role__qui wm-role__qui--personne", "Personne encore"));
+  } else {
+    const ul = elt(doc, "ul", "wm-role__gens");
+    for (const t of r.tenus) {
+      const li = elt(doc, "li", "wm-role__un");
+      li.append(nomLie(doc, t.qui, t.compte, "wm-role__nom"));
+      if (t.etat === "reserve") li.append(elt(doc, "span", "wm-role__reserve", "réservé"));
+      ul.append(li);
+    }
+    carte.append(ul);
+  }
+  return carte;
+}
+
+function pageDesRoles(doc: Document, s: Savoir): HTMLElement {
+  const roles = s.roles ?? [];
+  return pageDeBottin(doc, "roles", [], (q) => {
+    const vus = roles.filter((r) =>
+      repond(q, r.titre, r.groupe, r.sousTitre, ...r.tenus.map((t) => t.qui))
+    );
+    if (vus.length === 0) return null;
+    const blocs: HTMLElement[] = [];
+    for (const famille of ["champion", "jouable", "pre-lien", "ombre"] as const) {
+      const rangs = rangees(vus, famille);
+      if (rangs.length === 0) continue;
+      const bloc = elt(doc, "section", `wm-roles wm-roles--${famille}`);
+      bloc.append(elt(doc, "h2", "wm-roles__titre", TITRES_DES_FAMILLES[famille]));
+      if (famille === "ombre") {
+        //  L'ORGANIGRAMME : un rang sous l'autre, reliés par un trait.
+        const org = elt(doc, "div", "wm-roles__organigramme");
+        for (const rang of rangs) {
+          const ligne = elt(doc, "div", "wm-roles__rang");
+          ligne.setAttribute("aria-label", rang.groupe);
+          ligne.append(...rang.roles.map((r) => carteDuRole(doc, r)));
+          org.append(ligne);
+        }
+        bloc.append(org);
+      } else {
+        for (const rang of rangs) {
+          if (rang.groupe !== "") bloc.append(elt(doc, "h3", "wm-roles__groupe", rang.groupe));
+          const grille = elt(doc, "div", "wm-roles__grille");
+          grille.append(...rang.roles.map((r) => carteDuRole(doc, r)));
+          bloc.append(grille);
+        }
+      }
+      blocs.push(bloc);
+    }
+    return blocs;
+  }).page;
+}
+
 /** Combien de lignes montre le résumé d'un bottin. Les visages en ont
  *  huit : c'est la liste qu'on vient lire, et sa carte est double. */
 const EXTRAIT = 4;
@@ -855,6 +955,7 @@ export function poserLesBottins(
     ["metiers", pageDesMetiers(doc, s, images)],
     ["habitations", pageDesHabitations(doc, s, groupes, images)],
     ["multicomptes", pageDesMulticomptes(doc, s, groupes)],
+    ["roles", pageDesRoles(doc, s)],
   ]);
   colonne.replaceChildren(...pages.values());
 
