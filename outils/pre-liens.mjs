@@ -1510,6 +1510,52 @@ if (Deno.args.includes("--photo")) {
     plante,
   );
 
+  // ── t1002 TEL QU'IL EST COLLÉ AUJOURD'HUI, sans `data-wm-role` ────────
+  //  « On peut faire en sorte que ça suive automatiquement le bottin ? »
+  //  Le lien de chaque poste mène au forum de son arène : il suffit.
+  const vieux = await nav.newPage({ viewport: { width: 1000, height: 1200 } });
+  vieux.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
+  await vieux.route(
+    "**/*",
+    (q) =>
+      new URL(q.request().url()).pathname === "/t1002"
+        ? q.fulfill({
+          contentType: "text/html; charset=utf-8",
+          body: coquille(
+            lire("templates/champions-1-postes.min.html")
+              .replace(/ data-wm-role="[^"]*"/g, "")
+              //  ET UN LIEN ABSOLU, comme l'éditeur du forum en écrit parfois.
+              .replace(
+                'href="/f23-arene-eau"',
+                'href="https://mysteryinrhode.forumactif.com/f23-arene-eau"',
+              ),
+          ),
+        })
+        : q.fulfill({ status: 404, body: "" }),
+  );
+  await vieux.goto("https://exemple.test/t1002", { waitUntil: "load" });
+  await vieux.addScriptTag({ path: R + "js/harnais-sommaire.js" });
+  const sansCle = await vieux.evaluate(
+    ([roles, arenes]) => {
+      const n = globalThis.wmPoserLesPostes(roles, arenes);
+      const de = (f) =>
+        document.querySelector(`a.wm-poste[href$="${f}"] .wm-poste__etat`)?.textContent;
+      return {
+        n,
+        eau: de("/f23-arene-eau"),
+        feu: de("/f19-arene-feu"),
+        dragon: de("/f22-colosseum-de-titanite"),
+      };
+    },
+    [ROLES, JSON.parse(lire("data/arenes.json"))],
+  );
+  ok(
+    "SANS RECOLLER t1002, chaque poste suit le bottin par le lien de son arène",
+    sansCle.n === 3 && sansCle.eau === "poste pris" && sansCle.feu === "poste réservé" &&
+      sansCle.dragon === "poste vacant",
+    sansCle,
+  );
+
   // ── t28 ───────────────────────────────────────────────────────────────
   const DONNEES_R = Object.fromEntries(
     [["champions", "champions"], ["arenes", "arenes"], ["personnages", "personnages"], [

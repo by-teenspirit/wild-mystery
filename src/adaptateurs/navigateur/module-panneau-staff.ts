@@ -76,10 +76,12 @@ import { chiffres, equipe, historique, identite, sac } from "./module-fiche-staf
 import {
   avecLeMotif,
   avecLeRecent,
+  changementDeGroupeEnClair,
   dejaDansLeSac,
   enChiffres,
   ficheDepuis,
   type FicheDuMembre,
+  GROUPES_DANS_L_ORDRE,
   motifsDepuis,
   recentsDepuis,
   type Volet,
@@ -1037,7 +1039,8 @@ export function poserLePanneauDuStaff(
     const cadeau = offrir(vu, don);
     donner.append(cadeau.bloc, don.bloc, leSac);
     const progres = elem("div", "wm-staff__volet");
-    progres.append(palier(vu), badges(vu));
+    const leGroupe = sonGroupe(vu);
+    progres.append(palier(vu), leGroupe.bloc, badges(vu));
     const contenus: Readonly<Record<Volet, HTMLElement>> = {
       donner,
       progres,
@@ -1109,6 +1112,7 @@ export function poserLePanneauDuStaff(
       leSac.replaceChildren(s);
       passe.replaceChildren(...historique(f));
       cadeau.rafraichir();
+      leGroupe.rafraichir(f.groupe);
     };
     dessinerLaFiche();
     vue.replaceChildren(tete, resume, barreDesVolets, ...Object.values(contenus));
@@ -1919,6 +1923,96 @@ export function poserLePanneauDuStaff(
   //
   //  La base compte huit objectifs sur dix. Les deux missions, le staff
   //  les écrit et les donne : c'est ici qu'il dit qu'elles sont faites.
+  // ── SON GROUPE (0202) ─────────────────────────────────────────────
+  //
+  //  « Ajoute le bouton changer de groupe » — 29 décembre. La base suit
+  //  partout ; le groupe Forumactif, non : la phrase de retour le
+  //  rappelle. Deux clics, comme pour libérer un rôle : un groupe ne se
+  //  change pas par mégarde.
+  function sonGroupe(
+    vu: JoueurVu,
+  ): { readonly bloc: HTMLElement; readonly rafraichir: (g: string | null) => void } {
+    const bloc = elem("section", "wm-staff__bloc wm-staff__changer-groupe");
+    const ligne = elem("div", "wm-staff__champ-ligne");
+    const lbl = elem("label", "wm-staff__etiquette-champ", "Son groupe");
+    const choix = document.createElement("select");
+    choix.className = "wm-staff__champ wm-staff__changer-groupe-choix";
+    choix.id = `wm-staff-groupe-${vu.forumUserId}`;
+    lbl.setAttribute("for", choix.id);
+    for (const g of GROUPES_DANS_L_ORDRE) {
+      const o = document.createElement("option");
+      o.value = g.cle;
+      o.textContent = g.nom;
+      choix.append(o);
+    }
+    const changer = bouton(
+      "wm-staff__donner wm-staff__changer-groupe-bouton",
+      "Changer de groupe",
+    );
+    ligne.append(lbl, choix, changer);
+    const dit = elem("p", "wm-staff__mot");
+    dit.setAttribute("role", "status");
+    bloc.append(
+      elem("h4", "wm-staff__surtitre", "Changer de groupe"),
+      elem(
+        "p",
+        "wm-staff__aide",
+        "Le répertoire, les bottins, ses avantages et ses objectifs suivent tout seuls. " +
+          "Son groupe Forumactif, non : change-le aussi dans le panneau du forum.",
+      ),
+      ligne,
+      dit,
+    );
+
+    let actuel: string | null = null;
+    let arme = false;
+    const desarmer = (): void => {
+      arme = false;
+      changer.textContent = "Changer de groupe";
+      changer.disabled = actuel === null || choix.value === actuel;
+    };
+    choix.addEventListener("change", () => {
+      dit.textContent = "";
+      desarmer();
+    });
+    changer.addEventListener("click", async () => {
+      if (!arme) {
+        arme = true;
+        changer.textContent = `Oui, passer en ${choix.selectedOptions[0]?.textContent ?? ""}`;
+        return;
+      }
+      changer.disabled = true;
+      try {
+        const jeton = await leJeton();
+        if (jeton === null) throw new Error("Ouvre ton carnet d'abord.");
+        const r = await appel(acces, jeton, "staff_changer_de_groupe", {
+          forumUserId: vu.forumUserId,
+          groupe: choix.value,
+        });
+        dit.className = "wm-staff__mot";
+        dit.textContent = changementDeGroupeEnClair(r) ?? ILLISIBLE;
+        actuel = choix.value;
+        desarmer();
+        //  LA FICHE SE RELIT : son étiquette de groupe change aussi.
+        void chargerLaFiche(vu.forumUserId);
+      } catch (e) {
+        dit.className = "wm-staff__mot wm-staff__mot--refus";
+        dit.textContent = message(e);
+        desarmer();
+      }
+    });
+    const rafraichir = (g: string | null): void => {
+      //  UN COMPTE SANS GROUPE n'est pas validé : la validation le donne.
+      bloc.hidden = g === null;
+      if (g === null || g === actuel) return;
+      actuel = g;
+      choix.value = g;
+      desarmer();
+    };
+    rafraichir(null);
+    return { bloc, rafraichir };
+  }
+
   function palier(vu: JoueurVu): HTMLElement {
     const bloc = elem("section", "wm-staff__bloc wm-staff__palier");
     const dit = elem("p", "wm-staff__mot", "Un instant…");

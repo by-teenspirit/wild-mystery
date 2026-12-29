@@ -680,6 +680,34 @@
       reserve: false
     };
   }
+  function cleDuPosteParAdresse(adresse2, arenes) {
+    const numero = (a2) => {
+      let chemin = a2;
+      try {
+        chemin = new URL(a2, "https://forum.invalid").pathname;
+      } catch {
+        return null;
+      }
+      return chemin.match(/^\/f(\d+)(?:-|$)/)?.[1] ?? null;
+    };
+    const n = numero(adresse2);
+    if (n === null) return null;
+    const a = arenes.find((x) => numero(x.forum) === n);
+    return a === void 0 ? null : `champion:${a.slug}`;
+  }
+  function arenesDepuis(brut) {
+    const liste3 = brut?.arenes;
+    if (!Array.isArray(liste3)) return [];
+    return liste3.flatMap((a) => {
+      const o = a;
+      return o !== null && typeof o.slug === "string" && typeof o.forum === "string" ? [
+        {
+          slug: o.slug,
+          forum: o.forum
+        }
+      ] : [];
+    });
+  }
 
   // src/navigateur/repertoire-des-pre-liens.ts
   function debutDe(texte7, longueur) {
@@ -805,13 +833,14 @@
   }
 
   // src/adaptateurs/navigateur/module-postes-des-roles.ts
-  var POSTES_DES_ROLES = "[data-wm-role]";
-  function poserLesPostesDesRoles(doc, roles) {
+  var POSTES_DES_ROLES = "[data-wm-role], a.wm-poste";
+  function poserLesPostesDesRoles(doc, roles, arenes = []) {
     if (roles.length === 0) return 0;
     const places2 = parCle(roles);
     let n = 0;
     for (const poste of doc.querySelectorAll(POSTES_DES_ROLES)) {
-      const r = places2.get(poste.dataset.wmRole ?? "");
+      const cle = poste.dataset.wmRole ?? cleDuPosteParAdresse(poste.getAttribute("href") ?? "", arenes) ?? "";
+      const r = places2.get(cle);
       const etat = poste.querySelector(".wm-poste__etat");
       if (r === void 0 || etat === null) continue;
       const { mot: mot5, reserve } = motDuPoste(r);
@@ -10191,7 +10220,7 @@ ${texte7}`;
     });
     return lues;
   };
-  g.wmPoserLesPostes = (brut) => poserLesPostesDesRoles(document, rolesDepuis(brut));
+  g.wmPoserLesPostes = (brut, arenes) => poserLesPostesDesRoles(document, rolesDepuis(brut), arenesDepuis(arenes));
   g.wmPoserLesDemandes = (brut, moi, maintenant, avatar) => {
     masquerLesMarqueurs(document);
     const brouillon = BrouillonForumactif.surLaPage(document);

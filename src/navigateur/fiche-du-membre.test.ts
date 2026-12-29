@@ -2,12 +2,14 @@ import { assertEquals } from "@std/assert";
 import {
   avecLeMotif,
   avecLeRecent,
+  changementDeGroupeEnClair,
   chiffresDe,
   dejaDansLeSac,
   estUnRetrait,
   ficheDepuis,
   type GesteNote,
   groupeEnClair,
+  GROUPES_DANS_L_ORDRE,
   motifsDepuis,
   phraseDuGeste,
   recentsDepuis,
@@ -114,4 +116,34 @@ Deno.test("les récents et les motifs : sans doublon, bornés, et un stockage ab
   assertEquals(motifsDepuis('{"a":1}'), []);
   assertEquals(voletDepuis("historique"), "historique");
   assertEquals(voletDepuis("ailleurs"), "donner");
+});
+
+Deno.test("UN CHANGEMENT DE GROUPE SE DIT, et rappelle Forumactif", () => {
+  const dit = changementDeGroupeEnClair({
+    pseudo: "Ozias",
+    avant: "doux",
+    apres: "serieux",
+    change: true,
+  });
+  assertEquals(dit?.startsWith("Ozias passe de Doux à Sérieux"), true);
+  assertEquals(dit?.includes("Forumactif"), true);
+  assertEquals(
+    changementDeGroupeEnClair({
+      pseudo: "Ozias",
+      avant: "brave",
+      apres: "brave",
+      change: false,
+    }),
+    "Ozias est déjà Brave. Rien n'a changé.",
+  );
+  assertEquals(changementDeGroupeEnClair({ pseudo: "Ozias" }), null);
+  assertEquals(changementDeGroupeEnClair(null), null);
+  assertEquals(GROUPES_DANS_L_ORDRE.map((g) => g.cle), [
+    "hardi",
+    "serieux",
+    "malin",
+    "doux",
+    "brave",
+    "jovial",
+  ]);
 });

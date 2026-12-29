@@ -1,7 +1,9 @@
 import { assertEquals } from "@std/assert";
 import {
+  arenesDepuis,
   chercherUnMembre,
   cleDeRole,
+  cleDuPosteParAdresse,
   etatDuRole,
   finEnClair,
   lignesDesRoles,
@@ -205,4 +207,25 @@ Deno.test("UN POSTE DIT les mots du sujet des champions", () => {
   assertEquals(motDuPoste(joue), { mot: "poste pris", reserve: false });
   const pris = { ...eau, tenus: [{ id: 2, etat: "reserve" as const, qui: "", compte: 0 }] };
   assertEquals(motDuPoste(pris), { mot: "poste réservé", reserve: true });
+});
+
+Deno.test("UN LIEN DÉJÀ COLLÉ DIT SON POSTE par le numéro de son forum", () => {
+  const arenes = arenesDepuis({
+    arenes: [
+      { slug: "eau", forum: "/f23-arene-eau" },
+      { slug: "feu", forum: "/f19-arene-feu" },
+      {
+        slug: 3,
+      },
+    ],
+  });
+  assertEquals(arenes.length, 2);
+  assertEquals(cleDuPosteParAdresse("/f23-arene-eau", arenes), "champion:eau");
+  assertEquals(
+    cleDuPosteParAdresse("https://mysteryinrhode.forumactif.com/f19-un-autre-titre", arenes),
+    "champion:feu",
+  );
+  assertEquals(cleDuPosteParAdresse("/f230-autre", arenes), null);
+  assertEquals(cleDuPosteParAdresse("/t1002-les-champions", arenes), null);
+  assertEquals(arenesDepuis(null), []);
 });

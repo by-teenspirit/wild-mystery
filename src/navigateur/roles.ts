@@ -276,3 +276,42 @@ export function motDuPoste(r: Role): { readonly mot: string; readonly reserve: b
   if (e === "reserve") return { mot: "poste réservé", reserve: true };
   return { mot: "poste vacant", reserve: false };
 }
+
+/** LE POSTE D'UN LIEN DÉJÀ COLLÉ, sans `data-wm-role` : chaque poste de
+ *  t1002 mène au forum de son arène, et `arenes.json` dit lequel. On
+ *  compare le NUMÉRO du forum — le reste de l'adresse est un titre que
+ *  Forumactif peut réécrire. `null` : ce lien n'est pas celui d'une
+ *  arène. */
+export function cleDuPosteParAdresse(
+  adresse: string,
+  arenes: readonly { readonly slug: string; readonly forum: string }[],
+): string | null {
+  const numero = (a: string): string | null => {
+    let chemin = a;
+    try {
+      chemin = new URL(a, "https://forum.invalid").pathname;
+    } catch {
+      return null;
+    }
+    return chemin.match(/^\/f(\d+)(?:-|$)/)?.[1] ?? null;
+  };
+  const n = numero(adresse);
+  if (n === null) return null;
+  const a = arenes.find((x) => numero(x.forum) === n);
+  return a === undefined ? null : `champion:${a.slug}`;
+}
+
+/** `arenes.json` lu prudemment : seules les arènes qui ont un slug et un
+ *  forum. */
+export function arenesDepuis(
+  brut: unknown,
+): { readonly slug: string; readonly forum: string }[] {
+  const liste = (brut as { arenes?: unknown } | null)?.arenes;
+  if (!Array.isArray(liste)) return [];
+  return liste.flatMap((a) => {
+    const o = a as Record<string, unknown> | null;
+    return o !== null && typeof o.slug === "string" && typeof o.forum === "string"
+      ? [{ slug: o.slug, forum: o.forum }]
+      : [];
+  });
+}

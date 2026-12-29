@@ -128,6 +128,11 @@ export function enClair(code: string): string {
       return "Écris le nom de l'événement (120 caractères au plus). Rien n'a été noté.";
     case "JOUR_ILLISIBLE":
       return "Il faut le jour de l'événement. Rien n'a été noté.";
+    case "GROUPE_INCONNU":
+      return "Ce groupe n'existe pas. Rien n'a changé.";
+    case "PAS_VALIDE":
+      return "Ce membre n'est pas encore validé : c'est la validation qui donne son groupe. " +
+        "Rien n'a changé.";
     case "CADEAU_ILLISIBLE":
       return "La base n'a pas pu lire ce cadeau. Rien n'a été versé.";
     default:

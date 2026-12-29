@@ -9,20 +9,31 @@
 //  `data-wm-role="<clé du bottin>"` ; on y réécrit son état depuis
 //  `les_roles()` (0201). Le sujet collé reste la version sans réseau :
 //  sans réponse, on n'y touche pas.
+//
+//  « On peut faire en sorte que ça suive automatiquement le bottin ? »
+//  — le même jour, pour ne pas recoller t1002. UN POSTE COLLÉ AVANT LA
+//  CLÉ se reconnaît à son lien : il mène au forum de son arène, et
+//  `arenes.json` dit laquelle.
 // ════════════════════════════════════════════════════════════════════
 
-import { motDuPoste, parCle, type Role } from "../../navigateur/roles.ts";
+import { cleDuPosteParAdresse, motDuPoste, parCle, type Role } from "../../navigateur/roles.ts";
 
-export const POSTES_DES_ROLES = "[data-wm-role]";
+export const POSTES_DES_ROLES = "[data-wm-role], a.wm-poste";
 
 /** Réécrit l'état de chaque poste connu du bottin. Rend combien ont
  *  été réécrits. */
-export function poserLesPostesDesRoles(doc: Document, roles: readonly Role[]): number {
+export function poserLesPostesDesRoles(
+  doc: Document,
+  roles: readonly Role[],
+  arenes: readonly { readonly slug: string; readonly forum: string }[] = [],
+): number {
   if (roles.length === 0) return 0;
   const places = parCle(roles);
   let n = 0;
   for (const poste of doc.querySelectorAll<HTMLElement>(POSTES_DES_ROLES)) {
-    const r = places.get(poste.dataset.wmRole ?? "");
+    const cle = poste.dataset.wmRole ??
+      cleDuPosteParAdresse(poste.getAttribute("href") ?? "", arenes) ?? "";
+    const r = places.get(cle);
     const etat = poste.querySelector<HTMLElement>(".wm-poste__etat");
     if (r === undefined || etat === null) continue;
     const { mot, reserve } = motDuPoste(r);

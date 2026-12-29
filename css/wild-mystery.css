@@ -51231,6 +51231,22 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   }
 }
 
+#modernbb .wm-staff__changer-groupe .wm-staff__champ-ligne {
+  margin-top: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-staff__changer-groupe-choix {
+  max-width: 260px;
+}
+
+#modernbb button.wm-staff__changer-groupe-bouton {
+  align-self: flex-start;
+}
+
+#modernbb button.wm-staff__changer-groupe-bouton:disabled {
+  cursor: not-allowed;
+}
+
 
 #modernbb .wm-ecrire__rail .wm-ecrire__avec {
   display: flex;

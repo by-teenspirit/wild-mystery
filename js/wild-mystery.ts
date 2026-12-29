@@ -288,7 +288,7 @@ import { sujetsDeDemandesDepuis } from "../src/adaptateurs/faune/demandes-de-rp.
 import { poserLInfobulle } from "../src/adaptateurs/navigateur/module-infobulle.ts";
 import { poserLePreLien } from "../src/adaptateurs/navigateur/module-pre-lien.ts";
 import { avecLesRoles, preLiensDuStaff } from "../src/navigateur/repertoire-des-pre-liens.ts";
-import { rolesDepuis } from "../src/navigateur/roles.ts";
+import { arenesDepuis, rolesDepuis } from "../src/navigateur/roles.ts";
 import {
   poserLesPostesDesRoles,
   POSTES_DES_ROLES,
@@ -1763,8 +1763,13 @@ async function poserLesPostes(): Promise<void> {
   if (document.querySelector(POSTES_DES_ROLES) === null) return;
   const config = await configSupabase();
   if (config === null) return;
-  const brut = await appeler(config, "les_roles", {}).catch(() => null);
-  poserLesPostesDesRoles(document, rolesDepuis(brut));
+  const [brut, arenes] = await Promise.all([
+    appeler(config, "les_roles", {}).catch(() => null),
+    fetch(`${RACINE}arenes.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null),
+  ]);
+  poserLesPostesDesRoles(document, rolesDepuis(brut), arenesDepuis(arenes));
 }
 
 /** LE MARCHÉ DES DRESSEURS (0140) : le tableau du premier message, et la

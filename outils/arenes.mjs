@@ -411,12 +411,21 @@ const nav = await ouvrirChromium(chromium);
     ecarts,
   );
 
-  //  ── LES TROIS OBSCURS, ET LA BULLE QUI SUIT LA CASE ──────────────
+  //  ── LES OBSCURS, ET LA BULLE QUI SUIT LA CASE ────────────────────
   //
   //  « Oui, dragon, ténèbres et elec », le dernier de chaque équipe
-  //  (10 nov.). Ici la bulle est montée par `module-equipe.ts`, qui
+  //  (10 nov.) ; depuis le 29 décembre, seulement les deux derniers de
+  //  Ténébra. LE COMPTE VIENT DES DONNÉES : retirer ou ajouter un obscur
+  //  ne doit pas casser le banc, seulement changer ce qu'il attend.
+  //  Ici la bulle est montée par `module-equipe.ts`, qui
   //  lit la classe de la case : le contrôle vérifie donc les DEUX
   //  bouts de la chaîne, le générateur Python et le module.
+  const OBSCURS = Object.values(
+    JSON.parse(
+      readFileSync(new URL("../data/equipes-de-champions.json", import.meta.url), "utf8"),
+    )
+      .equipes,
+  ).flatMap((e) => e.membres ?? []).filter((m) => m.obscur === true).length;
   const obscurs = await p.evaluate(() => {
     const cases = Array.from(document.querySelectorAll(".wm-equipe__pkmn"));
     const marquees = cases.filter((c) => c.classList.contains("wm-equipe__pkmn--obscur"));
@@ -433,8 +442,8 @@ const nav = await ouvrirChromium(chromium);
     };
   });
   ok(
-    "TROIS POKÉMON OBSCURS, chacun avec le mot et sa bulle violette",
-    obscurs.marquees === 3 && obscurs.leMot && obscurs.bulleViolette,
+    `${OBSCURS} POKÉMON OBSCURS, chacun avec le mot et sa bulle violette`,
+    obscurs.marquees === OBSCURS && obscurs.leMot && obscurs.bulleViolette,
     obscurs,
   );
 

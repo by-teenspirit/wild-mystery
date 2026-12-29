@@ -236,3 +236,26 @@ export function motifsDepuis(garde: string | null): string[] {
     return [];
   }
 }
+
+/** Les six groupes, dans l'ordre du forum, pour un menu. */
+export const GROUPES_DANS_L_ORDRE: readonly { readonly cle: string; readonly nom: string }[] =
+  Object.entries(GROUPES).map(([cle, nom]) => ({ cle, nom }));
+
+/** Ce que dit `staff_changer_de_groupe` (0202), en une phrase pour le
+ *  staff. LE GROUPE FORUMACTIF NE SUIT PAS : la base ne peut pas le
+ *  changer, donc la phrase le rappelle chaque fois que quelque chose a
+ *  bougé. `null` : la réponse ne se lit pas. */
+export function changementDeGroupeEnClair(brut: unknown): string | null {
+  const o = objet(brut);
+  if (o === null) return null;
+  const pseudo = texte(o.pseudo) ?? "";
+  const avant = texte(o.avant) ?? "";
+  const apres = texte(o.apres) ?? "";
+  if (pseudo === "" || apres === "" || typeof o.change !== "boolean") return null;
+  if (!o.change) return `${pseudo} est déjà ${groupeEnClair(apres)}. Rien n'a changé.`;
+  return `${pseudo} passe de ${groupeEnClair(avant)} à ${
+    groupeEnClair(apres)
+  } : le répertoire, ` +
+    `les bottins, ses avantages et ses objectifs suivent. Pense à changer aussi son groupe ` +
+    `sur Forumactif, et son rang si tu en donnes un.`;
+}

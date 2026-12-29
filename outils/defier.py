@@ -202,7 +202,9 @@ def case(m):
     #
     #  « On a des champions avec des obscurs ? » — « Oui, dragon,
     #  ténèbres et elec », le dernier de chaque équipe (Plumyts, 10
-    #  novembre). Deux colosseums et une arène tenus par la Team Ombre.
+    #  novembre). Depuis le 29 décembre, seule l'arène de Ténébra en a,
+    #  et deux : « pour ne pas forcer les membres à être liés au groupe
+    #  ombre », Targare et Titanite n'en ont plus.
     #
     #  La bulle savait déjà le dire — elle passe du vert au violet —
     #  mais il fallait survoler les six pour le trouver. Un joueur qui

@@ -338,3 +338,21 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/*  ── CHANGER DE GROUPE (0202) ─────────────────────────────────────── */
+#modernbb .wm-staff__changer-groupe .wm-staff__champ-ligne {
+  margin-top: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-staff__changer-groupe-choix {
+  max-width: 260px;
+}
+
+#modernbb button.wm-staff__changer-groupe-bouton {
+  align-self: flex-start;
+}
+
+/*  LE MÊME GROUPE N'EST PAS UN APPEL EN COURS : pas de sablier. */
+#modernbb button.wm-staff__changer-groupe-bouton:disabled {
+  cursor: not-allowed;
+}

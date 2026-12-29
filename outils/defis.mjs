@@ -550,15 +550,21 @@ dire(
   JSON.stringify(sombre),
 );
 
-//  ── LES TROIS OBSCURS ─────────────────────────────────────────────
+//  ── LES OBSCURS ───────────────────────────────────────────────────
 //
 //  « On a des champions avec des obscurs ? » — « Oui, dragon,
-//  ténèbres et elec », le dernier de chaque équipe (10 nov.). Deux
-//  colosseums et une arène tenus par la Team Ombre.
+//  ténèbres et elec », le dernier de chaque équipe (10 nov.). Depuis
+//  le 29 décembre, seulement les deux derniers de Ténébra : Targare et
+//  Titanite n'en ont plus, « pour ne pas forcer les membres à être liés
+//  au groupe ombre ».
 //
-//  Le contrôle compte TROIS cases marquées sur les treize blocs, pas
-//  « au moins une » : un générateur qui marquerait tout le monde, ou
-//  plus personne, passerait un seuil et pas un compte.
+//  Le contrôle COMPTE les cases marquées sur les treize blocs, pas « au
+//  moins une » : un générateur qui marquerait tout le monde, ou plus
+//  personne, passerait un seuil et pas un compte. Le compte attendu
+//  vient des données, pas d'un chiffre écrit ici.
+const OBSCURS = Object.values(
+  JSON.parse(readFileSync(R + "data/equipes-de-champions.json", "utf8")).equipes,
+).flatMap((e) => e.membres ?? []).filter((m) => m.obscur === true).length;
 const obscurs = await p.evaluate(() => {
   const cases = [...document.querySelectorAll(".wm-equipe__pkmn")];
   const marquees = cases.filter((c) => c.classList.contains("wm-equipe__pkmn--obscur"));
@@ -599,8 +605,8 @@ const obscurs = await p.evaluate(() => {
   };
 });
 dire(
-  "TROIS POKÉMON OBSCURS, et trois seulement",
-  obscurs.marquees === 3,
+  `${OBSCURS} POKÉMON OBSCURS, et ${OBSCURS} seulement`,
+  obscurs.marquees === OBSCURS,
   `${obscurs.marquees} sur ${obscurs.cases} cases`,
 );
 dire(

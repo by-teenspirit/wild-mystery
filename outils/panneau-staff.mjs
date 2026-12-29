@@ -1068,9 +1068,9 @@ console.log("\n── membres : chercher par le début du nom ──");
   );
   ok("avec un lien vers son profil", tete.profil === "/u7", tete);
   ok(
-    "OFFRIR VIENT EN PREMIER, puis le palier, les badges, les médailles et les événements",
+    "OFFRIR VIENT EN PREMIER, puis le palier, le groupe, les badges, les médailles et les événements",
     JSON.stringify(tete.ordre) ===
-      '["Offrir quelque chose","Son palier et ses missions","Ses badges et son palier","Médailles à décerner toi-même","Les événements du forum"]',
+      '["Offrir quelque chose","Son palier et ses missions","Changer de groupe","Ses badges et son palier","Médailles à décerner toi-même","Les événements du forum"]',
     tete.ordre,
   );
   ok("« A-t-elle écrit… » n'est plus là", !tete.ecrit, tete);
@@ -1899,6 +1899,65 @@ const contraste = (p, sel) =>
     "« ANNULER LA DERNIÈRE » décoche celle qu'on vient de cocher",
     annule?.clef === "mission-2-1" && annule?.faite === false,
     annule,
+  );
+}
+
+// ── CHANGER DE GROUPE (0202) ──────────────────────────────────────
+//
+//  « Ajoute le bouton changer de groupe » — 29 décembre. Deux clics, le
+//  groupe actuel déjà choisi, et la phrase de retour rappelle Forumactif.
+{
+  let groupe = "serieux";
+  const { p, envois, erreurs } = await monter(nav, {
+    largeur: 390,
+    reponses: {
+      medailles_a_decerner: vuDeBase(),
+      evenements_du_membre: () => [],
+      fiche_du_membre: () => ({ ...FICHE, groupe }),
+      staff_changer_de_groupe: () => {
+        const avant = groupe;
+        groupe = "brave";
+        return { pseudo: "Win", avant, apres: "brave", change: true };
+      },
+    },
+  });
+  await chercher(p, "win");
+  await volet(p, "progres");
+  await p.waitForSelector(".wm-staff__changer-groupe:not([hidden])");
+  const choisi = await p.$eval(".wm-staff__changer-groupe-choix", (e) => e.value);
+  const bouton = ".wm-staff__changer-groupe-bouton";
+  ok(
+    "SON GROUPE EST DÉJÀ CHOISI, et le bouton attend qu'on en prenne un autre",
+    choisi === "serieux" && await p.$eval(bouton, (b) => b.disabled),
+    choisi,
+  );
+  await p.selectOption(".wm-staff__changer-groupe-choix", "brave");
+  await p.click(bouton);
+  const arme = await p.textContent(bouton);
+  ok(
+    "LE PREMIER CLIC DEMANDE CONFIRMATION, sans rien envoyer",
+    arme === "Oui, passer en Brave" &&
+      envois.every((e) => e.fonction !== "staff_changer_de_groupe"),
+    arme,
+  );
+  await p.click(bouton);
+  await p.waitForFunction(() =>
+    document.querySelector(".wm-staff__changer-groupe .wm-staff__mot")?.textContent !== ""
+  );
+  await p.waitForTimeout(200);
+  const envoi = envois.filter((e) => e.fonction === "staff_changer_de_groupe").map((e) => e.p);
+  const dit = await p.textContent(".wm-staff__changer-groupe .wm-staff__mot");
+  ok(
+    "LE SECOND CLIC CHANGE LE GROUPE, et la phrase rappelle Forumactif",
+    envoi.length === 1 && envoi[0].groupe === "brave" && envoi[0].forumUserId > 0 &&
+      dit.startsWith("Win passe de Sérieux à Brave") && dit.includes("Forumactif") &&
+      erreurs.length === 0,
+    { envoi, dit, erreurs },
+  );
+  ok(
+    "LA FICHE SE RELIT : son étiquette dit le nouveau groupe",
+    await p.$(".wm-staff__groupe--brave") !== null &&
+      await p.$eval(bouton, (b) => b.disabled),
   );
 }
 
