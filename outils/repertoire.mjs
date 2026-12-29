@@ -749,7 +749,7 @@ const regarderLesBottins = () => {
         type: mot(x.querySelector(".wm-bottin-rue__type")),
         libre: mot(x.querySelector(".wm-bottin-rue__libre")),
         portes: dans(x, ".wm-bottin-porte").map((y) => [
-          mot(y.querySelector(".wm-bottin-plaque")),
+          y.dataset.numero ?? mot(y.querySelector(".wm-bottin-plaque")),
           dans(y, ".wm-bottin-habitant .wm-bottin-rang__quoi").map(mot),
         ]),
       })),

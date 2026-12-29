@@ -1055,131 +1055,197 @@
 }
 
 /* ── 5.5 · les habitations ───────────────────────────────────────── */
+/*  Planche 11, validée le 29 décembre : chaque ville est une carte avec
+    sa photo, sa richesse et la description du staff ; un immeuble se lit
+    comme un immeuble. Flexbox partout, pas de bordure à gauche. */
+
+#modernbb .wm-bottin-choix--villes button.wm-bottin-choix__bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-bottin-choix__nombre {
+  display: inline-flex;
+  box-sizing: border-box;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+#modernbb .wm-bottin-choix button[aria-pressed="true"] .wm-bottin-choix__nombre {
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+}
 
 #modernbb .wm-bottin-quartiers {
   column-gap: var(--wm-espace-18, 18px);
-  columns: 370px 2;
+  columns: 340px 3;
 }
 
 #modernbb .wm-bottin-quartier {
+  display: flex;
   overflow: hidden;
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
-  border-radius: var(--wm-rayon-lg, 10px);
+  flex-direction: column;
+  border-radius: 18px;
   margin-bottom: var(--wm-espace-18, 18px);
   background: var(--wm-fond-surface, #fffbf7);
+  box-shadow: 0 12px 28px -18px rgb(46 32 24 / 45%);
   break-inside: avoid;
+  padding-bottom: var(--wm-espace-14, 14px);
 }
 
+/*  LE BANDEAU : la photo, et par-dessus le nom, les habitants et les
+    livres de richesse. Sans photo, la couleur de nuit. */
 #modernbb .wm-bottin-quartier__tete {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px);
+  box-sizing: border-box;
+  min-height: 112px;
+  align-items: flex-end;
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-18, 18px);
   background: var(--wm-fond-nuit, #3a2a22);
   color: var(--wm-texte-sur-nuit, #fffbf7);
   gap: var(--wm-espace-12, 12px);
 }
 
+#modernbb .wm-bottin-quartier__tete.wm-bottin-tete-ville--photo {
+  background: linear-gradient(to bottom, rgb(30 18 12 / 5%) 15%, rgb(30 18 12 / 85%)),
+    var(--photo) center / cover var(--wm-fond-nuit, #3a2a22);
+}
+
+#modernbb .wm-bottin-quartier__mots {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
 #modernbb .wm-annexe .wm-bottin-page h2.wm-bottin-quartier__nom {
+  margin: 0;
   color: var(--wm-texte-sur-nuit, #fffbf7);
-  font-size: var(--wm-taille-titre-section, 19px);
+  font-size: 26px;
 }
 
 #modernbb .wm-bottin-quartier__combien {
-  flex: none;
-  font-size: var(--wm-taille-normal, 13.5px);
-  font-weight: var(--wm-graisse-demi, 600);
-}
-
-/* La ville telle que le staff la décrit : sa richesse, ce qu'on y
-   trouve, ce qu'on peut y habiter. */
-#modernbb .wm-bottin-ville {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-4, 4px);
-  padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px) 0;
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-size: 11px;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.14em;
+  opacity: 0.85;
+  text-transform: uppercase;
 }
 
 #modernbb .wm-bottin-ville__richesse {
-  align-self: flex-start;
-  color: var(--wm-accent-terre, #8b4725);
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fffbf7;
+  color: #2e2018;
+  font-size: 13px;
   font-weight: var(--wm-graisse-gras, 700);
   letter-spacing: 0.08em;
 }
 
-#modernbb .wm-annexe .wm-bottin-page p.wm-bottin-ville__texte,
-#modernbb .wm-annexe .wm-bottin-page p.wm-bottin-ville__types {
-  margin: 0;
-  font-size: var(--wm-taille-normal, 13.5px);
-  line-height: 1.5;
+#modernbb .wm-bottin-ville__manque {
+  color: #7f6c5f;
+  font-weight: var(--wm-graisse-normale, 400);
 }
 
-#modernbb .wm-annexe .wm-bottin-page p.wm-bottin-ville__types {
-  font-weight: var(--wm-graisse-demi, 600);
+#modernbb .wm-annexe .wm-bottin-page p.wm-bottin-ville__texte {
+  margin: 0;
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-18, 18px) 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 #modernbb .wm-bottin-rue {
-  padding: var(--wm-espace-12, 12px) var(--wm-espace-18, 18px) var(--wm-espace-4, 4px);
+  display: flex;
+  flex-direction: column;
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-18, 18px) 0;
+  gap: var(--wm-espace-8, 8px);
 }
 
 #modernbb .wm-bottin-rue__tete {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 0 var(--wm-espace-12, 12px);
+  gap: 4px var(--wm-espace-10, 10px);
 }
 
 #modernbb .wm-annexe .wm-bottin-page h3.wm-bottin-rue__type {
   padding: 0;
   border: 0;
-  color: var(--wm-accent-terre, #8b4725);
+  margin: 0;
+  color: var(--wm-encre, #2e2018);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: var(--wm-graisse-gras, 700);
-  line-height: var(--wm-interligne-courant, 1.5);
+  line-height: 1.4;
 }
 
-#modernbb .wm-bottin-rue__libre {
+#modernbb .wm-bottin-rue__libre,
+#modernbb .wm-bottin-rue__compte {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--wm-rarete-commun-fond, #dce4d9);
   color: var(--wm-rarete-commun-texte, #316f44);
-  font-size: var(--wm-taille-normal, 13.5px);
+  font-size: 11.5px;
   font-weight: var(--wm-graisse-gras, 700);
 }
 
+#modernbb .wm-bottin-rue__compte {
+  background: var(--wm-fond-terre, #f8eae1);
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+#modernbb .wm-annexe .wm-bottin-page p.wm-bottin-rue__personne {
+  margin: 0;
+  color: var(--wm-texte-pale, #69564c);
+  font-size: 12.5px;
+}
+
+#modernbb .wm-bottin-portes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+}
+
+/*  UNE PORTE : la plaque, puis ceux qui vivent derrière. */
 #modernbb .wm-bottin-porte {
   display: flex;
   align-items: center;
-  padding: var(--wm-espace-10, 10px) 0;
-  border-top: 1px solid var(--wm-bord-fin, #eadacd);
-  gap: var(--wm-espace-16, 16px);
+  padding: 6px 12px 6px 6px;
+  border-radius: 12px;
+  background: var(--wm-fond-terre, #f8eae1);
+  gap: var(--wm-espace-10, 10px);
 }
 
-#modernbb .wm-bottin-rue__tete + .wm-bottin-porte,
-#modernbb h3.wm-bottin-rue__type + .wm-bottin-porte {
-  margin-top: var(--wm-espace-6, 6px);
-}
-
-/*  LA PLAQUE DE RUE. Émail bleu, liseré blanc : c'est elle qui fait
-    voir qu'on lit une adresse avant d'avoir lu un mot. Le bleu est celui
-    de la charte, dans les deux thèmes. */
 #modernbb .wm-bottin-plaque {
   display: flex;
   box-sizing: border-box;
-  min-width: 54px;
-  height: 42px;
+  min-width: 38px;
+  height: 30px;
   flex: none;
   align-items: center;
   justify-content: center;
-  padding: 0 var(--wm-espace-6, 6px);
-  border: 2px solid var(--wm-texte-sur-nuit, #fffbf7);
-  border-radius: 5px;
+  padding: 0 8px;
+  border-radius: 8px;
   background: var(--wm-carte-bord-peinte, #1a5380);
-  color: var(--wm-texte-sur-nuit, #fffbf7);
-  font-size: var(--wm-taille-chiffre, 20px);
+  color: #fffbf7;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   font-weight: var(--wm-graisse-gras, 700);
-  line-height: var(--wm-interligne-affiche, 1);
-  outline: 1px solid var(--wm-carte-bord-peinte, #1a5380);
+  line-height: 1;
 }
 
 #modernbb .wm-bottin-porte__gens {
@@ -1187,18 +1253,96 @@
   min-width: 0;
   flex: 1;
   flex-direction: column;
-  gap: var(--wm-espace-6, 6px);
+  gap: 4px;
+}
+
+#modernbb .wm-bottin-porte__ensemble {
+  flex: none;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 11.5px;
+  font-style: italic;
 }
 
 #modernbb .wm-bottin-habitant {
   display: flex;
+  min-width: 0;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--wm-espace-10, 10px);
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-bottin-habitant__avatar {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--wm-bord-net, #d9c3b1);
+  object-fit: cover;
+}
+
+#modernbb .wm-bottin-habitant .wm-bottin-rang__quoi {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: var(--wm-graisse-gras, 700);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*  L'IMMEUBLE : son numéro de rue couché sur le côté, ses portes en
+    étages. Une porte d'étage prend la largeur. */
+#modernbb .wm-bottin-immeuble {
+  display: flex;
+  align-items: stretch;
+  padding: 8px;
+  border-radius: 14px;
+  background: var(--wm-fond-terre, #f8eae1);
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-bottin-immeuble__num {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 5px;
+  border-radius: 10px;
+  background: var(--wm-carte-bord-peinte, #1a5380);
+  color: #fffbf7;
+  font-size: 12px;
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.06em;
+  transform: rotate(180deg);
+  writing-mode: vertical-rl;
+}
+
+#modernbb .wm-bottin-immeuble__portes {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#modernbb .wm-bottin-porte--etage {
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-bottin-porte--etage .wm-bottin-plaque {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+#modernbb .wm-bottin-porte--flou {
+  padding-left: 12px;
 }
 
 #modernbb .wm-annexe .wm-bottin-quartier > .wm-bottin-note {
-  padding: var(--wm-espace-14, 14px) var(--wm-espace-18, 18px);
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-18, 18px) 0;
 }
 
 @media (max-width: 900px) {

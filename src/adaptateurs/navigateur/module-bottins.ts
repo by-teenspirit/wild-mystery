@@ -166,8 +166,11 @@ function poserLaPhoto(
   ville: string,
   s: Savoir,
   images: string | null,
+  habitable = false,
 ): void {
-  if (images === null || !s.villes.some((v) => v.nom === ville)) return;
+  //  STATION SERVICE a sa photo sans être dans `data/lieux.json` : une
+  //  ville décrite par `data/logements.json` y a droit aussi.
+  if (images === null || (!habitable && !s.villes.some((v) => v.nom === ville))) return;
   const nom = cleDuNom(ville).replaceAll(" ", "-");
   tete.classList.add("wm-bottin-tete-ville--photo");
   tete.style.setProperty("--photo", `url("${images}zones/${nom}.jpg")`);
@@ -466,15 +469,28 @@ function pageDesHabitations(
   const villes = bottinDesHabitations(s.personnages, connues, s.logements.types);
   let ville = "";
   let type = "";
+  //  « Les filtres de ville en haut, avec le nombre d'habitants : plus
+  //  besoin de faire défiler » — planche 11, validée le 29 décembre.
   const filtreVille = choix(
     doc,
     "Choisir une ville",
-    [["", "Toutes"], ...villes.map((v) => [v.nom, v.nom] as const)],
+    [["", "Toutes les villes"], ...villes.map((v) => [v.nom, v.nom] as const)],
     (v) => {
       ville = v;
       refaire();
     },
   );
+  filtreVille.classList.add("wm-bottin-choix--villes");
+  const total = villes.reduce((n, v) => n + v.habitants, 0);
+  filtreVille.querySelectorAll("button").forEach((bouton, i) => {
+    const n = i === 0 ? total : villes[i - 1].habitants;
+    const nom = bouton.textContent ?? "";
+    bouton.textContent = "";
+    bouton.append(
+      elt(doc, "span", "wm-bottin-choix__mot", nom),
+      elt(doc, "span", "wm-bottin-choix__nombre", String(n)),
+    );
+  });
   const filtreType = choix(
     doc,
     "Choisir un type de logement",
@@ -488,14 +504,43 @@ function pageDesHabitations(
     },
   );
 
+  //  UN HABITANT : son avatar, son nom, sa pastille de groupe.
   const habitant = (p: PersonnageDuRepertoire): HTMLElement => {
     const rang = elt(doc, "div", "wm-bottin-habitant");
+    if (p.avatar !== "") {
+      const img = elt(doc, "img", "wm-bottin-habitant__avatar");
+      img.src = p.avatar;
+      img.alt = "";
+      img.loading = "lazy";
+      rang.append(img);
+    } else {
+      rang.append(
+        elt(doc, "span", "wm-bottin-habitant__avatar wm-bottin-habitant__avatar--vide"),
+      );
+    }
     rang.append(nomLie(doc, p.nom, p.forumUserId, "wm-bottin-rang__quoi"));
     const pastille = pastilleDuGroupe(doc, p, groupes);
     if (pastille !== null) rang.append(pastille);
     return rang;
   };
   const cherche = (q: string, p: PersonnageDuRepertoire) => repond(q, adresseDe(p), p.nom);
+
+  /** Une porte : sa plaque et ceux qui vivent derrière. Le numéro est
+   *  aussi en `data-numero`, pour qui lit la page sans lire la plaque. */
+  const porte = (
+    numero: number,
+    plaque: string,
+    gens: readonly PersonnageDuRepertoire[],
+    classe = "",
+  ): HTMLElement => {
+    const el = elt(doc, "div", `wm-bottin-porte${classe}`);
+    el.dataset.numero = String(numero);
+    const qui = elt(doc, "div", "wm-bottin-porte__gens");
+    qui.append(...gens.map(habitant));
+    el.append(elt(doc, "span", "wm-bottin-plaque", plaque), qui);
+    if (gens.length > 1) el.append(elt(doc, "span", "wm-bottin-porte__ensemble", "ensemble"));
+    return el;
+  };
 
   const { page, refaire } = pageDeBottin(
     doc,
@@ -522,78 +567,108 @@ function pageDesHabitations(
         //  au-dessus d'une seule caravane se lit comme une erreur.
         const vus = flous.length +
           types.reduce((n, t) => n + t.logements.reduce((m, l) => m + l.gens.length, 0), 0);
+        const regle = villeDeLogement(s.logements, v.nom);
         const bloc = elt(doc, "section", "wm-bottin-quartier");
+        //  LE BANDEAU : la photo de la ville, son nom, ses habitants, et
+        //  sa richesse en livres — les grises disent ce qui manque sur 4.
         const tete = elt(doc, "div", "wm-bottin-quartier__tete wm-bottin-tete-ville");
-        poserLaPhoto(tete, v.nom, s, images);
-        tete.append(
-          elt(doc, "h2", "wm-bottin-quartier__nom", v.nom),
+        poserLaPhoto(tete, v.nom, s, images, regle !== null);
+        const mots = elt(doc, "div", "wm-bottin-quartier__mots");
+        mots.append(
           elt(
             doc,
             "span",
             "wm-bottin-quartier__combien",
             vus > 1 ? `${vus} habitants` : `${vus} habitant`,
           ),
+          elt(doc, "h2", "wm-bottin-quartier__nom", v.nom),
         );
+        tete.append(mots);
+        if (regle !== null && regle.richesse > 0) {
+          const r = elt(doc, "span", "wm-bottin-ville__richesse");
+          r.setAttribute("aria-label", `Richesse : ${regle.richesse} sur 4`);
+          r.append(
+            doc.createTextNode("£".repeat(regle.richesse)),
+            elt(
+              doc,
+              "span",
+              "wm-bottin-ville__manque",
+              "£".repeat(Math.max(0, 4 - regle.richesse)),
+            ),
+          );
+          tete.append(r);
+        }
         bloc.append(tete);
         //  « indiquer les sortes d'habitation possibles dans les villes,
         //  où on pourrait aussi voir les endroits riches et pauvres » —
         //  28 décembre 2026. La description est celle du staff, telle
         //  quelle.
-        const regle = villeDeLogement(s.logements, v.nom);
-        if (regle !== null && q === "" && type === "") {
-          const fiche = elt(doc, "div", "wm-bottin-ville");
-          if (regle.richesse > 0) {
-            const r = elt(doc, "span", "wm-bottin-ville__richesse", "£".repeat(regle.richesse));
-            r.setAttribute("aria-label", `Richesse : ${regle.richesse} sur 4`);
-            fiche.append(r);
-          }
-          if (regle.description !== "") {
-            fiche.append(elt(doc, "p", "wm-bottin-ville__texte", regle.description));
-          }
-          const permis = typesDeLaVille(s.logements, v.nom);
-          if (permis.length > 0) {
-            fiche.append(elt(
-              doc,
-              "p",
-              "wm-bottin-ville__types",
-              `On y habite : ${permis.map((t) => t.nom.toLowerCase()).join(", ")}.`,
-            ));
-          }
-          bloc.append(fiche);
+        if (regle !== null && regle.description !== "" && q === "" && type === "") {
+          bloc.append(elt(doc, "p", "wm-bottin-ville__texte", regle.description));
         }
-        for (const t of types) {
+        //  LES TYPES PERMIS QUI N'ONT PERSONNE restent visibles, avec
+        //  leur premier numéro libre — sans recherche ni filtre.
+        const permis = q === "" && type === "" ? typesDeLaVille(s.logements, v.nom) : [];
+        const rangs = [
+          ...types,
+          ...permis
+            .filter((t) => !types.some((x) => cleDuNom(x.type.nom) === cleDuNom(t.nom)))
+            .map((t) => ({ type: t, libre: 1, logements: [] })),
+        ];
+        for (const t of rangs) {
           const rue = elt(doc, "div", "wm-bottin-rue");
           const titre = elt(doc, "div", "wm-bottin-rue__tete");
+          const immeubles = [...new Set(t.logements.map((l) => l.numero))];
           titre.append(
             elt(doc, "h3", "wm-bottin-rue__type", t.type.pluriel),
-            ...(t.type.immeuble === true ? [] : [
-              elt(doc, "span", "wm-bottin-rue__libre", `Premier numéro libre : ${t.libre}`),
-            ]),
+            t.type.immeuble === true && immeubles.length > 0
+              ? elt(
+                doc,
+                "span",
+                "wm-bottin-rue__compte",
+                immeubles.length > 1 ? `${immeubles.length} bâtiments` : "1 bâtiment",
+              )
+              : elt(doc, "span", "wm-bottin-rue__libre", `Premier numéro libre : ${t.libre}`),
           );
           rue.append(titre);
-          for (const l of t.logements) {
-            const porte = elt(doc, "div", "wm-bottin-porte");
-            const gens = elt(doc, "div", "wm-bottin-porte__gens");
-            gens.append(...l.gens.map(habitant));
-            const plaque = l.appartement > 0
-              ? `${l.numero} · ${t.type.porte ?? "Appartement"} ${l.appartement}`
-              : String(l.numero);
-            porte.append(elt(doc, "span", "wm-bottin-plaque", plaque), gens);
-            rue.append(porte);
+          if (t.logements.length === 0) {
+            rue.append(elt(doc, "p", "wm-bottin-rue__personne", "Personne pour l'instant."));
+          } else if (t.type.immeuble === true) {
+            //  UN IMMEUBLE SE LIT COMME UN IMMEUBLE : son numéro de rue
+            //  sur le côté, ses portes dessous.
+            for (const numero of immeubles) {
+              const bat = elt(doc, "div", "wm-bottin-immeuble");
+              bat.append(elt(doc, "span", "wm-bottin-immeuble__num", `N° ${numero}`));
+              const etages = elt(doc, "div", "wm-bottin-immeuble__portes");
+              for (const l of t.logements.filter((x) => x.numero === numero)) {
+                const plaque = l.appartement > 0
+                  ? `${t.type.porte ?? "Appartement"} ${l.appartement}`
+                  : String(numero);
+                etages.append(porte(numero, plaque, l.gens, " wm-bottin-porte--etage"));
+              }
+              bat.append(etages);
+              rue.append(bat);
+            }
+          } else {
+            const portes = elt(doc, "div", "wm-bottin-portes");
+            for (const l of t.logements) {
+              portes.append(porte(l.numero, String(l.numero), l.gens));
+            }
+            rue.append(portes);
           }
           bloc.append(rue);
         }
         if (flous.length > 0) {
           const rue = elt(doc, "div", "wm-bottin-rue");
           rue.append(elt(doc, "h3", "wm-bottin-rue__type", "Adresse à préciser"));
-          const porte = elt(doc, "div", "wm-bottin-porte");
+          const el = elt(doc, "div", "wm-bottin-porte wm-bottin-porte--flou");
           const gens = elt(doc, "div", "wm-bottin-porte__gens");
           gens.append(...flous.map(habitant));
-          porte.append(gens);
-          rue.append(porte);
+          el.append(gens);
+          rue.append(el);
           bloc.append(rue);
         }
-        if (vide) {
+        if (vide && rangs.length === 0) {
           bloc.append(elt(doc, "p", "wm-bottin-note", "Personne n'habite encore ici."));
         }
         colonnes.append(bloc);
