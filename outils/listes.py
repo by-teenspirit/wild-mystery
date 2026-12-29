@@ -480,11 +480,11 @@ AULNE = {
     #  le vrai texte sur le forum, et recoller le bloc le lui aurait
     #  effacé. Les `<strong>` sont les siens.
     "conditions":
-        "La Pension de Mr. Aulne est une pension commune, qui peut servir "
-        "à tout le monde. On y dépose des pokémons de <strong>tous "
+        "La Pension de Aulne est une pension commune, qui peut servir "
+        "à tout le monde. On y dépose des Pokémon de <strong>tous "
         "types</strong>. Elle permet de gagner <strong>1 niveau</strong> "
         "tous les <strong>10 jours.</strong> On peut y déposer "
-        "<strong>2 pokémons</strong> à la fois.",
+        "<strong>2 Pokémon</strong> à la fois.",
 }
 
 
@@ -502,13 +502,13 @@ def pensions():
     w('  <p class="wm-annonce__texte">Voici un petit sujet pour '
       "répertorier les pensions et les élevages de Rhode. <br><br>"
       "Pour rappel, la pension sert à <strong>y déposer</strong> des "
-      "pokémons afin de leur faire gagner de <strong>l'expérience"
+      "Pokémon afin de leur faire gagner de <strong>l'expérience"
       "</strong>. <br><strong>L'élevage</strong> est davantage destiné "
       "aux <strong>reproductions</strong>. <br>Il est possible d'ouvrir "
       "une demande de pension et/ou d'élevage dans le sujet "
       "<strong>Demandes</strong>. Si besoin, vous avez le lien vers "
       "l'annexe des pensions pour mieux vous renseigner. Elle "
-      "correspond à l'annexe <strong>Élever ses pokémons</strong>.</p>")
+      "correspond à l'annexe <strong>Élever ses Pokémon</strong>.</p>")
     w('  <p class="wm-annonce__action">'
       '<a class="wm-btn" href="/t995-demandes">Effectuer une demande '
       "de pension/d'élevage</a>"

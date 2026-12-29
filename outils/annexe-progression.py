@@ -479,7 +479,7 @@ def onglet_des_paliers(arbre):
 #  Les pastilles sont celles de la carte de Rhode (`wm-danger`).
 DANGERS = (
     ("faible", "paisible", "fleuve-paisible",
-     "Il n'arrivera rien, ni à toi ni à ton pokémon. Il s'agira d'une mission simple "
+     "Il n'arrivera rien, ni à toi ni à ton Pokémon. Il s'agira d'une mission simple "
      "à accomplir qui ne te mettra pas en danger. Au pire, tu finiras en disant "
      "«\u00a0plus de peur que de mal\u00a0»."),
     ("moyen", "dangereuse", "montagnes-embrumees",

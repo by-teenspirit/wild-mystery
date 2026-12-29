@@ -293,7 +293,7 @@ def duel(w, rang, titre, membres, couverture, table=None, dernier=False,
     w(f'        <p class="wm-annonce__duel-rappel">{e(mot)} adversaire</p>')
     w(f'        <h3 class="wm-annonce__duel-titre">{e(titre)}'
       + (" " + pastille(type_) if type_ else "") + '</h3>')
-    w(f'        <p class="wm-annonce__duel-niveaux">{len(membres)} pokémon · '
+    w(f'        <p class="wm-annonce__duel-niveaux">{len(membres)} Pokémon · '
       f'niveaux {min(niveaux)} à {max(niveaux)}</p>')
     w('      </div>')
     w('    </div>')
@@ -326,16 +326,16 @@ def duel(w, rang, titre, membres, couverture, table=None, dernier=False,
 #  le lieu, le type du champion, le type conseillé.
 PHRASE = (
     "Avant cela, permets-moi de te rappeler que le champion {lieu} utilise "
-    "des pokémon de type {type}, et que si tu souhaites le vaincre, il te "
-    "faudra privilégier les pokémon de type {conseil} — mais bien sûr, nous "
+    "des Pokémon de type {type}, et que si tu souhaites le vaincre, il te "
+    "faudra privilégier les Pokémon de type {conseil} — mais bien sûr, nous "
     "ne t'obligeons à rien. Le champion aura le droit, durant ce combat, "
     "d'utiliser une potion de son choix s'il juge cela nécessaire."
 )
 PHRASE_LIGUE = (
     "Avant cela, permets-moi de te rappeler que tu affronteras d'abord les "
-    "quatre membres du Conseil 4, puis Michael. Si tu souhaites les vaincre, "
-    "il te faudra privilégier les pokémon de type {conseil} — mais bien sûr, "
-    "nous ne t'obligeons à rien. Chacun aura le droit, durant son combat, "
+    "quatre membres du Conseil 4, puis Michael. Chacun a sa spécialité : si "
+    "tu souhaites les vaincre, il te faudra adapter ton équipe à chaque "
+    "adversaire — mais bien sûr, nous ne t'obligeons à rien. Chacun aura le droit, durant son combat, "
     "d'utiliser une potion de son choix s'il juge cela nécessaire."
 )
 
@@ -491,7 +491,7 @@ def main():
         "et toi.",
     ):
         w(f'  <p class="wm-annonce__texte">{e(para)}</p>')
-    w('  <p class="wm-annonce__texte">Les pokémon de la Ligue sont listés '
+    w('  <p class="wm-annonce__texte">Les Pokémon de la Ligue sont listés '
       'dans le sujet de présentation. Et maintenant, c\'est à toi de jouer, '
       'jeune dresseur !</p>')
     w("</div>")

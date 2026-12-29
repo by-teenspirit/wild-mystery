@@ -49,7 +49,7 @@ from annexes import (  # noqa: E402
     slug,
     #  ── LE DÉCOR VIENT DU MÊME ENDROIT QUE CELUI DES AUTRES ──────
     #
-    #  « Y'a plus de pokémons et plus de fond d'une zone à droite ? »
+    #  « Y'a plus de Pokémon et plus de fond d'une zone à droite ? »
     #  (5 novembre) — non, et c'était ma faute.
     #
     #  Chaque annexe porte sa photo de zone et son rendu pokémon en
@@ -434,7 +434,7 @@ def corps():
     #  Les deux disaient vrai, et les deux expliquaient longuement une
     #  mécanique qu'un joueur ne voit pas. Ses deux encarts disent ce
     #  qu'il a besoin de savoir : que ça ne change rien pour l'instant,
-    #  et qu'un pokémon n'est à lui qu'à la clôture.
+    #  et qu'un Pokémon n'est à lui qu'à la clôture.
     #
     #  CE QUI EST PERDU EST DANS LE CODE : `src/domaine/meteo.ts` et
     #  `src/domaine/rencontre.ts` portent les mêmes explications en
