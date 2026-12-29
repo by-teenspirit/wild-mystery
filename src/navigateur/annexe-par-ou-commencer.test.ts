@@ -37,6 +37,21 @@ Deno.test("LE POKÉMON DE DÉPART EST ICI, ET PLUS DANS L'ANNEXE 11", async () =
   assertEquals(onze.includes("/h1-par-ou-commencer#pokemon"), true);
 });
 
-Deno.test("chaque capture existe dans le dépôt", async () => {
-  for (const f of tous(/(assets\/annexes\/arrivee\/[\w-]+\.png)/g)) await Deno.stat(f);
+Deno.test("CHAQUE CAPTURE EST DEUX FOIS PLUS GRANDE QUE SA PLACE, pour les écrans fins", async () => {
+  const vues = [...page.matchAll(
+    /(?:srcset|src)="[^"]*(assets\/annexes\/arrivee\/[\w-]+\.png)"[^>]*? width="(\d+)"/g,
+  )];
+  assertEquals(vues.length, 28);
+  for (const [, fichier = "", large] of vues) {
+    const octets = await Deno.readFile(fichier);
+    //  La largeur d'un PNG : quatre octets, à partir du seizième.
+    const vraie = new DataView(octets.buffer).getUint32(16);
+    assertEquals([fichier, vraie], [fichier, 2 * Number(large)]);
+  }
+});
+
+Deno.test("les bandeaux existent dans le dépôt", async () => {
+  const bandeaux = tous(/(assets\/annexes\/arrivee\/bandeau-[\w-]+\.jpg)/g);
+  assertEquals(bandeaux.length, 3);
+  for (const f of bandeaux) await Deno.stat(f);
 });
