@@ -15,7 +15,9 @@
 
 //  LE JOURNAL A SON ONGLET (0172) : « fait un onglet spécial pour le
 //  journal » — 26 décembre.
-export const PARTIES = ["identite", "liens", "rp", "journal"] as const;
+//  `famille` (0209) : l'arbre généalogique. Le message publié ne la
+//  porte pas — le script ajoute l'onglet quand l'arbre existe.
+export const PARTIES = ["identite", "liens", "rp", "journal", "famille"] as const;
 export type Partie = typeof PARTIES[number];
 
 export function estUnePartie(valeur: unknown): valeur is Partie {

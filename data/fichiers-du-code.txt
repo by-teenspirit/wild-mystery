@@ -80,6 +80,7 @@ css/76-les-types-du-jeu.css
 css/77-le-bottin-des-roles.css
 css/78-les-signatures.css
 css/79-le-carnet-a-relier.css
+css/80-l-arbre-genealogique.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -345,6 +346,7 @@ src/adaptateurs/navigateur/barre-d-actions.ts
 src/adaptateurs/navigateur/barre-de-balises.ts
 src/adaptateurs/navigateur/blocs.ts
 src/adaptateurs/navigateur/bottin-du-forum.ts
+src/adaptateurs/navigateur/carnet-arbre.ts
 src/adaptateurs/navigateur/carte-d-oeuf.ts
 src/adaptateurs/navigateur/catalogue.test.ts
 src/adaptateurs/navigateur/catalogue.ts
@@ -381,6 +383,7 @@ src/adaptateurs/navigateur/module-accueil.ts
 src/adaptateurs/navigateur/module-aide.test.ts
 src/adaptateurs/navigateur/module-aide.ts
 src/adaptateurs/navigateur/module-annexes.ts
+src/adaptateurs/navigateur/module-arbre-genealogique.ts
 src/adaptateurs/navigateur/module-attente.test.ts
 src/adaptateurs/navigateur/module-attente.ts
 src/adaptateurs/navigateur/module-bilan.test.ts
@@ -735,6 +738,8 @@ src/navigateur/annexe-maitrise-des-types.test.ts
 src/navigateur/annexe-par-ou-commencer.test.ts
 src/navigateur/annexes.test.ts
 src/navigateur/annexes.ts
+src/navigateur/arbre-genealogique.test.ts
+src/navigateur/arbre-genealogique.ts
 src/navigateur/arbre.test.ts
 src/navigateur/arbre.ts
 src/navigateur/atelier-chat.test.ts
@@ -1155,6 +1160,7 @@ supabase/migrations/0205_les_formes_dans_la_base.sql
 supabase/migrations/0206_ou_en_est_ma_validation.sql
 supabase/migrations/0207_la_meme_boite_reprend_ses_personnages.sql
 supabase/migrations/0208_le_personnage_connecte.sql
+supabase/migrations/0209_l_arbre_genealogique.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1184,6 +1190,7 @@ supabase/tests/garanties-fiche-du-membre.sql
 supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-gestes-et-evolutions.sql
 supabase/tests/garanties-hors-rp.sql
+supabase/tests/garanties-l-arbre.sql
 supabase/tests/garanties-la-bienvenue.sql
 supabase/tests/garanties-la-meme-boite.sql
 supabase/tests/garanties-le-chat.sql

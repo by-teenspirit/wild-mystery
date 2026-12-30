@@ -88,6 +88,7 @@
      · css/77-le-bottin-des-roles.css
      · css/78-les-signatures.css
      · css/79-le-carnet-a-relier.css
+     · css/80-l-arbre-genealogique.css
    ════════════════════════════════════════════════════════════════════ */
 
 :where(:root) {
@@ -56442,5 +56443,472 @@ html[data-wm-carnet="a-relier"] #modernbb .wm-nav__carnet-pastille { display: in
   #modernbb .wm-rappel-carnet__mots { flex-basis: calc(100% - 60px); }
   #modernbb .wm-rappel-carnet__gestes { width: 100%; }
   #modernbb a.wm-rappel-carnet__bouton { flex: 1; justify-content: center; }
+}
+
+
+#modernbb .wm-arbre__vues {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  margin: var(--wm-espace-8, 8px) auto var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-4, 4px);
+  gap: var(--wm-espace-4, 4px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb button.wm-arbre__vue {
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-14, 14px);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#modernbb button.wm-arbre__vue[aria-selected="true"] {
+  background: var(--fdl-teinte, var(--wm-accent-primaire, #275e7a));
+  color: var(--wm-texte-inverse, #fffbf7);
+}
+
+#modernbb button.wm-arbre__vue:focus-visible,
+#modernbb button.wm-arbre__plus:focus-visible,
+#modernbb button.wm-arbre__son-arbre:focus-visible,
+#modernbb button.wm-arbre__retour:focus-visible {
+  outline: 2px solid var(--fdl-teinte, var(--wm-accent-primaire, #275e7a));
+  outline-offset: 2px;
+}
+
+#modernbb .wm-arbre__generation {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--wm-espace-14, 14px);
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-arbre__generation + .wm-arbre__generation {
+  margin-top: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-arbre__generation + .wm-arbre__generation::before {
+  position: absolute;
+  top: calc(-1 * var(--wm-espace-14, 14px));
+  left: 50%;
+  width: 1px;
+  height: 22px;
+  background: var(--wm-bord-net, #d9c3b1);
+  content: "";
+}
+
+#modernbb .wm-arbre__cotes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-arbre__cote {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-arbre__cote-titre {
+  margin-bottom: var(--wm-espace-6, 6px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-arbre__rang {
+  display: flex;
+  max-width: 470px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  gap: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  list-style: none;
+}
+
+#modernbb .wm-arbre__personne {
+  display: flex;
+  width: 88px;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+#modernbb .wm-arbre__personne[hidden] {
+  display: none;
+}
+
+#modernbb .wm-arbre__rond {
+  display: flex;
+  overflow: hidden;
+  width: 60px;
+  height: 60px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--wm-espace-4, 4px);
+  border: 2px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 50%;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wm-arbre__rond img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%;
+}
+
+#modernbb .wm-arbre__initiales {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+#modernbb .wm-arbre__personne--lui .wm-arbre__rond {
+  border: 3px solid var(--fdl-teinte, var(--wm-accent-primaire, #275e7a));
+}
+
+#modernbb .wm-arbre__personne--parti .wm-arbre__rond {
+  border-style: dashed;
+  filter: grayscale(1);
+}
+
+#modernbb .wm-arbre__nom {
+  color: var(--fdl-teinte, var(--wm-accent-primaire, #275e7a));
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+#modernbb .wm-arbre__nom a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#modernbb .wm-arbre__place {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 11px;
+}
+
+#modernbb button.wm-arbre__son-arbre {
+  margin-top: 2px;
+  padding: 1px 8px;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wm-texte-doux, #6e5749);
+  cursor: pointer;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#modernbb .wm-arbre__generation--serree .wm-arbre__personne {
+  width: 64px;
+}
+
+#modernbb .wm-arbre__generation--serree .wm-arbre__rond {
+  width: 42px;
+  height: 42px;
+}
+
+#modernbb .wm-arbre__generation--serree .wm-arbre__initiales {
+  font-size: 12px;
+}
+
+#modernbb .wm-arbre__generation--serree .wm-arbre__nom {
+  font-size: 11px;
+}
+
+#modernbb button.wm-arbre__plus {
+  width: 42px;
+  height: 42px;
+  border: 2px dashed var(--wm-bord-net, #d9c3b1);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fdl-teinte, var(--wm-accent-primaire, #275e7a));
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#modernbb button.wm-arbre__retour {
+  display: block;
+  margin: 0 auto var(--wm-espace-6, 6px);
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#modernbb .wm-arbre__chez {
+  margin: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 12px;
+  text-align: center;
+}
+
+#modernbb .wm-clan {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: var(--wm-espace-8, 8px) auto;
+}
+
+#modernbb .wm-clan__trait {
+  stroke: var(--fdl-teinte, var(--wm-accent-primaire, #275e7a));
+  stroke-width: 1.5;
+}
+
+#modernbb .wm-clan__trait--doute {
+  stroke: var(--wm-texte-doux, #6e5749);
+  stroke-dasharray: 5 4;
+}
+
+#modernbb .wm-clan__noeud circle {
+  fill: var(--wm-fond-douce, #f3e1d2);
+  stroke: var(--wm-bord-net, #d9c3b1);
+  stroke-width: 2;
+}
+
+#modernbb .wm-clan__noeud--lui circle {
+  stroke: var(--fdl-teinte, var(--wm-accent-primaire, #275e7a));
+  stroke-width: 3;
+}
+
+#modernbb .wm-clan__noeud--ouvrable {
+  cursor: pointer;
+}
+
+#modernbb .wm-clan__noeud--ouvrable:focus-visible circle {
+  stroke: var(--fdl-teinte, var(--wm-accent-primaire, #275e7a));
+  stroke-width: 3;
+}
+
+#modernbb .wm-clan__init {
+  fill: var(--wm-texte-doux, #6e5749);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+#modernbb .wm-clan__nom {
+  fill: var(--fdl-teinte, var(--wm-accent-primaire, #275e7a));
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#modernbb .wm-clan__mot {
+  fill: var(--wm-texte-doux, #6e5749);
+  font-size: 11px;
+  paint-order: stroke;
+  stroke: var(--wm-fond-surface, #fffbf7);
+  stroke-width: 4px;
+}
+
+#modernbb .wm-clan__legende {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin: var(--wm-espace-6, 6px) 0 0;
+  gap: var(--wm-espace-6, 6px) var(--wm-espace-10, 10px);
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 11px;
+  text-align: center;
+}
+
+#modernbb .wm-clan__l1,
+#modernbb .wm-clan__l2 {
+  display: inline-block;
+  width: 26px;
+  height: 0;
+  border-top: 2px solid var(--fdl-teinte, var(--wm-accent-primaire, #275e7a));
+}
+
+#modernbb .wm-clan__l2 {
+  margin-left: var(--wm-espace-10, 10px);
+  border-top: 2px dashed var(--wm-texte-doux, #6e5749);
+}
+
+#modernbb .wm-clan__lignes {
+  display: none;
+}
+
+#modernbb .wm-clan__liste {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  gap: var(--wm-espace-6, 6px);
+  list-style: none;
+}
+
+#modernbb .wm-clan__liste li {
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 13px;
+}
+
+#modernbb .wm-clan__liste--autres {
+  margin-top: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-clan__liste--autres li {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 12px;
+}
+
+@container (width <= 560px) {
+  #modernbb .wm-clan,
+  #modernbb .wm-clan__legende {
+    display: none;
+  }
+
+  #modernbb .wm-clan__lignes {
+    display: block;
+  }
+}
+
+#modernbb .wm-arbre-ed__montre,
+#modernbb .wm-arbre-ed__parti {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 13px;
+}
+
+#modernbb .wm-arbre-ed__propositions {
+  display: flex;
+  flex-direction: column;
+  margin: var(--wm-espace-10, 10px) 0;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-arbre-ed__proposition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-10, 10px);
+  gap: var(--wm-espace-8, 8px);
+  border: 1px dashed var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 13px;
+}
+
+#modernbb .wm-arbre-ed__proposition > span {
+  flex: 1 1 16rem;
+}
+
+#modernbb .wm-arbre-ed__liste {
+  display: flex;
+  flex-direction: column;
+  margin: var(--wm-espace-10, 10px) 0;
+  padding: 0;
+  gap: var(--wm-espace-10, 10px);
+  list-style: none;
+}
+
+#modernbb .wm-arbre-ed__ligne {
+  display: flex;
+  flex-direction: column;
+  padding: var(--wm-espace-10, 10px);
+  gap: var(--wm-espace-8, 8px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-arbre-ed__ligne--manque {
+  border-color: var(--wm-danger-interdite, #a64430);
+}
+
+#modernbb .wm-arbre-ed__ligne [hidden] {
+  display: none;
+}
+
+#modernbb .wm-arbre-ed__membre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-4, 4px);
+}
+
+#modernbb .wm-arbre-ed__puce {
+  display: inline-flex;
+  width: max-content;
+  align-items: center;
+  padding: 2px 4px 2px 10px;
+  gap: var(--wm-espace-6, 6px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: 999px;
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 12px;
+}
+
+#modernbb button.wm-arbre-ed__enlever {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  cursor: pointer;
+}
+
+#modernbb .wm-arbre-ed__boutons,
+#modernbb .wm-arbre-ed__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-arbre-ed__compte,
+#modernbb .wm-arbre-ed__dit {
+  margin: var(--wm-espace-6, 6px) 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 12px;
+}
+
+#modernbb .wm-arbre-ed__apercu-titre {
+  margin: var(--wm-espace-14, 14px) 0 var(--wm-espace-6, 6px);
+  color: var(--wm-texte-corps, #4e3b30);
+  font-size: 14px;
+}
+
+#modernbb .wm-arbre-ed__apercu {
+  padding: var(--wm-espace-10, 10px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
 }
 

@@ -297,6 +297,10 @@ import { avecLesRoles, preLiensDuStaff } from "../src/navigateur/repertoire-des-
 import { arenesDepuis, rolesDepuis } from "../src/navigateur/roles.ts";
 import { sortirLesMessagesPris } from "../src/adaptateurs/navigateur/module-messages-pris.ts";
 import {
+  auteurDeLaFiche,
+  poserLaFamille,
+} from "../src/adaptateurs/navigateur/module-arbre-genealogique.ts";
+import {
   poserLesPostesDesRoles,
   POSTES_DES_ROLES,
 } from "../src/adaptateurs/navigateur/module-postes-des-roles.ts";
@@ -1786,6 +1790,21 @@ async function poserLesPreLiens(): Promise<void> {
   });
 }
 
+/** L'ARBRE GÉNÉALOGIQUE de chaque fiche de liens publiée (0209). La
+ *  lecture est publique, comme la fiche : un invité le voit aussi. */
+async function poserLesFamilles(): Promise<void> {
+  const fiches = [...document.querySelectorAll<HTMLElement>(".post .wm-fdl")];
+  if (fiches.length === 0) return;
+  const config = await configSupabase();
+  if (config === null) return;
+  const lire = (fonction: string, p: Record<string, unknown>) =>
+    appeler(config, fonction, p).catch(() => null);
+  await Promise.all(fiches.map((f) => {
+    const auteur = auteurDeLaFiche(f);
+    return auteur === null ? false : poserLaFamille(f, auteur, lire, location.hash, true);
+  }));
+}
+
 /** LES POSTES D'UN SUJET (t1002 et ceux qui portent `data-wm-role`) :
  *  leur état vient du bottin des rôles (0201). */
 async function poserLesPostes(): Promise<void> {
@@ -2810,6 +2829,9 @@ desQueLeCorpsEstLa(() => {
   //  est dans le message, servie avec la page. Sans ce module, elle se
   //  lit à la suite.
   allumerLesFiches(document, location.hash, true);
+  //  L'ONGLET « FAMILLE » (0209), ajouté à la lecture quand le
+  //  personnage de la fiche a un arbre : rien à republier.
+  poserLesFamilles().catch(() => {});
   //  LES PASSAGES MASQUÉS, posés depuis les balises `<tw>` des
   //  messages. Rien à attendre : le corps des messages est servi avec
   //  la page, et un avertissement qui arriverait après le texte qu'il

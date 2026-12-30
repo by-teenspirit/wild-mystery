@@ -127,6 +127,10 @@ import { poserHistoire } from "../src/adaptateurs/navigateur/histoire.ts";
 import { poserLeJournal } from "../src/adaptateurs/navigateur/journal.ts";
 import { poserLesLiens } from "../src/adaptateurs/navigateur/liens.ts";
 import { poserLaForme } from "../src/adaptateurs/navigateur/forme-de-la-fiche.ts";
+import {
+  ajouterLaPageDeLArbre,
+  poserLArbreDuCarnet,
+} from "../src/adaptateurs/navigateur/carnet-arbre.ts";
 import { poserLesSousOnglets } from "../src/adaptateurs/navigateur/sous-onglets.ts";
 import { poserLesBlocs } from "../src/adaptateurs/navigateur/blocs.ts";
 import { poserLesRp } from "../src/adaptateurs/navigateur/rp.ts";
@@ -368,6 +372,8 @@ brancherLeTuto(document);
 
 //  « La fiche » et « Gestion des liens » (0174) : la page est écrite,
 //  les sous-onglets n'attendent rien du réseau.
+//  « MON ARBRE » (0209) se pose d'abord, pour que la barre le prenne.
+ajouterLaPageDeLArbre(document);
 poserLesSousOnglets(document);
 
 //  ── LA BARRE SE REPLIE, ET S'EN SOUVIENT ────────────────────────────
@@ -1504,6 +1510,15 @@ async function ouvrirLeCarnet(): Promise<void> {
         jeton: laissez.jeton,
         joueurId: carnet.dresseur.joueurId,
         forumUserId: carnet.dresseur.forumUserId,
+      });
+      //  « MON ARBRE » (0209) : ses propres lectures, sans retenir le reste.
+      void poserLArbreDuCarnet({
+        doc: document,
+        acces: config,
+        jeton: laissez.jeton,
+        forumUserId: carnet.dresseur.forumUserId,
+        pseudo: carnet.dresseur.pseudo,
+        avatar: carnet.dresseur.avatar ?? "",
       });
       //  ── L'ORDRE DES BLOCS (0110, 0111) ───────────────────────────
       //

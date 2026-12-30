@@ -560,6 +560,9 @@ async function monter(
       { forum_user_id: 92, pseudo: "Nolan Price", avatar: "" },
     ],
     maPresentation = null,
+    //  L'ARBRE (0209) : ce que `mon_arbre` rend, et les propositions.
+    monArbre = { montre: true, personnes: [] },
+    propositionsDArbre = [],
     lesLiens = [],
     lesRp = [],
     //  ── 0173 : les RP sans sujet et les visages ──────────────────
@@ -1505,6 +1508,24 @@ async function monter(
           forum_user_id: l.cible_forum_id,
           avatar: lesMembres.find((m) => m.forum_user_id === l.cible_forum_id)?.avatar ?? "",
         }))),
+      });
+    }
+    //  ── L'ARBRE GÉNÉALOGIQUE (0209) ───────────────────────────────
+    if (u.pathname.endsWith("/rest/v1/rpc/mon_arbre")) {
+      return route.fulfill({ contentType: "application/json", body: JSON.stringify(monArbre) });
+    }
+    if (u.pathname.endsWith("/rest/v1/rpc/arbre_propositions")) {
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(propositionsDArbre),
+      });
+    }
+    if (u.pathname.endsWith("/rest/v1/rpc/ecrire_mon_arbre")) {
+      const p = JSON.parse(route.request().postData() ?? "{}").p ?? {};
+      appels.push({ ou: "ecrire_mon_arbre", corps: p });
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ montre: p.montre, personnes: p.personnes }),
       });
     }
     //  ── CHERCHER QUELQU'UN (0168) ─────────────────────────────────
@@ -4215,6 +4236,90 @@ const FICHE = {
       ecrits.some((c) => c.histoire_disposition === "carre") &&
       ecrits.some((c) => c.journal_disposition === "gifs"),
     JSON.stringify({ avantH, apresH, apresJ }),
+  );
+  await q.close();
+}
+
+{
+  //  ── « MON ARBRE » (0209) ──────────────────────────────────────────
+  //
+  //  « Ce serait cool de rajouter la possibilité de faire un arbre
+  //  généalogique dans la fiche de liens » — 30 décembre. Un troisième
+  //  sous-onglet, posé par le script : le carnet le gagne sans être
+  //  recollé. Une proposition d'un autre arbre ne s'écrit qu'à
+  //  « Enregistrer ».
+  const { q, appels } = await monter({
+    monArbre: {
+      montre: true,
+      personnes: [{
+        nom: "Henri Dalziel",
+        generation: -1,
+        etiquette: "père",
+        cote: "Côté père",
+        image: "",
+        cible: null,
+        parti: false,
+      }],
+    },
+    propositionsDArbre: [
+      { forumUserId: 92, pseudo: "Nolan Price", avatar: "", etiquette: "fils", generation: 1 },
+    ],
+  });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.click('[data-wm-sous="arbre"]');
+  await q.waitForSelector("[data-wm-arbre-liste] [data-wm-arbre-ligne]", { timeout: 3000 })
+    .catch(() => {});
+  const avant = await q.evaluate(() => ({
+    onglets: [...document.querySelectorAll("[data-wm-sous]")].map((o) => o.textContent),
+    ouvert: !document.querySelector('[data-wm-sous-page="arbre"]')?.hidden,
+    lignes: document.querySelectorAll("[data-wm-arbre-ligne]").length,
+    place: document.querySelector("[data-wm-arbre-place]")?.value,
+    proposition: document.querySelector("[data-wm-arbre-propositions]")?.textContent ?? "",
+    apercu: [...document.querySelectorAll("[data-wm-arbre-apercu] .wm-arbre__nom")].map((n) =>
+      n.textContent
+    ),
+  }));
+  dire(
+    "« MON ARBRE » EST LE TROISIÈME SOUS-ONGLET, chargé, avec son aperçu et la proposition d'un autre arbre",
+    JSON.stringify(avant.onglets) === '["La fiche","Gestion des liens","Mon arbre"]' &&
+      avant.ouvert &&
+      avant.lignes === 1 && avant.place === "père" &&
+      avant.proposition.includes("Nolan Price t'a mis·e dans son arbre comme « fils »") &&
+      avant.apercu.includes("Henri Dalziel"),
+    JSON.stringify(avant),
+  );
+  //  ACCEPTER LA PROPOSITION n'envoie rien : elle entre dans la liste.
+  await q.click("[data-wm-arbre-accepter]");
+  const accepte = await q.evaluate(() => ({
+    lignes: document.querySelectorAll("[data-wm-arbre-ligne]").length,
+    libre: document.querySelectorAll("[data-wm-arbre-libre]")[1]?.value,
+  }));
+  //  UNE LIGNE VIDE BLOQUE L'ENVOI, et dit laquelle.
+  await q.click("[data-wm-arbre-ajouter]");
+  await q.click("[data-wm-arbre-enregistrer]");
+  const bloque = await q.evaluate(() =>
+    document.querySelector("[data-wm-arbre-dit]")?.textContent ?? ""
+  );
+  await q.fill('[data-wm-arbre-ligne="2"] [data-wm-arbre-nom]', "Xaden Dalziel");
+  await q.selectOption('[data-wm-arbre-ligne="2"] [data-wm-arbre-place]', "frère");
+  await q.fill('[data-wm-arbre-ligne="2"] [data-wm-arbre-cote]', "Fratrie");
+  await q.click("[data-wm-arbre-enregistrer]");
+  await q.waitForTimeout(300);
+  const envoi = appels.filter((a) => a.ou === "ecrire_mon_arbre");
+  const dit = await q.evaluate(() =>
+    document.querySelector("[data-wm-arbre-dit]")?.textContent ?? ""
+  );
+  dire(
+    "UNE PROPOSITION ACCEPTÉE ENTRE DANS LA LISTE, une ligne vide bloque l'envoi, et l'arbre part entier",
+    accepte.lignes === 2 && accepte.libre === "parent" &&
+      bloque.startsWith("Ligne 3 : Il manque son nom") &&
+      envoi.length === 1 && envoi[0].corps.forumUserId > 0 && envoi[0].corps.montre === true &&
+      JSON.stringify(
+          envoi[0].corps.personnes.map((p) => [p.nom, p.generation, p.etiquette, p.cible]),
+        ) ===
+        '[["Henri Dalziel",-1,"père",null],["Nolan Price",-1,"parent",92],["Xaden Dalziel",0,"frère",null]]' &&
+      dit.includes("enregistré"),
+    JSON.stringify({ accepte, bloque, envoi, dit }),
   );
   await q.close();
 }

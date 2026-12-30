@@ -7,9 +7,9 @@
 --  ELLE NE MODIFIE RIEN : trois lectures du catalogue.
 --
 --  Elle ne rend QUE CE QUI MANQUE. Une base à jour rend une seule
---  ligne, « la base porte les 0001 à 0208 ».
+--  ligne, « la base porte les 0001 à 0209 ».
 --
---  613 repères, tirés de 207 migrations.
+--  622 repères, tirés de 208 migrations.
 
 with attendu (migration, genre, nom, detail) as (values
   ('0001', 'fonction', 'joueur_courant', ''),
@@ -396,6 +396,13 @@ with attendu (migration, genre, nom, detail) as (values
   ('0207', 'fonction', 'lier_mon_personnage', ''),
   ('0208', 'fonction', 'membre_de_la_page', ''),
   ('0208', 'fonction', 'mes_joueurs_ici', ''),
+  ('0209', 'fonction', 'arbre_a_moi', ''),
+  ('0209', 'fonction', 'arbre_de', ''),
+  ('0209', 'fonction', 'arbre_personnes', ''),
+  ('0209', 'fonction', 'arbre_propositions', ''),
+  ('0209', 'fonction', 'ecrire_mon_arbre', ''),
+  ('0209', 'fonction', 'famille_sur_le_forum', ''),
+  ('0209', 'fonction', 'mon_arbre', ''),
   ('0004', 'colonne', 'joueur', 'auth_id'),
   ('0005', 'colonne', 'joueur', 'boites'),
   ('0006', 'colonne', 'cloture', 'bilan'),
@@ -624,7 +631,9 @@ with attendu (migration, genre, nom, detail) as (values
   ('0201', 'table', 'role_tenu', ''),
   ('0201', 'table', 'visage_reserve', ''),
   ('0202', 'table', 'changement_de_groupe', ''),
-  ('0204', 'table', 'nom_reserve', '')
+  ('0204', 'table', 'nom_reserve', ''),
+  ('0209', 'table', 'arbre', ''),
+  ('0209', 'table', 'arbre_personne', '')
 ),
 manquant as (
   select * from attendu a
@@ -648,5 +657,5 @@ select coalesce(
             || case when detail <> '' then '.' || detail else '' end as ligne
        from manquant
    ) x),
-  'la base porte les 0001 à 0208 — rien ne manque'
+  'la base porte les 0001 à 0209 — rien ne manque'
 ) as "où en est la base";

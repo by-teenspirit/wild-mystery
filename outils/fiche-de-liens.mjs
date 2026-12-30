@@ -550,6 +550,10 @@ async function monter(
     etat = {},
     moi = 4,
     envoi = null,
+    //  CE QUE `arbre_de` RÉPOND, par numéro de membre (0209), et ce que
+    //  `famille_sur_le_forum` répond. Rien : pas d'arbre.
+    arbres = {},
+    famille = null,
   },
 ) {
   const p = await nav.newPage({ viewport: { width: large, height: 1000 } });
@@ -557,6 +561,7 @@ async function monter(
   p.on("pageerror", (e) => erreurs.push(e.message));
   let demandes = 0;
   const appels = [];
+  const arbresDemandes = [];
   await p.route("**/*", (r) => {
     const u = new URL(r.request().url());
     if (u.pathname === "/js/wild-mystery.js") {
@@ -574,6 +579,19 @@ async function monter(
           contentType: "application/json",
           body: JSON.stringify({ texte: fiche, ...etat }),
         });
+    }
+    //  L'ARBRE GÉNÉALOGIQUE (0209), lu sans session comme la fiche.
+    if (u.pathname === "/rest/v1/rpc/arbre_de") {
+      const id = JSON.parse(r.request().postData() ?? "{}").p?.forumUserId;
+      //  À PART des `appels` : les contrôles de la fiche les comptent.
+      arbresDemandes.push(id);
+      return r.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify(arbres[id] ?? null),
+      });
+    }
+    if (u.pathname === "/rest/v1/rpc/famille_sur_le_forum") {
+      return r.fulfill({ contentType: "application/json", body: JSON.stringify(famille) });
     }
     //  CE QUE LA PAGE DE LA FICHE PUBLIÉE DIT AU CARNET.
     if (
@@ -636,7 +654,7 @@ async function monter(
   }
   await p.addScriptTag({ url: "http://wild-mystery.test/js/wild-mystery.js" });
   await p.waitForTimeout(250);
-  return { p, erreurs, demandes: () => demandes, appels };
+  return { p, erreurs, demandes: () => demandes, appels, arbresDemandes };
 }
 
 const presence = (p) =>
@@ -1402,6 +1420,245 @@ console.log("\n── l'édition demandée par « Actualiser » ──");
     "SI LA FICHE NE SE LIT PAS, LE MESSAGE N'EST PAS EFFACÉ, et la page le dit",
     vu.ecrit === null && /pas été touché/.test(vu.dit),
     vu,
+  );
+  await p.close();
+}
+
+// ════════════════════════════════════════════════════════════════════
+//  L'ARBRE GÉNÉALOGIQUE (0209) — l'onglet « Famille », ajouté à la lecture
+//
+//  « Ce serait cool de rajouter la possibilité de faire un arbre
+//  généalogique dans la fiche de liens » — 30 décembre, sur maquettes
+//  validées. La fiche publiée ne le porte pas : le script l'ajoute quand
+//  `arbre_de` répond. Une fiche déjà postée le gagne donc sans être
+//  republiée.
+// ════════════════════════════════════════════════════════════════════
+const PERSONNE = (nom, generation, etiquette, cote = "", plus = {}) => ({
+  nom,
+  generation,
+  etiquette,
+  cote,
+  image: "",
+  cible: null,
+  aUnArbre: false,
+  parti: false,
+  ...plus,
+});
+const ARBRE_DE_JAKE = {
+  pseudo: "Jake Dalziel",
+  avatar: "",
+  personnes: [
+    PERSONNE("Albert Dalziel", -2, "grand-père", "Côté père", { parti: true }),
+    PERSONNE("Margot Dalziel", -2, "grand-mère", "Côté père"),
+    PERSONNE("Yves Lune", -2, "grand-père", "Côté mère"),
+    PERSONNE("Henri Dalziel", -1, "père", "Côté père"),
+    PERSONNE("Claire Lune", -1, "mère", "Côté mère"),
+    PERSONNE("Erin Kavanagh", 0, "demi-sœur", "Fratrie", { cible: 5, aUnArbre: true }),
+    PERSONNE("Xaden Dalziel", 0, "frère", "Fratrie"),
+    ...Array.from(
+      { length: 12 },
+      (_, i) => PERSONNE(`Cousin ${i + 1}`, 0, "cousin", "Cousins"),
+    ),
+    PERSONNE("Tim Dalziel", 1, "fils"),
+  ],
+};
+const ARBRE_D_ERIN = {
+  pseudo: "Erin Kavanagh",
+  avatar: "",
+  personnes: [PERSONNE("Moira Kavanagh", -1, "mère", "", { cible: 6 })],
+};
+const FAMILLE_DE_JAKE = {
+  noeuds: [
+    { forumUserId: 4, pseudo: "Jake Dalziel", avatar: "", aUnArbre: true, pas: 0 },
+    { forumUserId: 5, pseudo: "Erin Kavanagh", avatar: "", aUnArbre: true, pas: 1 },
+    { forumUserId: 6, pseudo: "Moira Kavanagh", avatar: "", aUnArbre: false, pas: 2 },
+    { forumUserId: 7, pseudo: "Nora Vasquez", avatar: "", aUnArbre: false, pas: 1 },
+  ],
+  traits: [
+    { de: 4, vers: 5, etiquette: "demi-sœur", generation: 0 },
+    { de: 5, vers: 4, etiquette: "demi-frère", generation: 0 },
+    { de: 5, vers: 6, etiquette: "mère", generation: -1 },
+    { de: 7, vers: 4, etiquette: "cousin", generation: 0 },
+  ],
+};
+
+{
+  const { p, erreurs } = await monter({
+    adresse: "/t1-sa-fiche",
+    html: SUJET_PUBLIE(),
+    arbres: { 4: ARBRE_DE_JAKE, 5: ARBRE_D_ERIN },
+    famille: FAMILLE_DE_JAKE,
+  });
+  await p.waitForSelector('.wm-fdl__onglet[data-wm-vers="famille"]', { timeout: 4000 }).catch(
+    () => {},
+  );
+  const avant = await p.evaluate(() => ({
+    onglets: [...document.querySelectorAll(".wm-fdl__onglet")].map((o) => o.dataset.wmVers),
+    ouvert: document.querySelector(".wm-fdl")?.dataset.wmOuvert,
+    famille: document.querySelector('[data-wm-panneau="famille"]')?.hidden,
+    role: document.querySelector('.wm-fdl__onglet[data-wm-vers="famille"]')?.getAttribute(
+      "role",
+    ),
+  }));
+  ok(
+    "UNE FICHE DÉJÀ POSTÉE GAGNE L'ONGLET « FAMILLE », avant les RP, fermé, sans changer ce qu'on lisait",
+    JSON.stringify(avant.onglets) === '["liens","famille","rp"]' && avant.ouvert === "liens" &&
+      avant.famille === true && avant.role === "tab",
+    avant,
+  );
+  await p.click('.wm-fdl__onglet[data-wm-vers="famille"]');
+  const vu = await p.evaluate(() => {
+    const pan = document.querySelector('[data-wm-panneau="famille"]');
+    const gens = [...pan.querySelectorAll(".wm-arbre__generation")];
+    return {
+      ouvert: !pan.hidden,
+      liens: document.querySelector('[data-wm-panneau="liens"]')?.hidden,
+      rangees: gens.map((g) => g.querySelector(".wm-fdl__groupe-titre")?.textContent),
+      cotes: [...gens[0].querySelectorAll(".wm-arbre__cote-titre")].map((c) => c.textContent),
+      lui: pan.querySelector(".wm-arbre__personne--lui .wm-arbre__nom")?.textContent,
+      parti: pan.querySelector(".wm-arbre__personne--parti .wm-arbre__nom")?.textContent,
+      serree: gens.map((g) => g.classList.contains("wm-arbre__generation--serree")),
+      plus: pan.querySelector(".wm-arbre__plus")?.textContent,
+      caches: pan.querySelectorAll(".wm-arbre__personne[hidden]").length,
+      membre: pan.querySelector('.wm-arbre__nom a[href="/u5"]')?.textContent,
+      vues: [...pan.querySelectorAll(".wm-arbre__vue")].map((b) =>
+        b.getAttribute("aria-selected")
+      ),
+    };
+  });
+  ok(
+    "L'ARBRE SE RANGE PAR GÉNÉRATION ET PAR CÔTÉ, avec lui au milieu de sa fratrie",
+    vu.ouvert && vu.liens === true &&
+      JSON.stringify(vu.rangees) === '["Grands-parents","Parents","Sa génération","Enfants"]' &&
+      JSON.stringify(vu.cotes) === '["Côté père","Côté mère"]' && vu.lui === "Jake Dalziel" &&
+      vu.parti === "Albert Dalziel †" && vu.membre === "Erin Kavanagh",
+    vu,
+  );
+  ok(
+    "UNE GÉNÉRATION CHARGÉE SE SERRE, et la fin des cousins se replie derrière « + 4 »",
+    JSON.stringify(vu.serree) === "[false,false,true,false]" && vu.plus === "+ 4" &&
+      vu.caches === 4,
+    vu,
+  );
+  await p.click(".wm-arbre__plus");
+  const deplie = await p.evaluate(() => ({
+    caches: document.querySelectorAll('[data-wm-panneau="famille"] .wm-arbre__personne[hidden]')
+      .length,
+    plus: document.querySelector(".wm-arbre__plus") !== null,
+  }));
+  ok("« + 4 » DÉPLIE LE RESTE SUR PLACE", deplie.caches === 0 && !deplie.plus, deplie);
+
+  //  ── LA VUE RELIÉE ─────────────────────────────────────────────
+  await p.click('.wm-arbre__vue[data-wm-vue="famille"]');
+  const clan = await p.evaluate(() => {
+    const pan = document.querySelector('[data-wm-panneau="famille"]');
+    return {
+      noeuds: pan.querySelectorAll(".wm-clan__noeud").length,
+      pleins: pan.querySelectorAll(".wm-clan__trait:not(.wm-clan__trait--doute)").length,
+      doutes: pan.querySelectorAll(".wm-clan__trait--doute").length,
+      mots: [...pan.querySelectorAll(".wm-clan__mot")].map((t) => t.childNodes[0].textContent),
+      bulles: [...pan.querySelectorAll(".wm-clan__mot title")].map((t) => t.textContent),
+      svg: getComputedStyle(pan.querySelector(".wm-clan")).display,
+      lignes: getComputedStyle(pan.querySelector(".wm-clan__lignes")).display,
+      vues: [...pan.querySelectorAll(".wm-arbre__vue")].map((b) =>
+        b.getAttribute("aria-selected")
+      ),
+    };
+  });
+  ok(
+    "LA VUE RELIÉE MONTRE LES JOUÉS : plein quand les deux l'ont dit, pointillé sinon",
+    clan.noeuds === 4 && clan.pleins === 1 && clan.doutes === 2 &&
+      clan.mots.includes("demi-sœur") &&
+      clan.mots.includes("cousin") && clan.bulles.includes("« cousin » selon Nora Vasquez") &&
+      clan.svg === "block" && clan.lignes === "none" &&
+      JSON.stringify(clan.vues) === '["false","true"]',
+    clan,
+  );
+  //  UN CLIC SUR ERIN OUVRE SON ARBRE, ET ON REVIENT.
+  await p.click(".wm-clan__noeud--ouvrable");
+  await p.waitForSelector(".wm-arbre__retour", { timeout: 3000 }).catch(() => {});
+  const chez = await p.evaluate(() => ({
+    chez: document.querySelector(".wm-arbre__chez")?.textContent,
+    noms: [...document.querySelectorAll('[data-wm-panneau="famille"] .wm-arbre__nom')].map((
+      n,
+    ) => n.textContent),
+  }));
+  await p.click(".wm-arbre__retour").catch(() => {});
+  const revenu = await p.evaluate(() =>
+    document.querySelector(
+      '[data-wm-panneau="famille"] .wm-arbre__personne--lui .wm-arbre__nom',
+    )?.textContent
+  );
+  ok(
+    "UN CLIC SUR UN PERSONNAGE QUI A SON ARBRE L'OUVRE ICI, et « Revenir » ramène celui de la fiche",
+    chez.chez === "L'arbre de Erin Kavanagh" && chez.noms.includes("Moira Kavanagh") &&
+      revenu === "Jake Dalziel" && erreurs.length === 0,
+    { chez, revenu, erreurs },
+  );
+  if (Deno.args.includes("--photo")) {
+    await p.click('.wm-fdl__onglet[data-wm-vers="famille"]');
+    for (const theme of ["clair", "sombre"]) {
+      await p.evaluate(
+        (t) => document.body.classList.toggle("wm-sombre", t === "sombre"),
+        theme,
+      );
+      await p.click('.wm-arbre__vue[data-wm-vue="arbre"]');
+      await (await p.$('[data-wm-panneau="famille"]')).screenshot({
+        path: `${R}apercu-arbre-${theme}.png`,
+      });
+      await p.click('.wm-arbre__vue[data-wm-vue="famille"]');
+      await (await p.$('[data-wm-panneau="famille"]')).screenshot({
+        path: `${R}apercu-famille-${theme}.png`,
+      });
+    }
+    console.log("photo : apercu-arbre-*.png, apercu-famille-*.png");
+  }
+  await p.close();
+}
+
+{
+  //  AU TÉLÉPHONE, LA VUE RELIÉE PASSE EN LIGNES.
+  const { p } = await monter({
+    adresse: "/t1-sa-fiche",
+    html: SUJET_PUBLIE(),
+    large: 390,
+    arbres: { 4: ARBRE_DE_JAKE },
+    famille: FAMILLE_DE_JAKE,
+  });
+  await p.waitForSelector('.wm-fdl__onglet[data-wm-vers="famille"]', { timeout: 4000 }).catch(
+    () => {},
+  );
+  await p.click('.wm-fdl__onglet[data-wm-vers="famille"]');
+  await p.click('.wm-arbre__vue[data-wm-vue="famille"]');
+  const vu = await p.evaluate(() => {
+    const pan = document.querySelector('[data-wm-panneau="famille"]');
+    return {
+      svg: getComputedStyle(pan.querySelector(".wm-clan")).display,
+      lignes: [...pan.querySelectorAll(".wm-clan__liste li")].map((l) => l.textContent),
+      deborde: document.documentElement.scrollWidth > innerWidth + 1,
+    };
+  });
+  ok(
+    "AU TÉLÉPHONE, LA VUE RELIÉE SE LIT EN LIGNES, sans déborder",
+    vu.svg === "none" && vu.lignes[0] === "Demi-sœur : Erin Kavanagh" &&
+      vu.lignes.includes("Dans l'arbre de Erin Kavanagh : Moira Kavanagh, mère") && !vu.deborde,
+    vu,
+  );
+  await p.close();
+}
+
+{
+  //  SANS ARBRE, LA FICHE NE CHANGE PAS.
+  const { p, arbresDemandes } = await monter({ adresse: "/t1-sa-fiche", html: SUJET_PUBLIE() });
+  await p.waitForTimeout(500);
+  const vu = await p.evaluate(() => ({
+    onglets: [...document.querySelectorAll(".wm-fdl__onglet")].map((o) => o.dataset.wmVers),
+  }));
+  ok(
+    "SANS ARBRE, LA FICHE NE CHANGE PAS — et la question a bien été posée pour l'auteur du message",
+    JSON.stringify(vu.onglets) === '["liens","rp"]' &&
+      arbresDemandes.includes(4),
+    { vu, arbresDemandes },
   );
   await p.close();
 }
