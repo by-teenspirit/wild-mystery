@@ -12,6 +12,8 @@ import {
   jourEnClair,
   logementsDepuis,
   motDeLEtat,
+  nomsGardesDepuis,
+  nomsReservesDepuis,
   parLettre,
   repond,
   reservationsDepuis,
@@ -22,6 +24,7 @@ import {
   toutesLesLignes,
   typesDeLaVille,
   verdictDeLAdresse,
+  verdictDuNom,
   verdictDuVisage,
   villesDepuis,
   villesHabitables,
@@ -455,4 +458,39 @@ Deno.test("LES VISAGES RÉSERVÉS PAR LE STAFF ENTRENT DANS LE BOTTIN (0201)", (
   ]);
   assertEquals(r, [{ faceclaim: "Florence Pugh", pseudo: "lune" }]);
   assertEquals(reservesDepuis(null), []);
+});
+
+// ── les noms gardés par le staff (0204) ─────────────────────────────
+
+const GARDES = nomsReservesDepuis([
+  { sorte: "prenom", nom: "lune", pour: "ekko", jusquAu: "2027-01-05T10:00:00Z" },
+  { sorte: "famille", nom: "Dalziel", pour: "ana", jusquAu: "2027-01-05T10:00:00Z" },
+  { sorte: "surnom", nom: "Zed", pour: "x" },
+  { sorte: "prenom", nom: "" },
+]);
+
+Deno.test("UN NOM GARDÉ A SA LIGNE ET SA PASTILLE, à côté de ceux qui sont portés", () => {
+  assertEquals(GARDES.length, 2);
+  const p = bottinDesPrenoms([], GARDES);
+  assertEquals([p[0].quoi, p[0].qui, p[0].etat, p.length], [
+    "Lune",
+    "gardé pour ekko · jusqu'au 5 janvier",
+    "reserve",
+    1,
+  ]);
+  const n = bottinDesNoms(GENS, GARDES);
+  assertEquals(n.length, bottinDesNoms(GENS).length + 1);
+});
+
+Deno.test("LA FICHE PRÉVIENT QUI ÉCRIT UN NOM GARDÉ, sauf la personne attendue", () => {
+  assertEquals(verdictDuNom("Lùne Martin", [], GARDES)?.libre, false);
+  assertEquals(verdictDuNom("Lune Martin", ["Ekko"], GARDES), null);
+  assertEquals(
+    verdictDuNom("Lune Dalziel", [], GARDES)?.mot,
+    "Le prénom Lune est gardé pour ekko. Le nom Dalziel est gardé pour ana. " +
+      "Si c'est toi, tu peux continuer.",
+  );
+  assertEquals(verdictDuNom("Jeanne", [], GARDES), null);
+  assertEquals(verdictDuNom("", [], GARDES), null);
+  assertEquals(nomsGardesDepuis([{ sorte: "prenom", nom: "Lune", pour: "x" }]), []);
 });

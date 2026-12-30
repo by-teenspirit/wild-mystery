@@ -55,7 +55,10 @@ import {
   immeubleDe,
   type Logements,
   logementsDepuis,
+  type NomGarde,
+  nomsGardesDepuis,
   typesDeLaVille,
+  verdictDuNom,
   villesDepuis,
   villesHabitables,
 } from "../../navigateur/bottins.ts";
@@ -308,7 +311,27 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
       return i;
     };
     texte("forumUserId", "Numéro du compte", "le u de /u12", "number");
-    texte("pseudo", "Pseudo");
+    //  UN NOM GARDÉ PAR LE STAFF SE DIT ICI AUSSI (0204), sans bloquer :
+    //  la personne attendue s'est peut-être présentée sous un autre pseudo.
+    const nomGarde = elt(doc, "div", "wm-cds__alerte");
+    nomGarde.setAttribute("data-wm-nom-garde", "");
+    nomGarde.setAttribute("role", "status");
+    nomGarde.hidden = true;
+    let gardes: readonly NomGarde[] = [];
+    const direLeNom = (): void => {
+      const dit = verdictDuNom(v.pseudo, [v.pseudoDeLaJoueuse], gardes);
+      nomGarde.hidden = dit === null;
+      nomGarde.textContent = dit === null
+        ? ""
+        : `${
+          dit.mot.replace(" Si c'est toi, tu peux continuer.", "")
+        } Vérifie que c'est bien elle ou lui.`;
+    };
+    texte("pseudo", "Pseudo").addEventListener("input", direLeNom);
+    void o.appeler("noms_reserves_du_staff", {}).then((x) => {
+      gardes = nomsGardesDepuis(x);
+      direLeNom();
+    }, () => {});
     const groupe = menu(
       doc,
       [
@@ -408,7 +431,7 @@ export function poserValiderEtLier(hote: HTMLElement, o: OutilsDuCoin): () => vo
     texte("origine", "Région d'origine");
     texte("statut", "Statut marital");
     texte("surnom", "Surnom du Pokémon");
-    fiche.append(grille);
+    fiche.append(nomGarde, grille);
 
     // ── le logement ─────────────────────────────────────────────────
     const logement = elt(doc, "div", "wm-cds__bloc");
@@ -1300,6 +1323,8 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
   const { doc } = o;
   let roles: Role[] = [];
   let reserves: VisageReserve[] = [];
+  let noms: NomGarde[] = [];
+  let nomsPrets = false;
   let gens: PersonnageDuRepertoire[] = [];
 
   /*  ── « UNE RECHERCHE INTUITIVE » (29 décembre) ─────────────────────
@@ -1371,6 +1396,7 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
   }
   const blocRoles = elt(doc, "section", "wm-cds__bloc");
   const blocVisages = elt(doc, "section", "wm-cds__bloc wm-cds__bloc--terre");
+  const blocNoms = elt(doc, "section", "wm-cds__bloc wm-cds__bloc--bleu");
   const refus = (e: unknown): string => refusDesRoles(o.direLeRefus(e));
 
   /** Retirer en deux clics, sans boîte de dialogue qui figerait la page. */
@@ -1545,15 +1571,112 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
     }
   }
 
+  /*  « Permets-moi aussi de réserver un prénom ou un nom de famille »
+      (30 décembre). Les deux champs partent ensemble : garder « Lune
+      Dalziel » ne demande qu'un clic, et l'un des deux suffit.  */
+  function peindreLesNoms(): void {
+    blocNoms.replaceChildren(
+      elt(doc, "h3", "wm-cds__titre", "Réserver un prénom ou un nom"),
+      mot(
+        doc,
+        "Remplis l'un, l'autre, ou les deux. Le nom passe « Réservé » dans les bottins, " +
+          "et la fiche de présentation prévient quelqu'un d'autre qui l'écrit.",
+      ),
+    );
+    const prenom = entree(doc);
+    prenom.placeholder = "Lune";
+    const famille = entree(doc);
+    famille.placeholder = "Dalziel";
+    const pour = entree(doc);
+    pour.placeholder = "Tape un nom, ou écris un pseudo";
+    const cherche = chercheurDeMembre(pour);
+    const jours = entree(doc, "7", "number");
+    jours.min = "1";
+    jours.max = "365";
+    const motif = entree(doc);
+    motif.placeholder = "facultatif";
+    const dit = elt(doc, "div", "wm-cds__dit");
+    const reserver = bouton(doc, "button1", "Réserver");
+    reserver.addEventListener("click", async () => {
+      dit.replaceChildren();
+      const vide = prenom.value.trim() === "" && famille.value.trim() === "";
+      if (vide || pour.value.trim() === "") {
+        dit.append(mot(doc, refusDesRoles(vide ? "NOM_VIDE" : "POUR_QUI"), true));
+        return;
+      }
+      reserver.disabled = true;
+      try {
+        await o.appeler("nom_reserver", {
+          prenom: prenom.value,
+          famille: famille.value,
+          pour: pour.value,
+          ...(cherche.compte() === null ? {} : { compte: cherche.compte() }),
+          jours: Number(jours.value) || 7,
+          motif: motif.value,
+        });
+        await charger();
+      } catch (e) {
+        reserver.disabled = false;
+        dit.append(mot(doc, refus(e), true));
+      }
+    });
+    const r1 = elt(doc, "div", "wm-cds__rang");
+    r1.append(champ(doc, "Prénom", prenom), champ(doc, "Nom de famille", famille));
+    const r2 = elt(doc, "div", "wm-cds__rang");
+    r2.append(champ(doc, "Pour", pour));
+    const r3 = elt(doc, "div", "wm-cds__rang");
+    r3.append(champ(doc, "Jours", jours), champ(doc, "Motif", motif, "vu du staff"));
+    const fin = elt(doc, "div", "wm-cds__rang wm-cds__rang--fin");
+    fin.append(reserver);
+    blocNoms.append(r1, r2, cherche.propositions, r3, fin, dit);
+
+    if (noms.length === 0) blocNoms.append(mot(doc, "Aucun nom réservé."));
+    for (const n of noms) {
+      const ligne = elt(doc, "div", "wm-cds__ligne");
+      const quoi = elt(doc, "div", "wm-cds__ligne-quoi");
+      quoi.append(
+        elt(doc, "strong", "", n.nom),
+        elt(
+          doc,
+          "span",
+          "wm-cds__note",
+          [
+            n.sorte === "prenom" ? "prénom" : "nom de famille",
+            `pour ${n.pour}`,
+            finEnClair(n.jusquAu),
+            n.motif,
+          ].filter((x) => x !== "").join(" · "),
+        ),
+      );
+      ligne.append(
+        quoi,
+        retirer("Lever", async () => {
+          try {
+            await o.appeler("nom_lever", { id: n.id });
+            await charger();
+          } catch (e) {
+            dit.replaceChildren(mot(doc, refus(e), true));
+          }
+        }),
+      );
+      blocNoms.append(ligne);
+    }
+  }
+
   async function charger(): Promise<void> {
     try {
-      const [r, v, g] = await Promise.all([
+      const [r, v, g, n] = await Promise.all([
         o.appeler("les_roles", {}),
         o.appeler("visages_reserves_du_staff", {}),
         //  LES PERSONNAGES VALIDÉS, pour la recherche : sans eux, on
         //  écrit le nom à la main, comme avant.
         o.appeler("repertoire", {}).catch(() => []),
+        //  TANT QUE LA 0204 N'EST PAS PASSÉE, `null` : le bloc le dit, et
+        //  les rôles et les visages marchent comme avant.
+        o.appeler("noms_reserves_du_staff", {}).catch(() => null),
       ]);
+      nomsPrets = n !== null;
+      noms = nomsGardesDepuis(n);
       roles = rolesDepuis(r);
       reserves = visagesReservesDepuis(v);
       gens = personnagesDepuis(g);
@@ -1563,6 +1686,13 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
     }
     peindreLesRoles();
     peindreLesVisages();
+    if (nomsPrets) peindreLesNoms();
+    else {
+      blocNoms.replaceChildren(
+        elt(doc, "h3", "wm-cds__titre", "Réserver un prénom ou un nom"),
+        mot(doc, "Pas encore en place : la migration 0204 reste à passer.", true),
+      );
+    }
   }
 
   let pose = false;
@@ -1570,7 +1700,9 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
     if (pose) return;
     pose = true;
     const deux = elt(doc, "div", "wm-cds__deux");
-    deux.append(blocRoles, blocVisages);
+    const reservations = elt(doc, "div", "wm-cds__pile");
+    reservations.append(blocVisages, blocNoms);
+    deux.append(blocRoles, reservations);
     hote.replaceChildren(deux);
     blocRoles.append(mot(doc, "on regarde…"));
     void charger();

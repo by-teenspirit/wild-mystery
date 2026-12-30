@@ -546,6 +546,10 @@ const ROLES = [
     tenus: [{ id: 3, etat: "joue", qui: "Zed", compte: null }],
   },
 ];
+const NOMS_RESERVES = [
+  { sorte: "prenom", nom: "lune", pour: "ekko", jusquAu: "2027-01-05T10:00:00Z" },
+  { sorte: "famille", nom: "Dalziel", pour: "ana", jusquAu: "2027-01-05T10:00:00Z" },
+];
 const RESERVES = [{ faceclaim: "Paul Mescal", pour: "lune", jusquAu: "2027-01-05T10:00:00Z" }];
 
 /*  LA SECTION DES PRÉSENTATIONS VALIDÉES, telle que Forumactif la
@@ -657,6 +661,9 @@ async function ouvrir(
       return roles === null
         ? r.fulfill({ status: 503, body: "" })
         : rendre("application/json", JSON.stringify(roles));
+    }
+    if (/\/rpc\/noms_reserves$/.test(u)) {
+      return rendre("application/json", JSON.stringify(NOMS_RESERVES));
     }
     if (/\/rpc\/visages_reserves$/.test(u)) {
       return rendre("application/json", JSON.stringify(RESERVES));
@@ -1299,7 +1306,7 @@ console.log("\n── les bottins ──");
   );
   ok(
     "et le menu compte les personnages",
-    vu.menu[1].n === String(TOUS.length) && vu.menu[4].n === String(TOUS.length),
+    vu.menu[1].n === String(TOUS.length) && vu.menu[4].n === String(TOUS.length + 1),
     vu.menu,
   );
 
@@ -1374,14 +1381,24 @@ console.log("\n── les bottins ──");
   vu = await aller("prenoms");
   ok(
     "le bottin des prénoms a tout le monde",
-    vu.rangs.length === TOUS.length && vu.rangs.every((x) => x.qui.startsWith(x.quoi)),
+    vu.rangs.length === TOUS.length + 1 &&
+      vu.rangs.filter((x) => x.pastille !== "Réservé").every((x) => x.qui.startsWith(x.quoi)),
     vu.rangs.length,
+  );
+  ok(
+    "UN PRÉNOM GARDÉ PAR LE STAFF EST « RÉSERVÉ »",
+    vu.rangs.some((x) =>
+      x.quoi === "Lune" && x.pastille === "Réservé" &&
+      x.qui === "gardé pour ekko · jusqu'au 5 janvier"
+    ),
+    vu.rangs.filter((x) => x.pastille),
   );
   vu = await aller("noms");
   ok(
     "celui des noms saute ceux qui n'en ont pas",
     vu.rangs.length ===
-      new Set(TOUS.map((g) => g[0].split(" ").slice(1).join(" ")).filter((x) => x !== "")).size,
+      new Set(TOUS.map((g) => g[0].split(" ").slice(1).join(" ")).filter((x) => x !== "")).size +
+        1,
     vu.rangs.length,
   );
 

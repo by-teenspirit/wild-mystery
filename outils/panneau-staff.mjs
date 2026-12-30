@@ -2424,6 +2424,26 @@ const REPONSES_DU_COIN = {
   role_tenir: { id: 5 },
   role_lacher: true,
   visage_reserver: { id: 9 },
+  noms_reserves_du_staff: [
+    {
+      id: 12,
+      sorte: "prenom",
+      nom: "Lune",
+      pour: "ekko",
+      motif: "Discord",
+      jusquAu: "2027-01-05T10:00:00Z",
+    },
+    {
+      id: 13,
+      sorte: "famille",
+      nom: "Kavanagh",
+      pour: "ana",
+      motif: "",
+      jusquAu: "2027-01-05T10:00:00Z",
+    },
+  ],
+  nom_reserver: { reserves: 2 },
+  nom_lever: true,
 };
 
 console.log("\n── le coin du staff : la page, et le sommaire à gauche ──");
@@ -2512,7 +2532,7 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
     return {
       champs,
       courriel: document.querySelector('.wm-cds-valider__fiche input[type="email"]') !== null,
-      alerte: document.querySelector(".wm-cds__alerte")?.textContent ?? "",
+      alerte: document.querySelector(".wm-cds__alerte:not([data-wm-nom-garde])")?.textContent ?? "",
       bloque: document.querySelector(".wm-cds__principal")?.disabled,
       bulles: [...document.querySelectorAll(".wm-cds__bulle")].map((b) => b.textContent),
     };
@@ -2525,6 +2545,12 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
       rempli.champs["N° de l'immeuble"] === "1007" && rempli.champs["Appartement n°"] === "7" &&
       rempli.champs["Ville du métier"] === "Port-Amarée",
     rempli.champs,
+  );
+  ok(
+    "UN NOM GARDÉ POUR QUELQU'UN D'AUTRE SE DIT À LA VALIDATION",
+    (await p.textContent("[data-wm-nom-garde]:not([hidden])")).startsWith(
+      "Le nom Kavanagh est gardé pour ana.",
+    ),
   );
   ok(
     "UN NUMÉRO PRIS BLOQUE LA VALIDATION, et dit par qui",
@@ -2753,6 +2779,44 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
     avant === 0 &&
       envois.some((e) => e.fonction === "visage_lever" && e.p?.id === 8),
   );
+
+  // ── réserver un prénom ou un nom (30 décembre) ──────────────────
+  const NOMS = '.wm-staff__panneau--roles .wm-cds__bloc:has(h3:has-text("Réserver un prénom"))';
+  await p.click(`${NOMS} button:has-text("Réserver")`);
+  await p.waitForTimeout(80);
+  ok(
+    "SANS NOM NI PRÉNOM, on le dit et rien ne part",
+    (await p.textContent(`${NOMS} .wm-cds__dit`)).includes("Écris un prénom") &&
+      !envois.some((e) => e.fonction === "nom_reserver"),
+  );
+  await p.fill(`${NOMS} input[placeholder="Lune"]`, "Nora");
+  await p.fill(`${NOMS} input[placeholder="Dalziel"]`, "Dalziel");
+  await p.fill(`${NOMS} input[placeholder^="Tape"]`, "ekko");
+  await p.click(`${NOMS} button:has-text("Réserver")`);
+  await p.waitForTimeout(300);
+  const nomGarde = envois.find((e) => e.fonction === "nom_reserver")?.p ?? null;
+  ok(
+    "LE PRÉNOM ET LE NOM PARTENT ENSEMBLE, sept jours par défaut",
+    nomGarde?.prenom === "Nora" && nomGarde?.famille === "Dalziel" &&
+      nomGarde?.pour === "ekko" && nomGarde?.jours === 7,
+    nomGarde,
+  );
+  const deLune = `${NOMS} .wm-cds__ligne:has-text("Lune")`;
+  ok(
+    "LA LISTE DIT LA SORTE, POUR QUI ET JUSQU'À QUAND",
+    /prénom · pour ekko · jusqu'au 5 janvier · Discord/.test(await p.textContent(deLune)),
+    await p.textContent(deLune),
+  );
+  await p.click(`${deLune} button`);
+  await p.click(`${deLune} button`);
+  await p.waitForTimeout(300);
+  ok(
+    "un nom se lève en deux clics",
+    envois.some((e) => e.fonction === "nom_lever" && e.p?.id === 12),
+  );
+  if (Deno.args.includes("--photo-coin")) {
+    await p.locator(".wm-staff__panneau--roles").screenshot({ path: "/tmp/coin-noms.png" });
+  }
 
   // ── en sombre, rien ne reste blanc (29 décembre) ────────────────
   //

@@ -143,6 +143,9 @@ export function refusDesRoles(code: string): string {
     VISAGE: "Écris le visage à réserver.",
     POUR_QUI: "Écris pour qui tu le réserves.",
     DUREE: "La durée va de 1 à 365 jours.",
+    NOM_VIDE: "Écris un prénom, un nom de famille, ou les deux.",
+    NOM_LONG: "60 caractères au plus.",
+    PRENOM_PORTE: "Ce prénom est déjà porté par un personnage validé.",
     VISAGE_JOUE: "Ce visage est déjà joué : il n'est plus à réserver.",
   };
   //  LE PLUS LONG D'ABORD : « VISAGE » est dans « VISAGE_JOUE ».

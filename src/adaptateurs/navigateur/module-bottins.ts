@@ -35,7 +35,6 @@ import {
   chercherPartout,
   type CleDeBottin,
   cleDuNom,
-  type EtatDeVisage,
   ETATS,
   type Ligne,
   motDeLEtat,
@@ -295,7 +294,7 @@ function pageDeBottin(
 
 function lignesParLettre(
   doc: Document,
-  lignes: readonly (Ligne & { readonly etat?: EtatDeVisage })[],
+  lignes: readonly Ligne[],
 ): HTMLElement[] {
   const colonnes = elt(doc, "div", "wm-bottin-lettres");
   for (const g of parLettre(lignes)) {

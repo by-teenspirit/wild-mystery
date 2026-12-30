@@ -124,6 +124,7 @@ import {
   typesDeLaVille,
   type Verdict,
   verdictDeLAdresse,
+  verdictDuNom,
   verdictDuVisage,
   villesHabitables,
 } from "../../navigateur/bottins.ts";
@@ -903,6 +904,11 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
   const juger = (): void => {
     if (savoir === null) return;
     const i = vue.identite;
+    direSous(
+      laFiche.querySelector(".wmf__titre"),
+      "wmf-verdict-nom",
+      verdictDuNom(vue.nom, [vue.joueur["j-pseudo"] ?? ""], savoir.nomsReserves ?? []),
+    );
     direSous(
       laFiche.querySelector(".wmf__fc"),
       "wmf-verdict-visage",

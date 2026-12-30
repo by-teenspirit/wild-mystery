@@ -16,6 +16,7 @@
 
 import {
   logementsDepuis,
+  nomsReservesDepuis,
   reservationsDepuis,
   reservesDepuis,
   retenusDepuis,
@@ -30,27 +31,35 @@ export type SourcesDuBottin = {
   readonly fichier: (nom: string) => Promise<unknown>;
   /** Une fonction publique de la base. Lève quand elle ne répond pas. */
   readonly base: (
-    fonction: "repertoire" | "visages_retenus" | "visages_reserves" | "les_roles",
+    fonction:
+      | "repertoire"
+      | "visages_retenus"
+      | "visages_reserves"
+      | "noms_reserves"
+      | "les_roles",
   ) => Promise<unknown>;
 };
 
 export async function lireLeBottin(s: SourcesDuBottin): Promise<Savoir> {
   const ouRien = (x: Promise<unknown>): Promise<unknown> => x.catch(() => null);
-  const [gens, retenus, reservations, lieux, logements, reserves, roles] = await Promise.all([
-    s.base("repertoire"),
-    ouRien(s.base("visages_retenus")),
-    ouRien(s.fichier("reservations-avatars.json")),
-    ouRien(s.fichier("lieux.json")),
-    ouRien(s.fichier("logements.json")),
-    //  LES RÉSERVATIONS DU COIN DU STAFF (0201) passent après celles du
-    //  fichier : pour un même visage, c'est la plus récente qui parle.
-    ouRien(s.base("visages_reserves")),
-    ouRien(s.base("les_roles")),
-  ]);
+  const [gens, retenus, reservations, lieux, logements, reserves, noms, roles] = await Promise
+    .all([
+      s.base("repertoire"),
+      ouRien(s.base("visages_retenus")),
+      ouRien(s.fichier("reservations-avatars.json")),
+      ouRien(s.fichier("lieux.json")),
+      ouRien(s.fichier("logements.json")),
+      //  LES RÉSERVATIONS DU COIN DU STAFF (0201) passent après celles du
+      //  fichier : pour un même visage, c'est la plus récente qui parle.
+      ouRien(s.base("visages_reserves")),
+      ouRien(s.base("noms_reserves")),
+      ouRien(s.base("les_roles")),
+    ]);
   return {
     personnages: personnagesDepuis(gens),
     retenus: retenusDepuis(retenus),
     reservations: [...reservationsDepuis(reservations), ...reservesDepuis(reserves)],
+    nomsReserves: nomsReservesDepuis(noms),
     roles: rolesDepuis(roles),
     villes: villesDepuis(lieux),
     logements: logementsDepuis(logements),

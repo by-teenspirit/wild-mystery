@@ -607,7 +607,7 @@ async function monterLaFiche(
           body: readFileSync(`${R}data/${vrai[1]}.json`, "utf8"),
         });
       }
-      const rpc = /\/rpc\/(repertoire|visages_retenus)$/.exec(u.pathname);
+      const rpc = /\/rpc\/(repertoire|visages_retenus|noms_reserves)$/.exec(u.pathname);
       if (rpc !== null) {
         return route.fulfill({
           contentType: "application/json",
@@ -2413,6 +2413,9 @@ const BOTTIN = {
   visages_retenus: [
     { faceclaim: "Barry Keoghan", personnage: "Lou Ferreri", jusquAu: "2026-12-30T12:00:00Z" },
   ],
+  noms_reserves: [
+    { sorte: "prenom", nom: "Lune", pour: "ekko", jusquAu: "2027-01-05T10:00:00Z" },
+  ],
 };
 console.log("\n── la fiche et les bottins ──");
 {
@@ -2441,6 +2444,12 @@ console.log("\n── la fiche et les bottins ──");
       onglet: document.querySelector(".wmf-form__demande a")?.target,
     };
     if (s.villes.length === 0) return s;
+    globalThis.wmTaper("nom", "lune Martin");
+    await globalThis.wmPause();
+    s.nomGarde = dit("wmf-verdict-nom");
+    globalThis.wmTaper("nom", "Ines Martin");
+    await globalThis.wmPause();
+    s.nomLibre = dit("wmf-verdict-nom");
     s.pris = await visage("dev  PATEL");
     s.enCours = await visage("Barry Keoghan");
     s.libre = await visage("Hoyeon");
@@ -2473,6 +2482,11 @@ console.log("\n── la fiche et les bottins ──");
     "   et un type qui manque se demande, dans un autre onglet",
     vu.demande === "/t995-demandes" && vu.onglet === "_blank",
     JSON.stringify([vu.demande, vu.onglet]),
+  );
+  dire(
+    "UN PRÉNOM GARDÉ PAR LE STAFF EST DIT, et un nom libre ne dit rien",
+    (vu.nomGarde ?? "").startsWith("Le prénom Lune est gardé pour ekko.") && vu.nomLibre === "",
+    JSON.stringify([vu.nomGarde, vu.nomLibre]),
   );
   dire(
     "UN VISAGE JOUÉ EST DIT PRIS, et par qui",

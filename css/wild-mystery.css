@@ -53406,6 +53406,16 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   min-width: 0;
 }
 
+#modernbb .wm-cds__pile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-cds__alerte[hidden] {
+  display: none;
+}
+
 #modernbb .wm-cds__deux--large > :first-child {
   flex: 2 1 520px;
 }

@@ -207,6 +207,40 @@ export function reservesDepuis(brut: unknown): Reservation[] {
   });
 }
 
+/** Un prénom ou un nom de famille que le staff garde (0204). */
+export type NomReserve = {
+  readonly sorte: "prenom" | "famille";
+  readonly nom: string;
+  readonly pour: string;
+  readonly jusquAu: string;
+};
+
+/** Lit `noms_reserves()` (0204). */
+export function nomsReservesDepuis(brut: unknown): NomReserve[] {
+  if (!Array.isArray(brut)) return [];
+  return objets(brut).flatMap((r): NomReserve[] => {
+    const nom = mot(r.nom);
+    const sorte = mot(r.sorte);
+    return nom === "" || (sorte !== "prenom" && sorte !== "famille")
+      ? []
+      : [{ sorte, nom, pour: mot(r.pour), jusquAu: mot(r.jusquAu) }];
+  });
+}
+
+/** Un nom réservé, tel que le staff le voit (`noms_reserves_du_staff`, 0204). */
+export type NomGarde = NomReserve & { readonly id: number; readonly motif: string };
+
+export function nomsGardesDepuis(brut: unknown): NomGarde[] {
+  if (!Array.isArray(brut)) return [];
+  return brut.flatMap((r): NomGarde[] => {
+    const id = Number((r as Record<string, unknown> | null)?.id) || 0;
+    const [n] = nomsReservesDepuis([r]);
+    return id === 0 || n === undefined
+      ? []
+      : [{ ...n, id, motif: mot((r as Record<string, unknown>).motif) }];
+  });
+}
+
 /** Tout ce que les bottins savent. */
 export type Savoir = {
   readonly personnages: readonly PersonnageDuRepertoire[];
@@ -214,6 +248,8 @@ export type Savoir = {
   readonly reservations: readonly Reservation[];
   readonly villes: readonly VilleConnue[];
   readonly logements: Logements;
+  /** Les prénoms et noms gardés par le staff (0204). */
+  readonly nomsReserves?: readonly NomReserve[];
   /** Le bottin des rôles (0201). Absent : l'onglet dit qu'il n'y a rien. */
   readonly roles?: readonly Role[];
 };
@@ -301,6 +337,8 @@ export type Ligne = {
   readonly qui: string;
   /** Le numéro du compte, pour que le nom y mène. 0 : pas de lien. */
   readonly compte: number;
+  /** Sa pastille, quand la ligne en a une. */
+  readonly etat?: EtatDeVisage;
 };
 
 /** Range sous leur première lettre, comme un vrai bottin. */
@@ -322,16 +360,38 @@ export function parLettre<L extends { readonly quoi: string }>(
 const prenomDe = (nom: string): string => nom.split(/\s+/)[0];
 const familleDe = (nom: string): string => nom.split(/\s+/).slice(1).join(" ");
 
-export function bottinDesPrenoms(gens: readonly PersonnageDuRepertoire[]): readonly Ligne[] {
-  return gens
-    .map((p) => ({ quoi: prenomDe(p.nom), qui: p.nom, compte: p.forumUserId }))
-    .sort((a, b) => parOrdre(a.quoi, b.quoi));
+/** Les noms gardés par le staff, avec leur pastille « Réservé ».
+ *
+ *  UNE LIGNE À PART, même si le nom est déjà porté : une famille qui
+ *  existe peut avoir une place gardée pour quelqu'un qui arrive. */
+function gardes(sorte: NomReserve["sorte"], r: readonly NomReserve[]): readonly Ligne[] {
+  return r.filter((x) => x.sorte === sorte).map((x) => ({
+    quoi: visageEnClair(x.nom),
+    qui: [`gardé pour ${x.pour}`, jourEnClair(x.jusquAu)].filter((m) => m !== "").join(
+      " · jusqu'au ",
+    ),
+    compte: 0,
+    etat: "reserve",
+  }));
+}
+
+export function bottinDesPrenoms(
+  gens: readonly PersonnageDuRepertoire[],
+  reserves: readonly NomReserve[] = [],
+): readonly Ligne[] {
+  return [
+    ...gens.map((p) => ({ quoi: prenomDe(p.nom), qui: p.nom, compte: p.forumUserId })),
+    ...gardes("prenom", reserves),
+  ].sort((a, b) => parOrdre(a.quoi, b.quoi));
 }
 
 /** UNE LIGNE PAR FAMILLE, et ses membres en face : c'est la question
  *  qu'on se pose — « les Dalziel, ils sont combien ? ». Un personnage
  *  d'un seul mot n'a pas de nom de famille, on ne lui en invente pas. */
-export function bottinDesNoms(gens: readonly PersonnageDuRepertoire[]): readonly Ligne[] {
+export function bottinDesNoms(
+  gens: readonly PersonnageDuRepertoire[],
+  reserves: readonly NomReserve[] = [],
+): readonly Ligne[] {
   const familles = new Map<string, PersonnageDuRepertoire[]>();
   for (const p of gens) {
     const nom = familleDe(p.nom);
@@ -339,11 +399,14 @@ export function bottinDesNoms(gens: readonly PersonnageDuRepertoire[]): readonly
     const cle = cleDuNom(nom);
     familles.set(cle, [...(familles.get(cle) ?? []), p]);
   }
-  return [...familles.values()].map((siens) => ({
-    quoi: familleDe(siens[0].nom),
-    qui: siens.map((p) => prenomDe(p.nom)).sort(parOrdre).join(", "),
-    compte: siens.length === 1 ? siens[0].forumUserId : 0,
-  })).sort((a, b) => parOrdre(a.quoi, b.quoi));
+  return [
+    ...[...familles.values()].map((siens) => ({
+      quoi: familleDe(siens[0].nom),
+      qui: siens.map((p) => prenomDe(p.nom)).sort(parOrdre).join(", "),
+      compte: siens.length === 1 ? siens[0].forumUserId : 0,
+    })),
+    ...gardes("famille", reserves),
+  ].sort((a, b) => parOrdre(a.quoi, b.quoi));
 }
 
 // ── les visages ─────────────────────────────────────────────────────
@@ -618,8 +681,8 @@ export function toutesLesLignes(s: Savoir): Sommaire {
   const gens = [...s.personnages].sort((a, b) => parOrdre(a.nom, b.nom));
   return new Map<CleDeBottin, readonly Ligne[]>([
     ["faceclaims", bottinDesVisages(s)],
-    ["noms", bottinDesNoms(gens)],
-    ["prenoms", bottinDesPrenoms(gens)],
+    ["noms", bottinDesNoms(gens, s.nomsReserves)],
+    ["prenoms", bottinDesPrenoms(gens, s.nomsReserves)],
     [
       "metiers",
       gens.filter((p) => p.metier !== "").map((p) => ({
@@ -695,6 +758,30 @@ export function verdictDuVisage(
     : v.etat === "joue"
     ? { libre: false, mot: `Déjà pris, joué par ${v.qui}.` }
     : { libre: false, mot: `Déjà pris : ${v.qui}.` };
+}
+
+/** Ce nom, ou ce prénom, est-il gardé pour quelqu'un ? `null` : non.
+ *
+ *  ON SE RECONNAÎT au nom écrit dans la réservation, ou au pseudo de la
+ *  joueuse : « gardé pour Ekko » ne doit pas gronder Ekko. */
+export function verdictDuNom(
+  nom: string,
+  moi: readonly string[],
+  reserves: readonly NomReserve[],
+): Verdict | null {
+  const net = nom.replace(/\s+/g, " ").trim();
+  const siens = new Set([net, ...moi].map(cleDuNom).filter((x) => x !== ""));
+  const dits = reserves.filter((r) => {
+    const cle = cleDuNom(r.sorte === "prenom" ? prenomDe(net) : familleDe(net));
+    return cle !== "" && cle === cleDuNom(r.nom) && !siens.has(cleDuNom(r.pour));
+  }).map((r) =>
+    `${r.sorte === "prenom" ? "Le prénom" : "Le nom"} ${
+      visageEnClair(r.nom)
+    } est gardé pour ${r.pour}.`
+  );
+  return dits.length === 0
+    ? null
+    : { libre: false, mot: `${dits.join(" ")} Si c'est toi, tu peux continuer.` };
 }
 
 /** Quelqu'un habite-t-il déjà là ? Ce n'est jamais un refus. */

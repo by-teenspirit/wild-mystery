@@ -446,6 +446,9 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     "mon_combat",
     "mon_double",
     "mon_sujet",
+    //  `noms_reserves` (0204) : les prénoms et noms gardés par le staff,
+    //  sans motif ni compte, à qui choisit le sien.
+    "noms_reserves",
     "pension_du_sujet",
     //  `pensionnaires_du_sujet` (0106) : « ça actualise le sujet pour
     //  montrer tous les pokémons en pension, depuis combien de temps,
