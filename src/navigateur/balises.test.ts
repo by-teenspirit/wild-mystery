@@ -61,12 +61,6 @@ Deno.test("LES HUIT FICHES SONT DANS LE SUJET, rendues et en code", () => {
   assertEquals((page.match(/<div class="wm-rpf wm-rpf--/g) ?? []).length, 8);
 });
 
-Deno.test("LE PASSAGE À RÉÉCRIRE EST MARQUÉ : son petit texte d'introduction", () => {
-  //  « je veux pas que le texte soit fait par IA » — 7 décembre. Ce
-  //  test tombera quand elle l'aura écrit : il faudra alors le retirer.
-  assertEquals(balises.intro.texte.includes("⟨"), true);
-});
-
 Deno.test("LE CODE AFFICHÉ NE S'INTERPRÈTE PAS : ses crochets sont des entités", () => {
   const codes = [...page.matchAll(/<code[^>]*>(.*?)<\/code>/g)].map((m) => m[1]);
   assert(codes.length >= 24, String(codes.length));

@@ -2314,6 +2314,7 @@ export function poserLePanneauDuStaff(
     dernierAuteur: async (chemin) =>
       (await dernierMessage({ clef: "mission", nom: "", chemin }))?.auteur ?? null,
     fichier: coin.fichier,
+    membres: leRepertoire,
     forumUserId: coin.forumUserId,
   };
   const outilsDuCoin = new Map<CleDOnglet, () => void>([

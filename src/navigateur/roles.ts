@@ -204,7 +204,7 @@ export type MembreTrouve = {
   readonly aussi: string;
 };
 
-type Cherchable = {
+export type Cherchable = {
   readonly forumUserId: number;
   readonly nom: string;
   readonly avatar: string;
@@ -217,14 +217,19 @@ const pli = (s: string): string =>
     .replace(/[^a-z0-9]+/g, " ").trim();
 
 /** Les huit meilleurs, le début du nom d'abord, puis le début d'un mot,
- *  puis le reste. Une recherche de moins de deux lettres ne trouve rien. */
+ *  puis le reste.
+ *
+ *  UN CHAMP VIDE MONTRE LES PREMIERS NOMS : on voit tout de suite qu'on
+ *  peut choisir (30 décembre, « y'a pas de recherche intuitive »). UNE
+ *  SEULE LETTRE ne regarde que le début des mots du nom : « e » au milieu
+ *  d'un mot, tout le monde en a un. */
 export function chercherUnMembre(
   recherche: string,
   gens: readonly Cherchable[],
   combien = 8,
 ): readonly MembreTrouve[] {
   const mots = pli(recherche).split(" ").filter((m) => m !== "");
-  if (mots.join("").length < 2) return [];
+  const uneLettre = mots.join("").length < 2;
   const notes: { m: MembreTrouve; note: number }[] = [];
   for (const g of gens) {
     if (g.forumUserId <= 0 || g.nom === "") continue;
@@ -234,7 +239,8 @@ export function chercherUnMembre(
     const tout = `${nom} ${joueuse} ${visage}`;
     if (!mots.every((m) => tout.includes(m))) continue;
     const debuts = nom.split(" ");
-    const note = nom.startsWith(mots[0])
+    if (uneLettre && !mots.every((m) => debuts.some((d) => d.startsWith(m)))) continue;
+    const note = mots.length === 0 || nom.startsWith(mots[0])
       ? 0
       : mots.every((m) => debuts.some((d) => d.startsWith(m)))
       ? 1
@@ -255,6 +261,30 @@ export function chercherUnMembre(
     .sort((a, b) => a.note - b.note || a.m.nom.localeCompare(b.m.nom, "fr"))
     .slice(0, combien)
     .map((x) => x.m);
+}
+
+/** Les personnages de la base, PLUS les inscrits du forum qu'elle ne
+ *  connaît pas encore. On réserve surtout pour des gens PAS ENCORE
+ *  validés, et la recherche ne proposait que les autres (30 décembre). */
+export function avecLesInscrits(
+  gens: readonly Cherchable[],
+  inscrits: readonly {
+    readonly forumUserId: number;
+    readonly pseudo: string;
+    readonly avatar?: string | null;
+  }[],
+): readonly Cherchable[] {
+  const connus = new Set(gens.map((g) => g.forumUserId));
+  return [
+    ...gens,
+    ...inscrits.filter((i) => !connus.has(i.forumUserId)).map((i) => ({
+      forumUserId: i.forumUserId,
+      nom: i.pseudo,
+      avatar: i.avatar ?? "",
+      faceclaim: "",
+      pseudoDeLaJoueuse: "",
+    })),
+  ];
 }
 
 /** La clé d'un nom, telle que `outils/roles.py` l'écrit : sans accents,

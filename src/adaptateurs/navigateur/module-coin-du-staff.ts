@@ -71,6 +71,7 @@ import { SUJET_SIGNALEMENT } from "../../navigateur/signalement-bouton.ts";
 import { lireLesMessages } from "../forumactif/lecture.ts";
 import { type PersonnageDuRepertoire, personnagesDepuis } from "../../navigateur/repertoire.ts";
 import {
+  avecLesInscrits,
   chercherUnMembre,
   finEnClair,
   refusDesRoles,
@@ -91,6 +92,14 @@ export type OutilsDuCoin = {
   readonly dernierAuteur: (chemin: string) => Promise<number | null>;
   /** Un fichier de `data/`, ou `null`. */
   readonly fichier: (nom: string) => Promise<unknown>;
+  /** Tous les inscrits du forum, validés ou non. */
+  readonly membres: () => Promise<
+    readonly {
+      readonly forumUserId: number;
+      readonly pseudo: string;
+      readonly avatar?: string | null;
+    }[]
+  >;
   /** Le compte qui agit (`_userdata.user_id`). */
   readonly forumUserId: number;
 };
@@ -1326,11 +1335,13 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
   let noms: NomGarde[] = [];
   let nomsPrets = false;
   let gens: PersonnageDuRepertoire[] = [];
+  let inscrits: Awaited<ReturnType<OutilsDuCoin["membres"]>> = [];
 
   /*  ── « UNE RECHERCHE INTUITIVE » (29 décembre) ─────────────────────
 
-      Sous le champ, les personnages validés qui répondent à ce qu'on
-      tape, sans accents ni majuscules, mot par mot. Un clic, ou Entrée
+      Sous le champ, les membres du forum, validés ou non, qui répondent
+      à ce qu'on tape, sans accents ni majuscules, mot par mot. La liste
+      s'ouvre dès qu'on entre dans le champ. Un clic, ou Entrée
       sur la proposition, pose le nom ET le compte : le bottin fera le
       lien vers le profil. On peut toujours écrire un pseudo à la main,
       pour quelqu'un qui n'a pas encore de compte. Flèche vers le bas
@@ -1340,25 +1351,35 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
     readonly compte: () => number | null;
   } {
     let choisi: { nom: string; compte: number } | null = null;
-    const propositions = elt(doc, "div", "wm-cds__propositions");
+    const propositions = elt(doc, "div", "wm-cds__propositions wm-cds__propositions--liste");
     propositions.setAttribute("role", "listbox");
-    propositions.setAttribute("aria-label", "Personnages trouvés");
+    propositions.setAttribute("aria-label", "Membres trouvés");
+    //  LE CLIC GARDE LE CHAMP ACTIF : sinon la liste se fermerait avant
+    //  que le clic n'arrive.
+    propositions.addEventListener("mousedown", (ev) => ev.preventDefault());
     champ_.setAttribute("autocomplete", "off");
     const fermer = (): void => propositions.replaceChildren();
     const montrer = (): void => {
       fermer();
-      for (const m of chercherUnMembre(champ_.value, gens)) {
-        const b = bouton(
-          doc,
-          "wm-cds__proposition",
-          `${m.nom} · u${m.forumUserId}${m.aussi === "" ? "" : ` · ${m.aussi}`}`,
-        );
+      for (const m of chercherUnMembre(champ_.value, avecLesInscrits(gens, inscrits))) {
+        const b = bouton(doc, "wm-cds__proposition", "");
+        const image = elt(doc, "span", "wm-cds__proposition-image");
+        image.setAttribute("aria-hidden", "true");
+        if (m.avatar !== "") {
+          const img = elt(doc, "img");
+          img.src = m.avatar;
+          img.alt = "";
+          img.addEventListener("error", () => img.remove());
+          image.append(img);
+        }
+        b.append(image, elt(doc, "span", "wm-cds__proposition-nom", m.nom));
+        if (m.aussi !== "") b.append(elt(doc, "span", "wm-cds__note", m.aussi));
         b.setAttribute("role", "option");
         b.addEventListener("click", () => {
           champ_.value = m.nom;
           choisi = { nom: m.nom, compte: m.forumUserId };
-          fermer();
           champ_.focus();
+          fermer();
         });
         b.addEventListener("keydown", (ev) => {
           const voisins = [...propositions.querySelectorAll<HTMLButtonElement>("button")];
@@ -1370,8 +1391,8 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
             ev.preventDefault();
             (i === 0 ? champ_ : voisins[i - 1]).focus();
           } else if (ev.key === "Escape") {
-            fermer();
             champ_.focus();
+            fermer();
           }
         });
         propositions.append(b);
@@ -1381,14 +1402,27 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
       choisi = null;
       montrer();
     });
+    champ_.addEventListener("focus", () => {
+      if (choisi === null) montrer();
+    });
+    const partir = (ev: FocusEvent): void => {
+      const vers = ev.relatedTarget as Node | null;
+      if (vers !== champ_ && !propositions.contains(vers)) fermer();
+    };
+    champ_.addEventListener("blur", partir);
+    propositions.addEventListener("focusout", partir);
     champ_.addEventListener("keydown", (ev) => {
       if (ev.key === "ArrowDown") {
         ev.preventDefault();
         propositions.querySelector<HTMLButtonElement>("button")?.focus();
       } else if (ev.key === "Escape") fermer();
     });
+    //  LA LISTE FLOTTE sur un support sans hauteur : dans le flux, elle
+    //  décalait « Réserver » en se fermant, et le clic tombait à côté.
+    const support = elt(doc, "div", "wm-cds__support");
+    support.append(propositions);
     return {
-      propositions,
+      propositions: support,
       //  LE COMPTE NE VAUT QUE POUR LE NOM CHOISI : un nom retouché
       //  après le clic redevient un pseudo écrit à la main.
       compte: () => choisi !== null && choisi.nom === champ_.value ? choisi.compte : null,
@@ -1635,14 +1669,20 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
       const ligne = elt(doc, "div", "wm-cds__ligne");
       const quoi = elt(doc, "div", "wm-cds__ligne-quoi");
       quoi.append(
-        elt(doc, "strong", "", n.nom),
+        //  LA SORTE DEVANT LE NOM : « Jade », puis « prénom · pour
+        //  Xaden » en dessous, se lisait comme un prénom oublié.
+        elt(
+          doc,
+          "strong",
+          "",
+          `${n.sorte === "prenom" ? "Prénom" : "Nom de famille"} : ${n.nom}`,
+        ),
         elt(
           doc,
           "span",
           "wm-cds__note",
           [
-            n.sorte === "prenom" ? "prénom" : "nom de famille",
-            `pour ${n.pour}`,
+            `réservé pour ${n.pour}`,
             finEnClair(n.jusquAu),
             n.motif,
           ].filter((x) => x !== "").join(" · "),
@@ -1699,6 +1739,11 @@ export function poserLesRoles(hote: HTMLElement, o: OutilsDuCoin): () => void {
   return () => {
     if (pose) return;
     pose = true;
+    //  À PART : la liste des membres se lit page par page, et le reste de
+    //  l'onglet n'a pas à l'attendre.
+    o.membres().then((m) => {
+      inscrits = m;
+    }).catch(() => {/* on cherche parmi les validés */});
     const deux = elt(doc, "div", "wm-cds__deux");
     const reservations = elt(doc, "div", "wm-cds__pile");
     reservations.append(blocVisages, blocNoms);

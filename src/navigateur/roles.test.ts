@@ -1,6 +1,7 @@
 import { assertEquals } from "@std/assert";
 import {
   arenesDepuis,
+  avecLesInscrits,
   chercherUnMembre,
   cleDeRole,
   cleDuPosteParAdresse,
@@ -174,7 +175,21 @@ const noms = (q: string) => chercherUnMembre(q, GENS).map((m) => m.nom);
 Deno.test("LA RECHERCHE DE QUI : sans accents, sans majuscules, mot par mot", () => {
   assertEquals(noms("elio"), ["Élio Vasseur"]);
   assertEquals(noms("ERI kav"), ["Erin Kavanagh"]);
-  assertEquals(noms("e"), []);
+});
+
+Deno.test("UNE LETTRE regarde le début des mots, UN CHAMP VIDE montre les noms", () => {
+  assertEquals(noms("d"), ["Jake Dalziel", "Xaden Dalziel"]);
+  assertEquals(noms("a"), []);
+  assertEquals(noms("").length, Math.min(8, GENS.filter((g) => g.forumUserId > 0).length));
+});
+
+Deno.test("UN INSCRIT PAS ENCORE VALIDÉ se trouve aussi, et personne n'est en double", () => {
+  const tous = avecLesInscrits(GENS, [
+    { forumUserId: 12, pseudo: "Spark Flickerman", avatar: null },
+    ...GENS.map((g) => ({ forumUserId: g.forumUserId, pseudo: g.nom })),
+  ]);
+  assertEquals(tous.length, GENS.length + 1);
+  assertEquals(chercherUnMembre("spa", tous).map((m) => m.forumUserId), [12]);
 });
 
 Deno.test("LE DÉBUT DU NOM PASSE AVANT LE DÉBUT D'UN MOT", () => {

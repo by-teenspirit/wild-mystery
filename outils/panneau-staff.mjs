@@ -2449,6 +2449,11 @@ const REPONSES_DU_COIN = {
 console.log("\n── le coin du staff : la page, et le sommaire à gauche ──");
 {
   const { p, erreurs, envois } = await monter(nav, {
+    forum: [
+      { forumUserId: 4, pseudo: "Jake Dalziel", avatar: null },
+      { forumUserId: 6, pseudo: "Xaden Dalziel", avatar: "/avatars/6.png" },
+      { forumUserId: 12, pseudo: "Spark Flickerman", avatar: null },
+    ],
     html: pageDuCoin(),
     reponses: REPONSES_DU_COIN,
     onglet: "valider",
@@ -2532,7 +2537,8 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
     return {
       champs,
       courriel: document.querySelector('.wm-cds-valider__fiche input[type="email"]') !== null,
-      alerte: document.querySelector(".wm-cds__alerte:not([data-wm-nom-garde])")?.textContent ?? "",
+      alerte: document.querySelector(".wm-cds__alerte:not([data-wm-nom-garde])")?.textContent ??
+        "",
       bloque: document.querySelector(".wm-cds__principal")?.disabled,
       bulles: [...document.querySelectorAll(".wm-cds__bulle")].map((b) => b.textContent),
     };
@@ -2739,7 +2745,7 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
   );
   ok(
     "« jak » propose Jake Dalziel, avec son compte",
-    proposes.join() === "Jake Dalziel · u4",
+    proposes.join() === "Jake Dalziel",
     proposes,
   );
   await p.press(QUI, "ArrowDown");
@@ -2791,7 +2797,26 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
   );
   await p.fill(`${NOMS} input[placeholder="Lune"]`, "Nora");
   await p.fill(`${NOMS} input[placeholder="Dalziel"]`, "Dalziel");
-  await p.fill(`${NOMS} input[placeholder^="Tape"]`, "ekko");
+  const POUR = `${NOMS} input[placeholder^="Tape"]`;
+  const listeDesNoms = () => p.locator(`${NOMS} .wm-cds__proposition`).allTextContents();
+  await p.focus(POUR);
+  await p.waitForTimeout(80);
+  const ouverte = await listeDesNoms();
+  await p.fill(POUR, "xa");
+  await p.waitForTimeout(80);
+  const deXa = await listeDesNoms();
+  if (Deno.args.includes("--photo-coin")) {
+    await p.locator(NOMS).screenshot({ path: "/tmp/coin-liste.png" });
+  }
+  await p.click(`${NOMS} .wm-cds__proposition`);
+  await p.waitForTimeout(80);
+  ok(
+    "UN INSCRIT PAS ENCORE VALIDÉ SE TROUVE, et la liste s'ouvre dès le clic dans le champ",
+    ouverte.length >= 3 && deXa.join() === "Xaden Dalziel" &&
+      (await p.inputValue(POUR)) === "Xaden Dalziel" && (await listeDesNoms()).length === 0,
+    { ouverte, deXa },
+  );
+  await p.fill(POUR, "ekko");
   await p.click(`${NOMS} button:has-text("Réserver")`);
   await p.waitForTimeout(300);
   const nomGarde = envois.find((e) => e.fonction === "nom_reserver")?.p ?? null;
@@ -2804,7 +2829,9 @@ console.log("\n── le coin du staff : la page, et le sommaire à gauche ─�
   const deLune = `${NOMS} .wm-cds__ligne:has-text("Lune")`;
   ok(
     "LA LISTE DIT LA SORTE, POUR QUI ET JUSQU'À QUAND",
-    /prénom · pour ekko · jusqu'au 5 janvier · Discord/.test(await p.textContent(deLune)),
+    /Prénom : Lune\s*réservé pour ekko · jusqu'au 5 janvier · Discord/.test(
+      await p.textContent(deLune),
+    ),
     await p.textContent(deLune),
   );
   await p.click(`${deLune} button`);
