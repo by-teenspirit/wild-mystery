@@ -681,12 +681,20 @@ def rayon_des_ct():
         #  CE N'EST PAS DE L'AVARICE : Forumactif coupe à 65 535 sans
         #  rien dire. Un message coupé, c'est un catalogue qui s'arrête
         #  au milieu d'une CT.
+        #
+        #  ET IL COMPTE LES CARACTÈRES SPÉCIAUX PLUS CHER (30 décembre
+        #  2026) : 61 779 caractères ont été refusés (« La longueur de
+        #  votre message dépasse la limite autorisée »), 61 610 étaient
+        #  passés. Le forum compte « ’ », « — » ou « ₽ » comme leur
+        #  entité HTML, sept caractères chacun. Le nom prend donc un
+        #  point médian et la description une apostrophe droite : cent
+        #  CT, plus de 700 caractères de marge.
         out.append(
             f'<li class="wm-boutique__article" '
             f'data-wm-objet="{OBJET_CT + c["numero"]}" '
             f'data-wm-type="{c["type"]}">'
             f'<span class="wm-boutique__ct"></span>'
-            f'<span class="wm-boutique__nom">CT{c["numero"]:02d} — {c["nom"]}</span>'
+            f'<span class="wm-boutique__nom">CT{c["numero"]:02d} · {c["nom"]}</span>'
             f'<span class="wm-boutique__faits">'
             #  LE NOM DU FORUM, PAS LA CLÉ CSS. « electrik »,
             #  « tenebres » et « fee » sont les classes de
@@ -698,7 +706,7 @@ def rayon_des_ct():
             f'{NOMS_DE_TYPE.get(c["type"], c["type"].capitalize())}</b>'
             + "".join(chiffres)
             + f'</span>'
-            f'<span class="wm-boutique__dit">{c["effet"]}</span>{note}'
+            f'<span class="wm-boutique__dit">{c["effet"].replace("’", "'")}</span>{note}'
             f'<span class="wm-boutique__pied">'
             f'<span class="wm-boutique__prix">{c["prix"]} ₽</span>'
             f"</span></li>"
@@ -735,9 +743,14 @@ def main() -> int:
                 l.strip() for l in corps.splitlines() if l.strip())
             (RACINE / "templates" / f"{nom}.a-coller.min.html").write_text(
                 une_ligne, encoding="utf-8")
-            marge = 65535 - len(une_ligne)
-            print(f"  {nom:20} {len(une_ligne):>6} caractères"
-                  f"  (marge Forumactif : {marge})")
+            #  Forumactif compte chaque caractère spécial comme son
+            #  entité HTML : c'est CE compte-là qui doit passer. Le
+            #  30 décembre, 64 921 passaient et 65 225 non.
+            compte = sum(len(f"&#{ord(c)};") if ord(c) > 127 else 1
+                         for c in une_ligne)
+            marge = 64900 - compte
+            print(f"  {nom:20} {len(une_ligne):>6} caractères, {compte} "
+                  f"comptés par Forumactif  (marge : {marge})")
         return 0
 
     if "--sql" in sys.argv:
