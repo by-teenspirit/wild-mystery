@@ -521,6 +521,13 @@
   color: var(--wm-rarete-peu-commun-texte, #96540e);
 }
 
+/*  PRIS, C'EST ROUGE (30 décembre : « poste pris est vert au lieu de
+    rouge ») : il portait le même vert que l'invitation. */
+#modernbb .wm-poste__etat--pris {
+  background: var(--wm-famille-signalement-fond, #f6e3dc);
+  color: var(--wm-danger-interdite, #a64430);
+}
+
 #modernbb .wm-poste__fleche {
   color: var(--wm-accent-primaire, #275e7a);
   font-weight: var(--wm-graisse-gras, 700);

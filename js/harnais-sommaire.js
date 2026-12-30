@@ -860,6 +860,7 @@
       const { mot: mot5, reserve } = motDuPoste(r);
       etat.textContent = mot5;
       etat.classList.toggle("wm-poste__etat--reserve", reserve);
+      etat.classList.toggle("wm-poste__etat--pris", mot5 === "poste pris");
       n++;
     }
     return n;

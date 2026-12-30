@@ -350,7 +350,9 @@ export function refusDeValidation(code: string): string {
       "Retire celui qui n'est pas à elle, ou demande-lui lequel garder.",
     COMPTES_INCONNUS: "Un des autres comptes n'est pas dans la base.",
     GROUPE_INCONNU: "Ce groupe n'existe pas.",
-    STARTER_INCONNU: "Cette espèce n'est pas dans le catalogue.",
+    STARTER_INCONNU:
+      "La base ne connaît pas encore ce Pokémon : une migration reste à passer " +
+      "dans Supabase. La fiche, elle, est bonne.",
     STARTER_PAS_UNE_FORME_DE_BASE: "Le Pokémon de départ doit être une forme de base.",
     NIVEAU_HORS_BORNES: "Le niveau va de 1 à 100.",
     NUMERO_HORS_BORNES: "Les numéros vont de 1 à 9999.",

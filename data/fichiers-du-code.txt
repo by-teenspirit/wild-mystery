@@ -792,6 +792,7 @@ src/navigateur/engagements.test.ts
 src/navigateur/engagements.ts
 src/navigateur/enligne.test.ts
 src/navigateur/enligne.ts
+src/navigateur/especes-en-base.test.ts
 src/navigateur/evolutions.test.ts
 src/navigateur/evolutions.ts
 src/navigateur/faits-de-ct.test.ts
@@ -1141,6 +1142,7 @@ supabase/migrations/0201_le_bottin_des_roles_et_les_visages_reserves.sql
 supabase/migrations/0202_changer_de_groupe.sql
 supabase/migrations/0203_le_groupe_ombre.sql
 supabase/migrations/0204_reserver_un_nom.sql
+supabase/migrations/0205_les_formes_dans_la_base.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

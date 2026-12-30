@@ -156,7 +156,7 @@ def message_des_postes(d, arenes):
               f'<span class="wm-poste__ville">{e(a["ville"])} · niveau '
               f'{a["niveau"]} · palier {a["palier"]}</span></span>'
               '<span class="wm-poste__etat'
-              f'{" wm-poste__etat--reserve" if ch.get("statut") == "reserve" else ""}">poste '
+              f'{ {"reserve": " wm-poste__etat--reserve", "joue": " wm-poste__etat--pris"}.get(ch.get("statut"), "")}">poste '
               f'{POSTES.get(ch.get("statut"), "vacant")}</span>'
               '<span class="wm-poste__fleche" aria-hidden="true">→</span>'
               "</a></li>")

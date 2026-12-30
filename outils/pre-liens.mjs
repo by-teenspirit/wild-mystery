@@ -1493,6 +1493,19 @@ if (Deno.args.includes("--photo")) {
     JSON.stringify(await etat("eau")) === '["poste pris",false]',
     await etat("eau"),
   );
+  const teintes = await p.evaluate(() =>
+    ["eau", "dragon"].map((c) =>
+      getComputedStyle(
+        document.querySelector(`[data-wm-role="champion:${c}"] .wm-poste__etat`),
+      ).color
+    )
+  );
+  ok(
+    "PRIS EST ROUGE, vacant reste vert",
+    teintes[0] === "rgb(166, 68, 48)" &&
+      teintes[1] === "rgb(49, 111, 68)",
+    teintes,
+  );
   ok(
     "un poste réservé garde sa pastille",
     JSON.stringify(await etat("feu")) === '["poste réservé",true]',

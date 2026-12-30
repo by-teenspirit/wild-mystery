@@ -39,6 +39,7 @@ export function poserLesPostesDesRoles(
     const { mot, reserve } = motDuPoste(r);
     etat.textContent = mot;
     etat.classList.toggle("wm-poste__etat--reserve", reserve);
+    etat.classList.toggle("wm-poste__etat--pris", mot === "poste pris");
     n++;
   }
   return n;
