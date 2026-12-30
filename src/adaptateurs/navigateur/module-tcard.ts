@@ -44,7 +44,9 @@
 //  serait pire que la carte périmée qu'on remplace.
 // ════════════════════════════════════════════════════════════════════
 import { type Acces, appeler } from "./supabase.ts";
+import { avatarsPortes } from "./avatars-portes.ts";
 import { especesDepuis } from "./catalogue.ts";
+import { surnomAffiche } from "../../navigateur/surnom.ts";
 import {
   type Arene,
   type Badge,
@@ -433,7 +435,7 @@ function caseDEquipe(
 
   const nom = doc.createElement("p");
   nom.className = "wm-tcard__nom";
-  const surnom = p.surnom?.trim() ?? "";
+  const surnom = surnomAffiche(p.surnom);
   nom.textContent = surnom !== "" ? surnom : especes.get(p.especeId) ?? `N° ${p.especeId}`;
 
   const niveau = doc.createElement("p");
@@ -443,7 +445,16 @@ function caseDEquipe(
   //  plutôt que d'afficher un niveau figé sans explication.
   niveau.textContent = p.enPension ? `niv. ${p.niveau} · en pension` : `niv. ${p.niveau}`;
 
-  li.append(nom, niveau);
+  li.append(nom);
+  //  L'ESPÈCE ENTRE PARENTHÈSES SOUS LE SURNOM (30 décembre) : « Oxiz »
+  //  seul ne dit pas que c'est un Goinfrex.
+  if (surnom !== "") {
+    const vrai = doc.createElement("p");
+    vrai.className = "wm-tcard__espece";
+    vrai.textContent = `(${especes.get(p.especeId) ?? `N° ${p.especeId}`})`;
+    li.append(vrai);
+  }
+  li.append(niveau);
 
   //  LE MOT, SOUS LE NOM ET SON NIVEAU. La teinte de la case le disait
   //  déjà, mais elle le disait SEULE depuis que le liseré de gauche
@@ -539,7 +550,7 @@ export function bulleDeLaCarte(
   sesTypes: readonly string[],
 ): HTMLElement {
   const espece = especes.get(p.especeId) ?? `N° ${p.especeId}`;
-  const surnom = p.surnom?.trim() ?? "";
+  const surnom = surnomAffiche(p.surnom);
   const bulle = doc.createElement("div");
   bulle.className = p.obscur ? "wm-infobulle wm-infobulle--obscur" : "wm-infobulle";
   bulle.setAttribute("role", "tooltip");
@@ -1254,6 +1265,8 @@ export async function poserLesCartes(
   racineDesDonnees: string,
   depot: string | null,
   style: StyleDeSprite,
+  /** Une page du forum, pour l'avatar que chacun porte aujourd'hui. */
+  lirePage: (chemin: string) => Promise<Document | null> = () => Promise.resolve(null),
 ): Promise<number> {
   const cartes = [...doc.querySelectorAll(MARQUEUR)];
   const parDresseur = new Map<number, Element[]>();
@@ -1316,6 +1329,11 @@ export async function poserLesCartes(
     pokedex: especesDeRhodeDepuis(dexBrut),
   };
 
+  //  L'AVATAR DU FORUM GAGNE SUR CELUI DE LA BASE, comme au répertoire
+  //  depuis le 29 décembre. « L'avatar de la personne s'affiche pas »
+  //  (30 décembre) : la base n'en connaissait qu'un seul.
+  const portes = avatarsPortes(lirePage);
+
   let remplies = 0;
   await Promise.all([...parDresseur].map(async ([forumUserId, lesCartes]) => {
     const r = await appeler(acces, "carte_dresseur", { forumUserId }).catch(() => null);
@@ -1335,5 +1353,9 @@ export async function poserLesCartes(
       remplies += 1;
     }
   }));
+  const images = await portes;
+  for (const [forumUserId, lesCartes] of parDresseur) {
+    for (const c of lesCartes) poserLAvatar(c, images.get(forumUserId));
+  }
   return remplies;
 }

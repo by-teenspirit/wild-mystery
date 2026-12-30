@@ -338,6 +338,7 @@ src/adaptateurs/forumactif/recherche.ts
 src/adaptateurs/navigateur/atelier-chat.ts
 src/adaptateurs/navigateur/atelier.ts
 src/adaptateurs/navigateur/auth-supabase.ts
+src/adaptateurs/navigateur/avatars-portes.ts
 src/adaptateurs/navigateur/barre-d-actions.ts
 src/adaptateurs/navigateur/barre-de-balises.ts
 src/adaptateurs/navigateur/blocs.ts

@@ -166,3 +166,16 @@ export function motDuRenommage(
     ? `Le surnom est retiré : c'est de nouveau ${espece}. Enregistré.`
     : `Il s'appelle ${surnom}. Enregistré.`;
 }
+
+/** Le surnom tel qu'on l'AFFICHE : une majuscule au début, pas de point
+ *  au bout.
+ *
+ *  « Mettre automatiquement la majuscule au début, enlever le "." au
+ *  cas où à la fin » — 30 décembre. La base garde ce que le joueur a
+ *  écrit ; seul l'affichage est repris. DES POINTS DE SUSPENSION RESTENT :
+ *  ils sont voulus, un point seul est une fin de phrase. */
+export function surnomAffiche(brut: string | null | undefined): string {
+  const propre = (surnomPropre(brut) ?? "").replace(/(?<!\.)\.$/, "").trim();
+  const [premiere = "", ...reste] = [...propre];
+  return premiere.toLocaleUpperCase("fr") + reste.join("");
+}

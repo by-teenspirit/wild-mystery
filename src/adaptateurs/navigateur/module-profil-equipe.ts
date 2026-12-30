@@ -77,6 +77,7 @@
 
 import { type Acces, appeler } from "./supabase.ts";
 import { especesDepuis } from "./catalogue.ts";
+import { surnomAffiche } from "../../navigateur/surnom.ts";
 import { adresseDuSprite } from "./module-faune.ts";
 import { estLeCompteurDePoints } from "../../navigateur/points-du-forum.ts";
 import { pokedollars } from "../../navigateur/boutique.ts";
@@ -135,7 +136,7 @@ export function nomDuSprite(
   especes: ReadonlyMap<number, string>,
 ): string {
   const espece = especes.get(p.especeId) ?? `N° ${p.especeId}`;
-  const surnom = p.surnom?.trim() ?? "";
+  const surnom = surnomAffiche(p.surnom);
   const qui = surnom === "" ? espece : `${surnom} (${espece})`;
   const etat = p.enPension ? ", en pension" : p.obscur ? ", obscur" : "";
   return `${qui}, niv. ${p.niveau}${etat}`;
@@ -176,7 +177,7 @@ export function bulleDuPokemon(
   especes: ReadonlyMap<number, string>,
 ): HTMLElement {
   const espece = especes.get(p.especeId) ?? `N° ${p.especeId}`;
-  const surnom = p.surnom?.trim() ?? "";
+  const surnom = surnomAffiche(p.surnom);
   const bulle = doc.createElement("span");
   bulle.className = "wm-infobulle wm-infobulle--case";
   bulle.setAttribute("aria-hidden", "true");

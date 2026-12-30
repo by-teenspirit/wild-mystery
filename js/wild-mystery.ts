@@ -2282,6 +2282,10 @@ async function poserLaCarteDresseur(): Promise<void> {
     RACINE,
     DEPOT,
     prefs.styleDeSprite(),
+    async (chemin) => {
+      const r = await fetch(chemin, { credentials: "same-origin" });
+      return r.ok ? new DOMParser().parseFromString(await r.text(), "text/html") : null;
+    },
   );
 }
 

@@ -7040,6 +7040,21 @@ ${demande}`;
     return index;
   }
 
+  // src/navigateur/surnom.ts
+  var A_REMPLACER = new RegExp("[\\u0000-\\u001F\\u007F\\u00A0\\u2000-\\u200F\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF]", "g");
+  function surnomPropre(brut) {
+    if (typeof brut !== "string") return null;
+    const propre = brut.replace(A_REMPLACER, " ").replace(/\s+/g, " ").trim();
+    return propre === "" ? null : propre;
+  }
+  function surnomAffiche(brut) {
+    const propre = (surnomPropre(brut) ?? "").replace(/(?<!\.)\.$/, "").trim();
+    const [premiere = "", ...reste] = [
+      ...propre
+    ];
+    return premiere.toLocaleUpperCase("fr") + reste.join("");
+  }
+
   // src/navigateur/carnet.ts
   function chiffre2(n) {
     const signe2 = n < 0 ? "-" : "";
@@ -7281,12 +7296,19 @@ ${demande}`;
     }
     const nom = doc.createElement("p");
     nom.className = "wm-tcard__nom";
-    const surnom = p.surnom?.trim() ?? "";
+    const surnom = surnomAffiche(p.surnom);
     nom.textContent = surnom !== "" ? surnom : especes.get(p.especeId) ?? `N\xB0 ${p.especeId}`;
     const niveau = doc.createElement("p");
     niveau.className = "wm-tcard__niveau";
     niveau.textContent = p.enPension ? `niv. ${p.niveau} \xB7 en pension` : `niv. ${p.niveau}`;
-    li.append(nom, niveau);
+    li.append(nom);
+    if (surnom !== "") {
+      const vrai = doc.createElement("p");
+      vrai.className = "wm-tcard__espece";
+      vrai.textContent = `(${especes.get(p.especeId) ?? `N\xB0 ${p.especeId}`})`;
+      li.append(vrai);
+    }
+    li.append(niveau);
     if (p.obscur) {
       const marque = doc.createElement("p");
       marque.className = "wm-tcard__obscur";
@@ -7312,7 +7334,7 @@ ${demande}`;
   }
   function bulleDeLaCarte(doc, p, especes, sesTypes) {
     const espece = especes.get(p.especeId) ?? `N\xB0 ${p.especeId}`;
-    const surnom = p.surnom?.trim() ?? "";
+    const surnom = surnomAffiche(p.surnom);
     const bulle = doc.createElement("div");
     bulle.className = p.obscur ? "wm-infobulle wm-infobulle--obscur" : "wm-infobulle";
     bulle.setAttribute("role", "tooltip");

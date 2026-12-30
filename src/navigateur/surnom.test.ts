@@ -5,6 +5,7 @@ import {
   motDuRenommage,
   restant,
   SURNOM_MAXIMUM,
+  surnomAffiche,
   surnomPropre,
   trop,
 } from "./surnom.ts";
@@ -143,4 +144,12 @@ Deno.test("ET IL DIT QUE C'EST ENREGISTRÉ", () => {
   for (const s of ["Lili", null]) {
     assert(motDuRenommage("Lilia", s).includes("Enregistré."));
   }
+});
+
+Deno.test("À L'AFFICHAGE : une majuscule au début, pas de point à la fin", () => {
+  assertEquals(surnomAffiche("oxiz"), "Oxiz");
+  assertEquals(surnomAffiche(" élio. "), "Élio");
+  assertEquals(surnomAffiche("la Grande Lili"), "La Grande Lili");
+  assertEquals(surnomAffiche("attends..."), "Attends...");
+  for (const vide of [null, undefined, "", "."]) assertEquals(surnomAffiche(vide), "");
 });

@@ -39,11 +39,8 @@
 //  raison de les toucher.
 export { sujetsParCompte as presentationsParCompte } from "./sujets-par-compte.ts";
 import { sujetsParCompte } from "./sujets-par-compte.ts";
-import {
-  avatarsDepuisLignes,
-  avecLesAvatarsPortes,
-  type LigneDeMembre,
-} from "../../navigateur/avatars-du-forum.ts";
+import { avecLesAvatarsPortes } from "../../navigateur/avatars-du-forum.ts";
+import { avatarsPortes } from "./avatars-portes.ts";
 import { poserLesBottins } from "./module-bottins.ts";
 import { type Savoir, visageEnClair } from "../../navigateur/bottins.ts";
 
@@ -555,18 +552,6 @@ export function carteDuPersonnage(
   return li;
 }
 
-/** Les lignes de la liste des membres : pour chaque lien de profil,
- *  l'image de sa ligne. */
-function lignesDeLaListe(page: Document): LigneDeMembre[] {
-  return Array.from(page.querySelectorAll<HTMLAnchorElement>('a[href^="/u"]')).map((a) => {
-    const ligne = a.closest("li, tr");
-    return {
-      lien: a.getAttribute("href") ?? "",
-      image: ligne?.querySelector("img")?.getAttribute("src") ?? null,
-    };
-  });
-}
-
 /** Remplit la grille depuis la base, puis pose la barre.
  *
  *  L'ORDRE COMPTE : `poserLeRepertoire` lit les cartes pour en déduire
@@ -628,25 +613,10 @@ export async function poserLesPersonnages(
   //  L'AVATAR PORTÉ AUJOURD'HUI, lu dans la liste des membres (deux
   //  pages au plus, 50 comptes chacune) : celui de la base date de la
   //  validation. Une liste qui ne répond pas laisse celui de la base.
-  const avatarsPortes = async (): Promise<Map<number, string>> => {
-    const tous = new Map<number, string>();
-    for (const debut of [0, 50]) {
-      try {
-        const page = await sujets(`/memberlist?mode=joined&order=ASC&start=${debut}`);
-        if (page === null) break;
-        const lus = avatarsDepuisLignes(lignesDeLaListe(page));
-        for (const [n, a] of lus) if (!tous.has(n)) tous.set(n, a);
-        if (lus.size < 50) break;
-      } catch {
-        break;
-      }
-    }
-    return tous;
-  };
   const [presentations, fichesDeLiens, portes] = await Promise.all([
     parCompte(SECTION_DES_PRESENTATIONS),
     parCompte(SECTION_DES_PRE_LIENS),
-    avatarsPortes(),
+    avatarsPortes(sujets),
   ]);
   const liste = avecLesAvatarsPortes(savoir.personnages, portes);
   savoir = { ...savoir, personnages: liste };

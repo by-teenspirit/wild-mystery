@@ -480,6 +480,20 @@
   white-space: nowrap;
 }
 
+/*  L'ESPÈCE, EN PLUS PETIT SOUS LE SURNOM (30 décembre). */
+#modernbb .postbody .content .wm-tcard__espece,
+#modernbb .wm-tcard__equipe .wm-tcard__espece {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 #modernbb .wm-tcard__niveau {
   margin: 0;
   /*  ── `texte-doux` ET PLUS `texte-pale` ─────────────────────────

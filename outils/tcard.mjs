@@ -1957,7 +1957,7 @@ const REPONSE_ANCIENNE = {
   })),
 };
 
-async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
+async function monterLaPage({ corps, reponse = REPONSE_CARTE, membres = null }) {
   const q = await nav.newPage({ viewport: { width: 1440, height: 1200 } });
   const appels = [];
   q.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
@@ -1971,6 +1971,16 @@ async function monterLaPage({ corps, reponse = REPONSE_CARTE }) {
       return route.fulfill({
         contentType: "application/json",
         body: JSON.stringify(reponse),
+      });
+    }
+    if (u.pathname === "/memberlist" && membres !== null) {
+      return route.fulfill({
+        contentType: "text/html; charset=utf-8",
+        body: `<ul>${
+          Object.entries(membres).map(([n, src]) =>
+            `<li class="wm-membres__ligne"><span class="wm-membres__avatar"><img src="${src}"></span><a class="wm-membres__nom" href="/u${n}">M${n}</a></li>`
+          ).join("")
+        }</ul>`,
       });
     }
     if (u.pathname === "/js/wild-mystery.js") {
@@ -2727,6 +2737,55 @@ for (const [ou, largeur, parRangee] of [["large", 0, 4], ["étroite", 340, 2]]) 
       appels[0]?.p?.forumUserId === 42,
     JSON.stringify({ vu, appels }),
   );
+  await q.close();
+}
+
+//  « L'AVATAR DE LA PERSONNE S'AFFICHE PAS » (30 décembre) : la base n'en
+//  a pas, le forum si. Et « oxiz. » s'écrit « Oxiz », l'espèce dessous.
+{
+  const portrait = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' " +
+    "height='320'%3E%3Crect width='200' height='320' fill='%23a64430'/%3E%3C/svg%3E";
+  const { q } = await monterLaPage({
+    corps: dansUnMessage(corpsDeLaCarte(carteACoprier(), { forumUserId: 42, pseudo: "Erin" })),
+    reponse: {
+      ...REPONSE_CARTE,
+      avatar: null,
+      equipe: REPONSE_CARTE.equipe.map((p) =>
+        p.surnom === null ? p : { ...p, surnom: "oxiz." }
+      ),
+    },
+    membres: { 4: "https://exemple.test/jake.jpg", 42: "https://exemple.test/porte.jpg" },
+  });
+  await q.waitForTimeout(400);
+  const vu = await q.evaluate(() => {
+    const c = document.querySelector("[data-wm-tcard]");
+    const e = [...c.querySelectorAll(".wm-tcard__espece")];
+    const n = e[0]?.previousElementSibling;
+    return {
+      src: c.querySelector("img.wm-dresseur__avatar")?.getAttribute("src") ?? null,
+      especes: e.map((x) => x.textContent),
+      nom: n?.textContent,
+      petit: e[0] && parseFloat(getComputedStyle(e[0]).fontSize) <
+          parseFloat(getComputedStyle(n).fontSize),
+    };
+  });
+  dire(
+    "SANS AVATAR DANS LA BASE, LA CARTE PREND CELUI DU FORUM",
+    vu.src === "https://exemple.test/porte.jpg",
+    JSON.stringify(vu),
+  );
+  dire(
+    "UN SURNOM PREND SA MAJUSCULE, PERD SON POINT, et l'espèce suit en plus petit",
+    vu.nom === "Oxiz" && vu.especes.join() === "(Pikachu)" && vu.petit === true,
+    JSON.stringify(vu),
+  );
+  if (Deno.args.includes("--photo-surnom")) {
+    await q.evaluate((s) => {
+      document.querySelector("img.wm-dresseur__avatar").src = s;
+    }, portrait);
+    await q.waitForTimeout(200);
+    await (await q.$("[data-wm-tcard]")).screenshot({ path: "/tmp/tcard-surnom.png" });
+  }
   await q.close();
 }
 

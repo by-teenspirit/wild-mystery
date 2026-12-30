@@ -20174,6 +20174,19 @@ body.wm-focus-visible #modernbb :focus-visible {
   white-space: nowrap;
 }
 
+#modernbb .postbody .content .wm-tcard__espece,
+#modernbb .wm-tcard__equipe .wm-tcard__espece {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-etiquette, 10px);
+  line-height: var(--wm-interligne-etiquette, 1.3);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 #modernbb .wm-tcard__niveau {
   margin: 0;
   color: var(--wm-texte-doux, #6e5749);
