@@ -1145,6 +1145,7 @@ supabase/migrations/0203_le_groupe_ombre.sql
 supabase/migrations/0204_reserver_un_nom.sql
 supabase/migrations/0205_les_formes_dans_la_base.sql
 supabase/migrations/0206_ou_en_est_ma_validation.sql
+supabase/migrations/0207_la_meme_boite_reprend_ses_personnages.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1175,6 +1176,7 @@ supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-gestes-et-evolutions.sql
 supabase/tests/garanties-hors-rp.sql
 supabase/tests/garanties-la-bienvenue.sql
+supabase/tests/garanties-la-meme-boite.sql
 supabase/tests/garanties-le-chat.sql
 supabase/tests/garanties-le-coin-du-staff.sql
 supabase/tests/garanties-le-salon.sql
