@@ -1,3 +1,5 @@
+//  COUVERT PAR : outils/tcard.mjs et outils/repertoire.mjs
+//
 //  L'AVATAR QUE CHACUN PORTE AUJOURD'HUI, lu dans la liste des membres.
 //
 //  Sorti du répertoire le 30 décembre : la carte dresseur en avait
