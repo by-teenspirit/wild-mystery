@@ -116,6 +116,7 @@ import {
   laissezDuFragment,
   motSansPersonnage,
   refusDuFragment,
+  validationDepuis,
 } from "../src/navigateur/session-de-jeu.ts";
 import { configDepuis, type ConfigSupabase } from "../src/adaptateurs/navigateur/registre.ts";
 import { poserEcrire } from "../src/adaptateurs/navigateur/ecrire.ts";
@@ -934,7 +935,17 @@ async function ouvrirLeCarnet(): Promise<void> {
   if (lu === null) {
     poserLEtat(document, "dehors");
     montrerLaLiaison(true);
-    direLaLiaison(motSansPersonnage(compte.pseudo, adresseDuJeton(laissez.jeton)));
+    //  OÙ EN EST SA VALIDATION (0206) : le plus souvent, elle n'est pas
+    //  encore validée, et c'est tout. Sans réponse, la phrase d'avant.
+    const validation = await appelerAvecLeJeton(config, laissez.jeton, "ma_validation", {
+      forumUserId: compte.id,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(validationDepuis)
+      .catch(() => null);
+    direLaLiaison(
+      motSansPersonnage(compte.pseudo, adresseDuJeton(laissez.jeton), validation),
+    );
     brancherLaLiaison(config);
     return;
   }

@@ -118,8 +118,44 @@ export function adresseDuJeton(jeton: string): string | null {
   }
 }
 
-/** Ce qu'on dit à qui est reliée, sans qu'aucun personnage ne réponde. */
-export function motSansPersonnage(pseudo: string, adresse: string | null): string {
+/** Où en est le compte Forumactif, selon `ma_validation` (0206). */
+export type Validation = "validee" | "en-attente" | "sans-presentation";
+
+/** La réponse de `ma_validation` lue prudemment : `null` si elle ne se
+ *  lit pas, et alors on parle comme avant, d'adresse. */
+export function validationDepuis(brut: unknown): Validation | null {
+  return brut === "validee" || brut === "en-attente" || brut === "sans-presentation"
+    ? brut
+    : null;
+}
+
+/** Ce qu'on dit à qui est reliée, sans qu'aucun personnage ne réponde.
+ *
+ *  « Je ne sais pas si c'est parce que je ne suis pas encore validée…
+ *  si c'est une question de permissions, peut-être que ça pourrait être
+ *  bien de préciser dans le message » — 30 décembre. LE CAS LE PLUS
+ *  FRÉQUENT EST CELUI-LÀ : on se relie en arrivant, et le carnet ne
+ *  s'ouvre qu'à la validation. Quand `ma_validation` le dit, la phrase
+ *  le dit, et ne parle plus d'adresse à corriger. */
+export function motSansPersonnage(
+  pseudo: string,
+  adresse: string | null,
+  validation: Validation | null = null,
+): string {
+  //  L'ADRESSE QU'ELLE A UTILISÉE, pour qu'elle donne la bonne au staff.
+  const donner = adresse === null
+    ? "pense à lui donner l'adresse avec laquelle tu t'es reliée"
+    : `pense à lui donner ${adresse}, celle avec laquelle tu t'es reliée`;
+  if (validation === "en-attente") {
+    return `Ta présentation n'est pas encore validée : ton carnet s'ouvrira à ce moment-là. ` +
+      `Tu n'as rien raté. C'est en te validant que le staff enregistre ton adresse — ` +
+      `${donner}, s'il ne l'a pas déjà. Ensuite, tu n'auras qu'à recharger cette page.`;
+  }
+  if (validation === "sans-presentation") {
+    return `Ton carnet s'ouvre une fois ton personnage validé. Commence par poster ta présentation : ` +
+      `c'est en te validant que le staff enregistre ton adresse — ${donner}. ` +
+      `Ensuite, tu n'auras qu'à recharger cette page.`;
+  }
   const qui = pseudo || "ce compte";
   return adresse === null
     ? `Connectée en tant que ${qui}, mais aucun personnage n'est rattaché à l'adresse que tu as utilisée. Si tu en as une ` +

@@ -1144,6 +1144,7 @@ supabase/migrations/0202_changer_de_groupe.sql
 supabase/migrations/0203_le_groupe_ombre.sql
 supabase/migrations/0204_reserver_un_nom.sql
 supabase/migrations/0205_les_formes_dans_la_base.sql
+supabase/migrations/0206_ou_en_est_ma_validation.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1180,6 +1181,7 @@ supabase/tests/garanties-le-salon.sql
 supabase/tests/garanties-les-formes.sql
 supabase/tests/garanties-les-noms-reserves.sql
 supabase/tests/garanties-les-roles.sql
+supabase/tests/garanties-ma-validation.sql
 supabase/tests/garanties-marche.sql
 supabase/tests/garanties-medailles.sql
 supabase/tests/garanties-miracle.sql

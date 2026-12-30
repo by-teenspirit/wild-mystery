@@ -545,6 +545,10 @@ async function monter(
     script = "neuf",
     valideeApres = false,
     autreAdresse = null,
+    //  CE QUE RÉPOND `ma_validation` (0206) : "en-attente",
+    //  "sans-presentation", "validee". `undefined` : la fonction
+    //  n'existe pas encore dans la base, comme avant la migration.
+    validation = undefined,
     brouillons = [],
     blocs = [],
     ecriture = "ok",
@@ -776,6 +780,17 @@ async function monter(
         }),
       });
     };
+
+    if (u.pathname.endsWith("/rest/v1/rpc/ma_validation")) {
+      appels.push({ ou: "validation", corps: JSON.parse(route.request().postData() ?? "{}") });
+      return validation === undefined
+        ? route.fulfill({
+          status: 404,
+          contentType: "application/json",
+          body: '{"code":"PGRST202"}',
+        })
+        : route.fulfill({ contentType: "application/json", body: JSON.stringify(validation) });
+    }
 
     if (u.pathname.endsWith("/rest/v1/rpc/lier_mon_personnage")) {
       appels.push({
@@ -6589,6 +6604,31 @@ const RP = [
       //  piste qui a coûté trois jours à une joueuse.
       !/autre adresse/i.test(vu.dit),
     JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  PAS ENCORE VALIDÉE : C'EST TOUT, ET LA PAGE LE DIT.
+  //
+  //  « Je ne sais pas si c'est parce que je ne suis pas encore
+  //  validée… si c'est une question de permissions, peut-être que ça
+  //  pourrait être bien de préciser dans le message » — 30 décembre,
+  //  une joueuse qui avait bien reçu son lien. La page lui parlait
+  //  d'adresse à corriger. Elle demande maintenant à la base où en est
+  //  le compte (0206), avec le numéro du compte Forumactif.
+  const { q, appels } = await monter({ reponse: null, validation: "en-attente" });
+  const vu = await q.evaluate(() => ({
+    lierOuvert: document.querySelector("[data-wm-carnet-lier]")?.hidden === false,
+    dit: document.querySelector("[data-wm-carnet-lier-dit]")?.textContent?.trim() ?? "",
+  }));
+  const demande = appels.find((a) => a.ou === "validation");
+  dire(
+    "PAS ENCORE VALIDÉE : la page le dit, sans envoyer corriger une adresse",
+    vu.lierOuvert && vu.dit.startsWith("Ta présentation n'est pas encore validée") &&
+      !/n'est pas enregistré/.test(vu.dit) &&
+      typeof demande?.corps?.p?.forumUserId === "number",
+    JSON.stringify({ vu, demande }),
   );
   await q.close();
 }

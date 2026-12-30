@@ -8,6 +8,7 @@ import {
   MARGE_MS,
   motSansPersonnage,
   refusDuFragment,
+  validationDepuis,
 } from "./session-de-jeu.ts";
 
 const MAINTENANT = 1_762_000_000_000;
@@ -116,4 +117,17 @@ Deno.test("le message nomme l'adresse utilisée, et dit quoi faire", () => {
   assert(avec.includes("a@exemple.fr") && avec.includes("Eliott Vanner"));
   assert(/redemande un lien/.test(avec) && /staff/.test(avec));
   assert(/redemande un lien/.test(motSansPersonnage("", null)));
+});
+
+Deno.test("PAS ENCORE VALIDÉE : la phrase le dit, et ne parle plus d'adresse à corriger", () => {
+  const attente = motSansPersonnage("Nozomi Stark", "n@exemple.fr", "en-attente");
+  assert(attente.startsWith("Ta présentation n'est pas encore validée"));
+  assert(attente.includes("n@exemple.fr") && attente.includes("Tu n'as rien raté"));
+  assert(!/redemande un lien/.test(attente) && !/n'est pas enregistré/.test(attente));
+  const sans = motSansPersonnage("Nozomi Stark", null, "sans-presentation");
+  assert(sans.includes("poster ta présentation") && sans.includes("l'adresse avec laquelle"));
+  //  VALIDÉE, OU RÉPONSE ILLISIBLE : c'est bien une histoire d'adresse.
+  assert(/n'est pas enregistré/.test(motSansPersonnage("Eliott", "a@exemple.fr", "validee")));
+  assert(validationDepuis("en-attente") === "en-attente");
+  assert(validationDepuis("autre chose") === null && validationDepuis(null) === null);
 });
