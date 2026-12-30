@@ -78,6 +78,7 @@ css/74-par-ou-commencer.css
 css/75-le-message-de-validation.css
 css/76-les-types-du-jeu.css
 css/77-le-bottin-des-roles.css
+css/78-les-signatures.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts

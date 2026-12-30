@@ -86,6 +86,7 @@
      · css/75-le-message-de-validation.css
      · css/76-les-types-du-jeu.css
      · css/77-le-bottin-des-roles.css
+     · css/78-les-signatures.css
    ════════════════════════════════════════════════════════════════════ */
 
 :where(:root) {
@@ -11399,8 +11400,8 @@ body.wm-police-dyslexie #modernbb *:not(code):not(pre):not(kbd):not(samp):not(co
   font-family: "OpenDyslexic", "Nunito Sans", system-ui, sans-serif !important;
 }
 
-body.wm-sans-justifier#modernbb :is([style*="justify"], [align="justify"], .wm-annexe p, .wm-annexe .wm-tirets li, .wm-annonce__texte, .wm-annonce__point, .wmf__champ > y + *, .wmf__histoire-corps, .wmf__moment-texte, .wmf__question, .wmf__rencontre > wmf-s-rencontre, .wmf__rencontre > [data-wmf-zone], .wmf__ancienne > wmf-ancienne, .wmf__ancienne > [data-wmf-zone]),
-body.wm-sans-justifier #modernbb :is([style*="justify"], [align="justify"], .wm-annexe p, .wm-annexe .wm-tirets li, .wm-annonce__texte, .wm-annonce__point, .wmf__champ > y + *, .wmf__histoire-corps, .wmf__moment-texte, .wmf__question, .wmf__rencontre > wmf-s-rencontre, .wmf__rencontre > [data-wmf-zone], .wmf__ancienne > wmf-ancienne, .wmf__ancienne > [data-wmf-zone]) {
+body.wm-sans-justifier#modernbb :is([style*="justify"], [align="justify"], .wm-annexe p, .wm-annexe .wm-tirets li, .wm-annonce__texte, .wm-annonce__point, .wmf__champ > y + *, .wmf__histoire-corps, .wmf__moment-texte, .wmf__question, .wmf__rencontre > wmf-s-rencontre, .wmf__rencontre > [data-wmf-zone], .wmf__ancienne > wmf-ancienne, .wmf__ancienne > [data-wmf-zone], .wm-sig.wm-sig.wm-sig.wm-sig--cote .wm-sig__cite, .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__cite),
+body.wm-sans-justifier #modernbb :is([style*="justify"], [align="justify"], .wm-annexe p, .wm-annexe .wm-tirets li, .wm-annonce__texte, .wm-annonce__point, .wmf__champ > y + *, .wmf__histoire-corps, .wmf__moment-texte, .wmf__question, .wmf__rencontre > wmf-s-rencontre, .wmf__rencontre > [data-wmf-zone], .wmf__ancienne > wmf-ancienne, .wmf__ancienne > [data-wmf-zone], .wm-sig.wm-sig.wm-sig.wm-sig--cote .wm-sig__cite, .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__cite) {
   text-align: start !important;
   text-align-last: auto !important;
 }
@@ -55818,4 +55819,142 @@ html[data-wm-types="ev"] #modernbb .wm-type[data-wm-type="fee"] {
   align-items: center;
   text-align: center;
 }
+
+
+#modernbb .wm-sig.wm-sig.wm-sig{--sig-encre:var(--wm-encre,#2e2018);--sig-doux:var(--wm-texte-doux,#6e5749);--sig-terre:var(--wm-accent-terre,#8b4725);--sig-surface:var(--wm-fond-surface-haute,#fcf4ec);--sig-bord:var(--wm-bord-fin,#eadacd);--sig-papier:#fff;
+ box-sizing:border-box;display:flex;flex-direction:column;gap:10px;max-width:620px;margin:0 auto;color:var(--sig-encre);font-family:"Nunito Sans",system-ui,sans-serif;font-size:13px;line-height:1.5;text-align:center}
+#modernbb .wm-sig.wm-sig.wm-sig *{box-sizing:border-box}
+#modernbb .wm-sig.wm-sig.wm-sig p{margin:0;font-family:inherit;font-size:inherit;line-height:inherit;color:inherit}
+#modernbb .wm-sig.wm-sig.wm-sig img{display:block;max-width:none;width:100%;height:100%;object-fit:cover;border:0;border-radius:12px;background:var(--sig-surface)}
+#modernbb .wm-sig.wm-sig.wm-sig a{color:inherit;text-decoration:none}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__cite{font-family:Fraunces,Georgia,serif;font-style:italic;font-size:16px;line-height:1.4;color:var(--sig-encre)}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__nom{font-size:11px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--sig-terre)}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__titre{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:22px;line-height:1.15;color:var(--sig-encre)}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__main{font-family:Caveat,"Segoe Print","Bradley Hand",cursive;line-height:1.1}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__liens{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__liens a{padding:4px 10px;border-radius:999px;background:var(--sig-surface);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sig-doux)}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__liens a:hover{color:var(--sig-terre)}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__rang{display:flex;gap:14px;align-items:center}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__mots{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__orne{color:var(--sig-terre);opacity:.7;letter-spacing:.5em;font-size:11px}
+
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__cadre{position:relative;height:150px;border-radius:12px;overflow:hidden}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__cadre img{position:absolute;inset:0;border-radius:0}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__cadre::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(46 32 24/0) 25%,rgb(46 32 24/.85))}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__sur{position:absolute;left:20px;right:20px;bottom:14px;z-index:1;display:flex;flex-direction:column;gap:4px;text-align:left}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__sur .wm-sig__nom{color:#f3d9c4}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__sur .wm-sig__cite{color:#fffbf7;font-size:17px}
+
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__trois{display:flex;gap:10px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__trois .wm-sig__fig{flex:1;margin:0;display:flex;flex-direction:column;gap:6px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__trois img{height:100px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__leg{display:block;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--sig-terre)}
+
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--polaroid .wm-sig__rang{gap:22px;padding:10px 8px 4px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__photos{position:relative;flex:none;width:256px;height:172px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__photos .wm-sig__fig{position:absolute;margin:0;padding:8px 8px 30px;border-radius:2px;background:var(--sig-papier);box-shadow:0 10px 20px -12px rgb(46 32 24/.6);transform:rotate(-6deg)}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__photos .wm-sig__fig+.wm-sig__fig{right:0;top:20px;transform:rotate(5deg)}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__photos .wm-sig__fig:first-child{left:0;top:6px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__photos .wm-sig__fig::before{content:"";position:absolute;left:36px;top:-8px;z-index:2;width:54px;height:16px;background:rgb(226 167 127/.55);transform:rotate(8deg)}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__photos img{width:110px;height:110px;border-radius:1px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__photos .wm-sig__leg{position:absolute;left:0;right:0;bottom:4px;font-family:Caveat,cursive;font-size:17px;font-weight:400;letter-spacing:0;text-transform:none;color:#4e3b30}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--polaroid .wm-sig__mots{text-align:left}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--polaroid .wm-sig__main{font-size:32px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--polaroid .wm-sig__liens{justify-content:flex-start;gap:4px 14px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--polaroid .wm-sig__liens a{padding:0;background:none;font-family:Caveat,cursive;font-size:20px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--sig-terre)}
+
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--carnet .wm-sig__rang{gap:16px;align-items:stretch}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--carnet .wm-sig__rang>img{width:150px;height:130px;flex:none}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--carnet .wm-sig__mots{justify-content:center;text-align:left;gap:6px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__info{display:flex;gap:10px;padding-bottom:5px;border-bottom:1px dashed var(--sig-bord);font-size:12px;font-weight:700}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__info b{width:62px;flex:none;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--sig-doux)}
+
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__rond{flex:none;width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 3px var(--wm-fond-surface,#fffbf7),0 0 0 4px var(--sig-bord)}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__ronds{display:flex;justify-content:center;align-items:center}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--duo-ronds .wm-sig__rond{width:92px;height:92px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--duo-ronds .wm-sig__rond+.wm-sig__rond{margin-left:-18px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--trois-ronds .wm-sig__ronds{flex-wrap:wrap;width:170px;margin:0 auto;gap:0 30px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--trois-ronds .wm-sig__rond{width:64px;height:64px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--trois-ronds .wm-sig__rond:first-child{width:84px;height:84px;margin:0 43px -16px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--quatre-ronds .wm-sig__ronds{position:relative;gap:18px;width:fit-content;margin:0 auto}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--quatre-ronds .wm-sig__ronds::before{content:"";position:absolute;left:20px;right:20px;top:50%;height:1px;background:var(--sig-bord)}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--quatre-ronds .wm-sig__rond{position:relative;width:60px;height:60px}
+
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--cote .wm-sig__rang>img{width:130px;height:96px;flex:none}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--cote .wm-sig__cite{font-size:13px;text-align:justify;color:var(--sig-terre)}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--cote .wm-sig__fin{font-family:Fraunces,Georgia,serif;font-style:italic;text-align:right;color:var(--sig-terre)}
+
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--pub .wm-sig__cadre{height:96px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--pub .wm-sig__cadre::after{background:rgb(46 32 24/.45)}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--pub .wm-sig__sur{inset:0;justify-content:center;text-align:center}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--pub .wm-sig__titre{color:#fffbf7;font-size:30px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__accroche{font-weight:700}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__bouton{align-self:center;padding:7px 16px;border-radius:999px;background:var(--sig-terre);color:#fffbf7;font-size:12px;font-weight:800}
+#modernbb .wm-sig.wm-sig.wm-sig a.wm-sig__bouton{color:#fffbf7}
+
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__film{display:flex;gap:6px;padding:20px 10px;border-radius:10px;background:repeating-linear-gradient(90deg,rgb(255 251 247/.85) 0 10px,transparent 10px 20px) 6px 6px/calc(100% - 12px) 7px no-repeat,repeating-linear-gradient(90deg,rgb(255 251 247/.85) 0 10px,transparent 10px 20px) 6px calc(100% - 6px)/calc(100% - 12px) 7px no-repeat,#2e2018}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__film img{flex:1;min-width:0;height:72px;border-radius:4px}
+
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__carte{display:flex;gap:14px;padding:10px;border-radius:6px;background:var(--sig-papier);box-shadow:0 8px 18px -12px rgb(46 32 24/.55);text-align:left;color:#2e2018}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__carte>img{width:150px;height:110px;flex:none;border-radius:3px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__verso{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:110px;padding-left:14px;background:linear-gradient(#e3cdbb,#e3cdbb) 0 0/1px 100% no-repeat}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__verso::before{content:"";position:absolute;right:0;top:0;width:36px;height:42px;border-radius:3px;background:repeating-linear-gradient(45deg,#e2a77f 0 4px,#f3d9c4 4px 8px);box-shadow:0 0 0 2px #fff,0 0 0 3px #e3cdbb}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__cachet{position:absolute;right:30px;top:24px;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgb(139 71 37/.45);font-size:6.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:rgb(139 71 37/.6);transform:rotate(-12deg)}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__verso .wm-sig__main{font-size:19px;color:#2e2018}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__verso .wm-sig__main+.wm-sig__main{font-size:17px;color:#8b4725}
+
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--ligne{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--ligne .wm-sig__nom{color:var(--sig-encre)}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--ligne .wm-sig__liens{gap:4px 12px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--ligne .wm-sig__liens a{padding:0;background:none;font-size:12px;letter-spacing:0;text-transform:none;color:var(--sig-terre)}
+
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--superposes .wm-sig__rang{gap:22px;padding:6px 4px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__pile{position:relative;flex:none;width:200px;height:140px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__pile img{position:absolute;width:130px;height:100px;left:0;top:0;transform:rotate(-4deg)}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__pile img+img{left:auto;top:auto;right:0;bottom:0;transform:rotate(3deg);box-shadow:0 0 0 4px var(--wm-fond-surface,#fffbf7)}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--superposes .wm-sig__mots{text-align:left}
+
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--carres .wm-sig__rang>img{width:110px;height:110px;flex:none}
+
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__grand{display:flex;gap:8px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__grand>img{width:62%;height:150px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__petits{flex:1;display:flex;flex-direction:column;gap:8px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__petits img{height:71px}
+
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__quatre{flex:none;width:170px;display:flex;flex-wrap:wrap;gap:6px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__quatre img{width:82px;height:62px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--carre-quatre .wm-sig__mots{text-align:left}
+
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--mosaique{gap:6px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--mosaique .wm-sig__cadre{height:110px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--mosaique .wm-sig__sur{left:16px;bottom:12px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__bas{display:flex;gap:6px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__bas img{flex:1;min-width:0;height:58px}
+
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__rang{gap:18px;align-items:stretch}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__rang>img{width:110px;height:auto;min-height:90px;flex:none}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__mots{justify-content:center}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__cite{font-size:14px;line-height:1.5;text-align:justify}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__lettre{float:left;margin:4px 6px 0 0;font-size:46px;font-style:normal;line-height:.85;color:var(--sig-terre)}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__nom{text-align:right}
+
+@media (max-width:600px){
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__rang{flex-direction:column;align-items:center;text-align:center}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__mots,#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--polaroid .wm-sig__mots,#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--superposes .wm-sig__mots,#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--carre-quatre .wm-sig__mots,#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--carnet .wm-sig__mots{text-align:center;width:100%}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--polaroid .wm-sig__liens{justify-content:center}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--carnet .wm-sig__rang>img,#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--cote .wm-sig__rang>img{width:100%;height:120px}
+#modernbb .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__rang>img{width:100%;height:110px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__carte{flex-direction:column}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__carte>img{width:100%}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__trois img{height:76px}
+#modernbb .wm-sig.wm-sig.wm-sig .wm-sig__photos{transform:scale(.9)}
+}
+
+#modernbb .wm-codes-sigs{display:flex;flex-direction:column;gap:20px;margin-top:14px}
+#modernbb .wm-codes-sig{padding:16px 16px 12px;border:1px solid var(--wm-bord-fin,#eadacd);border-radius:16px;background:var(--wm-fond-surface,#fffbf7)}
+#modernbb .wm-codes-sig .wm-codes-fiche__nom{color:var(--wm-encre,#2e2018)}
+#modernbb .wm-codes-sig .wm-codes-fiche__dit{color:var(--wm-texte-doux,#6e5749)}
+#modernbb .wm-codes-sig__rendu{padding:16px 0 4px;border-top:1px solid var(--wm-bord-fin,#eadacd)}
+#modernbb .wm-codes-code--sig code:empty::before{content:"Le code s'affiche une fois la page chargée.";font-family:"Nunito Sans",system-ui,sans-serif;font-style:italic;color:#6e5749}
+@media (max-width:640px){#modernbb .wm-codes-sig{padding:12px 10px}}
 

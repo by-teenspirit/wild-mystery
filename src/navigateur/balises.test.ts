@@ -29,8 +29,13 @@ const page = await Deno.readTextFile(
   new URL("../../templates/codes-balises.a-coller.html", import.meta.url),
 );
 
-Deno.test("TROIS ONGLETS : les fiches, nos balises, les classiques — plus d'actions", () => {
-  assertEquals(balises.onglets.map((o) => o.clef), ["fiches", "maison", "classiques"]);
+Deno.test("QUATRE ONGLETS : les fiches, les signatures, nos balises, les classiques — plus d'actions", () => {
+  assertEquals(balises.onglets.map((o) => o.clef), [
+    "fiches",
+    "signatures",
+    "maison",
+    "classiques",
+  ]);
   assertEquals(page.includes("WM-ACTION"), false);
 });
 
@@ -67,9 +72,27 @@ Deno.test("LE CODE AFFICHÉ NE S'INTERPRÈTE PAS : ses crochets sont des entité
   for (const c of codes) assertEquals(/[\[\]<>]/.test(c), false, c);
 });
 
-Deno.test("LE MESSAGE TIENT DANS UN MESSAGE FORUMACTIF", async () => {
+Deno.test("LE MESSAGE TIENT DANS UN MESSAGE FORUMACTIF, au compte de Forumactif", async () => {
   const min = await Deno.readTextFile(
     new URL("../../templates/codes-balises.a-coller.min.html", import.meta.url),
   );
-  assert(min.length < 65535, String(min.length));
+  //  Forumactif compte chaque caractère au-delà de l'ASCII comme son
+  //  entité HTML. 65 225 a été refusé, 64 921 est passé (29 décembre).
+  const compte = [...min].reduce(
+    (n, c) => n + (c.codePointAt(0)! > 127 ? `&#${c.codePointAt(0)};`.length : 1),
+    0,
+  );
+  assert(compte <= 64900, String(compte));
+});
+
+Deno.test("LES VINGT SIGNATURES : un rendu chacune, un code vide que le module remplit", () => {
+  assertEquals((page.match(/class="wm-codes-sig"/g) ?? []).length, 20);
+  assertEquals(
+    (page.match(/<div class="wm-codes-sig__rendu"><div class="wm-sig wm-sig--/g) ?? []).length,
+    20,
+  );
+  assertEquals((page.match(/<code><\/code><\/pre><\/details><\/div>/g) ?? []).length, 20);
+  //  Le champ signature de Forumactif n'accepte pas tout : on reste sur
+  //  des balises qu'il garde, sans figure ni tableau.
+  assertEquals(/<(figure|figcaption|table|style|script)\b/.test(page), false);
 });

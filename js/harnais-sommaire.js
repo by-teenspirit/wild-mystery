@@ -1,6 +1,20 @@
 (() => {
   // src/adaptateurs/navigateur/module-copier-le-code.ts
+  function tirerLesCodesDesSignatures(doc) {
+    let tires = 0;
+    for (const carte2 of doc.querySelectorAll(".wm-codes-sig")) {
+      const sig = carte2.querySelector(".wm-codes-sig__rendu > .wm-sig");
+      const code = carte2.querySelector("details.wm-codes-code code");
+      if (sig === null || code === null || (code.textContent ?? "") !== "") continue;
+      const copie = sig.cloneNode(true);
+      for (const image3 of copie.querySelectorAll("img")) image3.setAttribute("src", "TON-GIF");
+      code.textContent = copie.outerHTML;
+      tires += 1;
+    }
+    return tires;
+  }
   function poserLesCopies(doc) {
+    tirerLesCodesDesSignatures(doc);
     let poses = 0;
     for (const bloc2 of doc.querySelectorAll("details.wm-codes-code")) {
       if (bloc2.previousElementSibling?.classList.contains("wm-codes-copier")) continue;

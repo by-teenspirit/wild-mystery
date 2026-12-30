@@ -31,6 +31,12 @@
 #  écrit par `outils/fiches-de-rp.ts` avec la fonction du carnet : le
 #  code de l'aide est celui que produit l'onglet Écrire.
 #
+#  ── QUATRE ONGLETS DEPUIS LE 30 DÉCEMBRE ───────────────────────────
+#
+#  « ok, code tout et mets directement un onglet de plus dans code et
+#  balises ». Les signatures viennent de `data/signatures.json` ; leur
+#  dessin est dans `css/78-les-signatures.css`.
+#
 #  ── LE `name` DES RADIOS ────────────────────────────────────────────
 #
 #  Unique au dossier. Deux dossiers avec le même `name` ne font qu'un
@@ -45,6 +51,9 @@ RACINE = pathlib.Path(__file__).resolve().parent.parent
 SORTIE = RACINE / "templates"
 NOM = "codes-balises"
 GROUPE = "wm-balises"
+#  Les paysages de Rhode qui tiennent la place des gifs dans l'aperçu
+#  des signatures.
+IMAGES = "https://by-teenspirit.github.io/wild-mystery/assets/zones/"
 
 
 def e(t):
@@ -63,9 +72,10 @@ def montre(code):
 
 
 def construire():
-    global FICHES
+    global FICHES, SIGNATURES
     d = json.loads((RACINE / "data" / "balises.json").read_text("utf-8"))
     FICHES = json.loads((RACINE / "data" / "fiches-de-rp.json").read_text("utf-8"))
+    SIGNATURES = json.loads((RACINE / "data" / "signatures.json").read_text("utf-8"))
     onglets = d["onglets"]
     intro = d["intro"]
 
@@ -106,7 +116,33 @@ def construire():
         for note in o.get("notes", []):
             w(f'      <p class="wm-annonce__texte">{e(note)}</p>')
 
-        if o.get("fiches"):
+        if o.get("signatures"):
+            #  ── UNE SIGNATURE : son nom, son rendu, un code VIDE ─────
+            #
+            #  LE CODE N'EST PAS ÉCRIT DEUX FOIS. Vingt signatures avec
+            #  leur rendu ET leur code échappé faisaient 73 000
+            #  caractères au compte de Forumactif, pour 64 900 permis.
+            #  Le rendu est posé ici ; le module du forum
+            #  (`module-copier-le-code.ts`) en tire le code au
+            #  chargement, images remplacées par « TON-GIF ». C'est
+            #  aussi le code que Forumactif a VRAIMENT gardé : s'il
+            #  retouche une balise en enregistrant, la copie la suit.
+            #
+            #  SANS SCRIPT, LE RENDU RESTE et la note le dit.
+            w('      <div class="wm-codes-sigs">')
+            for k, m in enumerate(SIGNATURES["modeles"]):
+                code = m["code"]
+                for n in range(4, 0, -1):
+                    image = SIGNATURES["exemples"][(k + n) % len(SIGNATURES["exemples"])]
+                    code = code.replace("{%d}" % n, f"{IMAGES}{image}.jpg")
+                w('        <div class="wm-codes-sig">'
+                  f'<p class="wm-codes-fiche__tete"><span class="wm-codes-fiche__nom">{e(m["nom"])}</span>'
+                  f'<span class="wm-codes-fiche__dit">{e(m["dit"])}</span></p>'
+                  f'<div class="wm-codes-sig__rendu">{code}</div>'
+                  '<details class="wm-codes-code wm-codes-code--sig"><summary>Voir le code</summary>'
+                  '<pre class="wm-codes-code__texte"><code></code></pre></details></div>')
+            w("      </div>")
+        elif o.get("fiches"):
             #  ── UNE FICHE : son nom, son rendu, son code à déplier ──
             #
             #  LE RENDU EST LE CODE LUI-MÊME, posé sans échappement. Le
@@ -147,6 +183,9 @@ EN_TETE = """<!-- ════════════════════�
      CODES &amp; BALISES DU FORUM — t1030
      Produit par `outils/balises.py`. NE PAS ÉDITER À LA MAIN :
      relancer `python3 outils/balises.py`.
+
+     Les signatures viennent de `data/signatures.json` : leur code
+     est tiré du rendu par le module du forum, au chargement.
 
      Les fiches de RP viennent de `data/fiches-de-rp.json`
      (`deno run -A outils/fiches-de-rp.ts`) : c'est le code que

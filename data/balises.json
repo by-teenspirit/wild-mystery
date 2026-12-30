@@ -17,6 +17,16 @@
       ]
     },
     {
+      "clef": "signatures",
+      "titre": "Signatures",
+      "soustitre": "Vingt signatures à copier",
+      "signatures": true,
+      "notes": [
+        "Copiez le code, collez-le dans votre profil, champ Signature, puis remplacez « TON-GIF » par le lien de vos images, et les # par le lien de votre fiche, de vos liens et de vos RP. Les couleurs suivent le thème clair ou sombre.",
+        "Le code s'affiche sous chaque signature une fois la page chargée. S'il manque, rechargez la page."
+      ]
+    },
+    {
       "clef": "maison",
       "titre": "Nos balises",
       "soustitre": "Faites pour le forum",

@@ -1,0 +1,137 @@
+{
+  "_": "Les signatures de t1030, onglet Signatures. Le dessin est dans css/78-les-signatures.css ; le code ne porte que des classes. {1}, {2}… sont les images : un paysage de Rhode dans l'aperçu, « TON-GIF » dans le code à copier.",
+  "exemples": [
+    "canyon-lekro",
+    "fleuve-paisible",
+    "foret-marecageuse",
+    "ocean-mysterieux",
+    "monts-enneiges",
+    "oasis-perdue",
+    "lac-souterrain",
+    "steppes-arides",
+    "ile-tenebra",
+    "manoir-barjok"
+  ],
+  "modeles": [
+    {
+      "nom": "La citation",
+      "dit": "Rien que des mots : une phrase, le nom et les liens.",
+      "images": 0,
+      "code": "<div class=\"wm-sig wm-sig--citation\"><p class=\"wm-sig__cite\">« On ne fuit jamais vraiment le désert. »</p><p class=\"wm-sig__nom\">Erin Kavanagh</p><p class=\"wm-sig__liens\"><a href=\"#\">Fiche</a><a href=\"#\">Liens</a><a href=\"#\">RP</a></p></div>"
+    },
+    {
+      "nom": "Le bandeau",
+      "dit": "Un gif large, la citation posée dessus.",
+      "images": 1,
+      "code": "<div class=\"wm-sig wm-sig--bandeau\"><div class=\"wm-sig__cadre\"><img src=\"{1}\" alt=\"\"><div class=\"wm-sig__sur\"><p class=\"wm-sig__nom\">Ozias Abernathy</p><p class=\"wm-sig__cite\">« Chaque bateau emporte un peu de moi. »</p></div></div><p class=\"wm-sig__liens\"><a href=\"#\">Fiche</a><a href=\"#\">Liens</a><a href=\"#\">RP</a></p></div>"
+    },
+    {
+      "nom": "Le triptyque",
+      "dit": "Trois gifs en rang, un petit mot sous chacun.",
+      "images": 3,
+      "code": "<div class=\"wm-sig wm-sig--triptyque\"><div class=\"wm-sig__trois\"><div class=\"wm-sig__fig\"><img src=\"{1}\" alt=\"\"><span class=\"wm-sig__leg\">celle qui part</span></div><div class=\"wm-sig__fig\"><img src=\"{2}\" alt=\"\"><span class=\"wm-sig__leg\">celle qui reste</span></div><div class=\"wm-sig__fig\"><img src=\"{3}\" alt=\"\"><span class=\"wm-sig__leg\">celle qui revient</span></div></div><p class=\"wm-sig__nom\">Winnifred Sainclair</p></div>"
+    },
+    {
+      "nom": "Le polaroïd",
+      "dit": "Deux photos tenues par un ruban, une légende à la main.",
+      "images": 2,
+      "code": "<div class=\"wm-sig wm-sig--polaroid\"><div class=\"wm-sig__rang\"><div class=\"wm-sig__photos\"><div class=\"wm-sig__fig\"><img src=\"{1}\" alt=\"\"><span class=\"wm-sig__leg\">l'été d'avant</span></div><div class=\"wm-sig__fig\"><img src=\"{2}\" alt=\"\"><span class=\"wm-sig__leg\">Pyrite, 2021</span></div></div><div class=\"wm-sig__mots\"><p class=\"wm-sig__main\">Spark Flickerman</p><p class=\"wm-sig__cite\">« Les souvenirs, ça se range mal. »</p><p class=\"wm-sig__liens\"><a href=\"#\">Fiche</a><a href=\"#\">Liens</a><a href=\"#\">RP</a></p></div></div></div>"
+    },
+    {
+      "nom": "Le carnet de voyage",
+      "dit": "Un gif et trois lignes notées au crayon.",
+      "images": 1,
+      "code": "<div class=\"wm-sig wm-sig--carnet\"><div class=\"wm-sig__rang\"><img src=\"{1}\" alt=\"\"><div class=\"wm-sig__mots\"><p class=\"wm-sig__titre\">Phineas Holloway</p><p class=\"wm-sig__info\"><b>Métier</b>ranger</p><p class=\"wm-sig__info\"><b>Ville</b>Samaragd</p><p class=\"wm-sig__info\"><b>Humeur</b>en retard</p></div></div></div>"
+    },
+    {
+      "nom": "Le médaillon",
+      "dit": "Une image ronde entre deux rangs d'étoiles.",
+      "images": 1,
+      "code": "<div class=\"wm-sig wm-sig--medaillon\"><p class=\"wm-sig__orne\">✦ · ✧ · ✦</p><div class=\"wm-sig__ronds\"><img class=\"wm-sig__rond\" src=\"{1}\" alt=\"\"></div><p class=\"wm-sig__cite\">« C'est mystérieux, le pays des rêves. »</p><p class=\"wm-sig__nom\">Erin Kavanagh</p><p class=\"wm-sig__orne\">✧ · ✦ · ✧</p></div>"
+    },
+    {
+      "nom": "Le côte à côte",
+      "dit": "Un petit gif, une longue citation justifiée.",
+      "images": 1,
+      "code": "<div class=\"wm-sig wm-sig--cote\"><div class=\"wm-sig__rang\"><img src=\"{1}\" alt=\"\"><div class=\"wm-sig__mots\"><p class=\"wm-sig__cite\">« Le désert ne rend jamais ce qu'il prend. Il garde les noms, les pas et les promesses. »</p><p class=\"wm-sig__fin\">Zedekiah ✶ <b>Suerebe</b></p></div></div></div>"
+    },
+    {
+      "nom": "La pub du forum",
+      "dit": "Pour faire connaître Wild Mystery ailleurs.",
+      "images": 1,
+      "code": "<div class=\"wm-sig wm-sig--pub\"><div class=\"wm-sig__cadre\"><img src=\"{1}\" alt=\"\"><div class=\"wm-sig__sur\"><p class=\"wm-sig__titre\">Wild Mystery</p></div></div><p class=\"wm-sig__accroche\">Seize ans après la chute du Groupe Ombre, Rhode rouvre ses routes.</p><p class=\"wm-sig__liens\"><a>Pokémon</a><a>Dresseurs</a><a>Mystère</a></p><a class=\"wm-sig__bouton\" href=\"https://mysteryinrhode.forumactif.com\">Venir à Rhode →</a></div>"
+    },
+    {
+      "nom": "La pellicule",
+      "dit": "Une bande de film, quatre images à la suite.",
+      "images": 4,
+      "code": "<div class=\"wm-sig wm-sig--pellicule\"><div class=\"wm-sig__film\"><img src=\"{1}\" alt=\"\"><img src=\"{2}\" alt=\"\"><img src=\"{3}\" alt=\"\"><img src=\"{4}\" alt=\"\"></div><p class=\"wm-sig__cite\">Ozias Abernathy</p></div>"
+    },
+    {
+      "nom": "La carte postale",
+      "dit": "La photo, un mot à la main, un timbre et le cachet.",
+      "images": 1,
+      "code": "<div class=\"wm-sig wm-sig--postale\"><div class=\"wm-sig__carte\"><img src=\"{1}\" alt=\"\"><div class=\"wm-sig__verso\"><span class=\"wm-sig__cachet\">Samaragd</span><p class=\"wm-sig__main\">Il fait beau, les Pokémon sont sages. Reviens vite.</p><p class=\"wm-sig__main\">— Phineas</p></div></div></div>"
+    },
+    {
+      "nom": "La ligne seule",
+      "dit": "Le minimum : le nom et trois liens.",
+      "images": 0,
+      "code": "<div class=\"wm-sig wm-sig--ligne\"><p class=\"wm-sig__nom\">Spark Flickerman</p><p class=\"wm-sig__liens\"><a href=\"#\">fiche</a><a href=\"#\">liens</a><a href=\"#\">trainer card</a></p></div>"
+    },
+    {
+      "nom": "Les deux superposés",
+      "dit": "Deux gifs qui se chevauchent en biais.",
+      "images": 2,
+      "code": "<div class=\"wm-sig wm-sig--superposes\"><div class=\"wm-sig__rang\"><div class=\"wm-sig__pile\"><img src=\"{1}\" alt=\"\"><img src=\"{2}\" alt=\"\"></div><div class=\"wm-sig__mots\"><p class=\"wm-sig__cite\">« Certaines routes ne se prennent qu'une fois. »</p><p class=\"wm-sig__nom\">Erin Kavanagh</p></div></div></div>"
+    },
+    {
+      "nom": "Les deux ronds",
+      "dit": "Deux médaillons qui se touchent.",
+      "images": 2,
+      "code": "<div class=\"wm-sig wm-sig--duo-ronds\"><div class=\"wm-sig__ronds\"><img class=\"wm-sig__rond\" src=\"{1}\" alt=\"\"><img class=\"wm-sig__rond\" src=\"{2}\" alt=\"\"></div><p class=\"wm-sig__cite\">« On ne choisit pas qui marche à côté de soi. »</p><p class=\"wm-sig__nom\">Ozias · Erin</p></div>"
+    },
+    {
+      "nom": "Les deux carrés",
+      "dit": "Un carré de chaque côté, la citation au milieu.",
+      "images": 2,
+      "code": "<div class=\"wm-sig wm-sig--carres\"><div class=\"wm-sig__rang\"><img src=\"{1}\" alt=\"\"><div class=\"wm-sig__mots\"><p class=\"wm-sig__cite\">« Il y a deux Rhode : celle qu'on voit, et celle qu'on garde. »</p><p class=\"wm-sig__nom\">Phineas Holloway</p></div><img src=\"{2}\" alt=\"\"></div></div>"
+    },
+    {
+      "nom": "Le grand et les deux petits",
+      "dit": "Un grand gif, deux petits empilés.",
+      "images": 3,
+      "code": "<div class=\"wm-sig wm-sig--grand\"><div class=\"wm-sig__grand\"><img src=\"{1}\" alt=\"\"><div class=\"wm-sig__petits\"><img src=\"{2}\" alt=\"\"><img src=\"{3}\" alt=\"\"></div></div><p class=\"wm-sig__cite\">« Tout ce qui brille à Pyrite n'est pas de l'or. »</p><p class=\"wm-sig__nom\">Spark Flickerman</p></div>"
+    },
+    {
+      "nom": "Les trois ronds",
+      "dit": "Trois médaillons en triangle.",
+      "images": 3,
+      "code": "<div class=\"wm-sig wm-sig--trois-ronds\"><div class=\"wm-sig__ronds\"><img class=\"wm-sig__rond\" src=\"{1}\" alt=\"\"><img class=\"wm-sig__rond\" src=\"{2}\" alt=\"\"><img class=\"wm-sig__rond\" src=\"{3}\" alt=\"\"></div><p class=\"wm-sig__orne\">✦ · ✧ · ✦</p><p class=\"wm-sig__cite\">« Une équipe, ce n'est pas trois, c'est un. »</p><p class=\"wm-sig__nom\">Jake Dalziel</p></div>"
+    },
+    {
+      "nom": "Le carré de quatre",
+      "dit": "Quatre gifs en deux par deux, la citation à droite.",
+      "images": 4,
+      "code": "<div class=\"wm-sig wm-sig--carre-quatre\"><div class=\"wm-sig__rang\"><div class=\"wm-sig__quatre\"><img src=\"{1}\" alt=\"\"><img src=\"{2}\" alt=\"\"><img src=\"{3}\" alt=\"\"><img src=\"{4}\" alt=\"\"></div><div class=\"wm-sig__mots\"><p class=\"wm-sig__cite\">« On revient toujours là où on a laissé quelque chose. »</p><p class=\"wm-sig__nom\">Zedekiah Hofstadter</p></div></div></div>"
+    },
+    {
+      "nom": "La mosaïque",
+      "dit": "Un gif large en haut, trois petits dessous.",
+      "images": 4,
+      "code": "<div class=\"wm-sig wm-sig--mosaique\"><div class=\"wm-sig__cadre\"><img src=\"{1}\" alt=\"\"><div class=\"wm-sig__sur\"><p class=\"wm-sig__cite\">« Ce qu'on a vécu ici ne s'efface pas. »</p></div></div><div class=\"wm-sig__bas\"><img src=\"{2}\" alt=\"\"><img src=\"{3}\" alt=\"\"><img src=\"{4}\" alt=\"\"></div><p class=\"wm-sig__nom\">Ozias Abernathy</p></div>"
+    },
+    {
+      "nom": "Les quatre ronds",
+      "dit": "Quatre médaillons reliés par un trait.",
+      "images": 4,
+      "code": "<div class=\"wm-sig wm-sig--quatre-ronds\"><div class=\"wm-sig__ronds\"><img class=\"wm-sig__rond\" src=\"{1}\" alt=\"\"><img class=\"wm-sig__rond\" src=\"{2}\" alt=\"\"><img class=\"wm-sig__rond\" src=\"{3}\" alt=\"\"><img class=\"wm-sig__rond\" src=\"{4}\" alt=\"\"></div><p class=\"wm-sig__cite\">« Une famille, ça se choisit aussi. »</p><p class=\"wm-sig__nom\">Les Sainclair</p></div>"
+    },
+    {
+      "nom": "La colonne",
+      "dit": "Un gif étroit qui prend la hauteur du texte.",
+      "images": 1,
+      "code": "<div class=\"wm-sig wm-sig--colonne\"><div class=\"wm-sig__rang\"><div class=\"wm-sig__mots\"><p class=\"wm-sig__cite\"><span class=\"wm-sig__lettre\">L</span>e monde est un livre, et ceux qui ne voyagent pas n'en lisent qu'une page. Rhode en a mille.</p><p class=\"wm-sig__nom\">Winnifred Sainclair</p></div><img src=\"{1}\" alt=\"\"></div></div>"
+    }
+  ]
+}

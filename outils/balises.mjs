@@ -5,6 +5,7 @@
 //      deno run -A outils/balises.mjs --photo
 //
 //  COUVRE : css/13-composants.css §§ 24 et 25, css/74-les-fiches-de-rp.css
+//           css/78-les-signatures.css
 //           src/adaptateurs/navigateur/module-copier-le-code.ts
 //           templates/codes-balises.a-coller.min.html   (t1030)
 //
@@ -133,13 +134,13 @@ console.log("\n── les fiches de RP ──");
       ferme: f.querySelector("details")?.open === false,
     })),
     //  LE CODE SE DÉPLIE SANS SCRIPT : un `<details>`, rien d'autre.
-    deplies: document.querySelectorAll("details.wm-codes-code").length,
+    deplies: document.querySelectorAll(".wm-codes-fiche details.wm-codes-code").length,
     deborde: document.documentElement.scrollWidth > innerWidth + 1,
   }));
   dire("les huit fiches sont là, chacune rendue", vu.fiches.length === 8 && vu.fiches.every((f) => f.haut > 120),
     vu.fiches.map((f) => `${f.nom} ${f.haut}`).join(" · "));
   dire("leur code est replié, et se déplie sans script", vu.deplies === 8 && vu.fiches.every((f) => f.ferme));
-  dire("un bouton « Copier le code » par fiche", poses === 8, String(poses));
+  dire("un bouton « Copier le code » par fiche et par signature", poses === 28, String(poses));
   await p.click(".wm-codes-fiche:nth-child(2) .wm-codes-copier");
   await p.waitForTimeout(150);
   const copie = await p.evaluate(async () => ({
@@ -150,6 +151,65 @@ console.log("\n── les fiches de RP ──");
   dire("le bouton copie le code de SA fiche, tel quel", copie.presse === copie.attendu &&
     copie.presse.startsWith('<div class="wm-rpf wm-rpf--face') && copie.bouton === "Copié !", copie.bouton);
   dire("rien ne déborde à 860", !vu.deborde);
+  await p.close();
+}
+
+console.log("\n── les signatures ──");
+{
+  const p = await monter(860);
+  await p.addScriptTag({ path: R + "js/harnais-sommaire.js" });
+  await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await p.click('.wm-dossier__onglets label[for="wm-balises-signatures"]');
+  await p.evaluate(() => globalThis.wmPoserLesCopies());
+  await p.waitForTimeout(150);
+  const vu = await p.evaluate(() => ({
+    cartes: [...document.querySelectorAll(".wm-codes-sig")].map((c) => {
+      const sig = c.querySelector(".wm-sig");
+      const r = sig.getBoundingClientRect();
+      return {
+        nom: c.querySelector(".wm-codes-fiche__nom").textContent,
+        haut: Math.round(r.height),
+        large: Math.round(r.width),
+        deborde: sig.scrollWidth > sig.clientWidth + 1,
+        code: c.querySelector("details code").textContent,
+        images: sig.querySelectorAll("img").length,
+        vides: [...sig.querySelectorAll("img")].filter((i) => i.getBoundingClientRect().height < 20).length,
+      };
+    }),
+    //  LES MARGES DE 16 PX DES `<p>` D'UN MESSAGE ne doivent pas passer.
+    marge: getComputedStyle(document.querySelector(".wm-sig__cite")).marginBottom,
+    citation: getComputedStyle(document.querySelector(".wm-sig__cite")).fontFamily,
+  }));
+  dire("les vingt signatures sont là, chacune rendue", vu.cartes.length === 20 && vu.cartes.every((c) => c.haut > 12),
+    vu.cartes.map((c) => `${c.nom} ${c.haut}`).join(" · "));
+  dire("aucune ne dépasse 620 de large ni ne déborde", vu.cartes.every((c) => c.large <= 620 && !c.deborde),
+    vu.cartes.filter((c) => c.large > 620 || c.deborde).map((c) => c.nom).join(" · "));
+  dire("aucune image n'est écrasée", vu.cartes.every((c) => c.vides === 0),
+    vu.cartes.filter((c) => c.vides).map((c) => c.nom).join(" · "));
+  dire("les <p> du message ne leur ajoutent pas 16 px", vu.marge === "0px", vu.marge);
+  dire("la citation est en Fraunces", vu.citation.startsWith("Fraunces"), vu.citation);
+  dire("chaque code est tiré du rendu, images remplacées par TON-GIF",
+    vu.cartes.every((c) => c.code.startsWith('<div class="wm-sig wm-sig--') &&
+      (c.code.match(/src="TON-GIF"/g) ?? []).length === c.images && !c.code.includes("github.io")));
+  const plus = vu.cartes.map((c) => c.code.length).sort((a, b) => b - a)[0];
+  dire("le plus long code tient en moins de 800 caractères", plus < 800, String(plus));
+  await p.click(".wm-codes-sig:nth-child(4) .wm-codes-copier");
+  await p.waitForTimeout(150);
+  const copie = await p.evaluate(async () => ({
+    presse: await navigator.clipboard.readText(),
+    attendu: document.querySelector(".wm-codes-sig:nth-child(4) details code").textContent,
+  }));
+  dire("le bouton copie le code de SA signature", copie.presse === copie.attendu && copie.presse.includes("wm-sig--polaroid"));
+  //  EN SOMBRE, LA SIGNATURE SUIT LE THÈME.
+  const couleurs = await p.evaluate(() => {
+    const lire = () => getComputedStyle(document.querySelector(".wm-sig--citation .wm-sig__cite")).color;
+    const clair = lire();
+    document.body.classList.add("wm-sombre");
+    const sombre = lire();
+    document.body.classList.remove("wm-sombre");
+    return [clair, sombre];
+  });
+  dire("en sombre, le texte passe au clair", couleurs[0] !== couleurs[1], couleurs.join(" → "));
   await p.close();
 }
 
@@ -179,6 +239,15 @@ console.log("\n── à 390 de large ──");
     deborde: document.documentElement.scrollWidth > innerWidth + 1,
     fiches: [...document.querySelectorAll(".wm-rpf")].filter((f) => f.scrollWidth > f.clientWidth + 1).length,
   }));
+  await p.click('.wm-dossier__onglets label[for="wm-balises-signatures"]');
+  await p.waitForTimeout(80);
+  const sigs = await p.evaluate(() =>
+    [...document.querySelectorAll(".wm-codes-sig")].filter((c) => {
+      const s = c.querySelector(".wm-sig");
+      return s.scrollWidth > s.clientWidth + 1 || s.getBoundingClientRect().right > innerWidth + 1;
+    }).map((c) => c.querySelector(".wm-codes-fiche__nom").textContent)
+  );
+  dire("au téléphone, aucune signature ne déborde", sigs.length === 0, sigs.join(" · "));
   dire("rien ne déborde, ni la page ni une fiche", !vu.deborde && vu.fiches === 0, JSON.stringify(vu));
   await p.close();
 }
@@ -194,7 +263,7 @@ if (Deno.args.includes("--photo")) {
     }
     await p.close();
   }
-  console.log("\n   photos : apercu-balises-{bureau,tel}-{1,2,3}.png");
+  console.log("\n   photos : apercu-balises-{bureau,tel}-{1,2,3,4}.png");
 }
 
 await nav.close();
