@@ -42,7 +42,6 @@ Deno.test("le texte du joueur n'est pas touché", () => {
       "Elle écarte les roseaux.",
       "[cloture]",
       "[[WM]]",
-      "[[WM-ACTION]]",
       "[[WM-ACTION:Fouiller]]",
       "[WM-ACTION:fouiller]",
       "le double crochet [[ n'est pas un marqueur",
