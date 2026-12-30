@@ -38,14 +38,17 @@ import { ouvrirChromium } from "./chromium.mjs";
 const R = new URL("..", import.meta.url).pathname;
 
 /** Les forums qui ont un message non lu : ModernBB le dit par l'image
- *  de la ligne, « New » au lieu de « No-new ». */
+ *  de la ligne. Depuis que les icônes sont des liens courts (relevé le
+ *  30 décembre), l'image neuve est `tinyurl.com/33ccpnu4`, la lue
+ *  `tinyurl.com/ydbknr7n`, et le texte de remplacement est la catégorie
+ *  suivie du nom du fichier — ni « New » ni « No-new ». */
 const NON_LUS = new Set([14]);
 
 /** Une ligne de forum, au balisage de ModernBB. */
 const ligne = (f, nom, desc, sujets, messages, sousForums = []) => `
-  <li class="row"><dl class="icon"><dd class="dterm-icone"><img src="https://x/${
-  NON_LUS.has(f) ? "new" : "no-new"
-}.png" alt="WILD MYSTERY ${NON_LUS.has(f) ? "New" : "No-new"}"></dd>
+  <li class="row"><dl class="icon"><dd class="dterm-icone"><img src="https://tinyurl.com/${
+  NON_LUS.has(f) ? "33ccpnu4" : "ydbknr7n"
+}" alt="WILD MYSTERY ${NON_LUS.has(f) ? "33ccpnu4" : "Ydbknr7n"}"></dd>
     <dd class="dterm"><div style="display: block; margin : 0 0px 0 45px;"><h3 class="hierarchy"><a href="/f${f}-${
   nom.toLowerCase().replace(/[^a-z]+/g, "-")
 }" class="forumtitle">${nom}</a></h3>${desc}<br><br>${

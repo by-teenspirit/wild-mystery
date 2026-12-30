@@ -157,11 +157,31 @@ export function parActivite(
 
 // ── ce que le relevé dit d'autre ────────────────────────────────────
 
+/** Les icônes « nouveaux messages » du forum, par le nom de leur image.
+ *
+ *  « Ozias a posté un nouveau message […] et pourtant, je vois pas qu'il
+ *  y a un nouveau message » (30 décembre). Les icônes de forum sont
+ *  passées à des images raccourcies (`tinyurl.com/33ccpnu4` pour du neuf,
+ *  `tinyurl.com/ydbknr7n` pour du lu) : Forumactif fabrique le texte de
+ *  remplacement avec le nom du fichier, et il ne disait donc plus ni
+ *  « new » ni « no-new ». La carte n'affichait plus aucun « Nouveau ».
+ *  Relevé sur toutes les lignes du forum le 30 décembre : ces deux
+ *  images-là, et aucune autre. SI LES ICÔNES CHANGENT, C'EST ICI. */
+export const ICONES_NOUVELLES: readonly string[] = ["33ccpnu4"];
+
 /** Forumactif dit « nouveaux messages » par l'icône de la ligne : son
- *  texte de remplacement et son adresse. « No-new » ou « no-new.png »,
- *  c'est lu ; un « new » seul, c'est neuf. Rien de reconnu : lu. */
+ *  texte de remplacement et son adresse. L'une des `ICONES_NOUVELLES`,
+ *  c'est neuf ; « No-new » ou « no-new.png », c'est lu ; un « new »
+ *  seul, c'est neuf. Rien de reconnu : lu. */
 export function estNonLu(alt: string, adresse: string): boolean {
   const tout = `${alt} ${adresse}`;
+  if (
+    ICONES_NOUVELLES.some((i) =>
+      new RegExp(`(?:^|[^a-z0-9])${i}(?:[^a-z0-9]|$)`, "i").test(tout)
+    )
+  ) {
+    return true;
+  }
   if (/no[\s_-]*new/i.test(tout)) return false;
   return /\bnew\b|nouveaux?\b/i.test(tout);
 }

@@ -158,6 +158,15 @@ Deno.test("l'icône de la ligne dit si c'est lu", () => {
   assertEquals(estNonLu("Verrouillé", "locked.png"), false);
 });
 
+Deno.test("LES ICÔNES DU FORUM : 33ccpnu4 est du neuf, ydbknr7n du lu (30 décembre)", () => {
+  //  Ce que Forumactif sert depuis que les icônes sont des liens courts :
+  //  le texte de remplacement est la catégorie suivie du nom du fichier.
+  assertEquals(estNonLu("Zones Palier 1 33ccpnu4", "https://tinyurl.com/33ccpnu4"), true);
+  assertEquals(estNonLu("Zones Palier 1 Ydbknr7n", "https://tinyurl.com/ydbknr7n"), false);
+  //  Et une image dont le nom CONTIENT le code ne compte pas.
+  assertEquals(estNonLu("", "https://tinyurl.com/x33ccpnu4x"), false);
+});
+
 Deno.test("les initiales sautent les petits mots", () => {
   assertEquals(initiales("Maître du Jeu"), "MJ");
   assertEquals(initiales("Jake Dalziel"), "JD");
