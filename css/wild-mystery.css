@@ -23781,6 +23781,48 @@ body.wm-focus-visible #modernbb :focus-visible {
   color: var(--wm-texte-doux);
 }
 
+#modernbb .wm-carnet .wm-liens__pas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-6, 6px);
+  margin: var(--wm-espace-8, 8px) 0 0;
+  padding: 0;
+  counter-reset: pas;
+  list-style: none;
+}
+
+#modernbb .wm-carnet .wm-liens__pas[hidden] {
+  display: none;
+}
+
+#modernbb .wm-carnet .wm-liens__pas-un {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wm-espace-10, 10px);
+  margin: 0;
+  color: var(--wm-texte-corps, #4e3b30);
+  counter-increment: pas;
+  font-size: var(--wm-taille-normal, 13.5px);
+  line-height: 1.5;
+}
+
+#modernbb .wm-carnet .wm-liens__pas-un::before {
+  flex: 0 0 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-fond-surface, #fffbf7);
+  content: counter(pas);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 20px;
+  text-align: center;
+}
+
+#modernbb .wm-liens__bandeau--bas {
+  margin-bottom: 0;
+}
+
 #modernbb .wm-liens__bandeau-boutons {
   display: flex;
   flex-wrap: wrap;

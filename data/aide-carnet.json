@@ -320,7 +320,7 @@
         "Rien n'est obligatoire : remplis ce que tu veux. Tout s'enregistre au fil de l'eau.",
         "L'aperçu à droite montre la fiche telle qu'elle sortira, sur ordinateur ou sur téléphone.",
         "Chaque champ et chaque partie a un interrupteur : allumé, il part dans la fiche ; éteint, il reste dans ton carnet.",
-        "« Publier ma fiche » copie le texte et ouvre le forum. C'est toi qui envoies.",
+        "« Publier ma fiche » ouvre un nouveau sujet avec ta fiche déjà écrite dedans. Relis, puis clique sur « Envoyer ».",
         "Après un changement, le bandeau du haut le dit : « Mettre à jour ma fiche » rouvre ton message avec la fiche à jour."
       ],
       "etapes": [

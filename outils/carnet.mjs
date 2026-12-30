@@ -4694,12 +4694,28 @@ const PUBLIEE_ET_CHANGEE = {
   });
   await q.click('[data-wm-carnet-onglet="mes-liens"]');
   await q.waitForTimeout(300);
-  await q.click("[data-wm-liens-publier]");
+  const etapes = await q.locator("[data-wm-liens-pas] li").allTextContents();
+  dire(
+    "PUBLIER S'EXPLIQUE EN TROIS ÉTAPES, chacune avec le nom de son bouton",
+    etapes.length === 3 && etapes[1].includes("« Publier ma fiche »") &&
+      etapes[2].includes("« Envoyer »"),
+    JSON.stringify(etapes),
+  );
+  if (Deno.args.includes("--photo-publier")) {
+    await q.screenshot({ path: "/tmp/publier-clair.png" });
+    await q.locator("[data-wm-liens-publier-bas]").scrollIntoViewIfNeeded();
+    await q.screenshot({ path: "/tmp/publier-bas.png" });
+    await q.setViewportSize({ width: 380, height: 780 });
+    await q.locator("[data-wm-liens-bandeau]").screenshot({ path: "/tmp/publier-tel.png" });
+    await q.setViewportSize({ width: 1440, height: 900 });
+  }
+  //  LE BOUTON DU BAS fait la même chose que celui du bandeau.
+  await q.click("[data-wm-liens-publier-bas]");
   await q.waitForTimeout(300);
   const ouvertures = await q.evaluate(() => globalThis.ouvertures);
   dire(
     "la première publication ouvre un NOUVEAU SUJET",
-    ouvertures?.length === 1 && /mode=newtopic/.test(ouvertures[0]),
+    ouvertures?.length === 1 && ouvertures[0] === "/post?f=78&mode=newtopic&wm=fiche",
     JSON.stringify({ ouvertures }),
   );
   await q.close();

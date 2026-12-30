@@ -51,6 +51,14 @@ export function adresseQuiVeutLaFiche(recherche: string): boolean {
   return new URLSearchParams(recherche).get("mode") === "newtopic";
 }
 
+/** On arrive de « Publier ma fiche » : le carnet a mis `wm=fiche` dans
+ *  l'adresse. Le clic a déjà été fait là-bas, on n'en demande pas un
+ *  deuxième. Venu de « Nouveau sujet », rien ne s'écrit sans clic. */
+export function vientDuCarnet(recherche: string): boolean {
+  return adresseQuiVeutLaFiche(recherche) &&
+    new URLSearchParams(recherche).get("wm") === "fiche";
+}
+
 export type RouagesDeLaFiche = {
   doc?: Document;
   /** Le texte de la fiche, ou `null` si on n'a pas pu le lire. */
@@ -93,6 +101,11 @@ export function poserLeBoutonDeLaFiche(r: RouagesDeLaFiche): boolean {
   resultat.setAttribute("data-wm-fiche-resultat", "");
   rangee.append(resultat);
 
+  const seule = vientDuCarnet(doc.defaultView?.location.search ?? "");
+  //  LE CARNET A AUSSI COPIÉ LE TEXTE : si l'écriture échoue, il reste
+  //  à le coller, et on le dit.
+  const secours = seule ? " Ou clique dans le message et colle : ta fiche est copiée." : "";
+
   faire.addEventListener("click", () => {
     faire.disabled = true;
     void (async () => {
@@ -102,18 +115,26 @@ export function poserLeBoutonDeLaFiche(r: RouagesDeLaFiche): boolean {
         //  posté dans le répertoire y reste, et personne ne saura
         //  qu'il attendait le carnet.
         resultat.textContent = "Ta fiche n'a pas pu être lue. Ouvre ton carnet de bord, " +
-          "onglet « Ma fiche de liens », et publie-la de là.";
+          "onglet « Ma fiche de liens », et publie-la de là." + secours;
         faire.disabled = false;
         return;
       }
       const ed = editeurDeLaPage(doc);
       if (ed === null || !ecrire(ed, texte)) {
-        resultat.textContent = "L'éditeur n'a pas répondu. Recharge la page.";
+        resultat.textContent = "L'éditeur n'a pas répondu. Recharge la page." + secours;
         faire.disabled = false;
         return;
       }
       poserLeTitre(doc, r.titre());
-      resultat.textContent = "Ta fiche est écrite. Relis-la, et envoie.";
+      resultat.textContent = "Ta fiche est écrite dans le message, plus bas. Relis-la, puis " +
+        "clique sur « Envoyer ».";
+      if (seule) {
+        dit.remove();
+        faire.remove();
+        //  L'ÉDITEUR A PRIS LE FOCUS, et la bannière occupe tout le haut :
+        //  on ramène la page sur ce qui vient de se passer.
+        rangee.scrollIntoView({ block: "center" });
+      }
       //  L'ENVOI EST RETENU : en arrivant sur le sujet, la page dira au
       //  carnet que cette fiche-là est publiée, et à jour.
       doc.querySelector("#text_editor_textarea")?.closest("form")?.addEventListener(
@@ -130,6 +151,7 @@ export function poserLeBoutonDeLaFiche(r: RouagesDeLaFiche): boolean {
   const editeur = doc.querySelector("#text_editor_textarea");
   const ou = editeur?.closest("form") ?? doc.querySelector("#main-content") ?? doc.body;
   ou?.prepend(rangee);
+  if (seule && String(editeurDeLaPage(doc)?.val() ?? "").trim() === "") faire.click();
   return true;
 }
 

@@ -694,6 +694,57 @@ console.log("\n── le bouton, sur /post?f=78&mode=newtopic ──");
   await p.close();
 }
 
+// ── 1 bis · venu de « Publier ma fiche », tout s'écrit seul ─────────
+//
+//  « Quand je clique sur publier ça me fait un sujet vide » — 30
+//  décembre. Il fallait trouver un second bouton, sous la bannière.
+{
+  const { p, erreurs } = await monter({
+    adresse: "/post?f=78&mode=newtopic&wm=fiche",
+    html: POSTER({}),
+  });
+  await p.waitForTimeout(500);
+  const vu = await p.evaluate(() => ({
+    editeur: String(globalThis.__ecritDansEditeur ?? ""),
+    titre: document.querySelector('input[name="subject"]')?.value ?? "",
+    dit: (document.querySelector("[data-wm-fiche-resultat]")?.textContent ?? "").trim(),
+    bouton: document.querySelector("[data-wm-fiche-ecrire]") !== null,
+    envoye: globalThis.__envoye === true,
+  }));
+  ok(
+    "PUBLIER DEPUIS LE CARNET REMPLIT LE SUJET SANS AUTRE CLIC, titre compris",
+    vu.editeur.includes("wm-fdl") && vu.titre === "Jake Dalziel" && !vu.bouton &&
+      vu.dit.includes("Envoyer"),
+    { ...vu, editeur: vu.editeur.slice(0, 40) },
+  );
+  ok("et rien n'est envoyé à sa place", !vu.envoye && erreurs.length === 0, erreurs);
+  await p.close();
+}
+{
+  const { p } = await monter({
+    adresse: "/post?f=78&mode=newtopic&wm=fiche",
+    html: POSTER({ brouillon: "déjà écrit" }),
+  });
+  await p.waitForTimeout(400);
+  const vu = await p.evaluate(() => ({
+    ecrit: globalThis.__ecritDansEditeur ?? null,
+    bouton: document.querySelector("[data-wm-fiche-ecrire]") !== null,
+  }));
+  ok("un brouillon commencé attend le clic", vu.ecrit === null && vu.bouton, vu);
+  await p.close();
+}
+{
+  const { p } = await monter({
+    adresse: "/post?f=78&mode=newtopic&wm=fiche",
+    html: POSTER({}),
+    laissez: false,
+  });
+  await p.waitForTimeout(400);
+  const dit = await p.textContent("[data-wm-fiche-resultat]");
+  ok("si elle ne peut pas être lue, on propose de la coller", dit.includes("colle"), dit);
+  await p.close();
+}
+
 // ── 2 · là où il ne doit pas se poser ───────────────────────────────
 console.log("\n── et là où il ne se pose pas ──");
 for (
@@ -1273,7 +1324,7 @@ console.log("\n── l'édition demandée par « Actualiser » ──");
       //  classes. Le banc écrivait `class="wm-fdl"` seule, et passait
       //  pendant que les vraies fiches n'étaient jamais remplacées (27 déc.).
       brouillon: '<div class="wm-fdl wm-fdl--identite-onglets wm-fdl--lac">' +
-        '<div>l\'ancienne fiche</div></div>\n[i]Un mot à moi.[/i]',
+        "<div>l'ancienne fiche</div></div>\n[i]Un mot à moi.[/i]",
       titre: "Jake Dalziel",
     }),
   });

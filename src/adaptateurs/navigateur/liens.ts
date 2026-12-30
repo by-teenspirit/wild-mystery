@@ -87,7 +87,10 @@ export const FORUM_DES_FICHES = FORUM_DU_DEPOT;
 export function adresseDePublication(e: EtatDeLaFiche | null): string {
   const message = e === null ? null : e.messageId;
   if (message !== null) return adresseDActualisation(message);
-  return `/post?f=${FORUM_DES_FICHES}&mode=newtopic`;
+  //  `wm=fiche` DIT À LA PAGE DE SE REMPLIR TOUTE SEULE. Sans lui, on
+  //  arrivait sur un sujet vide : « quand je clique sur publier ça me
+  //  fait un sujet vide » (30 décembre).
+  return `/post?f=${FORUM_DES_FICHES}&mode=newtopic&wm=fiche`;
 }
 
 /** Ce que le bandeau dit, selon l'état. */
@@ -95,6 +98,25 @@ export function motDeLEtat(e: EtatDeLaFiche | null): string {
   if (e === null || e.publieLe === null) return "Ta fiche n'est pas encore publiée.";
   if (e.aChange) return "Ta fiche a changé depuis que tu l'as publiée.";
   return "Ta fiche publiée est à jour.";
+}
+
+/** Ce qu'il reste à faire, étape par étape.
+ *
+ *  « Si elle est perdue, c'est qu'on explique pas assez bien » (30
+ *  décembre). La phrase d'avant parlait d'un deuxième bouton que rien ne
+ *  montrait. Une étape, un geste, et le nom exact du bouton. */
+export function lesPas(jamais: boolean, bouton: string): readonly string[] {
+  return jamais
+    ? [
+      "Remplis ta fiche juste en dessous. Rien n'est obligatoire, et tout s'enregistre tout seul.",
+      `Clique sur « ${bouton} ». Un nouvel onglet s'ouvre sur le forum, avec ta fiche déjà écrite.`,
+      "Dans cet onglet, clique sur « Envoyer ». C'est en ligne !",
+    ]
+    : [
+      `Clique sur « ${bouton} ». Ton message s'ouvre dans un nouvel onglet, avec la nouvelle ` +
+      "version déjà écrite.",
+      "Dans cet onglet, clique sur « Envoyer ».",
+    ];
 }
 
 export function motDuBouton(e: EtatDeLaFiche | null): string {
@@ -168,16 +190,52 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
   };
   let etat: EtatDeLaFiche | null = null;
 
+  const pas = doc.createElement("ol");
+  pas.className = "wm-liens__pas";
+  pas.setAttribute("data-wm-liens-pas", "");
+  etatSous.after(pas);
+  //  LE MÊME BOUTON EN BAS : la fiche est longue, et on la finit loin du
+  //  bandeau.
+  const fin = doc.querySelector('[data-wm-carnet-page="mes-liens"] .wm-atelier__blocs');
+  const enBas = fin === null ? null : doc.createElement("button");
+  if (fin !== null && enBas !== null) {
+    const rangee = doc.createElement("div");
+    rangee.className = "wm-liens__bandeau wm-liens__bandeau--bas";
+    const mot = doc.createElement("p");
+    mot.className = "wm-liens__bandeau-titre";
+    mot.textContent = "Ta fiche te plaît ?";
+    enBas.type = "button";
+    enBas.className = "wm-carnet__bouton wm-carnet__bouton--plein";
+    enBas.setAttribute("data-wm-liens-publier-bas", "");
+    enBas.addEventListener("click", () => publier.click());
+    rangee.append(mot, enBas);
+    fin.append(rangee);
+  }
+
   const peindreLEtat = () => {
     etatDit.textContent = motDeLEtat(etat);
     publier.textContent = motDuBouton(etat);
     const sujet = etat === null ? null : etat.sujetId;
     voir.hidden = sujet === null;
     if (sujet !== null) voir.href = adresseDuSujet(sujet);
-    etatSous.textContent = etat === null || etat.publieLe === null
-      ? "Le bouton copie le texte et ouvre le formulaire du forum. C'est toi qui envoies."
-      : `Publiée le ${new Date(etat.publieLe).toLocaleDateString("fr-FR")}. ` +
-        "Mettre à jour rouvre ton message avec le nouveau contenu — tu relis, tu valides.";
+    const bouton = motDuBouton(etat);
+    if (enBas !== null) enBas.textContent = bouton;
+    const jamais = etat === null || etat.publieLe === null;
+    const aFaire = jamais || etat?.aChange === true;
+    pas.hidden = !aFaire;
+    etatSous.hidden = jamais;
+    etatSous.textContent = jamais
+      ? ""
+      : `Publiée le ${new Date(etat?.publieLe ?? "").toLocaleDateString("fr-FR")}. ` +
+        (aFaire ? "Les autres voient encore l'ancienne version :" : "Tu n'as rien à faire.");
+    pas.replaceChildren(
+      ...lesPas(jamais, bouton).map((mot) => {
+        const li = doc.createElement("li");
+        li.className = "wm-liens__pas-un";
+        li.textContent = mot;
+        return li;
+      }),
+    );
   };
 
   //  ── MES CATÉGORIES (0174) ────────────────────────────────────────
@@ -897,14 +955,13 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       await relireLEtat();
       if (etat === null) return;
       //  LE TEXTE EST AUSSI COPIÉ, au cas où l'éditeur ne se laisserait
-      //  pas remplir : la page d'édition l'écrit elle-même dans le
-      //  message, et le bouton du forum fait de même pour un nouveau
-      //  sujet.
+      //  pas remplir : la page d'édition et celle d'un nouveau sujet
+      //  l'écrivent elles-mêmes dans le message.
       await navigator.clipboard?.writeText(etat.texte).catch(() => {});
-      etatSous.textContent = etat.messageId === null
-        ? "Le forum s'ouvre sur un nouveau sujet : « Écrire ma fiche de liens » la remplit. " +
-          "Envoie, et le carnet la retrouvera."
-        : "Ton message s'ouvre avec ta fiche à jour dedans. Relis, et envoie.";
+      etatSous.hidden = false;
+      etatSous.textContent = "Regarde l'onglet qui vient de s'ouvrir : ta fiche y est déjà " +
+        "écrite. Il te reste à cliquer sur « Envoyer ».";
+      pas.hidden = true;
       //  PLUS DE NUMÉROS À TAPER : la page du sujet dit au carnet où la
       //  fiche est partie, quand son auteur l'ouvre.
       globalThis.open(adresseDePublication(etat), "_blank", "noopener");

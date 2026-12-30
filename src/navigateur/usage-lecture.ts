@@ -213,6 +213,7 @@ const GESTES: Readonly<Record<string, string>> = {
   "wm-histoire__lie-oter": "« Détacher » (un RP d'un moment)",
   "wm-liens-ajouter": "« Ajouter le lien »",
   "wm-liens-publier": "« Publier ma fiche »",
+  "wm-liens-publier-bas": "« Publier ma fiche »",
   "wm-liens-voir": "« Voir le sujet » (la fiche)",
   //  Mes boîtes.
   "wm-boites-bouger": "« Ranger » (un Pokémon)",
