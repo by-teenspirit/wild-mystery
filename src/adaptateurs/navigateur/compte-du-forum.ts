@@ -33,6 +33,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { compteDansLaPage, type CompteDuForum } from "../../navigateur/compte-du-forum.ts";
+import { retenirLeMembre } from "./auth-supabase.ts";
 import { type ChampDeProfil, cleParmiLesChamps } from "../../navigateur/cle-de-liaison.ts";
 
 export const PAGE_DU_PROFIL = "/profile?mode=editprofile";
@@ -76,6 +77,7 @@ export async function profilQuiRegarde(
   //  ferait croire que le staff a oublié la clé de quelqu'un.
   const cle = compte === null ? null : cleParmiLesChamps(champsDuProfil(code));
   garde = { compte, cle };
+  retenirLeMembre(compte?.id ?? null);
   return garde;
 }
 

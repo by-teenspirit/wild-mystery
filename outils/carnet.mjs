@@ -717,6 +717,12 @@ async function monter(
   await q.route("**/*", (route) => {
     const u = new URL(route.request().url());
     const entetes = route.request().headers();
+    //  AVEC QUI L'ON EST CONNECTÉE (0208). La page n'a pas `_userdata` :
+    //  sans cet en-tête, Zed lisait la chronologie d'Ozias.
+    if (
+      u.pathname.startsWith("/rest/v1/") && /^Bearer /.test(entetes.authorization ?? "") &&
+      entetes.authorization !== `Bearer ${entetes.apikey}` && !entetes["x-wm-membre"]
+    ) soucis.push("demande sans le personnage connecté : " + u.pathname);
 
     //  L'ENVOI DU LIEN.
     //
@@ -8748,7 +8754,8 @@ if (soucis.length > 0) console.log("\n-- ce qui reste --\n" + soucis.join("\n"))
     renvoi: document.querySelector("[data-wm-carnet-renvoyer]")?.disabled,
     attente: document.querySelector("[data-wm-carnet-renvoi-attente]")?.textContent ?? "",
     bloque: document.querySelector("[data-wm-carnet-bloque]")?.hidden === false &&
-      document.querySelector("[data-wm-carnet-bloque] a")?.getAttribute("href") === "/t995-demandes",
+      document.querySelector("[data-wm-carnet-bloque] a")?.getAttribute("href") ===
+        "/t995-demandes",
   }));
   dire(
     "« REGARDE TES E-MAILS », LES SPAMS NOMMÉS, LE QUART D'HEURE DIT",
@@ -8758,7 +8765,8 @@ if (soucis.length > 0) console.log("\n-- ce qui reste --\n" + soucis.join("\n"))
   );
   dire(
     "LA BARRE PASSE À L'ÉTAPE 3, ET LE RENVOI ATTEND 45 SECONDES",
-    lEtat.etape === "3" && lEtat.renvoi === true && /0:4[45]/.test(lEtat.attente) && lEtat.bloque,
+    lEtat.etape === "3" && lEtat.renvoi === true && /0:4[45]/.test(lEtat.attente) &&
+      lEtat.bloque,
     JSON.stringify(lEtat),
   );
   //  LE RENVOI EST UN SECOND CHOIX, mais il existe : une faute de
@@ -8798,7 +8806,9 @@ if (soucis.length > 0) console.log("\n-- ce qui reste --\n" + soucis.join("\n"))
     await q.waitForTimeout(400);
     const vu = await q.evaluate(() => ({
       etape: document.querySelector("[data-wm-carnet-progres]")?.dataset.etape,
-      faite: document.querySelector("[data-wm-carnet-etape-validation]")?.classList.contains("wm-carnet__etape--faite"),
+      faite: document.querySelector("[data-wm-carnet-etape-validation]")?.classList.contains(
+        "wm-carnet__etape--faite",
+      ),
       titre: document.querySelector("[data-wm-carnet-etape-validation-titre]")?.textContent,
       etapes: document.querySelectorAll(".wm-carnet__etapes > .wm-carnet__etape").length,
       formulaire: document.querySelector("[data-wm-carnet-liaison]")?.hidden === false,
@@ -8806,7 +8816,8 @@ if (soucis.length > 0) console.log("\n-- ce qui reste --\n" + soucis.join("\n"))
     }));
     dire(
       "VALIDÉ : l'étape 1 est cochée, la barre est à 2, le formulaire est là",
-      vu.etape === "2" && vu.faite === true && /validée/.test(vu.titre ?? "") && vu.etapes === 3 &&
+      vu.etape === "2" && vu.faite === true && /validée/.test(vu.titre ?? "") &&
+        vu.etapes === 3 &&
         vu.formulaire && !vu.attente,
       JSON.stringify(vu),
     );
@@ -8830,12 +8841,15 @@ if (soucis.length > 0) console.log("\n-- ce qui reste --\n" + soucis.join("\n"))
     const ensuite = await q.evaluate(() => ({
       formulaire: document.querySelector("[data-wm-carnet-liaison]")?.hidden === false,
       etape: document.querySelector("[data-wm-carnet-progres]")?.dataset.etape,
-      faite: document.querySelector("[data-wm-carnet-etape-validation]")?.classList.contains("wm-carnet__etape--faite"),
+      faite: document.querySelector("[data-wm-carnet-etape-validation]")?.classList.contains(
+        "wm-carnet__etape--faite",
+      ),
       focus: document.activeElement?.id,
     }));
     dire(
       "« ESSAYER QUAND MÊME » ROUVRE LE FORMULAIRE, sans écrire « validée »",
-      ensuite.formulaire && ensuite.etape === "2" && ensuite.faite === false && ensuite.focus === "wm-courriel",
+      ensuite.formulaire && ensuite.etape === "2" && ensuite.faite === false &&
+        ensuite.focus === "wm-courriel",
       JSON.stringify(ensuite),
     );
     if (Deno.args.includes("--photo")) {
@@ -8846,7 +8860,9 @@ if (soucis.length > 0) console.log("\n-- ce qui reste --\n" + soucis.join("\n"))
   {
     const { q } = await monter({ laissez: null });
     await q.waitForTimeout(400);
-    const formulaire = await q.evaluate(() => document.querySelector("[data-wm-carnet-liaison]")?.hidden === false);
+    const formulaire = await q.evaluate(() =>
+      document.querySelector("[data-wm-carnet-liaison]")?.hidden === false
+    );
     dire("LA BASE NE RÉPOND PAS : le formulaire, dans le doute", formulaire);
     await q.close();
   }
@@ -8867,24 +8883,28 @@ if (soucis.length > 0) console.log("\n-- ce qui reste --\n" + soucis.join("\n"))
       titre: b.querySelector(".wm-visite__titre")?.textContent,
       onglet: c.dataset.wmCarnetOnglet,
       aCote: rb.left >= rc.right - 1 || rb.top >= rc.bottom - 1,
-      dansLEcran: rb.left >= 0 && rb.right <= innerWidth && rb.top >= 0 && rb.bottom <= innerHeight,
+      dansLEcran: rb.left >= 0 && rb.right <= innerWidth && rb.top >= 0 &&
+        rb.bottom <= innerHeight,
     };
   });
   dire(
     "À LA PREMIÈRE OUVERTURE, LA VISITE MONTRE LE DASHBOARD, BULLE À CÔTÉ",
-    premiere?.compte === "1 sur 6" && premiere?.onglet === "mon-jeu" && premiere.aCote && premiere.dansLEcran,
+    premiere?.compte === "1 sur 6" && premiere?.onglet === "mon-jeu" && premiere.aCote &&
+      premiere.dansLEcran,
     JSON.stringify(premiere),
   );
   if (Deno.args.includes("--photo")) await q.screenshot({ path: "carnet-visite.png" });
   for (let i = 0; i < 5; i++) await q.click(".wm-visite__bouton:not(.wm-visite__bouton--doux)");
   const derniere = await q.evaluate(() => ({
     compte: document.querySelector(".wm-visite__compte")?.textContent,
-    bouton: document.querySelector(".wm-visite__bouton:not(.wm-visite__bouton--doux)")?.textContent,
+    bouton: document.querySelector(".wm-visite__bouton:not(.wm-visite__bouton--doux)")
+      ?.textContent,
     onglet: document.querySelector(".wm-visite__cible")?.dataset.wmCarnetOnglet,
   }));
   dire(
     "SIX ARRÊTS, LE DERNIER SUR LE POKÉDEX, ET « C'EST PARTI ! »",
-    derniere.compte === "6 sur 6" && derniere.onglet === "mon-pokedex" && /C'est parti/.test(derniere.bouton ?? ""),
+    derniere.compte === "6 sur 6" && derniere.onglet === "mon-pokedex" &&
+      /C'est parti/.test(derniere.bouton ?? ""),
     JSON.stringify(derniere),
   );
   await q.click(".wm-visite__bouton:not(.wm-visite__bouton--doux)");
@@ -8893,14 +8913,20 @@ if (soucis.length > 0) console.log("\n-- ce qui reste --\n" + soucis.join("\n"))
     vue: localStorage.getItem("wm.carnet.visite-vue") !== null,
     cible: document.querySelectorAll(".wm-visite__cible").length,
   }));
-  dire("ELLE SE FERME ET S'EN SOUVIENT", fermee.bulle === 0 && fermee.vue && fermee.cible === 0, JSON.stringify(fermee));
+  dire(
+    "ELLE SE FERME ET S'EN SOUVIENT",
+    fermee.bulle === 0 && fermee.vue && fermee.cible === 0,
+    JSON.stringify(fermee),
+  );
   await q.reload();
   await q.waitForTimeout(900);
   const plus = await q.evaluate(() => document.querySelectorAll(".wm-visite__bulle").length);
   dire("ELLE NE S'IMPOSE PLUS AU RETOUR", plus === 0, String(plus));
   await q.click("[data-wm-carnet-visite]");
   await q.waitForTimeout(150);
-  const revue = await q.evaluate(() => document.querySelector(".wm-visite__compte")?.textContent);
+  const revue = await q.evaluate(() =>
+    document.querySelector(".wm-visite__compte")?.textContent
+  );
   dire("« REVOIR LA VISITE » LA RELANCE", revue === "1 sur 6", String(revue));
   await q.keyboard.press("Escape");
   const echap = await q.evaluate(() => document.querySelectorAll(".wm-visite__bulle").length);

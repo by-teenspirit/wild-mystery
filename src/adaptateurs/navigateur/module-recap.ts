@@ -474,7 +474,12 @@ export type DependancesDuRecap = {
   readonly decor: Decor;
   /** Relit la base. Appelée au chargement, puis au retour sur
    *  l'onglet. */
-  readonly lire: () => Promise<{ sujet: MonSujet | null; mien: LigneEnAttente | null }>;
+  /** `null` : cette personne ne joue pas dans ce sujet, on ne pose
+   *  rien. À ne pas confondre avec `sujet: null`, « pas pu lire », qui
+   *  affiche « Carnet non relié ». */
+  readonly lire: () => Promise<
+    { sujet: MonSujet | null; mien: LigneEnAttente | null } | null
+  >;
 };
 
 const ID = "wm-recap";
@@ -487,8 +492,8 @@ const ID = "wm-recap";
  *  récapitulatif à montrer. */
 export async function poserLeRecap(d: DependancesDuRecap): Promise<boolean> {
   const { doc, decor } = d;
-  const { sujet, mien } = await d.lire();
-  const blocs = blocsDuRecap(sujet, mien);
+  const lu = await d.lire();
+  const blocs = lu === null ? [] : blocsDuRecap(lu.sujet, lu.mien);
 
   const ancien = doc.getElementById(ID);
   if (blocs.length === 0) {

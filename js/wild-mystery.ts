@@ -1295,9 +1295,7 @@ async function poserLeRecapitulatif(): Promise<void> {
 
       const lignes = lignesDepuis(lignesBrutes);
       if (lignes.length === 0 || moi === null) {
-        return aEcritIci || enJeuIci
-          ? { sujet: sien, mien: null }
-          : { sujet: null, mien: null };
+        return aEcritIci || enJeuIci ? { sujet: sien, mien: null } : null;
       }
 
       const tout = cumuler([...parJoueur(lignes).values()].flat());
@@ -1350,7 +1348,7 @@ async function poserLeRecapitulatif(): Promise<void> {
       //  LE TROISIÈME SIGNAL : une ligne de registre à son nom dans ce
       //  sujet. C'est le plus fort des trois — elle a agi ici — et
       //  c'est le seul qui survit au changement de page.
-      if (!aEcritIci && !enJeuIci && mienne === null) return { sujet: null, mien: null };
+      if (!aEcritIci && !enJeuIci && mienne === null) return null;
       return { sujet: sien, mien: mienne?.ligne ?? null };
     },
   });

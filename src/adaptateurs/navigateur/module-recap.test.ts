@@ -15,7 +15,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { assertEquals } from "@std/assert";
-import { adresseDuSprite } from "./module-recap.ts";
+import { adresseDuSprite, poserLeRecap } from "./module-recap.ts";
 
 const DEPOT = "https://by-teenspirit.github.io/wild-mystery";
 
@@ -55,4 +55,24 @@ Deno.test("UN NUMÉRO QUI N'EN EST PAS UN NON PLUS", () => {
   assertEquals(adresseDuSprite(DEPOT, 0), null);
   assertEquals(adresseDuSprite(DEPOT, -1), null);
   assertEquals(adresseDuSprite(DEPOT, 1.5), null);
+});
+
+Deno.test("QUI NE JOUE PAS ICI NE LIT PAS « Carnet non relié »", async () => {
+  //  « Ça m'affiche toujours carnet non relié sur le côté » — 30
+  //  décembre. Le carnet l'était : elle n'avait pas encore écrit dans
+  //  ce sujet, et le panneau confondait les deux.
+  let pose = false;
+  const doc = {
+    getElementById: () => null,
+    createElement: () => {
+      pose = true;
+      throw new Error("rien ne doit se dessiner");
+    },
+  } as unknown as Document;
+  const fait = await poserLeRecap({
+    doc,
+    decor: { depot: DEPOT, vignettes: null },
+    lire: () => Promise.resolve(null),
+  });
+  assertEquals([fait, pose], [false, false]);
 });

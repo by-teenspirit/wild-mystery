@@ -1,11 +1,18 @@
 import { assertEquals } from "@std/assert";
-import { enTeteDuMembre } from "./auth-supabase.ts";
+import { enTeteDuMembre, retenirLeMembre } from "./auth-supabase.ts";
 
 Deno.test("LE COMPTE CONNECTÉ AU FORUM part avec chaque demande (0208)", () => {
   assertEquals(enTeteDuMembre({ user_id: 8, session_logged_in: 1 }), { "x-wm-membre": "8" });
   for (const u of [undefined, null, {}, { user_id: -1, session_logged_in: 0 }]) {
     assertEquals(enTeteDuMembre(u), {});
   }
+});
+
+Deno.test("SANS `_userdata`, le membre lu dans le profil prend le relais", () => {
+  retenirLeMembre(9);
+  assertEquals(enTeteDuMembre(), { "x-wm-membre": "9" });
+  retenirLeMembre(null);
+  assertEquals(enTeteDuMembre(), {});
 });
 
 Deno.test("AUCUNE DEMANDE AVEC LE JETON NE L'OUBLIE", async () => {

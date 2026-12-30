@@ -171,13 +171,22 @@ export async function appelerAvecLeJeton(
   });
 }
 
+/** Le membre lu ailleurs que dans la page. LE CARNET N'A PAS
+ *  `_userdata` : sans ce relais, aucune de ses demandes ne disait avec
+ *  qui l'on est connectée, et Zed lisait la chronologie d'Ozias. */
+let membreLu: { user_id: number; session_logged_in: 1 } | undefined;
+
+export function retenirLeMembre(id: number | null): void {
+  membreLu = id === null ? undefined : { user_id: id, session_logged_in: 1 };
+}
+
 /** Le compte du forum avec qui l'on est connectée, dit à la base (0208).
  *
  *  UNE CONNEXION PORTE PLUSIEURS PERSONNAGES : sans ce mot, la base
  *  prenait le premier venu, et Ozias voyait l'équipe d'Erin. Ce n'est
  *  pas une preuve : elle ne choisit que parmi ceux du jeton. */
 export function enTeteDuMembre(
-  u: unknown = (globalThis as { _userdata?: unknown })._userdata,
+  u: unknown = (globalThis as { _userdata?: unknown })._userdata ?? membreLu,
 ): Record<string, string> {
   const d = (u ?? {}) as { user_id?: unknown; session_logged_in?: unknown };
   const n = Number(d.user_id);

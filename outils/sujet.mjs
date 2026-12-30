@@ -4218,8 +4218,13 @@ await calme.close();
 //  lire » n'est pas « il n'y a rien à montrer ». Le premier se dit,
 //  le second se tait. Un joueur dont l'équipe est vide reçoit un
 //  objet vide, pas une absence : les deux cas se distinguent.
+//
+//  À QUI JOUE ICI, ET À PERSONNE D'AUTRE (30 décembre) : le mot se
+//  posait aussi pour qui n'avait pas encore écrit dans le sujet, carnet
+//  relié ou non.
 const invite = await monterAvecScript(ARIANE_ZONE, "https://exemple.test/t10-un-sujet", {
   largeur: 1920,
+  compte: "Compte de test",
 });
 await invite.waitForTimeout(500);
 const sansCarnet = await invite.evaluate(() => {
@@ -4252,6 +4257,16 @@ dire(
   `${sansCarnet?.blocs} bloc(s)`,
 );
 await invite.close();
+
+const passante = await monterAvecScript(ARIANE_ZONE, "https://exemple.test/t10-un-sujet", {
+  largeur: 1920,
+});
+await passante.waitForTimeout(500);
+dire(
+  "MAIS PAS À QUI N'A RIEN ÉCRIT ICI",
+  await passante.evaluate(() => document.querySelector(".wm-recap") === null),
+);
+await passante.close();
 
 //  ══════════════════════════════════════════════════════════════════
 //  LA PAGINATION DU BAS

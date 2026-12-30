@@ -2606,8 +2606,8 @@ ${ecrireLeGeste(g2)}`;
   var ID = "wm-recap";
   async function poserLeRecap(d) {
     const { doc, decor } = d;
-    const { sujet, mien } = await d.lire();
-    const blocs = blocsDuRecap(sujet, mien);
+    const lu3 = await d.lire();
+    const blocs = lu3 === null ? [] : blocsDuRecap(lu3.sujet, lu3.mien);
     const ancien = doc.getElementById(ID);
     if (blocs.length === 0) {
       ancien?.remove();
