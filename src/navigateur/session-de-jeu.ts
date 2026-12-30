@@ -94,3 +94,37 @@ export function adresseSansJeton(adresse: string, fragment: string): string {
   const sansFragment = adresse.split("#")[0];
   return sansFragment;
 }
+
+/** L'adresse e-mail avec laquelle la session a été ouverte, lue dans le
+ *  jeton. `null` s'il ne la porte pas ou s'il ne se lit pas.
+ *
+ *  POUR L'AFFICHER, JAMAIS POUR DÉCIDER : la signature n'est pas
+ *  vérifiée ici. Le 30 décembre, une joueuse s'était reliée avec une
+ *  adresse et avait été validée avec une autre ; la page lui disait
+ *  « cette adresse » sans dire laquelle, et personne ne pouvait le voir. */
+export function adresseDuJeton(jeton: string): string | null {
+  const charge = jeton.split(".")[1];
+  if (charge === undefined) return null;
+  try {
+    const octets = Uint8Array.from(
+      atob(charge.replace(/-/g, "+").replace(/_/g, "/")),
+      (c) => c.charCodeAt(0),
+    );
+    const lu: unknown = JSON.parse(new TextDecoder().decode(octets));
+    const adresse = (lu as { email?: unknown } | null)?.email;
+    return typeof adresse === "string" && adresse !== "" ? adresse : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Ce qu'on dit à qui est reliée, sans qu'aucun personnage ne réponde. */
+export function motSansPersonnage(pseudo: string, adresse: string | null): string {
+  const qui = pseudo || "ce compte";
+  return adresse === null
+    ? `Connectée en tant que ${qui}, mais aucun personnage n'est rattaché à l'adresse que tu as utilisée. Si tu en as une ` +
+      `autre, écris-la au-dessus et redemande un lien. Sinon, préviens le staff.`
+    : `Tu t'es reliée avec ${adresse}, mais ${qui} n'est pas enregistré à cette adresse. ` +
+      `Si tu en as donné une autre au staff, écris-la au-dessus et redemande un lien. ` +
+      `Sinon, donne celle-ci au staff : il l'enregistre, et tu n'as plus qu'à recharger la page.`;
+}

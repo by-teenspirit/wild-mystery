@@ -1391,7 +1391,11 @@
     tiers de la largeur laissait un trou à droite du titre et la page
     commençait de travers. La règle de lisibilité valait pour une
     colonne de prose ; ce n'en est pas une. */
+/*  LE CONTENEUR EST ICI, PAS SUR `__porte` : un élément ne se mesure pas
+    lui-même. Posé sur la porte, le passage à une colonne ne partait
+    jamais, et un téléphone gardait les deux (30 décembre). */
 #modernbb .wm-carnet__dehors {
+  container-type: inline-size;
   max-width: 980px;
 }
 
@@ -1413,7 +1417,6 @@
     finir sur la même ligne. C'est l'étirement qui donne sa hauteur à
     la rangée du bas, et sans lui la page se termine en escalier. */
 #modernbb .wm-carnet__porte {
-  container-type: inline-size;
   display: grid;
   gap: var(--wm-espace-18, 18px);
   grid-template-columns: minmax(0, 795fr) minmax(0, 371fr);
@@ -1448,7 +1451,7 @@
 }
 
 /*  SOUS 620 PX DE PANNEAU, LES DEUX ENCADRÉS S'EMPILENT. Mesuré sur le
-    conteneur `__porte` et pas sur l'écran : le carnet vit dans une
+    conteneur `__dehors` et pas sur l'écran : le carnet vit dans une
     colonne dont on ne connaît pas la largeur, et une `@media` a déjà
     menti une fois ce mois-ci sur l'organigramme de l'annexe 13. */
 @container (max-width: 620px) {

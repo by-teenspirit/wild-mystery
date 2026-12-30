@@ -109,10 +109,12 @@ import {
   oublierLeLaissez,
 } from "../src/adaptateurs/navigateur/laissez-garde.ts";
 import {
+  adresseDuJeton,
   adresseSansJeton,
   encoreBon,
   type Laissez,
   laissezDuFragment,
+  motSansPersonnage,
   refusDuFragment,
 } from "../src/navigateur/session-de-jeu.ts";
 import { configDepuis, type ConfigSupabase } from "../src/adaptateurs/navigateur/registre.ts";
@@ -924,16 +926,15 @@ async function ouvrirLeCarnet(): Promise<void> {
   //  La liaison compare l'adresse de la session à `joueur.courriel`,
   //  que LE STAFF renseigne à la validation (0029 : « la seule chose
   //  qui autorise une liaison »). Tant qu'il ne l'a pas fait, rien de
-  //  ce que la joueuse tente ne peut aboutir. Le message le dit
-  //  maintenant, et il s'arrête là.
+  //  ce que la joueuse tente ne peut aboutir.
+  //
+  //  Le 30 décembre, l'autre moitié du cas : l'adresse était bien
+  //  enregistrée, mais ce n'était pas celle de la session. Le message
+  //  nomme donc l'adresse utilisée, et donne les deux issues.
   if (lu === null) {
     poserLEtat(document, "dehors");
     montrerLaLiaison(true);
-    direLaLiaison(
-      `Connectée en tant que ${compte.pseudo || "ce compte"}, mais aucun personnage ` +
-        `n'est rattaché à cette adresse. C'est le staff qui l'enregistre à la ` +
-        `validation : préviens-le, il n'y a rien à faire de ton côté.`,
-    );
+    direLaLiaison(motSansPersonnage(compte.pseudo, adresseDuJeton(laissez.jeton)));
     brancherLaLiaison(config);
     return;
   }

@@ -1,10 +1,12 @@
 import { assert, assertEquals } from "@std/assert";
 import {
+  adresseDuJeton,
   adresseSansJeton,
   encoreBon,
   type Laissez,
   laissezDuFragment,
   MARGE_MS,
+  motSansPersonnage,
   refusDuFragment,
 } from "./session-de-jeu.ts";
 
@@ -91,4 +93,27 @@ Deno.test("et une adresse sans jeton n'est pas touchée", () => {
   const avecOnglet = "https://exemple.test/h17-mon-carnet#mon-pokedex";
   assertEquals(adresseSansJeton(avecOnglet, "#mon-pokedex"), avecOnglet);
   assert(adresseSansJeton(avecOnglet, "#mon-pokedex").includes("#mon-pokedex"));
+});
+
+const jwt = (charge: unknown) =>
+  `aaa.${
+    btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(charge))))
+      .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+  }.ccc`;
+
+Deno.test("l'adresse de la session se lit dans le jeton", () => {
+  assertEquals(adresseDuJeton(jwt({ email: "zoé+1@exemple.fr" })), "zoé+1@exemple.fr");
+});
+
+Deno.test("UN JETON ILLISIBLE NE FAIT RIEN TOMBER", () => {
+  for (const j of ["", "jeton-de-decor", "a.%%%.c", jwt({}), jwt(null), jwt({ email: 3 })]) {
+    assertEquals(adresseDuJeton(j), null, j);
+  }
+});
+
+Deno.test("le message nomme l'adresse utilisée, et dit quoi faire", () => {
+  const avec = motSansPersonnage("Eliott Vanner", "a@exemple.fr");
+  assert(avec.includes("a@exemple.fr") && avec.includes("Eliott Vanner"));
+  assert(/redemande un lien/.test(avec) && /staff/.test(avec));
+  assert(/redemande un lien/.test(motSansPersonnage("", null)));
 });

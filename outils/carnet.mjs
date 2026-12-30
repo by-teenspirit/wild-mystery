@@ -544,6 +544,7 @@ async function monter(
     rafraichissement = "ok",
     script = "neuf",
     valideeApres = false,
+    autreAdresse = null,
     brouillons = [],
     blocs = [],
     ecriture = "ok",
@@ -788,7 +789,7 @@ async function monter(
       liaisonJouee = true;
       return route.fulfill({
         contentType: "application/json",
-        body: JSON.stringify({ lies: 1, personnages: [] }),
+        body: JSON.stringify({ lies: autreAdresse === null ? 1 : 0, personnages: [] }),
       });
     }
 
@@ -1043,7 +1044,10 @@ async function monter(
     //  ── LE POKÉDEX DES FORMES (0200) ──────────────────────────────
     //  Un Onix mâle eu, la femelle pas encore.
     if (u.pathname.endsWith("/rest/v1/rpc/mon_pokedex_des_formes")) {
-      appels.push({ ou: "mon_pokedex_des_formes", corps: JSON.parse(route.request().postData() ?? "{}") });
+      appels.push({
+        ou: "mon_pokedex_des_formes",
+        corps: JSON.parse(route.request().postData() ?? "{}"),
+      });
       return route.fulfill({
         contentType: "application/json",
         body: JSON.stringify([
@@ -1842,7 +1846,7 @@ async function monter(
       //  LE STAFF A POSÉ L'ADRESSE APRÈS LA LIAISON. Tant que la liaison
       //  n'a pas été rejouée dans cette visite, la base ne connaît
       //  personne derrière cette connexion.
-      if (valideeApres && !liaisonJouee) {
+      if (autreAdresse !== null || (valideeApres && !liaisonJouee)) {
         return route.fulfill({ contentType: "application/json", body: "null" });
       }
       return route.fulfill({
@@ -1961,7 +1965,13 @@ async function monter(
     const expireLe = laissez === "perime" ? Date.now() - 1000 : Date.now() + 3_600_000;
     await q.addInitScript(
       (v) => localStorage.setItem("wm.carnet.laissez", v),
-      JSON.stringify({ jeton: JETON, rafraichir: RAFRAICHIR, expireLe }),
+      JSON.stringify({
+        jeton: autreAdresse === null
+          ? JETON
+          : `aaa.${btoa(JSON.stringify({ email: autreAdresse }))}.ccc`,
+        rafraichir: RAFRAICHIR,
+        expireLe,
+      }),
     );
   }
 
@@ -2599,6 +2609,47 @@ for (
       !/rattaché à cette adresse/i.test(vu.souci),
     JSON.stringify(vu),
   );
+  await q.close();
+}
+
+{
+  //  ── RELIÉE AVEC UNE AUTRE ADRESSE QUE CELLE DU STAFF ──────────────
+  //
+  //  30 décembre : « l'adresse mail pour faire le lien marche pas ». La
+  //  page disait « cette adresse » sans dire laquelle. Et la capture
+  //  venait d'un téléphone, où les deux colonnes ne s'empilaient pas.
+  const { q } = await monter({ autreAdresse: "autre@exemple.test" });
+  const lire = () =>
+    q.evaluate(() => {
+      const g = document.querySelector(".wm-carnet__geste").getBoundingClientRect();
+      const p = document.querySelector(".wm-carnet__presentation").getBoundingClientRect();
+      return {
+        dit: document.querySelector("[data-wm-carnet-lier-dit]")?.textContent ?? "",
+        empile: p.top >= g.bottom,
+        large: Math.round(g.width),
+        deborde: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+  const bureau = await lire();
+  dire(
+    "RELIÉE AVEC UNE AUTRE ADRESSE, LA PAGE DIT LAQUELLE ET QUOI FAIRE",
+    bureau.dit.includes("autre@exemple.test") && /redemande un lien/.test(bureau.dit) &&
+      bureau.empile === false,
+    JSON.stringify(bureau),
+  );
+  await q.setViewportSize({ width: 360, height: 780 });
+  await q.waitForTimeout(200);
+  const tel = await lire();
+  dire(
+    "AU TÉLÉPHONE, L'ACCUEIL DU CARNET TIENT EN UNE COLONNE",
+    tel.empile === true && tel.large >= 280 && tel.deborde <= 0,
+    JSON.stringify({ ...tel, dit: undefined }),
+  );
+  if (Deno.args.includes("--photo-lien")) {
+    await q.locator(".wm-carnet__dehors").screenshot({ path: "/tmp/lien-tel.png" });
+    await q.setViewportSize({ width: 1440, height: 900 });
+    await q.locator(".wm-carnet__dehors").screenshot({ path: "/tmp/lien-bureau.png" });
+  }
   await q.close();
 }
 
@@ -6858,7 +6909,8 @@ const { q: p, appels } = await monter();
   }));
   dire(
     "LES SEIZE CHIFFRES DE LA TRAINER CARD, et le compte des médailles",
-    vu.medailles === "9 / 110" && new RegExp(`^\\d+ \\/ ${AU_DEX}$`).test(vu.dex) && vu.stats.length === 16 &&
+    vu.medailles === "9 / 110" && new RegExp(`^\\d+ \\/ ${AU_DEX}$`).test(vu.dex) &&
+      vu.stats.length === 16 &&
       vu.stats.includes("zones visitées5 / 17"),
     JSON.stringify(vu),
   );
@@ -7800,7 +7852,9 @@ for (
   await q.click("[data-wm-dex-mode='formes']");
   await q.waitForTimeout(200);
   const pastille = await q.evaluate(() =>
-    document.querySelector("[data-wm-carnet-grille] [data-wm-espece='95'] [data-wm-dex-pastille]")
+    document.querySelector(
+      "[data-wm-carnet-grille] [data-wm-espece='95'] [data-wm-dex-pastille]",
+    )
       ?.textContent ?? null
   );
   dire(

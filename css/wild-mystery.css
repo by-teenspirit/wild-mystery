@@ -22083,11 +22083,11 @@ body.wm-focus-visible #modernbb :focus-visible {
 }
 
 #modernbb .wm-carnet__dehors {
+  container-type: inline-size;
   max-width: 980px;
 }
 
 #modernbb .wm-carnet__porte {
-  container-type: inline-size;
   display: grid;
   gap: var(--wm-espace-18, 18px);
   grid-template-columns: minmax(0, 795fr) minmax(0, 371fr);
