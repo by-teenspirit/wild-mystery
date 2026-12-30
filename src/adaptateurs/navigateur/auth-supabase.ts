@@ -165,7 +165,23 @@ export async function appelerAvecLeJeton(
       "Authorization": `Bearer ${jeton}`,
       "Content-Type": "application/json",
       "Accept": "application/json",
+      ...enTeteDuMembre(),
     },
     body: JSON.stringify(p === undefined ? {} : { p }),
   });
+}
+
+/** Le compte du forum avec qui l'on est connectée, dit à la base (0208).
+ *
+ *  UNE CONNEXION PORTE PLUSIEURS PERSONNAGES : sans ce mot, la base
+ *  prenait le premier venu, et Ozias voyait l'équipe d'Erin. Ce n'est
+ *  pas une preuve : elle ne choisit que parmi ceux du jeton. */
+export function enTeteDuMembre(
+  u: unknown = (globalThis as { _userdata?: unknown })._userdata,
+): Record<string, string> {
+  const d = (u ?? {}) as { user_id?: unknown; session_logged_in?: unknown };
+  const n = Number(d.user_id);
+  return Number(d.session_logged_in) === 1 && Number.isInteger(n) && n > 0
+    ? { "x-wm-membre": String(n) }
+    : {};
 }

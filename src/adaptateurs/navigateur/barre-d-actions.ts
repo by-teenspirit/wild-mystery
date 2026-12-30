@@ -129,13 +129,20 @@
 // ════════════════════════════════════════════════════════════════════
 
 import {
+  ACTION_VIDEE,
   avecAction,
   avecLaCloture,
   clotureDemandee,
   sansAction,
   sansLaCloture,
 } from "../../navigateur/redaction.ts";
-import { type Action, actionDe, ecrireUnGeste, lireUnGeste } from "../../domaine/action.ts";
+import {
+  type Action,
+  actionDe,
+  ecrireUneAction,
+  ecrireUnGeste,
+  lireUnGeste,
+} from "../../domaine/action.ts";
 import type { DoubleEnCours } from "../../application/ports.ts";
 import { clotureDejaDemandee } from "./demande-de-cloture.ts";
 import type { Brouillon } from "./editeur.ts";
@@ -837,6 +844,28 @@ export type ReglesDuLieu = {
   readonly format: 1 | 2 | null;
 };
 
+const CLE_DE_L_ACTION = "wm.action.choisie";
+
+/** Retient l'action qui part, le temps d'un aperçu.
+ *
+ *  LE FORUM PEUT RENDRE LE MESSAGE SANS LE VERBE : `[[WM-ACTION]]` au
+ *  lieu de `[[WM-ACTION:fouiller]]` (t1057, 30 décembre). Le texte ne
+ *  suffit donc plus à savoir ce qui était coché. */
+function retenirLAction(action: Action | null): void {
+  try {
+    if (action === null) sessionStorage.removeItem(CLE_DE_L_ACTION);
+    else sessionStorage.setItem(CLE_DE_L_ACTION, ecrireUneAction(action));
+  } catch { /* stockage refusé : on fait sans */ }
+}
+
+/** Remet son verbe à un bloc vidé, si l'on sait encore lequel. Sinon le
+ *  bloc s'en va : il ne ferait rien, et se verrait. */
+export function reparerLAction(texte: string, retenue: string | null): string {
+  if (!texte.includes(ACTION_VIDEE)) return texte;
+  const action = retenue === null ? null : actionDe(retenue);
+  return action === null ? sansAction(texte) : avecAction(sansAction(texte), action);
+}
+
 /** Quel jeu de choix un combat appelle.
  *
  *  UN SAUVAGE N'ATTEND PERSONNE : `aMoi` n'a pas de sens contre lui, et
@@ -1249,14 +1278,26 @@ export class BarreDActions {
       //  combat terminé — le bloc s'en va.
       const propre = sansAction(texte);
       if (propre !== texte) this.#brouillon.ecrire(propre);
+      retenirLAction(null);
       return;
     }
+    retenirLAction(action);
     this.#brouillon.ecrire(avecAction(texte, action));
   }
 
   /** Construit la barre et l'accroche DANS le formulaire, juste
    *  au-dessus des boutons d'envoi. */
   poser(apres: Element): HTMLElement {
+    let retenue: string | null = null;
+    try {
+      retenue = sessionStorage.getItem(CLE_DE_L_ACTION);
+    } catch { /* stockage refusé */ }
+    const lu = this.#brouillon.lire();
+    const repare = reparerLAction(lu, retenue);
+    if (repare !== lu) {
+      this.#brouillon.ecrire(repare);
+      this.#action = offerte(actionDe(repare), this.#lesChoix());
+    }
     //  UNE CLÔTURE DÉJÀ DEMANDÉE SUR LA PAGE retire le bouton. Pas sur
     //  le formulaire de création : il n'y a pas encore de message.
     this.#clotureDejaDemandee = this.#depart === "hors" && clotureDejaDemandee(this.#doc);

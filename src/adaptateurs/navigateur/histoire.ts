@@ -26,6 +26,7 @@
 //  sort du carnet.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import { signalerLaFicheEcrite } from "./fiche-ecrite.ts";
 import { lireUneFiche, ressembleAUneFiche } from "../../navigateur/fiche.ts";
@@ -101,6 +102,7 @@ async function demander(
     headers: {
       apikey: acces.clePubliable,
       Authorization: `Bearer ${jeton}`,
+      ...enTeteDuMembre(),
       "Content-Type": "application/json",
       Accept: "application/json",
       ...(options.headers ?? {}),

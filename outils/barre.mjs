@@ -222,6 +222,8 @@ async function monter(
     fil = true,
     //  Les champs cachés que Forumactif met dans le formulaire.
     caches = "",
+    //  L'action retenue avant l'aperçu.
+    retenue = null,
     //  D'AUTRES MESSAGES SUR LA PAGE, en HTML : une demande de clôture
     //  déjà postée, citée ou non.
     messages = "",
@@ -309,6 +311,9 @@ async function monter(
     });
   });
   await p.goto("http://wild-mystery.test" + adresse);
+  if (retenue !== null) {
+    await p.evaluate((a) => sessionStorage.setItem("wm.action.choisie", a), retenue);
+  }
   //  LE LAISSEZ-PASSER, POSÉ AVANT LE SCRIPT. Sans lui `monCombat` sort
   //  avant tout réseau — c'est voulu, et c'est aussi ce qui fait qu'un
   //  harnais qui l'oublierait mesurerait une barre hors combat en
@@ -1531,6 +1536,7 @@ for (
   const [quoi, caches, attendu] of [
     ["d'un nouveau sujet", '<input type="hidden" name="f" value="9">', 1],
     ["d'une réponse", '<input type="hidden" name="t" value="996">', 1],
+    ["d'un bloc vidé par le forum", '<input type="hidden" name="f" value="9">', 1],
     ["d'une édition, rien", '<input type="hidden" name="p" value="12">', 0],
   ]
 ) {
@@ -1539,7 +1545,8 @@ for (
     fil: false,
     adresse: "/post",
     caches,
-    texte: "mon texte\n\n[[WM-ACTION:fouiller]]",
+    texte: `mon texte\n\n[[WM-ACTION${quoi.includes("vidé") ? "" : ":fouiller"}]]`,
+    retenue: "[[WM-ACTION:fouiller]]",
   });
   const vu = await p.evaluate(() => ({
     n: document.querySelectorAll(".wm-barre").length,

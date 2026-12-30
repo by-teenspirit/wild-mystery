@@ -23,6 +23,7 @@
 //  la fiche sans qu'on puisse y toucher.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import {
   type Bloc,
@@ -64,6 +65,7 @@ async function demander(
     headers: {
       apikey: r.acces.clePubliable,
       Authorization: `Bearer ${r.jeton}`,
+      ...enTeteDuMembre(),
       "Content-Type": "application/json",
       Accept: "application/json",
       ...(options.headers ?? {}),

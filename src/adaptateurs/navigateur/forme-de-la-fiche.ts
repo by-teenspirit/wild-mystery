@@ -23,6 +23,7 @@
 //  bandeau de `liens.ts` qui le propose, et `surChangement` le réveille.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { allumerLesFiches } from "./fiche-en-onglets.ts";
@@ -116,6 +117,7 @@ export function poserLaForme(r: ReglagesDeLaForme): boolean {
       headers: {
         apikey: r.acces.clePubliable,
         Authorization: `Bearer ${r.jeton}`,
+        ...enTeteDuMembre(),
         "Content-Type": "application/json",
         Accept: "application/json",
         ...(options.headers ?? {}),

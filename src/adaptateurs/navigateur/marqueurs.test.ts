@@ -98,3 +98,10 @@ Deno.test("les cinq marqueurs d'un même message sont tous reconnus", () => {
     ],
   );
 });
+
+Deno.test("UN MARQUEUR VIDÉ PAR LE FORUM se cache aussi, et une action à deux arguments", () => {
+  for (const m of ["[[WM-ACTION]]", "[[WM-PENSION]]", "[[WM-ACTION:defier:12:2]]"]) {
+    assertEquals(`avant ${m} après`.replace(MARQUEUR, ""), "avant  après", m);
+  }
+  assertEquals("[[une note]]".replace(MARQUEUR, ""), "[[une note]]");
+});

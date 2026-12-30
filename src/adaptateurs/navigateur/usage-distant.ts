@@ -15,6 +15,7 @@
 //  payer cher.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { Appareil, Entree } from "../../navigateur/usage.ts";
 import { encoreBon, type Laissez } from "../../navigateur/session-de-jeu.ts";
 import type { ConfigSupabase } from "./registre.ts";
@@ -35,6 +36,7 @@ export async function envoyerLUsage(
     headers: {
       "apikey": acces.clePubliable,
       "Authorization": `Bearer ${jeton}`,
+      ...enTeteDuMembre(),
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ p: { appareil, entrees } }),

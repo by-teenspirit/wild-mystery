@@ -338,6 +338,7 @@ src/adaptateurs/forumactif/recherche.test.ts
 src/adaptateurs/forumactif/recherche.ts
 src/adaptateurs/navigateur/atelier-chat.ts
 src/adaptateurs/navigateur/atelier.ts
+src/adaptateurs/navigateur/auth-supabase.test.ts
 src/adaptateurs/navigateur/auth-supabase.ts
 src/adaptateurs/navigateur/avatars-portes.ts
 src/adaptateurs/navigateur/barre-d-actions.ts
@@ -1153,6 +1154,7 @@ supabase/migrations/0204_reserver_un_nom.sql
 supabase/migrations/0205_les_formes_dans_la_base.sql
 supabase/migrations/0206_ou_en_est_ma_validation.sql
 supabase/migrations/0207_la_meme_boite_reprend_ses_personnages.sql
+supabase/migrations/0208_le_personnage_connecte.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1186,6 +1188,7 @@ supabase/tests/garanties-la-bienvenue.sql
 supabase/tests/garanties-la-meme-boite.sql
 supabase/tests/garanties-le-chat.sql
 supabase/tests/garanties-le-coin-du-staff.sql
+supabase/tests/garanties-le-personnage-connecte.sql
 supabase/tests/garanties-le-salon.sql
 supabase/tests/garanties-les-formes.sql
 supabase/tests/garanties-les-noms-reserves.sql

@@ -11,6 +11,7 @@
 //  PATCH sur le titre se fait refuser par la base.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import { aNommer, ligneEnAttente, lignesDepuis } from "../../navigateur/bilan.ts";
 import { rubriquesEnAttente } from "../../application/bilan.ts";
@@ -191,6 +192,7 @@ async function rest(
     headers: {
       apikey: r.acces.clePubliable,
       Authorization: `Bearer ${r.jeton}`,
+      ...enTeteDuMembre(),
       "Content-Type": "application/json",
       Accept: "application/json",
       ...(options.headers ?? {}),
@@ -1762,6 +1764,7 @@ export function poserLesRp(r: ReglagesRp): boolean {
           headers: {
             apikey: r.acces.clePubliable,
             Authorization: `Bearer ${r.jeton}`,
+            ...enTeteDuMembre(),
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ p: { texte } }),
@@ -2220,6 +2223,7 @@ export function poserLesRp(r: ReglagesRp): boolean {
           headers: {
             apikey: r.acces.clePubliable,
             Authorization: `Bearer ${r.jeton}`,
+            ...enTeteDuMembre(),
             "Content-Type": "application/json",
           },
           body: JSON.stringify({ p: { pseudos: [...pseudos].slice(0, 60) } }),

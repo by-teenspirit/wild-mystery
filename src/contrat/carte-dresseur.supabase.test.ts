@@ -442,7 +442,11 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     //  dans le message. `mon_marche` n'y est pas, elle demande un jeton.
     "marche_du_sujet",
     "medailles_du_joueur",
+    //  La 0208 : le compte que la page annonce, et mes personnages
+    //  réduits à lui. Les règles des tables les appellent, comme
+    //  `mes_joueurs` avant elles. Sans jeton : personne.
     "mes_joueurs",
+    "mes_joueurs_ici",
     "mon_combat",
     "mon_double",
     "mon_sujet",

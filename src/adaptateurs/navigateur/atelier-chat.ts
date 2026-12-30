@@ -20,6 +20,7 @@
 //  bouton l'ouvre (`ecrire.ts`) ; fermé, il ne lit rien et ne dit rien.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import {
   type Atelier,
@@ -151,6 +152,7 @@ export function poserLeChat(r: ReglagesDuChat): Chat {
       headers: {
         apikey: r.acces.clePubliable,
         Authorization: `Bearer ${r.jeton}`,
+        ...enTeteDuMembre(),
         "Content-Type": "application/json",
         Accept: "application/json",
       },

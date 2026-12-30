@@ -94,9 +94,13 @@
  *  `WM-PENSION` AJOUTÉ LE 18 DÉCEMBRE, et il manquait depuis la veille :
  *  le marqueur du dépôt à plusieurs s'affichait en clair sous le
  *  message du joueur. Même oubli que `WM-PANIER` le 11 décembre — un
- *  marqueur qui naît ailleurs ne se masque pas tout seul. */
+ *  marqueur qui naît ailleurs ne se masque pas tout seul.
+ *
+ *  LE 30 DÉCEMBRE, DEUX TROUS : un marqueur VIDÉ par le forum
+ *  (`[[WM-ACTION]]`, sur t1057), et les actions à deux arguments, comme
+ *  `defier:12:2`, que le motif n'attendait pas. */
 export const MARQUEUR =
-  /\[\[WM-ACTION:[a-z]+(?::[a-z0-9-]+)?\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-MIRACLE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PARTENAIRE:[^\]]*\]\]|\[\[WM-REFUGE:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
+  /\[\[WM-ACTION:[^\]]*\]\]|\[\[WM-[A-Z]+\]\]|\[\[WM-CARNET:[^\]]*\]\]|\[\[WM-FOSSILE:[^\]]*\]\]|\[\[WM-MARCHE:[^\]]*\]\]|\[\[WM-MIRACLE:[^\]]*\]\]|\[\[WM-PANIER:[^\]]*\]\]|\[\[WM-PARTENAIRE:[^\]]*\]\]|\[\[WM-REFUGE:[^\]]*\]\]|\[\[WM-OEUF:[^\]]*\]\]|\[\[WM-PENSION:[^\]]*\]\]|\[\[WM-REPRISE:[^\]]*\]\]|\[\[WM-REVENTE:[^\]]*\]\]|\[\[WM:[A-Za-z0-9_-]+:[A-Z0-9-]+\]\]/g;
 
 /** Les blocs de message de ModernBB, et rien d'autre : on ne va pas
  *  réécrire le texte de toute la page. */

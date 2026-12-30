@@ -34,6 +34,7 @@
 //  vide dans l'éditeur.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import { ecrire, editeurDeLaPage, poserLeTitre, quiRegarde } from "./module-carte-a-coller.ts";
 import { forumDeLAdresse } from "../../navigateur/tableau-des-rp.ts";
@@ -190,6 +191,7 @@ export async function ficheDepuisLaBase(
     headers: {
       apikey: acces.clePubliable,
       Authorization: `Bearer ${jeton}`,
+      ...enTeteDuMembre(),
       "Content-Type": "application/json",
       Accept: "application/json",
     },

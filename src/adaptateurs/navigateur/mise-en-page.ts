@@ -18,6 +18,7 @@
 //  `src/navigateur/mise-en-page.ts`, mesuré à part.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import {
   appliquerUnModele,
@@ -113,6 +114,7 @@ async function rest(
     headers: {
       apikey: r.acces.clePubliable,
       Authorization: `Bearer ${r.jeton}`,
+      ...enTeteDuMembre(),
       "Content-Type": "application/json",
       Accept: "application/json",
       ...(init.headers ?? {}),

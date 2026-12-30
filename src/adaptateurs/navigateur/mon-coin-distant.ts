@@ -9,6 +9,7 @@
 //  carnet. Chacun rend `undefined` à la moindre difficulté.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { avecLeLaissez, laissezUtilisable } from "./laissez-utilisable.ts";
@@ -27,6 +28,7 @@ const appelTenace: typeof appelerAvecLeJeton = (acces, jeton, fonction, p) => {
     headers: {
       "apikey": acces.clePubliable,
       "Authorization": `Bearer ${jeton}`,
+      ...enTeteDuMembre(),
       "Content-Type": "application/json",
       "Accept": "application/json",
     },

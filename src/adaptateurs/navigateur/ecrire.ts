@@ -29,6 +29,7 @@
 //  un vieux texte oublié dans le navigateur du premier.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import { atelierDe, poserLAtelier } from "./atelier.ts";
 import { poserLaMiseEnPage, type VoletDeMiseEnPage } from "./mise-en-page.ts";
@@ -106,6 +107,7 @@ export async function lireLesBrouillons(
     headers: {
       apikey: acces.clePubliable,
       Authorization: `Bearer ${jeton}`,
+      ...enTeteDuMembre(),
       Accept: "application/json",
     },
   }).catch(() => null);
@@ -144,6 +146,7 @@ export async function ecrireLeBrouillon(
     headers: {
       apikey: acces.clePubliable,
       Authorization: `Bearer ${jeton}`,
+      ...enTeteDuMembre(),
       "Content-Type": "application/json",
       Prefer: "resolution=merge-duplicates,return=minimal",
     },
@@ -184,6 +187,7 @@ export async function effacerLeBrouillon(
     headers: {
       apikey: acces.clePubliable,
       Authorization: `Bearer ${jeton}`,
+      ...enTeteDuMembre(),
       Prefer: "return=minimal",
     },
   }).catch(() => null);
@@ -246,6 +250,7 @@ export async function lireMesRp(
       headers: {
         apikey: acces.clePubliable,
         Authorization: `Bearer ${jeton}`,
+        ...enTeteDuMembre(),
         Accept: "application/json",
       },
     },
@@ -297,6 +302,7 @@ export async function lireMonEcriture(
     headers: {
       apikey: acces.clePubliable,
       Authorization: `Bearer ${jeton}`,
+      ...enTeteDuMembre(),
       "Content-Type": "application/json",
       Accept: "application/json",
     },
@@ -330,6 +336,7 @@ export async function poserUnObjectif(
   const tete = {
     apikey: acces.clePubliable,
     Authorization: `Bearer ${jeton}`,
+    ...enTeteDuMembre(),
     "Content-Type": "application/json",
     Prefer: "resolution=merge-duplicates,return=minimal",
   };
@@ -370,6 +377,7 @@ export async function noterUneEcriture(
     headers: {
       apikey: acces.clePubliable,
       Authorization: `Bearer ${jeton}`,
+      ...enTeteDuMembre(),
       "Content-Type": "application/json",
       Prefer: "return=minimal",
     },
@@ -2013,6 +2021,7 @@ function brancherLesModeles(
       headers: {
         apikey: r.acces.clePubliable,
         Authorization: `Bearer ${r.jeton}`,
+        ...enTeteDuMembre(),
         "Content-Type": "application/json",
         ...(options.headers ?? {}),
       },

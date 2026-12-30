@@ -19,6 +19,7 @@
 //  module ne tient que les pages.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import { signalerLaFicheEcrite } from "./fiche-ecrite.ts";
 
@@ -55,6 +56,7 @@ async function demander(
       headers: {
         apikey: r.acces.clePubliable,
         Authorization: `Bearer ${r.jeton}`,
+        ...enTeteDuMembre(),
         "Content-Type": "application/json",
         ...(options.headers ?? {}),
       },

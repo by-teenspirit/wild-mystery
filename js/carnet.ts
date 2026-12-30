@@ -48,6 +48,7 @@
 //  ça, la page s'ouvre toute seule — sur tous ses personnages et sur
 //  tous ses navigateurs, puisque la boîte est la même partout.
 // ════════════════════════════════════════════════════════════════════
+import { enTeteDuMembre } from "../src/adaptateurs/navigateur/auth-supabase.ts";
 import { appeler } from "../src/adaptateurs/navigateur/supabase.ts";
 import { brancherLaVisite } from "../src/adaptateurs/navigateur/visite-du-carnet.ts";
 import { poserLaBarreDuBas } from "../src/adaptateurs/navigateur/module-telephone.ts";
@@ -1159,6 +1160,7 @@ async function ouvrirLeCarnet(): Promise<void> {
           headers: {
             apikey: config.clePubliable,
             Authorization: `Bearer ${laissez.jeton}`,
+            ...enTeteDuMembre(),
             "Content-Type": "application/json",
             Prefer: "return=minimal",
           },

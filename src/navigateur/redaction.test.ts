@@ -182,3 +182,11 @@ Deno.test("la bascule n'est que les deux autres mises bout à bout", () => {
     );
   }
 });
+
+Deno.test("UN BLOC VIDÉ PAR LE FORUM s'en va, et ne se double pas", () => {
+  assertEquals(sansAction("mon texte\n\n[[WM-ACTION]]"), "mon texte");
+  assertEquals(
+    avecAction("mon texte\n\n[[WM-ACTION]]", { type: "fouiller" }),
+    "mon texte\n\n[[WM-ACTION:fouiller]]",
+  );
+});

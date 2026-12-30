@@ -29,6 +29,7 @@
 //  publierait ce que quelqu'un avait éteint.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
@@ -147,6 +148,7 @@ async function rest(
     headers: {
       apikey: r.acces.clePubliable,
       Authorization: `Bearer ${r.jeton}`,
+      ...enTeteDuMembre(),
       "Content-Type": "application/json",
       Accept: "application/json",
       ...(options.headers ?? {}),

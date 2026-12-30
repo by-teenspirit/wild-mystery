@@ -14,6 +14,7 @@
 //  carnet. Ce qui se calcule est dans `src/navigateur/stats-d-ecriture.ts`.
 // ════════════════════════════════════════════════════════════════════
 
+import { enTeteDuMembre } from "./auth-supabase.ts";
 import type { ConfigSupabase } from "./registre.ts";
 import {
   barres,
@@ -41,6 +42,7 @@ type Mots = Readonly<Record<string, number>>;
 const tete = (r: { acces: ConfigSupabase; jeton: string }) => ({
   apikey: r.acces.clePubliable,
   Authorization: `Bearer ${r.jeton}`,
+  ...enTeteDuMembre(),
   "Content-Type": "application/json",
   Accept: "application/json",
 });

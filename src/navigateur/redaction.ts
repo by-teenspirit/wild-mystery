@@ -26,9 +26,14 @@ export function actionDuBrouillon(texte: string): Action | null {
   return actionDe(texte);
 }
 
+/** CE QUI RESTE D'UN BLOC QUAND LE FORUM EN A RETIRÉ LE VERBE. Vu sur
+ *  t1057 le 30 décembre : le message portait `[[WM-ACTION]]` tout court,
+ *  la fouille était perdue. La barre le répare (`barre-d-actions.ts`). */
+export const ACTION_VIDEE = "[[WM-ACTION]]";
+
 /** Le texte sans aucun bloc d'action, et sans les blancs qu'il laisse. */
 export function sansAction(texte: string): string {
-  return sansActions(texte).replace(/\s+$/, "");
+  return sansActions(texte.replaceAll(ACTION_VIDEE, "")).replace(/\s+$/, "");
 }
 
 /**
