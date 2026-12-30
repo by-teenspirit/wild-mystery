@@ -35,6 +35,12 @@
     "question": "Une idée pour améliorer le forum ?",
     "lien": "Suggérer une amélioration"
   },
+  "_carnet": "« Je pense que le carnet de bord c'est pas assez clair et intuitif pour y accéder » — 30 décembre 2026. Le bouton de la barre du haut, à côté du nom, sur chaque page. La pastille s'allume tant que le carnet reste à relier (staff passé, clé posée, pas encore de laissez-passer sur ce navigateur) : voir src/navigateur/rappel-du-carnet.ts. Le panneau latéral et le menu du nom gardent leur entrée.",
+  "carnet": {
+    "adresse": "/h17-mon-carnet",
+    "titre": "Mon carnet",
+    "pastille": "à relier"
+  },
   "_utiles": "Les huit liens du panneau latéral. `icone` est un nom de Material Symbols — la police est déjà chargée par le forum, on n'en ajoute pas. Les adresses nulles sont des pages qui n'existent pas encore : l'entrée s'affiche en gris, sans lien.",
   "utiles": [
     {

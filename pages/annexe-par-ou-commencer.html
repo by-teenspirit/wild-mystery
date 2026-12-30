@@ -51,7 +51,7 @@
             <li class="wm-trajet__arret"><a class="wm-trajet__lien" href="#fiche"><span class="wm-trajet__numero" aria-hidden="true">4</span>Remplir sa fiche</a></li>
             <li class="wm-trajet__arret"><a class="wm-trajet__lien" href="#signaler"><span class="wm-trajet__numero" aria-hidden="true">5</span>La signaler</a></li>
             <li class="wm-trajet__arret"><a class="wm-trajet__lien" href="#valide"><span class="wm-trajet__numero" aria-hidden="true">6</span>Être validé</a></li>
-            <li class="wm-trajet__arret"><a class="wm-trajet__lien" href="#carnet"><span class="wm-trajet__numero" aria-hidden="true">7</span>Ouvrir son carnet</a></li>
+            <li class="wm-trajet__arret"><a class="wm-trajet__lien" href="#carnet"><span class="wm-trajet__numero" aria-hidden="true">7</span>Relier son carnet</a></li>
             <li class="wm-trajet__arret"><a class="wm-trajet__lien" href="#premiers-rp"><span class="wm-trajet__numero" aria-hidden="true">8</span>Trouver ses RP</a></li>
           </ol>
         </nav>
@@ -219,24 +219,31 @@
         </section>
 
         <section class="wm-annexe__carte wm-escale" id="carnet">
-          <h2 class="wm-annexe__carte-titre wm-annexe__carte-titre--grand wm-escale__titre"><span class="wm-escale__numero" aria-hidden="true">7</span>Activer son carnet de bord</h2>
+          <h2 class="wm-annexe__carte-titre wm-annexe__carte-titre--grand wm-escale__titre"><span class="wm-escale__numero" aria-hidden="true">7</span>Relier ton carnet de bord</h2>
           <div class="wm-escale__corps">
             <div class="wm-paras">
-              <p>Tu le retrouveras facilement depuis la barre latérale ou la barre de navigation, en cliquant sur ton nom. Il ne te restera alors qu'à lier ton compte pour pouvoir profiter de toutes ses fonctionnalités.</p>
+              <p>Ton carnet de bord, c'est l'endroit où vit ton personnage : son équipe, son sac, ses RP, son Pokédex. Il s'ouvre une fois ta présentation validée, et il ne reste qu'à le relier à ton compte.</p>
             </div>
+            <!--  LA BARRE, DESSINÉE ET NON CAPTURÉE (30 décembre) : « Tu le
+                  retrouveras depuis la barre latérale ou la barre de
+                  navigation » faisait chercher. Le bouton est entouré, au
+                  même endroit que sur le forum.  -->
+            <figure class="wm-arrivee-barre" aria-label="La barre du haut du forum, avec le bouton « Mon carnet » à côté de ton nom">
+              <div class="wm-arrivee-barre__bande" aria-hidden="true"><span class="wm-arrivee-barre__logo">Wild Mystery</span><span class="wm-arrivee-barre__liens">Accueil · Rechercher · Membres…</span><span class="wm-arrivee-barre__ressort"></span><span class="wm-arrivee-barre__carnet"><span class="material-symbols-outlined">menu_book</span>Mon carnet</span><span class="wm-arrivee-barre__nom">Ton nom ▾</span></div>
+              <figcaption>Le bouton est en haut de chaque page, à côté de ton nom. Tant que ton carnet n'est pas relié, il porte la pastille « à relier ».</figcaption>
+            </figure>
             <ol class="wm-pas">
-              <li class="wm-pas__un"><span class="wm-pas__numero" aria-hidden="true">1</span><div><b>Ouvre ton carnet</b><p>Connecte-toi au forum, clique sur ton nom, puis sur « Mon carnet de bord ».</p></div></li>
+              <li class="wm-pas__un"><span class="wm-pas__numero" aria-hidden="true">1</span><div><b>Clique sur « Mon carnet »</b><p>En haut de n'importe quelle page, une fois ta présentation validée.</p></div></li>
               <li class="wm-pas__un"><span class="wm-pas__numero" aria-hidden="true">2</span><div><b>Donne ton adresse e-mail</b><p>Celle de ton inscription, puis « Recevoir mon lien ».</p></div></li>
-              <li class="wm-pas__un"><span class="wm-pas__numero" aria-hidden="true">3</span><div><b>Clique sur le lien reçu</b><p>Il arrive par e-mail, souvent dans les spams, et ne marche qu'un quart d'heure.</p></div></li>
+              <li class="wm-pas__un"><span class="wm-pas__numero" aria-hidden="true">3</span><div><b>Clique sur le lien reçu</b><p>Dans le quart d'heure. Regarde dans les spams s'il tarde.</p></div></li>
             </ol>
-            <figure class="wm-cbt__capture">
-                <picture class="wm-cbt__vue wm-cbt__vue--clair"><source media="(max-width: 700px)" srcset="https://by-teenspirit.github.io/wild-mystery/assets/annexes/arrivee/relier-tel-clair.png" width="326" height="542" /><img src="https://by-teenspirit.github.io/wild-mystery/assets/annexes/arrivee/relier-clair.png" alt="La page « Relier ton carnet » : attendre sa validation, taper son adresse e-mail, puis « Recevoir mon lien »" width="656" height="346" loading="lazy" /></picture>
-                <picture class="wm-cbt__vue wm-cbt__vue--sombre"><source media="(max-width: 700px)" srcset="https://by-teenspirit.github.io/wild-mystery/assets/annexes/arrivee/relier-tel-sombre.png" width="326" height="542" /><img src="https://by-teenspirit.github.io/wild-mystery/assets/annexes/arrivee/relier-sombre.png" alt="La page « Relier ton carnet » : attendre sa validation, taper son adresse e-mail, puis « Recevoir mon lien »" width="656" height="346" loading="lazy" /></picture>
-                <figcaption>À faire une seule fois. La même adresse ouvre tous tes personnages.</figcaption>
-              </figure>
+            <p class="wm-arrivee-carnet__une-fois"><b>Une seule fois.</b> La même adresse ouvre tous tes personnages, sur tous tes navigateurs.</p>
+            <p class="wm-arrivee-carnet__sur">Ce que tu y trouves</p>
+            <ul class="wm-arrivee-carnet__cases"><li class="wm-arrivee-carnet__case"><span class="wm-arrivee-carnet__icone material-symbols-outlined" aria-hidden="true">dashboard</span><span><b>Dashboard</b>Ce qui t'attend aujourd'hui.</span></li><li class="wm-arrivee-carnet__case"><span class="wm-arrivee-carnet__icone material-symbols-outlined" aria-hidden="true">edit_note</span><span><b>Mes RP</b>Tes sujets, rangés par ce qui t'attend.</span></li><li class="wm-arrivee-carnet__case"><span class="wm-arrivee-carnet__icone material-symbols-outlined" aria-hidden="true">draw</span><span><b>Écrire</b>L'atelier et les mises en page.</span></li><li class="wm-arrivee-carnet__case"><span class="wm-arrivee-carnet__icone material-symbols-outlined" aria-hidden="true">favorite</span><span><b>Ma fiche de liens</b>Ton personnage et ses liens.</span></li><li class="wm-arrivee-carnet__case"><span class="wm-arrivee-carnet__icone material-symbols-outlined" aria-hidden="true">catching_pokemon</span><span><b>Mes boîtes</b>Ton équipe et tes Pokémon.</span></li><li class="wm-arrivee-carnet__case"><span class="wm-arrivee-carnet__icone material-symbols-outlined" aria-hidden="true">backpack</span><span><b>Mon sac</b>Objets, Poké Balls, pokédollars.</span></li><li class="wm-arrivee-carnet__case"><span class="wm-arrivee-carnet__icone material-symbols-outlined" aria-hidden="true">menu_book</span><span><b>Mon Pokédex</b>Ce que tu as vu et capturé.</span></li><li class="wm-arrivee-carnet__case"><span class="wm-arrivee-carnet__icone material-symbols-outlined" aria-hidden="true">military_tech</span><span><b>Mes médailles</b>Badges et récompenses.</span></li></ul>
             <div class="wm-paras">
-              <p>C'est ici que tu retrouveras tout ce qui concerne ton personnage : tes RPs, tes liens, son histoire, son sac, ses Pokémon et ton Pokédex. Chaque page dispose également d'un <b>petit bouton « ? »</b>, qui te permettra de consulter un tutoriel pour mieux comprendre son fonctionnement. Et si tu rencontres le moindre problème lors de la configuration de ton carnet, n'hésite pas à contacter le staff par message privé.</p>
+              <p>À la première ouverture, une <b>visite guidée</b> te montre les onglets un par un ; tu peux la revoir quand tu veux, en bas de la barre des onglets. Chaque page a aussi son <b>petit bouton « ? »</b> pour le détail. Un souci pour relier ton carnet ? Écris au staff dans <a href="https://mysteryinrhode.forumactif.com/t995-demandes">Demandes</a>.</p>
             </div>
+            <p class="wm-escale__geste"><a class="wm-carnet__bouton wm-carnet__bouton--plein" href="https://mysteryinrhode.forumactif.com/h17-mon-carnet">Ouvrir mon carnet</a></p>
           </div>
         </section>
 

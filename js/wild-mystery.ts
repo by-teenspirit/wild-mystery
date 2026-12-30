@@ -214,6 +214,7 @@ import {
   poserLaNavigation,
   remplirLesPersonnages,
 } from "../src/adaptateurs/navigateur/module-navigation.ts";
+import { poserLeRappelDuCarnet } from "../src/adaptateurs/navigateur/module-rappel-du-carnet.ts";
 import { poserLAccueil } from "../src/adaptateurs/navigateur/module-accueil.ts";
 import {
   comptagesDe,
@@ -785,6 +786,11 @@ async function poserLaNav(messages: number): Promise<void> {
     //  arrivée.
     secoursNotifications: () => poserLesNotifications({ doc: document, messages }),
   });
+  //  LE RAPPEL DU CARNET (30 décembre) : la pastille « à relier » et le
+  //  bandeau de l'accueil, tant que le carnet n'est pas relié sur ce
+  //  navigateur. Après la barre, mais il ne l'attend pas.
+  poserLeRappelDuCarnet({ doc: document, compte: identifiantDuCompte(), acces: configSupabase })
+    .catch(() => {});
 }
 
 /** Le pseudo du compte connecté, ou null.

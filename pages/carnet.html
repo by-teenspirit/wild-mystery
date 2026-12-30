@@ -171,6 +171,10 @@
                   d'accueil, elle repoussait le champ d'une tabulation, et
                   la pastille de la barre du haut est déjà là. -->
             <li class="wm-carnet__suggerer"><a class="wm-carnet__onglet" href="/t997-faq-suggestions"><svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2.8a5 5 0 0 0-3 9v2.2h6v-2.2a5 5 0 0 0-3-9Z" stroke-linejoin="round"/><path d="M8 16.4h4"/></svg><span class="wm-carnet__onglet-mot">Suggérer une idée</span></a></li>
+            <!--  « Revoir la visite » (30 décembre) : la visite guidée ne
+                  s'impose qu'une fois, elle se relance d'ici. Cachée avec
+                  la suggestion tant que le carnet n'est pas ouvert. -->
+            <li class="wm-carnet__suggerer"><a class="wm-carnet__onglet" href="#visite" data-wm-carnet-visite><svg class="wm-carnet__icone" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4.6 10a5.4 5.4 0 1 0 1.6-3.8" stroke-linecap="round"/><path d="M4.4 3.6v3.2h3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="wm-carnet__onglet-mot">Revoir la visite</span></a></li>
           </ul>
         </aside>
 
@@ -305,10 +309,21 @@
                           le 19 novembre : ce sont deux conditions qui se
                           franchissent dans un ordre, et deux blocs de prose ne
                           disaient pas lequel venait en premier.  -->
+                    <!--  ── TROIS ÉTAPES ET LEUR ÉTAT (30 décembre) ──────────
+
+                          « Il faudrait revoir tout ça » : la page disait
+                          deux conditions, et rien de ce qui suit l'envoi.
+                          La barre dit où l'on en est, le script la tient
+                          (`etapeDeLaLiaison`) : 1 tant que la présentation
+                          n'est pas validée, 2 au formulaire, 3 une fois le
+                          lien parti.  -->
+                    <div class="wm-carnet__progres" data-wm-carnet-progres data-etape="2" aria-hidden="true">
+                      <span></span><span></span><span></span>
+                    </div>
                     <ol class="wm-carnet__etapes">
-                      <li class="wm-carnet__etape">
-                        <b class="wm-carnet__etape-titre">Attends ta validation.</b>
-                        <p>
+                      <li class="wm-carnet__etape" data-wm-carnet-etape-validation>
+                        <b class="wm-carnet__etape-titre" data-wm-carnet-etape-validation-titre>Attends ta validation.</b>
+                        <p data-wm-carnet-etape-validation-dit>
                     Le staff fait une manipulation de son côté : il autorise
                     le carnet à lire ton pseudo et ton adresse e-mail. Tant
                     que ce n'est pas fait, le lien ne partira pas.
@@ -328,7 +343,34 @@
                     c'est lui qui confirme que c'est bien toi.
                   </p>
                       </li>
+                      <li class="wm-carnet__etape">
+                        <b class="wm-carnet__etape-titre">Clique sur le lien reçu.</b>
+                        <p>
+                    Il arrive par e-mail et ne marche qu'un quart d'heure. Il
+                    ouvre ton carnet sur ce navigateur, et c'est fini.
+                  </p>
+                      </li>
                     </ol>
+
+                    <!--  ── PAS ENCORE VALIDÉ : ON LE DIT, ON NE FAIT PAS TAPER ──
+
+                          La validation crée le compte de jeu et enregistre
+                          l'adresse e-mail. Avant, le lien ne part pas : on
+                          montrait quand même le formulaire, et l'adresse
+                          tapée ne donnait rien. La porte « essayer quand
+                          même » reste, au cas où la base se tromperait.  -->
+                    <div class="wm-carnet__attente" data-wm-carnet-attente hidden>
+                      <p class="wm-carnet__attente-titre">Ton carnet t'attend</p>
+                      <p>
+                  Il s'ouvre quand ta présentation est validée : le staff
+                  enregistre alors ton adresse e-mail. Tu seras prévenu·e
+                  sous ta présentation.
+                </p>
+                      <p class="wm-carnet__attente-gestes">
+                        <a class="wm-carnet__bouton wm-carnet__bouton--doux" href="/f7-presentations">Voir les présentations</a>
+                        <button type="button" class="wm-carnet__renvoyer" data-wm-carnet-essayer>J'ai été validé·e, essayer quand même</button>
+                      </p>
+                    </div>
 
                     <!--  LE CHAMP ET SON BOUTON SUR UNE LIGNE, et l'étiquette
                           au-dessus du champ seul : le bouton n'est pas une
@@ -352,7 +394,12 @@
                           coup » — ce qui se lit comme une panne du jeu
                           alors que le premier lien est déjà arrivé.  -->
                     <div data-wm-carnet-parti hidden>
+                      <p class="wm-carnet__parti-titre">Regarde tes e-mails</p>
                       <p class="wm-carnet__parti-adresse" data-wm-carnet-parti-adresse></p>
+                      <p class="wm-carnet__parti-spams">
+                  Rien après deux minutes ? Regarde dans les <b>spams</b> ou
+                  les « Promotions » : c'est souvent là qu'il tombe.
+                </p>
                     </div>
 
                     <p class="wm-carnet__bloc-dit" data-wm-carnet-lier-dit role="status"></p>
@@ -367,7 +414,12 @@
                     <p class="wm-carnet__renvoi" data-wm-carnet-renvoi hidden>
                       <button type="button" class="wm-carnet__renvoyer"
                         data-wm-carnet-renvoyer>Changer d'adresse ou redemander un lien</button>
+                      <span class="wm-carnet__renvoi-attente" data-wm-carnet-renvoi-attente></span>
                     </p>
+                    <p class="wm-carnet__bloque" data-wm-carnet-bloque hidden>
+                Toujours bloqué·e ? Écris au staff dans
+                <a href="/t995-demandes">Demandes</a> : on regarde ça avec toi.
+              </p>
                   </div>
                 </div>
 

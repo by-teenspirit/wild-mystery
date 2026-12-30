@@ -65,14 +65,40 @@ export type Suggestion = {
   readonly lien: string;
 };
 
+/** Le bouton « Mon carnet » de la barre du haut (30 décembre).
+ *
+ *  « Je pense que le carnet de bord c'est pas assez clair et intuitif
+ *  pour y accéder » : il n'était que dans le panneau latéral et dans le
+ *  menu du nom. Il a maintenant sa place à côté du nom, sur chaque
+ *  page, avec une pastille tant qu'il reste à relier (voir
+ *  `rappel-du-carnet.ts`). TOUT OU RIEN, comme la suggestion. */
+export type BoutonDuCarnet = {
+  readonly adresse: string;
+  readonly titre: string;
+  /** Le mot de la pastille, « à relier ». */
+  readonly pastille: string;
+};
+
 export type Navigation = {
   readonly liens: readonly Lien[];
   readonly utiles: readonly LienUtile[];
   readonly compte: readonly EntreeDeCompte[];
   readonly suggestion: Suggestion | null;
+  readonly carnet: BoutonDuCarnet | null;
 };
 
-const VIDE: Navigation = { liens: [], utiles: [], compte: [], suggestion: null };
+const VIDE: Navigation = { liens: [], utiles: [], compte: [], suggestion: null, carnet: null };
+
+function carnetDepuis(v: unknown): BoutonDuCarnet | null {
+  if (typeof v !== "object" || v === null) return null;
+  const c = v as Record<string, unknown>;
+  const ou = adresse(c.adresse);
+  const titre = texte(c.titre);
+  const pastille = texte(c.pastille);
+  return ou === null || titre === "" || pastille === ""
+    ? null
+    : { adresse: ou, titre, pastille };
+}
 
 function texte(v: unknown): string {
   return typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
@@ -148,7 +174,13 @@ export function navigationDepuis(donnees: unknown): Navigation {
     }
   }
 
-  return { liens, utiles, compte, suggestion: suggestionDepuis(d.suggestion) };
+  return {
+    liens,
+    utiles,
+    compte,
+    suggestion: suggestionDepuis(d.suggestion),
+    carnet: carnetDepuis(d.carnet),
+  };
 }
 
 function suggestionDepuis(brut: unknown): Suggestion | null {

@@ -52,6 +52,7 @@
 
 import {
   adresseDeCompte,
+  type BoutonDuCarnet,
   compteDeNotifications,
   lienCourant,
   type LienUtile,
@@ -933,6 +934,15 @@ function rangerLaBarreForumactif(
   //  Le pseudo vient de `_userdata`, pas d'un libellé de la toolbar :
   //  celui-ci change avec la langue du forum.
   b.appendChild(element(doc, "span", "wm-nav__pseudo", pseudo ?? "Mon compte"));
+
+  //  ── LE CARNET AVANT LE NOM (30 décembre) ───────────────────────────
+  //
+  //  « Je pense que le carnet de bord c'est pas assez clair et intuitif
+  //  pour y accéder. » Il n'était que dans le panneau et dans le menu du
+  //  nom. La pastille « à relier » ne dépend pas de ce bouton : elle
+  //  s'allume par `html[data-wm-carnet="a-relier"]`, que pose
+  //  `module-rappel-du-carnet.ts` dès qu'il sait.
+  if (nav.carnet !== null) notre.appendChild(boutonDuCarnet(doc, nav.carnet));
   notre.appendChild(b);
 
   //  LES NOTIFICATIONS APRÈS LE COMPTE, donc à sa droite — demande de
@@ -976,6 +986,27 @@ function rangerLaBarreForumactif(
 
   rangerLaToolbar(doc);
   return true;
+}
+
+const LIVRE =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 2.5h11.5A2.5 2.5 0 0 1 20 5v14a2.5 2.5 0 0 1-2.5 2.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5Zm2 3v3.5h8V5.5H8Z"/></svg>';
+
+/** Le bouton « Mon carnet » de la barre : l'icône, le mot, la pastille.
+ *  Au téléphone, l'icône seule (voir css/55-au-telephone.css). */
+export function boutonDuCarnet(doc: Document, c: BoutonDuCarnet): HTMLElement {
+  const a = doc.createElement("a");
+  a.className = "wm-nav__carnet";
+  a.href = c.adresse;
+  a.setAttribute("aria-label", c.titre);
+  //  UN DESSIN, PAS LA POLICE D'ICÔNES : tant que Material Symbols n'est
+  //  pas chargée, le mot « menu_book » s'écrirait en toutes lettres dans
+  //  la barre. Le panneau et le menu, eux, ont leur libellé à côté.
+  const i = element(doc, "span", "wm-nav__carnet-icone");
+  i.innerHTML = LIVRE;
+  a.appendChild(i);
+  a.appendChild(element(doc, "span", "wm-nav__carnet-mot", c.titre));
+  a.appendChild(element(doc, "span", "wm-nav__carnet-pastille", c.pastille));
+  return a;
 }
 
 /** Déménage la barre Forumactif ENTIÈRE dans la nôtre, pour ses

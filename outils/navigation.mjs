@@ -2680,6 +2680,122 @@ dire(
   JSON.stringify([sombre.contrasteQuestion, sombre.contrasteLien]),
 );
 
+//  ── LE CARNET À RELIER (30 décembre) ──────────────────────────────
+//
+//  Le bouton « Mon carnet » à côté du nom, sa pastille « à relier », le
+//  bandeau de l'accueil et sa fermeture. « Validé » se demande à la base
+//  (`carte_dresseur`) ; un carnet déjà relié sur ce navigateur ne
+//  demande rien.
+async function monterLeRappel({ cle = true, relie = false, ferme = null, largeur = 1280 } = {}) {
+  const ctx = await nav.newContext({ viewport: { width: largeur, height: 900 } });
+  const q = await ctx.newPage();
+  const lus = { profil: 0 };
+  await q.route("**/*", (r) => {
+    const u = r.request().url();
+    if (u.endsWith("/data/navigation.json")) {
+      return r.fulfill({ contentType: "application/json", body: readFileSync(R + "data/navigation.json", "utf8") });
+    }
+    if (u.endsWith("/js/wild-mystery.js")) {
+      return r.fulfill({ contentType: "text/javascript", body: readFileSync(R + "js/wild-mystery.js", "utf8") });
+    }
+    for (const f of ["monomer.js", "switcheroo.js"]) {
+      if (u.endsWith("/" + f)) return r.fulfill({ contentType: "text/javascript", body: switcheroo[f] });
+    }
+    if (u.endsWith("/data/supabase.json")) {
+      return r.fulfill({ contentType: "application/json", body: JSON.stringify({ url: "https://base.test", clePubliable: "publique" }) });
+    }
+    if (u.endsWith("/rest/v1/rpc/carte_dresseur")) {
+      lus.profil += 1;
+      return r.fulfill({ contentType: "application/json", body: JSON.stringify(cle ? { forumUserId: 4, pseudo: "Compte de test" } : null) });
+    }
+    if (u.includes("base.test")) return r.fulfill({ contentType: "application/json", body: "null" });
+    return r.fulfill({ contentType: "text/html; charset=utf-8", body: page });
+  });
+  await q.addInitScript(({ relie, ferme }) => {
+    if (relie) localStorage.setItem("wm.carnet.laissez", JSON.stringify({ jeton: "j", rafraichir: "r", expireLe: 4e12 }));
+    if (ferme !== null) localStorage.setItem("wm.carnet.rappel-ferme", String(ferme));
+  }, { relie, ferme });
+  await q.goto("http://wild-mystery.test/");
+  await q.evaluate(() => {
+    globalThis._userdata = { session_logged_in: 1, user_id: 4, username: "Compte de test" };
+  });
+  await q.addScriptTag({ url: "http://wild-mystery.test/js/wild-mystery.js" });
+  await q.waitForTimeout(700);
+  const vu = await q.evaluate(() => {
+    const b = document.querySelector(".wm-nav__carnet");
+    const pastille = document.querySelector(".wm-nav__carnet-pastille");
+    const nom = document.querySelector(".wm-nav__compte");
+    return {
+      bouton: b === null ? null : { href: b.getAttribute("href"), mot: b.querySelector(".wm-nav__carnet-mot")?.textContent },
+      avantLeNom: b !== null && nom !== null && (b.compareDocumentPosition(nom) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+      pastille: pastille === null ? null : getComputedStyle(pastille).display,
+      motVisible: b === null ? null : getComputedStyle(b.querySelector(".wm-nav__carnet-mot")).display,
+      bandeau: document.querySelectorAll(".wm-rappel-carnet").length,
+      liens: [...document.querySelectorAll(".wm-rappel-carnet a")].map((a) => a.getAttribute("href")),
+      deborde: document.documentElement.scrollWidth > innerWidth + 1,
+    };
+  });
+  return { ctx, q, vu, lus };
+}
+
+{
+  const { ctx, q, vu, lus } = await monterLeRappel();
+  dire(
+    "LE CARNET A SON BOUTON DANS LA BARRE, AVANT LE NOM",
+    vu.bouton?.href === "/h17-mon-carnet" && vu.bouton?.mot === "Mon carnet" && vu.avantLeNom,
+    JSON.stringify(vu.bouton),
+  );
+  dire("VALIDÉ, PAS RELIÉ : la pastille « à relier » s'allume", vu.pastille !== "none", vu.pastille ?? "");
+  dire(
+    "ET LE BANDEAU DIT LA DERNIÈRE ÉTAPE, avec le carnet et le tuto",
+    vu.bandeau === 1 && vu.liens[0] === "/h17-mon-carnet" && vu.liens[1] === "/h1-par-ou-commencer#carnet",
+    JSON.stringify(vu.liens),
+  );
+  dire("LA BASE N'EST INTERROGÉE QU'UNE FOIS", lus.profil === 1, String(lus.profil));
+  await q.click(".wm-rappel-carnet__fermer");
+  const apres = await q.evaluate(() => ({
+    bandeau: document.querySelectorAll(".wm-rappel-carnet").length,
+    ferme: localStorage.getItem("wm.carnet.rappel-ferme") !== null,
+    pastille: getComputedStyle(document.querySelector(".wm-nav__carnet-pastille")).display,
+  }));
+  dire("LA CROIX FERME LE BANDEAU ET S'EN SOUVIENT, la pastille reste", apres.bandeau === 0 && apres.ferme && apres.pastille !== "none", JSON.stringify(apres));
+  await ctx.close();
+}
+{
+  const { ctx, vu, lus } = await monterLeRappel({ relie: true });
+  dire("RELIÉ SUR CE NAVIGATEUR : ni pastille, ni bandeau, ni question à la base", vu.pastille === "none" && vu.bandeau === 0 && lus.profil === 0, JSON.stringify([vu.pastille, vu.bandeau, lus.profil]));
+  await ctx.close();
+}
+{
+  const { ctx, vu } = await monterLeRappel({ cle: false });
+  dire("PAS ENCORE VALIDÉ : on ne rappelle pas une étape impossible", vu.pastille === "none" && vu.bandeau === 0, JSON.stringify([vu.pastille, vu.bandeau]));
+  await ctx.close();
+}
+{
+  const { ctx, vu } = await monterLeRappel({ ferme: Date.now() - 60_000 });
+  dire("FERMÉ IL Y A UNE MINUTE : pas de bandeau, mais la pastille", vu.bandeau === 0 && vu.pastille !== "none", JSON.stringify([vu.bandeau, vu.pastille]));
+  await ctx.close();
+}
+{
+  const { ctx, q, vu } = await monterLeRappel({ largeur: 390 });
+  const point = await q.evaluate(() => {
+    const e = document.querySelector('.wm-bas__entree[data-wm-bas="carnet"]');
+    return { bouton: getComputedStyle(document.querySelector(".wm-nav__carnet")).display, point: e === null ? null : getComputedStyle(e, "::after").content };
+  });
+  dire("AU TÉLÉPHONE : le carnet de la barre du bas porte le point, le bouton du haut s'efface, rien ne déborde", point.bouton === "none" && point.point === '""' && !vu.deborde, JSON.stringify(point));
+  if (Deno.args.includes("--photo")) {
+    await q.screenshot({ path: "rappel-tel.png" });
+    console.log("photo : rappel-tel.png");
+  }
+  await ctx.close();
+}
+if (Deno.args.includes("--photo")) {
+  const { ctx, q } = await monterLeRappel();
+  await q.screenshot({ path: "rappel-bureau.png", clip: { x: 0, y: 0, width: 1280, height: 420 } });
+  console.log("photo : rappel-bureau.png");
+  await ctx.close();
+}
+
 //  Une photo de la barre, pour l'œil : `--photo`.
 if (Deno.args.includes("--photo")) {
   //  Le harnais finit ses mesures à 390 : on revient à la largeur de

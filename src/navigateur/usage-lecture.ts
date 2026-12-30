@@ -75,6 +75,8 @@ const GESTES: Readonly<Record<string, string>> = {
   "wm-carnet-replier": "« Replier la barre »",
   "wm-carnet-connexion-lien": "« Me connecter »",
   "wm-carnet-renvoyer": "« Changer d'adresse ou redemander un lien »",
+  "wm-carnet-essayer": "« J'ai été validé·e, essayer quand même »",
+  "wm-carnet-visite": "« Revoir la visite »",
   "wm-carnet-avatar-garder": "« Garder » (l'avatar)",
   "wm-carnet-poster-carte": "« Ma Trainer Card »",
   "wm-carnet-avatar-ouvrir": "le crayon de l'avatar",

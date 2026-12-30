@@ -48,6 +48,8 @@
 //  ça, la page s'ouvre toute seule — sur tous ses personnages et sur
 //  tous ses navigateurs, puisque la boîte est la même partout.
 // ════════════════════════════════════════════════════════════════════
+import { appeler } from "../src/adaptateurs/navigateur/supabase.ts";
+import { brancherLaVisite } from "../src/adaptateurs/navigateur/visite-du-carnet.ts";
 import { poserLaBarreDuBas } from "../src/adaptateurs/navigateur/module-telephone.ts";
 import {
   poserLaBandeDuCoin,
@@ -665,6 +667,110 @@ function lienParti(courriel: string): void {
   //  lecture juste.
   const renvoi = document.querySelector<HTMLElement>("[data-wm-carnet-renvoi]");
   if (renvoi !== null) renvoi.hidden = false;
+  const bloque = document.querySelector<HTMLElement>("[data-wm-carnet-bloque]");
+  if (bloque !== null) bloque.hidden = false;
+  const premiere = document.querySelector("[data-wm-carnet-etape-validation]");
+  etapeDeLaLiaison(3, premiere?.classList.contains("wm-carnet__etape--faite") === true);
+  patienterAvantLeRenvoi();
+}
+
+/** Peut-il relier son carnet ? Oui s'il a un compte de jeu : c'est la
+ *  validation qui le crée, avec l'adresse que le lien vérifie.
+ *
+ *  DANS LE DOUTE, OUI. Une base qui ne répond pas ne doit pas cacher le
+ *  formulaire à quelqu'un de validé ; au pire, le lien ne part pas et
+ *  la page le dit. (La clé du profil ne sert plus depuis la 0029 : son
+ *  champ n'apparaît pas sur la page de son propriétaire.) */
+async function peutRelier(acces: ConfigSupabase, forumUserId: number): Promise<boolean> {
+  try {
+    const carte = await appeler(acces, "carte_dresseur", { forumUserId });
+    return carte !== null;
+  } catch {
+    return true;
+  }
+}
+
+/** Où en est la liaison, sur la barre en trois morceaux (30 décembre).
+ *
+ *  1 · pas encore de compte de jeu : on attend la validation ;
+ *  2 · le formulaire : la validation est passée ;
+ *  3 · le lien est parti.
+ *
+ *  L'ÉTAPE 1 NE SE COCHE QUE SI LE COMPTE DE JEU EST LÀ. « Essayer quand
+ *  même » ouvre le formulaire sans l'avoir vu : on n'y écrit pas
+ *  « validée ». */
+function etapeDeLaLiaison(n: 1 | 2 | 3, cleVue: boolean): void {
+  const barre = document.querySelector<HTMLElement>("[data-wm-carnet-progres]");
+  if (barre !== null) barre.dataset.etape = String(n);
+  const premiere = document.querySelector<HTMLElement>("[data-wm-carnet-etape-validation]");
+  const titre = document.querySelector<HTMLElement>("[data-wm-carnet-etape-validation-titre]");
+  premiere?.classList.toggle("wm-carnet__etape--faite", n > 1 && cleVue);
+  if (titre !== null) {
+    titre.textContent = cleVue ? "Ta présentation est validée." : "Attends ta validation.";
+  }
+  //  LA PHRASE SUIT LE TITRE : « tant que ce n'est pas fait » sous une
+  //  étape cochée se contredirait. Le texte d'attente reste celui du
+  //  balisage, gardé la première fois qu'on passe.
+  const dit = document.querySelector<HTMLElement>("[data-wm-carnet-etape-validation-dit]");
+  if (dit !== null) {
+    dit.dataset.wmAttente ??= dit.textContent ?? "";
+    dit.textContent = cleVue
+      ? "C'est fait : le staff a enregistré ton adresse, ton carnet peut s'ouvrir."
+      : dit.dataset.wmAttente;
+  }
+  const etapes = document.querySelectorAll<HTMLElement>(
+    ".wm-carnet__etapes > .wm-carnet__etape",
+  );
+  etapes.forEach((e, i) => e.classList.toggle("wm-carnet__etape--a-venir", i + 1 > n));
+}
+
+/** Le formulaire, ou l'encadré « ton carnet t'attend » s'il n'a pas
+ *  encore de compte de jeu. La porte « essayer quand même » rouvre le
+ *  formulaire. */
+function preparerLaLiaison(cleVue: boolean): void {
+  const forme = document.querySelector<HTMLFormElement>("[data-wm-carnet-liaison]");
+  const attente = document.querySelector<HTMLElement>("[data-wm-carnet-attente]");
+  if (forme === null) return;
+  if (cleVue || attente === null) {
+    if (attente !== null) attente.hidden = true;
+    forme.hidden = false;
+    etapeDeLaLiaison(2, cleVue);
+    return;
+  }
+  attente.hidden = false;
+  forme.hidden = true;
+  etapeDeLaLiaison(1, false);
+  const essayer = document.querySelector<HTMLButtonElement>("[data-wm-carnet-essayer]");
+  if (essayer !== null && essayer.dataset.wmBranche !== "oui") {
+    essayer.dataset.wmBranche = "oui";
+    essayer.addEventListener("click", () => {
+      attente.hidden = true;
+      forme.hidden = false;
+      etapeDeLaLiaison(2, false);
+      forme.querySelector("input")?.focus();
+    });
+  }
+}
+
+/** Le renvoi attend 45 secondes : un second clic trop tôt répond « trop
+ *  de demandes d'un coup », qui se lit comme une panne. */
+function patienterAvantLeRenvoi(secondes = 45): void {
+  const bouton = document.querySelector<HTMLButtonElement>("[data-wm-carnet-renvoyer]");
+  const mot = document.querySelector<HTMLElement>("[data-wm-carnet-renvoi-attente]");
+  if (bouton === null) return;
+  let reste = secondes;
+  const dire = () => {
+    bouton.disabled = reste > 0;
+    if (mot !== null) {
+      mot.textContent = reste > 0 ? `possible dans 0:${String(reste).padStart(2, "0")}` : "";
+    }
+  };
+  dire();
+  const minuterie = setInterval(() => {
+    reste -= 1;
+    dire();
+    if (reste <= 0) clearInterval(minuterie);
+  }, 1000);
 }
 
 /** On refait apparaître le formulaire. Le renvoi est un SECOND choix,
@@ -681,6 +787,8 @@ function brancherLeRenvoi(): void {
     parti.hidden = true;
     if (renvoi !== null) renvoi.hidden = true;
     forme.hidden = false;
+    const premiere = document.querySelector("[data-wm-carnet-etape-validation]");
+    etapeDeLaLiaison(2, premiere?.classList.contains("wm-carnet__etape--faite") === true);
     direLaLiaison("");
     forme.querySelector("input")?.focus();
   });
@@ -843,6 +951,7 @@ async function ouvrirLeCarnet(): Promise<void> {
   if (retour === "refuse") {
     poserLEtat(document, "dehors");
     montrerLaLiaison(true);
+    preparerLaLiaison(await peutRelier(config, compte.id));
     direLaLiaison(
       "Ce lien n'est plus valable — ils expirent vite, et celui du mail " +
         "précédent ne marche plus. Demandes-en un autre.",
@@ -855,6 +964,7 @@ async function ouvrirLeCarnet(): Promise<void> {
   if (laissez === null) {
     poserLEtat(document, "dehors");
     montrerLaLiaison(true);
+    preparerLaLiaison(await peutRelier(config, compte.id));
     direLaLiaison("");
     brancherLaLiaison(config);
     return;
@@ -1448,6 +1558,9 @@ async function ouvrirLeCarnet(): Promise<void> {
       if (actif === "mes-boites") chargerLesOeufs();
       if (actif === "mon-jeu") repeindreLesNouvelles();
     });
+    //  LA VISITE GUIDÉE (30 décembre) : à la première ouverture, puis à
+    //  la demande, par « Revoir la visite ».
+    brancherLaVisite(document);
   } catch (e) {
     console.error("wm/carnet : la base a répondu, c'est le dessin qui a lâché —", e);
     poserLEtat(document, "dehors");
@@ -1480,13 +1593,12 @@ function brancherLaLiaison(acces: ConfigSupabase): void {
         if (r.etat === "parti") {
           //  LES SPAMS SONT NOMMÉS, parce que c'est là qu'il tombe.
           //  « Il vient de tomber dans les spams sur l'autre mail »,
-          //  16 novembre : un lien qui dure quinze minutes et qu'on
-          //  cherche dans la mauvaise boîte est un lien perdu.
+          //  16 novembre. Depuis le 30 décembre, c'est l'encadré
+          //  `__parti-spams` qui le dit ; la ligne d'état garde le délai.
           lienParti(courriel);
           direLaLiaison(
-            "Regarde ta boîte, et tes spams — c'est souvent là qu'il tombe. " +
-              "Le lien part tout de suite et il ne vaut qu'un quart d'heure. " +
-              "Il te ramènera ici.",
+            "Regarde ta boîte, et tes spams. Le lien ne vaut qu'un quart d'heure, " +
+              "et il te ramènera ici.",
           );
           return;
         }

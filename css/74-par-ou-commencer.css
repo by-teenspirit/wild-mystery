@@ -378,3 +378,103 @@
     flex: none;
   }
 }
+
+/* ── l'étape 7 : relier son carnet (30 décembre) ──────────────────────
+
+   « Comment on y accède, comment on en parle dans "Par où commencer". »
+   Planche 13, bloc E. La barre est dessinée, le bouton entouré ; puis
+   huit cases pour ce qu'on trouve dedans. Que du flex. */
+#modernbb .wm-arrivee-barre { margin: var(--wm-espace-16, 16px) 0; }
+#modernbb .wm-arrivee-barre__bande {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #2e2018;
+  color: #f3e4d8;
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+}
+#modernbb .wm-arrivee-barre__logo { font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif); color: #fffbf7; white-space: nowrap; }
+#modernbb .wm-arrivee-barre__liens { opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#modernbb .wm-arrivee-barre__ressort { flex: 1; }
+#modernbb .wm-arrivee-barre__carnet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  background: #8b4725;
+  color: #fffbf7;
+  box-shadow: 0 0 0 3px #e2a77f;
+  white-space: nowrap;
+}
+#modernbb .wm-arrivee-barre__carnet .material-symbols-outlined { font-size: 16px; }
+#modernbb .wm-arrivee-barre__nom { white-space: nowrap; }
+#modernbb .wm-arrivee-barre figcaption {
+  margin-top: 8px;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 12px;
+  text-align: right;
+}
+#modernbb p.wm-arrivee-carnet__une-fois {
+  margin: var(--wm-espace-12, 12px) 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #e3efe5;
+  color: #2f5f3c;
+  font-size: 12.5px;
+}
+#modernbb p.wm-arrivee-carnet__sur {
+  margin: var(--wm-espace-16, 16px) 0 var(--wm-espace-8, 8px);
+  color: var(--wm-accent-terre, #8b4725);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+#modernbb .wm-arrivee-carnet__cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 var(--wm-espace-12, 12px);
+  padding: 0;
+  list-style: none;
+}
+#modernbb .wm-arrivee-carnet__case {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1 1 calc(50% - 4px);
+  min-width: 220px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--wm-fond-douce, #f3e1d2);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--wm-texte-doux, #6e5749);
+}
+#modernbb .wm-arrivee-carnet__case b { display: block; font-size: 13px; color: var(--wm-encre, #2e2018); }
+#modernbb .wm-arrivee-carnet__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--wm-accent-primaire, #275e7a);
+  color: #fffbf7;
+  font-size: 19px;
+}
+body.wm-sombre #modernbb p.wm-arrivee-carnet__une-fois,
+#modernbb.wm-sombre p.wm-arrivee-carnet__une-fois { background: color-mix(in srgb, #3f7d4f 25%, transparent); color: #bfe0c6; }
+@media (max-width: 600px) {
+  #modernbb .wm-arrivee-barre__liens { display: none; }
+  #modernbb .wm-arrivee-carnet__case { flex-basis: 100%; min-width: 0; }
+}

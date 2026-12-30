@@ -79,6 +79,7 @@ css/75-le-message-de-validation.css
 css/76-les-types-du-jeu.css
 css/77-le-bottin-des-roles.css
 css/78-les-signatures.css
+css/79-le-carnet-a-relier.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -434,6 +435,7 @@ src/adaptateurs/navigateur/module-profil-equipe.ts
 src/adaptateurs/navigateur/module-profil-jeu.ts
 src/adaptateurs/navigateur/module-profil.ts
 src/adaptateurs/navigateur/module-questionnaire.ts
+src/adaptateurs/navigateur/module-rappel-du-carnet.ts
 src/adaptateurs/navigateur/module-recap.test.ts
 src/adaptateurs/navigateur/module-recap.ts
 src/adaptateurs/navigateur/module-recherche-annexes.ts
@@ -477,6 +479,7 @@ src/adaptateurs/navigateur/stockage.ts
 src/adaptateurs/navigateur/sujets-par-compte.ts
 src/adaptateurs/navigateur/supabase.ts
 src/adaptateurs/navigateur/usage-distant.ts
+src/adaptateurs/navigateur/visite-du-carnet.ts
 src/adaptateurs/supabase/appel.ts
 src/adaptateurs/supabase/avantages.test.ts
 src/adaptateurs/supabase/avantages.ts
@@ -874,6 +877,8 @@ src/navigateur/questionnaire.test.ts
 src/navigateur/questionnaire.ts
 src/navigateur/raccourcis.test.ts
 src/navigateur/raccourcis.ts
+src/navigateur/rappel-du-carnet.test.ts
+src/navigateur/rappel-du-carnet.ts
 src/navigateur/recap.test.ts
 src/navigateur/recap.ts
 src/navigateur/recherche-annexes.test.ts
@@ -934,6 +939,8 @@ src/navigateur/validation.test.ts
 src/navigateur/validation.ts
 src/navigateur/vie.test.ts
 src/navigateur/vie.ts
+src/navigateur/visite-du-carnet.test.ts
+src/navigateur/visite-du-carnet.ts
 src/navigateur/vue-du-bilan.test.ts
 src/navigateur/vue-du-bilan.ts
 src/navigateur/zone.test.ts

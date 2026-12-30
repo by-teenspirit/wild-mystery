@@ -1,0 +1,163 @@
+/* ════════════════════════════════════════════════════════════════════
+   79 · Le carnet à relier — le bouton de la barre et le bandeau
+   (30 décembre)
+
+   « Je pense que le carnet de bord c'est pas assez clair et intuitif
+   pour y accéder, il faudrait revoir tout ça. » Maquette : planche 13
+   du canevas « Le salon — maquettes », blocs A et B.
+
+   LA PASTILLE SUIT `html[data-wm-carnet="a-relier"]`, posé par
+   `module-rappel-du-carnet.ts` quand la clé de liaison est là et le
+   carnet pas encore relié sur ce navigateur. Le bouton, lui, est
+   toujours là.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── A · le bouton « Mon carnet » ───────────────────────────────────── */
+#modernbb a.wm-nav__carnet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 14px 0 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 12%, transparent);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: none;
+  white-space: nowrap;
+}
+#modernbb a.wm-nav__carnet:hover,
+#modernbb a.wm-nav__carnet:focus-visible {
+  background: color-mix(in srgb, var(--wm-texte-sur-nuit, #fffbf7) 20%, transparent);
+  color: var(--wm-texte-sur-nuit, #fffbf7);
+  text-decoration: none;
+}
+#modernbb .wm-nav__carnet-icone { display: inline-flex; width: 18px; height: 18px; }
+#modernbb .wm-nav__carnet-icone svg { width: 100%; height: 100%; }
+#modernbb .wm-nav__carnet-pastille {
+  display: none;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #fffbf7;
+  color: #8b4725;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+/*  À RELIER : le bouton passe en terre, la pastille s'allume. */
+html[data-wm-carnet="a-relier"] #modernbb a.wm-nav__carnet {
+  background: #8b4725;
+  box-shadow: 0 0 0 3px rgb(226 167 127 / .35);
+}
+html[data-wm-carnet="a-relier"] #modernbb .wm-nav__carnet-pastille { display: inline-flex; }
+
+@media (max-width: 700px) {
+  /*  AU TÉLÉPHONE, LE CARNET EST DÉJÀ DANS LA BARRE DU BAS : le bouton
+      du haut se retire, et c'est l'entrée « Carnet » d'en bas qui
+      porte le point « à relier ». */
+  #modernbb a.wm-nav__carnet { display: none; }
+  html[data-wm-carnet="a-relier"] .wm-bas__entree[data-wm-bas="carnet"] { position: relative; }
+  html[data-wm-carnet="a-relier"] .wm-bas__entree[data-wm-bas="carnet"]::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: calc(50% + 8px);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e2a77f;
+    box-shadow: 0 0 0 2px var(--wm-fond-nuit, #3a2a22);
+  }
+}
+
+/* ── B · le bandeau ─────────────────────────────────────────────────── */
+#modernbb .wm-rappel-carnet {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 18px;
+  padding: 18px 52px 18px 22px;
+  border-radius: 18px;
+  background: linear-gradient(100deg, #275e7a, #3a7a96);
+  color: #fffbf7;
+  font-family: var(--wm-police-corps, "Nunito Sans", "Segoe UI", system-ui, sans-serif);
+}
+#modernbb .wm-rappel-carnet__icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgb(255 251 247 / .15);
+}
+#modernbb .wm-rappel-carnet__icone svg { width: 26px; height: 26px; }
+#modernbb .wm-rappel-carnet__mots {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+#modernbb .wm-rappel-carnet p { margin: 0; color: inherit; }
+#modernbb .wm-rappel-carnet p.wm-rappel-carnet__sur {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #cfe3ec;
+}
+#modernbb .wm-rappel-carnet p.wm-rappel-carnet__titre {
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+#modernbb .wm-rappel-carnet p.wm-rappel-carnet__dit { font-size: 13px; color: #e3eef3; }
+#modernbb .wm-rappel-carnet__gestes { display: flex; flex-wrap: wrap; gap: 10px; }
+#modernbb a.wm-rappel-carnet__bouton {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #fffbf7;
+  color: #275e7a;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+#modernbb a.wm-rappel-carnet__bouton--doux { background: rgb(255 251 247 / .15); color: #fffbf7; }
+#modernbb a.wm-rappel-carnet__bouton:hover { text-decoration: none; filter: brightness(1.05); }
+#modernbb button.wm-rappel-carnet__fermer {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fffbf7;
+  font-size: 20px;
+  line-height: 1;
+  opacity: .75;
+  cursor: pointer;
+}
+#modernbb button.wm-rappel-carnet__fermer:hover,
+#modernbb button.wm-rappel-carnet__fermer:focus-visible { opacity: 1; background: rgb(255 251 247 / .15); }
+
+@media (max-width: 700px) {
+  #modernbb .wm-rappel-carnet { flex-wrap: wrap; padding: 16px 44px 16px 16px; gap: 12px; }
+  #modernbb .wm-rappel-carnet__icone { width: 42px; height: 42px; }
+  #modernbb .wm-rappel-carnet__mots { flex-basis: calc(100% - 60px); }
+  #modernbb .wm-rappel-carnet__gestes { width: 100%; }
+  #modernbb a.wm-rappel-carnet__bouton { flex: 1; justify-content: center; }
+}

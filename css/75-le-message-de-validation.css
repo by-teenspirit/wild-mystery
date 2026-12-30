@@ -225,3 +225,51 @@
 #modernbb .wm-cds__apercu:empty {
   display: none;
 }
+
+/* ── l'étape 1 : relier son carnet (30 décembre) ──────────────────────
+
+   « Comment on en parle aussi quand on valide la présentation. »
+   Planche 13, bloc F. Un encadré à la couleur du groupe, au-dessus des
+   quatre autres étapes, avec les trois gestes et un vrai bouton. */
+#modernbb .wm-bienvenue__etape--carnet {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--bv-fond);
+}
+#modernbb .wm-bienvenue__duree {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--bv-texte);
+  color: #fffbf7;
+  font-size: 10.5px;
+  font-weight: 800;
+  vertical-align: 2px;
+}
+#modernbb .wm-bienvenue.wm-bienvenue p.wm-bienvenue__gestes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 0;
+}
+#modernbb .wm-bienvenue.wm-bienvenue p.wm-bienvenue__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 12px 0 0;
+}
+#modernbb .wm-bienvenue__guide a.wm-bienvenue__bouton {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--bv-texte);
+  color: #fffbf7;
+  text-decoration: none;
+}
+#modernbb .wm-bienvenue__guide a.wm-bienvenue__bouton:hover { filter: brightness(1.08); text-decoration: none; }

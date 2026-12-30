@@ -41,7 +41,9 @@ Deno.test("CHAQUE CAPTURE EST DEUX FOIS PLUS GRANDE QUE SA PLACE, pour les écra
   const vues = [...page.matchAll(
     /(?:srcset|src)="[^"]*(assets\/annexes\/arrivee\/[\w-]+\.png)"[^>]*? width="(\d+)"/g,
   )];
-  assertEquals(vues.length, 28);
+  //  24 depuis le 30 décembre : l'étape 7 dessine la barre au lieu de
+  //  capturer la page « Relier ton carnet » (quatre vues de moins).
+  assertEquals(vues.length, 24);
   for (const [, fichier = "", large] of vues) {
     const octets = await Deno.readFile(fichier);
     //  La largeur d'un PNG : quatre octets, à partir du seizième.

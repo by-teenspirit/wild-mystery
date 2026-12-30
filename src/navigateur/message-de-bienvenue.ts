@@ -93,12 +93,6 @@ function etapes(avecPokemon: boolean): readonly (readonly [string, string])[] {
     : "";
   return [
     [
-      "Ouvre ton carnet de bord",
-      `Ton équipe, ton sac, tes RP, ton Pokédex : tout est dans ${
-        lien("/h17-mon-carnet", "ton carnet")
-      }. Relie ton compte une fois et c'est fait. Le « ? » de chaque page t'explique comment elle marche.`,
-    ],
-    [
       avecPokemon ? "Regarde ce que tu as reçu" : "Retrouve ta carte dresseur",
       `${kit}Ta carte arrive toute seule dans les ${
         lien("/f45-cartes-dresseur", "cartes dresseur")
@@ -131,6 +125,24 @@ function etapes(avecPokemon: boolean): readonly (readonly [string, string])[] {
   ];
 }
 
+/** L'ÉTAPE 1, MISE EN AVANT (30 décembre).
+ *
+ *  « Comment on en parle aussi quand on valide la présentation » : le
+ *  carnet n'était qu'un lien dans une phrase, et rien ne disait ni le
+ *  mail, ni les spams, ni le quart d'heure. Elle a maintenant son
+ *  encadré à la couleur du groupe, les trois gestes et un vrai bouton —
+ *  les mêmes mots que l'étape 7 de « Par où commencer » et que la page
+ *  « Relier ton carnet ». */
+const ETAPE_DU_CARNET = `<div class="wm-bienvenue__etape wm-bienvenue__etape--carnet">` +
+  `<span class="wm-bienvenue__numero">1</span><div class="wm-bienvenue__dit">` +
+  `<p class="wm-bienvenue__nom">D'abord, relie ton carnet de bord <span class="wm-bienvenue__duree">1 minute</span></p>` +
+  `<p>C'est là que vivent ton équipe, ton sac, tes RP et ton Pokédex. Une seule fois, et il s'ouvre sur tous tes personnages.</p>` +
+  `<p class="wm-bienvenue__gestes"><span>① Clique sur <b>Mon carnet</b>, en haut de la page.</span>` +
+  `<span>② Donne l'adresse e-mail de ton inscription.</span>` +
+  `<span>③ Clique sur le lien reçu (regarde dans les spams).</span></p>` +
+  `<p class="wm-bienvenue__actions"><a class="wm-bienvenue__bouton" href="/h17-mon-carnet">Relier mon carnet</a>` +
+  `<a href="/h1-par-ou-commencer#carnet">Le tuto en images →</a></p></div></div>`;
+
 /** La carte seule, sans le bloc que lit la relève. */
 export function messageDeBienvenue(a: Accueil): string {
   const g = ACCUEIL_DU_GROUPE[a.groupe];
@@ -154,8 +166,9 @@ export function messageDeBienvenue(a: Accueil): string {
     }</p>` +
     encart +
     `<div class="wm-bienvenue__guide"><p class="wm-bienvenue__sous-titre">Par où commencer</p>` +
+    ETAPE_DU_CARNET +
     etapes(a.avecPokemon !== false).map(([titre, texte], i) =>
-      `<div class="wm-bienvenue__etape"><span class="wm-bienvenue__numero">${i + 1}</span>` +
+      `<div class="wm-bienvenue__etape"><span class="wm-bienvenue__numero">${i + 2}</span>` +
       `<div class="wm-bienvenue__dit"><p class="wm-bienvenue__nom">${titre}</p><p>${texte}</p></div></div>`
     ).join("") + `</div>` +
     `<p class="wm-bienvenue__fin">Prends ton temps, rien ne presse. Une question ? ${
