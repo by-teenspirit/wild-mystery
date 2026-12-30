@@ -130,6 +130,7 @@ const GESTES: Readonly<Record<string, string>> = {
   "wm-ecrire-ambiance": "l'ambiance du mode focus",
   "wm-ecrire-code": "« Code » (le texte en code)",
   "wm-ecrire-etat": "un outil de mise en forme (gras, italique…)",
+  "wm-ecrire-normal": "« Texte normal » (sortir d'une réplique)",
   "wm-ecrire-pour-geste": "« un nouveau sujet » ou « un autre RP »",
   "wm-ecrire-sortir": "« Sortir » du mode focus",
   "wm-ecrire-style": "le style du paragraphe",

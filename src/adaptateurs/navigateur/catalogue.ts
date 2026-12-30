@@ -248,7 +248,19 @@ export function forumDeLAdresse(recherche: string): number | null {
 }
 
 export function forumDuPost(recherche: string, doc: Document): number | null {
-  return forumDeLAdresse(recherche) ?? forumDeLaPage(doc);
+  return forumDeLAdresse(recherche) ?? numeroDuFormulaire(doc, "f") ?? forumDeLaPage(doc);
+}
+
+/** Le forum (`f`) ou le sujet (`t`) que le formulaire renverra.
+ *
+ *  APRÈS « PRÉVISUALISER », L'ADRESSE EST `/post` TOUT COURT : « la barre
+ *  pour lancer un pokémon ou une fouille disparaît » (30 décembre). Le
+ *  formulaire, lui, porte toujours ces deux champs cachés : sans eux,
+ *  Forumactif ne saurait pas où poster. En édition ils n'y sont pas. */
+export function numeroDuFormulaire(doc: Document, nom: "f" | "t"): number | null {
+  const v = doc.querySelector<HTMLInputElement>(`form[name="post"] input[name="${nom}"]`)
+    ?.value ?? "";
+  return /^[1-9]\d*$/.test(v) ? Number(v) : null;
 }
 
 export function forumDeLaPage(doc: Document): number | null {

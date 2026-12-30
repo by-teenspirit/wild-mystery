@@ -2971,6 +2971,73 @@ const TROIS = [
     replique === 'Il dit <span data-wm-voix="moi">oui</span>.',
     JSON.stringify({ replique }),
   );
+  //  « Mon texte reste comme le dialogue même en dehors des guillemets,
+  //  et j'arrive pas à le remettre normalement » — 30 décembre. On tape
+  //  pour de vrai, au clavier.
+  const vider = () =>
+    q.evaluate(() => {
+      document.querySelector("[data-wm-ecrire-corps]").value = "";
+      document.querySelector("[data-wm-ecrire-page]").focus();
+    });
+  const corps = () =>
+    q.evaluate(() =>
+      document.querySelector("[data-wm-ecrire-corps]").value.replaceAll("\u00a0", " ")
+    );
+  await vider();
+  await q.click('[data-wm-ecrire-voix="moi"]');
+  await q.keyboard.type("Salut");
+  await q.keyboard.press("End");
+  await q.keyboard.type(" dit-il.");
+  await q.keyboard.press("Enter");
+  await q.keyboard.type("Il part.");
+  const suite = await corps();
+  dire(
+    "APRÈS LE GUILLEMET FERMANT, ON ÉCRIT EN TEXTE NORMAL",
+    /^<span data-wm-voix="moi">«\s*Salut\s*»<\/span> dit-il\.\nIl part\.$/.test(suite) &&
+      !suite.includes("\u200b"),
+    JSON.stringify({ suite }),
+  );
+  await vider();
+  await q.click('[data-wm-ecrire-voix="moi"]');
+  await q.keyboard.press("End");
+  for (let i = 0; i < 6; i += 1) await q.keyboard.press("Backspace");
+  await q.keyboard.type("rien");
+  const efface = await corps();
+  dire(
+    "UNE RÉPLIQUE EFFACÉE NE COLORE PLUS LA SUITE",
+    efface === "rien",
+    JSON.stringify({ efface }),
+  );
+  const choisir = (texte, de, a) =>
+    q.evaluate(([texte, de, a]) => {
+      document.querySelector("[data-wm-ecrire-corps]").value = texte;
+      const page = document.querySelector("[data-wm-ecrire-page]");
+      page.focus();
+      const t = page.querySelector("span").firstChild;
+      const r = document.createRange();
+      r.setStart(t, de);
+      r.setEnd(t, a);
+      getSelection().removeAllRanges();
+      getSelection().addRange(r);
+    }, [texte, de, a]);
+  await choisir('par<span data-wm-voix="moi">tout, oui, là</span>.', 4, 9);
+  await q.waitForTimeout(50);
+  const allume = await q.getAttribute('[data-wm-ecrire-voix="moi"]', "aria-pressed");
+  await q.click("[data-wm-ecrire-normal]");
+  const rendu = await corps();
+  await choisir('par<span data-wm-voix="moi">tout</span>.', 0, 4);
+  await q.click('[data-wm-ecrire-voix="moi"]');
+  const defait = await corps();
+  dire(
+    "« TEXTE NORMAL » NE REND QUE LA SÉLECTION, et recliquer la voix la défait",
+    rendu ===
+        'par<span data-wm-voix="moi">tout</span>, oui<span data-wm-voix="moi">, là</span>.' &&
+      defait === "partout." && allume === "true",
+    JSON.stringify({ rendu, defait, allume }),
+  );
+  if (Deno.args.includes("--photo-atelier")) {
+    await q.locator(".wm-ecrire__cadre").screenshot({ path: "/tmp/atelier.png" });
+  }
   await q.evaluate(() => {
     document.querySelector("[data-wm-ecrire-corps]").value =
       '<div class="cadre"><table><tr><td>a</td></tr></table></div>';

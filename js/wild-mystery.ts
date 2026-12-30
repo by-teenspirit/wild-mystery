@@ -68,7 +68,11 @@ import { poserLaPassation } from "../src/adaptateurs/navigateur/passation.ts";
 import { monCombat } from "../src/adaptateurs/navigateur/mon-combat.ts";
 import { combatDuSujet } from "../src/adaptateurs/navigateur/combat-du-sujet.ts";
 import { defiDuSujet } from "../src/adaptateurs/navigateur/defi-du-sujet.ts";
-import { forumDeLAdresse, sujetDeLAdresse } from "../src/navigateur/tableau-des-rp.ts";
+import {
+  adresseDuSujet,
+  forumDeLAdresse,
+  sujetDeLAdresse,
+} from "../src/navigateur/tableau-des-rp.ts";
 import {
   aNommer,
   colonnesDuBilan,
@@ -126,6 +130,7 @@ import {
   CatalogueDistant,
   forumDeLaPage,
   forumDuPost,
+  numeroDuFormulaire,
   racineDesDonnees,
   racineDesImages,
   racineDuDepot,
@@ -405,7 +410,14 @@ async function poserLaBarre(): Promise<void> {
   //  L'adresse porte `f=`, et c'est ce que Forumactif lit lui-même
   //  pour savoir où il va écrire.
   const catalogue = new CatalogueDistant(RACINE);
-  const forum = forumDeLaPage(document) ?? forumDeLAdresse(location.search);
+  //
+  //  ET APRÈS « PRÉVISUALISER », NI L'UN NI L'AUTRE : l'adresse est
+  //  `/post` tout court. Le formulaire porte alors le forum d'un sujet
+  //  neuf, ou le sujet auquel on répond — dont on lit la page, une fois,
+  //  pour savoir dans quelle zone il est.
+  const sujet = sujetDeLAdresse(location.pathname) ?? numeroDuFormulaire(document, "t");
+  const forum = forumDeLaPage(document) ?? forumDeLAdresse(location.search) ??
+    numeroDuFormulaire(document, "f") ?? await forumDuSujet(sujet);
   const zone = zoneDe(forum, await catalogue.zones());
   //  ── UNE VILLE, UNE ARÈNE : ON S'Y BAT ENTRE DRESSEURS (0178) ────
   const lieu = zone === null ? await lieuDuForum(forum) : null;
@@ -417,7 +429,6 @@ async function poserLaBarre(): Promise<void> {
   //  « Clôturer le sujet » n'a personne à clôturer, et un combat n'a
   //  pas pu s'ouvrir sur un sujet qui n'existe pas. Le jeu `nouveau`
   //  dit les deux d'un coup.
-  const sujet = sujetDeLAdresse(location.pathname);
 
   //  LA BARRE N'A PLUS BESOIN DES LIEUX, depuis le 15 octobre : le menu
   //  « Où » est parti et c'est le serveur qui tire le lieu. Un
@@ -534,6 +545,17 @@ async function poserLaBarre(): Promise<void> {
     ? await dresseursADefier(config, compte)
     : [];
   barre.poserLeDefi(defi, ouvert !== null, dresseurs);
+}
+
+/** Le forum d'un sujet, lu dans sa page. `null` sans sujet, ou si la
+ *  page ne répond pas : la barre ne se pose alors pas, comme avant. */
+async function forumDuSujet(sujet: number | null): Promise<number | null> {
+  if (sujet === null || !location.pathname.startsWith("/post")) return null;
+  const r = await fetch(adresseDuSujet(sujet), { credentials: "same-origin" }).catch(() =>
+    null
+  );
+  if (r === null || !r.ok) return null;
+  return forumDeLaPage(new DOMParser().parseFromString(await r.text(), "text/html"));
 }
 
 /** Le lieu de combat de ce forum, ou null. Le fichier ne se lit qu'en

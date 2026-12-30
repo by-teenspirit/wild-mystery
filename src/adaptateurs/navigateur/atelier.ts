@@ -169,6 +169,12 @@ const DESSINS = {
   effacer: '<path d="M4 7V4h16v3M9 20h6M12 4v16"/><path d="m3 3 18 18"/>',
 } as const;
 
+/** UN CARACTÈRE SANS LARGEUR, posé juste après une réplique pour y mettre
+ *  le curseur : sans lui, le navigateur ramène ce qu'on tape DANS la
+ *  réplique. Il ne part jamais dans le texte. */
+const SORTIE = "\u200b";
+const PAROLES = "[data-wm-voix], [data-wm-pensee], [data-wm-hrp]";
+
 /** Pose la page mise en forme et sa barre. */
 export function poserLAtelier(
   doc: Document,
@@ -219,7 +225,7 @@ export function poserLAtelier(
   });
 
   const versLeCode = (): void => {
-    const nouveau = versLeForum(page.innerHTML);
+    const nouveau = versLeForum(page.innerHTML.replaceAll(SORTIE, ""));
     page.toggleAttribute("data-wm-vide", nouveau.trim() === "");
     if (nouveau === lireCode()) return;
     depuisLaPage = true;
@@ -256,6 +262,100 @@ export function poserLAtelier(
     versLeCode();
   };
 
+  //  ── SORTIR D'UNE RÉPLIQUE ────────────────────────────────────────
+  //
+  //  « Quand j'ai voulu mettre un dialogue, après mon texte reste comme
+  //  le dialogue même en dehors des guillemets, et j'arrive pas à le
+  //  remettre normalement » — 30 décembre.
+
+  /** La réplique, la pensée ou la note où se trouve ce point. */
+  const paroleDe = (n: Node | null): HTMLElement | null => {
+    const e = n === null || n.nodeType === 1 ? n as Element | null : n.parentElement;
+    const p = e?.closest<HTMLElement>(PAROLES) ?? null;
+    return p !== null && page.contains(p) ? p : null;
+  };
+
+  /** Met le curseur juste après cette réplique, hors d'elle. */
+  const sortirDe = (parole: HTMLElement): void => {
+    const t = doc.createTextNode(SORTIE);
+    parole.after(t);
+    doc.getSelection()?.collapse(t, 1);
+  };
+
+  /** Rien d'écrit entre le curseur et la fin de la réplique. */
+  const auBout = (parole: HTMLElement, r: Range): boolean => {
+    const reste = doc.createRange();
+    reste.selectNodeContents(parole);
+    reste.setStart(r.endContainer, r.endOffset);
+    return reste.toString().replaceAll(SORTIE, "") === "";
+  };
+
+  //  APRÈS LE GUILLEMET FERMANT, ON EST DEHORS. Au `keydown` et pas à la
+  //  frappe : un accent composé (« ^ » puis « e ») ne se laisse pas
+  //  rattraper après coup.
+  page.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey) return;
+    const sel = doc.getSelection();
+    if (sel === null || sel.rangeCount === 0 || !sel.isCollapsed) return;
+    const r = sel.getRangeAt(0);
+    const parole = paroleDe(r.startContainer);
+    if (parole === null) return;
+    const dit = (parole.textContent ?? "").replaceAll(SORTIE, "").trim();
+    //  LA DERNIÈRE LETTRE EFFACÉE EMPORTE LA RÉPLIQUE : vide, elle
+    //  colorait encore ce qu'on tapait ensuite.
+    if (e.key === "Backspace" && [...dit].length <= 1 && auBout(parole, r)) {
+      e.preventDefault();
+      sortirDe(parole);
+      parole.remove();
+      versLeCode();
+      return;
+    }
+    const ecrit = e.key.length === 1 || e.key === "Enter" || e.key === "Dead" ||
+      e.key === "Process" || e.key === "Unidentified";
+    if (ecrit && /[»”"]$/.test(dit) && auBout(parole, r)) sortirDe(parole);
+  });
+
+  /** « Texte normal » : la sélection perd sa voix, et elle seule. Sans
+   *  sélection, on sort de la réplique si on est au bout, sinon c'est
+   *  toute la réplique qui redevient du texte. */
+  const normaliser = (): void => {
+    page.focus();
+    const sel = doc.getSelection();
+    if (sel === null || sel.rangeCount === 0 || !page.contains(sel.anchorNode)) return;
+    const r = sel.getRangeAt(0);
+    if (r.collapsed) {
+      const parole = paroleDe(r.startContainer);
+      if (parole === null) return;
+      if (auBout(parole, r) && (parole.textContent ?? "").trim() !== "") sortirDe(parole);
+      else parole.replaceWith(...parole.childNodes);
+      versLeCode();
+      return;
+    }
+    for (const parole of [...page.querySelectorAll<HTMLElement>(PAROLES)]) {
+      if (!r.intersectsNode(parole)) continue;
+      //  LA PART DE CETTE RÉPLIQUE QUI EST DANS LA SÉLECTION : elle sort,
+      //  ce qui la précède et ce qui la suit gardent leur voix.
+      const part = doc.createRange();
+      part.selectNodeContents(parole);
+      if (part.comparePoint(r.startContainer, r.startOffset) === 0) {
+        part.setStart(r.startContainer, r.startOffset);
+      }
+      if (part.comparePoint(r.endContainer, r.endOffset) === 0) {
+        part.setEnd(r.endContainer, r.endOffset);
+      }
+      if (part.toString() === "") continue;
+      const suite = doc.createRange();
+      suite.selectNodeContents(parole);
+      suite.setStart(part.endContainer, part.endOffset);
+      const apres = parole.cloneNode(false) as HTMLElement;
+      apres.append(suite.extractContents());
+      const sorti = part.extractContents();
+      parole.after(sorti, apres);
+      for (const x of [parole, apres]) if ((x.textContent ?? "") === "") x.remove();
+    }
+    versLeCode();
+  };
+
   /** Entoure la sélection d'un `<span>` qui porte un attribut. Sans
    *  sélection, pose des guillemets et met le curseur entre eux. */
   const entourer = (attr: string, valeur: string, sansSelection: string): void => {
@@ -263,6 +363,21 @@ export function poserLAtelier(
     const sel = doc.getSelection();
     if (sel === null || sel.rangeCount === 0 || !page.contains(sel.anchorNode)) return;
     const r = sel.getRangeAt(0);
+    //  LE MÊME BOUTON UNE DEUXIÈME FOIS défait : c'est ce que font le
+    //  gras et l'italique, et ce qu'on essaie d'abord.
+    const deja = paroleDe(r.startContainer);
+    if (
+      deja !== null && deja.getAttribute(attr) === valeur && deja === paroleDe(r.endContainer)
+    ) {
+      normaliser();
+      return;
+    }
+    //  PAS DE RÉPLIQUE DANS UNE RÉPLIQUE : la nouvelle se pose après.
+    if (deja !== null && r.collapsed) {
+      sortirDe(deja);
+      entourer(attr, valeur, sansSelection);
+      return;
+    }
     const span = doc.createElement("span");
     span.setAttribute(attr, valeur);
     if (r.collapsed) {
@@ -278,11 +393,7 @@ export function poserLAtelier(
     } else {
       span.append(r.extractContents());
       r.insertNode(span);
-      sel.removeAllRanges();
-      const apres = doc.createRange();
-      apres.setStartAfter(span);
-      apres.collapse(true);
-      sel.addRange(apres);
+      sortirDe(span);
     }
     versLeCode();
   };
@@ -651,6 +762,14 @@ export function poserLAtelier(
   };
   const autre = voix("autre", "L'autre", "Une réplique de ton interlocuteur");
 
+  const normal = bouton({
+    mot: "Revenir au texte normal : sélectionne ce qui doit perdre sa couleur, " +
+      "ou clique à la fin de la réplique",
+    texte: "Texte normal",
+    faire: normaliser,
+  });
+  normal.dataset.wmEcrireNormal = "";
+
   const basculeCode = bouton({
     mot: "Voir le code",
     texte: "</> Code",
@@ -690,6 +809,8 @@ export function poserLAtelier(
       texte: "Note HRP",
       faire: () => entourer("data-wm-hrp", "", "HRP :\u00a0"),
     }),
+    trait(),
+    normal,
     basculeCode,
   );
 
@@ -743,6 +864,12 @@ export function poserLAtelier(
         actif = doc.queryCommandState(b.dataset.wmEcrireEtat ?? "");
       } catch { /* commande inconnue */ }
       b.setAttribute("aria-pressed", String(actif));
+    }
+    //  LE BOUTON DE LA RÉPLIQUE OÙ L'ON EST s'allume : on voit pourquoi
+    //  le texte est en couleur.
+    const voixIci = paroleDe(sel.anchorNode)?.getAttribute("data-wm-voix") ?? null;
+    for (const b of rangee2.querySelectorAll<HTMLElement>("[data-wm-ecrire-voix]")) {
+      b.setAttribute("aria-pressed", String(b.dataset.wmEcrireVoix === voixIci));
     }
   });
 

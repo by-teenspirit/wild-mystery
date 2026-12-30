@@ -220,6 +220,8 @@ async function monter(
     //  création.
     adresse = "/t996-test",
     fil = true,
+    //  Les champs cachés que Forumactif met dans le formulaire.
+    caches = "",
     //  D'AUTRES MESSAGES SUR LA PAGE, en HTML : une demande de clôture
     //  déjà postée, citée ou non.
     messages = "",
@@ -299,7 +301,11 @@ async function monter(
     }
     return r.fulfill({
       contentType: "text/html; charset=utf-8",
-      body: page(quick, texte, forum, enveloppe, fil, messages),
+      //  LE SUJET AUQUEL ON RÉPOND se lit à part, avec son fil d'Ariane.
+      body: caches !== "" && u !== "/post"
+        ? page(true, "", forum, false, true, "")
+        : page(quick, texte, forum, enveloppe, fil, messages)
+          .replace(/(<form[^>]*name="?post"?[^>]*>)/, `$1${caches}`),
     });
   });
   await p.goto("http://wild-mystery.test" + adresse);
@@ -1518,6 +1524,35 @@ dire(
 );
 await p.close();
 
+//  APRÈS « PRÉVISUALISER » (30 décembre) : l'adresse n'est plus que
+//  `/post`. Le formulaire porte `f` pour un sujet neuf, `t` pour une
+//  réponse, et rien des deux en édition.
+for (
+  const [quoi, caches, attendu] of [
+    ["d'un nouveau sujet", '<input type="hidden" name="f" value="9">', 1],
+    ["d'une réponse", '<input type="hidden" name="t" value="996">', 1],
+    ["d'une édition, rien", '<input type="hidden" name="p" value="12">', 0],
+  ]
+) {
+  p = await monter({
+    quick: false,
+    fil: false,
+    adresse: "/post",
+    caches,
+    texte: "mon texte\n\n[[WM-ACTION:fouiller]]",
+  });
+  const vu = await p.evaluate(() => ({
+    n: document.querySelectorAll(".wm-barre").length,
+    coche: document.querySelector('.wm-barre__bouton[aria-checked="true"]')?.textContent.trim(),
+  }));
+  dire(
+    `LA BARRE RESTE APRÈS LA PRÉVISUALISATION ${quoi}`,
+    vu.n === attendu && (attendu === 0 || vu.coche === FOUILLER),
+    JSON.stringify(vu),
+  );
+  await p.close();
+}
+
 // ── 12 · LA PHRASE D'ATTENTE ───────────────────────────────────────
 //
 //  « Il faut mettre un petit message aussi au joueur pour dire que
@@ -1674,7 +1709,11 @@ console.log("\n── CE QUE DIT L'ANNEXE DU COMBAT ─────────�
   await choisir(q, 0, "12");
   await choisir(q, 1, "2");
   await envoyer(q);
-  dire("ON CHOISIT LE DRESSEUR ET LE 2V2", (await lire(q)).includes("[[WM-ACTION:defier:12:2]]"), await lire(q));
+  dire(
+    "ON CHOISIT LE DRESSEUR ET LE 2V2",
+    (await lire(q)).includes("[[WM-ACTION:defier:12:2]]"),
+    await lire(q),
+  );
   await q.close();
 
   q = await monter({
@@ -1685,7 +1724,11 @@ console.log("\n── CE QUE DIT L'ANNEXE DU COMBAT ─────────�
     dresseurs: DRESSEURS,
     compte: 4,
   });
-  dire("ET DÈS LA CRÉATION DU SUJET", (await mots(q)).includes("Défier un dresseur"), (await mots(q)).join(" · "));
+  dire(
+    "ET DÈS LA CRÉATION DU SUJET",
+    (await mots(q)).includes("Défier un dresseur"),
+    (await mots(q)).join(" · "),
+  );
   await q.close();
 
   const VISE = {
@@ -1699,7 +1742,11 @@ console.log("\n── CE QUE DIT L'ANNEXE DU COMBAT ─────────�
   };
   q = await monter({ defi: VISE, compte: 4 });
   const note = await q.evaluate(() => document.querySelector(".wm-barre__note").textContent);
-  dire("LE DÉFI REÇU DIT QUI ET QUEL COMBAT", note.includes("Erin Kavanagh te défie en 2v2"), note);
+  dire(
+    "LE DÉFI REÇU DIT QUI ET QUEL COMBAT",
+    note.includes("Erin Kavanagh te défie en 2v2"),
+    note,
+  );
   await clic(q, "Refuser le combat");
   await envoyer(q);
   dire("ET IL SE REFUSE", (await lire(q)).includes("[[WM-ACTION:refuser]]"), await lire(q));
@@ -1724,9 +1771,13 @@ console.log("\n── CE QUE DIT L'ANNEXE DU COMBAT ─────────�
     q = await monter({ forum, defi: null, dresseurs: DRESSEURS, compte: 4 });
     const la = await mots(q);
     await clic(q, "Défier un dresseur");
-    const menus = await q.evaluate(() => document.querySelectorAll(".wm-barre__menus select").length);
+    const menus = await q.evaluate(() =>
+      document.querySelectorAll(".wm-barre__menus select").length
+    );
     dire(
-      `DANS ${forum} : on se bat, on ne fouille pas${format ? "" : ", et le format est imposé"}`,
+      `DANS ${forum} : on se bat, on ne fouille pas${
+        format ? "" : ", et le format est imposé"
+      }`,
       !la.includes(FOUILLER) && la.includes("Clôturer le sujet") && menus === (format ? 2 : 1),
       `${la.join(" · ")} — ${menus} menu(s)`,
     );
@@ -1783,7 +1834,11 @@ console.log("\n── CE QUE DIT L'ANNEXE DU COMBAT ─────────�
   await choisir(q, 0, "a-22-2");
   await choisir(q, 1, "c-3");
   await envoyer(q);
-  dire("LES DEUX GESTES PARTENT ENSEMBLE", (await lire(q)).includes("[[WM-ACTION:double:a-22-2:c-3]]"), await lire(q));
+  dire(
+    "LES DEUX GESTES PARTENT ENSEMBLE",
+    (await lire(q)).includes("[[WM-ACTION:double:a-22-2:c-3]]"),
+    await lire(q),
+  );
   const large = await q.evaluate(() => {
     const b = document.querySelector(".wm-barre").getBoundingClientRect();
     return [...document.querySelectorAll(".wm-barre__menus select")]
@@ -1798,12 +1853,20 @@ console.log("\n── CE QUE DIT L'ANNEXE DU COMBAT ─────────�
     compte: 4,
   });
   await envoyer(q);
-  dire("UN SEUL DEBOUT, UN SEUL GESTE", (await lire(q)).includes("[[WM-ACTION:double:n:a-33-1]]"), await lire(q));
+  dire(
+    "UN SEUL DEBOUT, UN SEUL GESTE",
+    (await lire(q)).includes("[[WM-ACTION:double:n:a-33-1]]"),
+    await lire(q),
+  );
   await q.close();
 
   q = await monter({ ...EN_2V2, forum: "f19-arene-feu", compte: 4 });
   const arene = await mots(q);
-  dire("EN ARÈNE, PAS DE « FIN DU COMBAT »", !arene.includes("Fin du combat") && arene.includes("Déclarer forfait"), arene.join(" · "));
+  dire(
+    "EN ARÈNE, PAS DE « FIN DU COMBAT »",
+    !arene.includes("Fin du combat") && arene.includes("Déclarer forfait"),
+    arene.join(" · "),
+  );
   await q.close();
 }
 
@@ -2033,26 +2096,46 @@ await p.close();
 console.log("\n── UNE CLÔTURE DÉJÀ DEMANDÉE ──────────────────────────");
 {
   const boutons = (q) =>
-    q.evaluate(() => [...document.querySelectorAll(".wm-barre__bouton")].map((b) => b.textContent.trim()));
+    q.evaluate(() =>
+      [...document.querySelectorAll(".wm-barre__bouton")].map((b) => b.textContent.trim())
+    );
   const deja = (q) =>
     q.evaluate(() => document.querySelector(".wm-barre__deja")?.textContent ?? null);
-  const demandee = `<div class="post post--15553"><div class="postbody"><div class="content">On s'arrête là.<br>[cloture]</div></div></div>`;
-  const citee = `<div class="post post--15553"><div class="postbody"><div class="content"><blockquote><cite>Jake</cite>On s'arrête là.<br>[cloture]</blockquote>Déjà ?</div></div></div>`;
+  const demandee =
+    `<div class="post post--15553"><div class="postbody"><div class="content">On s'arrête là.<br>[cloture]</div></div></div>`;
+  const citee =
+    `<div class="post post--15553"><div class="postbody"><div class="content"><blockquote><cite>Jake</cite>On s'arrête là.<br>[cloture]</blockquote>Déjà ?</div></div></div>`;
 
   let q = await monter({ messages: demandee });
-  dire("UNE CLÔTURE DÉJÀ DEMANDÉE RETIRE LE BOUTON", !(await boutons(q)).includes(CLOTURER),
-    JSON.stringify(await boutons(q)));
-  dire("ET LA BARRE DIT POURQUOI", /déjà demandée/.test((await deja(q)) ?? ""), String(await deja(q)));
-  dire("les autres choix restent", (await boutons(q)).includes(RIEN) && (await boutons(q)).includes(FOUILLER));
+  dire(
+    "UNE CLÔTURE DÉJÀ DEMANDÉE RETIRE LE BOUTON",
+    !(await boutons(q)).includes(CLOTURER),
+    JSON.stringify(await boutons(q)),
+  );
+  dire(
+    "ET LA BARRE DIT POURQUOI",
+    /déjà demandée/.test((await deja(q)) ?? ""),
+    String(await deja(q)),
+  );
+  dire(
+    "les autres choix restent",
+    (await boutons(q)).includes(RIEN) && (await boutons(q)).includes(FOUILLER),
+  );
   await q.close();
 
   q = await monter({ messages: citee });
-  dire("UNE DEMANDE CITÉE NE COMPTE PAS : le bouton reste", (await boutons(q)).includes(CLOTURER));
+  dire(
+    "UNE DEMANDE CITÉE NE COMPTE PAS : le bouton reste",
+    (await boutons(q)).includes(CLOTURER),
+  );
   dire("…et rien n'est dit", (await deja(q)) === null);
   await q.close();
 
   q = await monter();
-  dire("SANS DEMANDE, LE BOUTON EST LÀ", (await boutons(q)).includes(CLOTURER) && (await deja(q)) === null);
+  dire(
+    "SANS DEMANDE, LE BOUTON EST LÀ",
+    (await boutons(q)).includes(CLOTURER) && (await deja(q)) === null,
+  );
   await q.close();
 }
 
