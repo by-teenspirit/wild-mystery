@@ -2080,6 +2080,46 @@ const OUTILS = () => {
 }
 
 {
+  //  ── LA BARRE DES CODES SUIT LE DÉFILEMENT DE L'HISTOIRE ────────
+  //
+  //  « Lorsqu'il y a une grande histoire, le petit truc avec les codes
+  //  qu'on peut cliquer reste en haut au lieu de descendre avec le
+  //  scroll » — 30 décembre. Une histoire de quarante paragraphes, le
+  //  panneau descendu loin : la barre doit être au bord haut du
+  //  panneau, entière, et par-dessus le texte.
+  const q = await monterLaFiche("");
+  const vu = await q.evaluate(async () => {
+    const corps = document.querySelector(".wmf__histoire-corps");
+    const z = corps.querySelector("[data-wmf-zone]");
+    z.textContent = Array.from(
+      { length: 40 },
+      (_, i) => `Paragraphe ${i + 1} : une longue histoire qui ne tient pas dans le panneau.`,
+    ).join("\n\n");
+    z.dispatchEvent(new Event("input", { bubbles: true }));
+    corps.scrollTop = 900;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const barre = corps.querySelector(".wmf-form__balises").getBoundingClientRect();
+    const panneau = corps.getBoundingClientRect();
+    const dessus = document.elementFromPoint(
+      barre.left + barre.width / 2,
+      barre.top + barre.height / 2,
+    );
+    return {
+      defile: corps.scrollTop,
+      ecart: Math.round(barre.top - panneau.top),
+      entiere: barre.top >= panneau.top - 0.5 && barre.bottom <= panneau.bottom,
+      parDessus: dessus?.closest(".wmf-form__balises") !== null,
+    };
+  });
+  dire(
+    "LA BARRE DES CODES RESTE AU BORD DU PANNEAU quand on descend dans une longue histoire, sans bande de texte au-dessus",
+    vu.defile > 500 && vu.entiere && Math.abs(vu.ecart) <= 1 && vu.parDessus,
+    JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
   //  ── LA BARRE PORTE CE QUE PORTE FORUMACTIF ─────────────────────
   //
   //  « Affiche la même chose que les options possibles dans le bloc

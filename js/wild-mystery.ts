@@ -289,6 +289,7 @@ import { poserLInfobulle } from "../src/adaptateurs/navigateur/module-infobulle.
 import { poserLePreLien } from "../src/adaptateurs/navigateur/module-pre-lien.ts";
 import { avecLesRoles, preLiensDuStaff } from "../src/navigateur/repertoire-des-pre-liens.ts";
 import { arenesDepuis, rolesDepuis } from "../src/navigateur/roles.ts";
+import { sortirLesMessagesPris } from "../src/adaptateurs/navigateur/module-messages-pris.ts";
 import {
   poserLesPostesDesRoles,
   POSTES_DES_ROLES,
@@ -2500,6 +2501,10 @@ async function poserLesPresents(): Promise<void> {
 }
 
 desQueLeCorpsEstLa(() => {
+  //  AVANT TOUT LE RESTE : un message rangé dans une signature mal
+  //  fermée en ressort, pour que chaque module trouve les messages à
+  //  leur place (30 décembre).
+  sortirLesMessagesPris(document);
   coin.appliquerLeTheme();
   masquerLesMarqueurs(document);
   habillerLesClotures(document);

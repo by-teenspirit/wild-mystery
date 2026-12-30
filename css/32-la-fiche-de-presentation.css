@@ -2215,3 +2215,23 @@
 #modernbb .wmf__moment-date {
   text-align: left;
 }
+
+/*  ── LA BARRE DES CODES SUIT LE DÉFILEMENT ───────────────────────────
+
+    « Lorsqu'il y a une grande histoire, le petit truc avec les codes
+    qu'on peut cliquer reste en haut au lieu de descendre avec le
+    scroll » — 30 décembre. L'histoire défile dans son propre panneau
+    (`max-height: 520px`) ; la barre, posée au-dessus du texte, partait
+    avec le haut. Collante, elle reste au bord du panneau tant qu'on
+    écrit dedans. Dans la chronologie, chaque moment garde la sienne
+    jusqu'à ce qu'il sorte du panneau. Le fond est plein : le texte
+    passe dessous sans se lire à travers.
+
+    `top` NÉGATIF DU REMBOURRAGE DU PANNEAU : la barre colle au bord
+    du panneau et pas à son contenu, sinon le texte défilerait dans
+    la bande de 14 px laissée au-dessus d'elle. */
+#modernbb .wmf__histoire-corps .wmf-form__balises {
+  position: sticky;
+  top: calc(-1 * var(--wm-espace-14, 14px));
+  z-index: 2;
+}

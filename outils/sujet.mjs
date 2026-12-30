@@ -2776,6 +2776,10 @@ async function monterAvecScript(
     cloture = false,
     compteur = null,
     carte = false,
+    //  UNE SIGNATURE MAL FERMÉE au premier message (30 décembre) : un
+    //  tableau ouvert et jamais refermé, comme on en colle depuis un
+    //  générateur de signatures.
+    signatureCassee = false,
     pageUnique = false,
     //  LE PSEUDO DU COMPTE QUI REGARDE, tel que Forumactif le pose
     //  dans `_userdata`. « Compte de test » est l'auteur du second
@@ -2805,6 +2809,16 @@ async function monterAvecScript(
   const maintenant = new Date();
   const heure = `${maintenant.getHours()}:${String(maintenant.getMinutes()).padStart(2, "0")}`;
   const decor = () => {
+    if (signatureCassee) {
+      //  `MESSAGES[1]` ET PAS `[0]` : le décor passe au message suivant
+      //  dès `{MESSAGE}`, et la signature vient après. C'est donc celle
+      //  du second qui s'écrit sous le premier.
+      const avant = MESSAGES[1].signature;
+      MESSAGES[1].signature = '<center><table><tbody><tr><td><img src="/sig.png">';
+      const html = page(pageDeSujet({ ariane, pageUnique }));
+      MESSAGES[1].signature = avant;
+      return html;
+    }
     if (carte) {
       const avant = MESSAGES[0].corps;
       MESSAGES[0].corps += CARTE_D_OCTOBRE;
@@ -2980,6 +2994,41 @@ async function monterAvecScript(
   });
   await q.waitForTimeout(900);
   return q;
+}
+
+//  ══════════════════════════════════════════════════════════════════
+//  UNE SIGNATURE MAL FERMÉE NE MANGE PLUS LE MESSAGE SUIVANT
+//
+//  « Je crois que quand y'a une signature, ça casse tout » — 30
+//  décembre, avec une capture : le message suivant dessiné DANS le
+//  précédent. Un `<table>` laissé ouvert dans une signature fait
+//  ranger par le navigateur tout ce qui suit dans ce tableau, les
+//  messages d'après compris. Le gabarit n'y peut rien : la signature
+//  est du HTML de joueur. Le script les ressort, dans l'ordre.
+//  ══════════════════════════════════════════════════════════════════
+{
+  const q = await monterAvecScript(ARIANE_ZONE, undefined, { signatureCassee: true });
+  const vu = await q.evaluate(async () => {
+    //  LE TÉMOIN : la même page relue sans script. Si elle n'imbriquait
+    //  pas, ce contrôle ne mesurerait rien.
+    const brut = await fetch(location.href).then((r) => r.text());
+    const sans = new DOMParser().parseFromString(brut, "text/html");
+    const ids = [...document.querySelectorAll(".post[id^='p']")].map((p) => p.id);
+    return {
+      temoin: sans.querySelectorAll(".post .post").length,
+      imbriques: document.querySelectorAll(".post .post").length,
+      ids,
+      memeParent: new Set([...document.querySelectorAll(".post[id^='p']")].map((p) =>
+        p.parentElement
+      )).size === 1,
+    };
+  });
+  dire(
+    "UNE SIGNATURE MAL FERMÉE NE MANGE PLUS LE MESSAGE SUIVANT : il ressort, à sa place",
+    vu.temoin > 0 && vu.imbriques === 0 && vu.memeParent && vu.ids.length === 2,
+    JSON.stringify(vu),
+  );
+  await q.close();
 }
 
 //  ══════════════════════════════════════════════════════════════════

@@ -416,6 +416,7 @@ src/adaptateurs/navigateur/module-medailles.ts
 src/adaptateurs/navigateur/module-mention.test.ts
 src/adaptateurs/navigateur/module-mention.ts
 src/adaptateurs/navigateur/module-messagerie.ts
+src/adaptateurs/navigateur/module-messages-pris.ts
 src/adaptateurs/navigateur/module-messenger.ts
 src/adaptateurs/navigateur/module-miracle.ts
 src/adaptateurs/navigateur/module-mon-coin.ts

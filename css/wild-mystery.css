@@ -32897,6 +32897,12 @@ body.wm-focus-visible #modernbb :focus-visible {
   text-align: left;
 }
 
+#modernbb .wmf__histoire-corps .wmf-form__balises {
+  position: sticky;
+  top: calc(-1 * var(--wm-espace-14, 14px));
+  z-index: 2;
+}
+
 
 #modernbb .wm-paliers {
   display: flex;
