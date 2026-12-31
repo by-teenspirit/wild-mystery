@@ -1027,6 +1027,39 @@ dire(
 );
 await p7.close();
 
+//  ── « IMAGINE SI ON EST 50 ? » ───────────────────────────────────────
+const cinquante = Array.from(
+  { length: 50 },
+  (_, i) => `<a href="/u${i + 20}" style="color:#4f7a4f">Winnifred Sinclair ${i}</a>`,
+).join(", ");
+const foule = source.replace(
+  '<a href="/u3">Maître du Jeu</a>, <a href="/u7">Lyra</a>',
+  cinquante,
+);
+const p8 = await ouvrir(page(statistiques("436", "3", "x"), foule), GROUPES);
+const mesurer = () =>
+  p8.evaluate(() => {
+    const l = [...document.querySelectorAll(".wm-enligne__gens")].at(-1);
+    return {
+      vus: [...l.querySelectorAll("a")].filter((a) => a.offsetParent !== null).length,
+      haut: Math.round(l.getBoundingClientRect().height),
+      bouton: l.querySelector("button")?.textContent ?? null,
+    };
+  });
+const plie = await mesurer();
+await p8.click(".wm-enligne__gens-plus");
+const deplie = await mesurer();
+dire(
+  "À CINQUANTE, LA LISTE RESTE COURTE, et le reste s'ouvre d'un clic",
+  plie.vus === 14 && plie.bouton === "+ 36 autres" && plie.haut < 300 &&
+    deplie.vus === 50 && deplie.bouton === null,
+  JSON.stringify({ plie, deplie }),
+);
+if (Deno.args.includes("--foule")) {
+  await p8.locator(".wm-enligne").screenshot({ path: "/tmp/foule-ouverte.png" });
+}
+await p8.close();
+
 //  ── UNE PHOTO, QUAND ON LA DEMANDE ────────────────────────────────
 //
 //  `deno task enligne --photo`. Les mesures disent des nombres ; le
