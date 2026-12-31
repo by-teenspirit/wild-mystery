@@ -310,6 +310,7 @@ src/adaptateurs/faune/marches.test.ts
 src/adaptateurs/faune/marches.ts
 src/adaptateurs/faune/miracles.test.ts
 src/adaptateurs/faune/miracles.ts
+src/adaptateurs/faune/naissances.test.ts
 src/adaptateurs/faune/refuges.test.ts
 src/adaptateurs/faune/refuges.ts
 src/adaptateurs/faune/sujet-du-carnet.test.ts

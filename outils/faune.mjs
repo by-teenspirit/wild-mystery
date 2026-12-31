@@ -861,6 +861,35 @@ console.log(`\n── un clic sur ${ZONE.nom} ──`);
     { vu: vu.issues.find((i) => i.clef === "pokedollars")?.pct, attendu: reste },
   );
 
+  //  « il manque les fossiles et les oeufs pour chaque zone, non ? »
+  //  — 31 décembre.
+  const enPlus = await p.evaluate(() => {
+    const cases = (l) => [...document.querySelectorAll(`[data-wm-liste="${l}"] > li`)];
+    return {
+      fossiles: cases("fossiles").map((n) => n.textContent),
+      sansNom: cases("oeufs").filter((n) => n.querySelector("b").textContent === "").length,
+      oeufs: cases("oeufs").length,
+      total: cases("oeufs").reduce(
+        (s, n) =>
+          s +
+          Number(
+            n.querySelector("b + span").textContent.replace(/[^0-9,]/g, "").replace(",", "."),
+          ),
+        0,
+      ),
+    };
+  });
+  ok(
+    "LES ONZE FOSSILES QU'UNE FOUILLE DONNE SONT NOMMÉS",
+    enPlus.fossiles.length === 11 && enPlus.fossiles.includes("Fossile RacineLilia"),
+    enPlus.fossiles,
+  );
+  ok(
+    "ET CE QUI ÉCLÔT DES ŒUFS DE LA ZONE, qui fait cent",
+    enPlus.oeufs > 0 && enPlus.sansNom === 0 && Math.abs(enPlus.total - 100) < 0.6,
+    enPlus,
+  );
+
   const attendusObjets = BUTIN.zones.find((z) => z.forumId === ZONE.forumId)?.objets ?? [];
   ok(
     "les objets de la zone sont les siens",

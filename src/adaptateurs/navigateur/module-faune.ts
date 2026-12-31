@@ -50,16 +50,20 @@ import {
   motDeLaFrequence,
   motDesConditions,
   motDuCompteDeFaune,
+  naissancesDeLaZone,
   numeroDuDex,
   numerosDepuis,
   type ObjetDeZone,
+  parentsDepuis,
   parFrequence,
   partsDuSol,
   pourCent,
   typesDe,
   visibleDansLaFaune,
 } from "../../navigateur/faune.ts";
+import { type Fossile, fossilesDepuis } from "../../domaine/fossile.ts";
 import type { TauxDeFouille } from "../../domaine/fouille.ts";
+import { imageDuFossile } from "../../navigateur/fossiles-du-sac.ts";
 import {
   type CarteDeCouverture,
   type Emplacement,
@@ -79,7 +83,9 @@ type FichierDeFaune = {
 /** Ce que `data/zones.json` porte, pour ce qu'on en fait ici. */
 /** `data/especes-fiches.json`, réduit à ce qu'on en tire : les types.
  *  Le reste — le stade, les PV, la forme — sert ailleurs. */
-type Fiches = Readonly<Record<string, { readonly types?: readonly string[] } | undefined>>;
+type Fiches = Readonly<
+  Record<string, { readonly types?: readonly string[]; readonly stade?: number } | undefined>
+>;
 
 type ZoneDeListe = {
   readonly forumId: number;
@@ -659,6 +665,92 @@ function blocDuSol(
   return hote;
 }
 
+/** Une petite case : une image, un nom, un mot dessous. */
+function petiteCase(
+  doc: Document,
+  image: string | null,
+  nom: string,
+  mot: string,
+): HTMLElement {
+  const li = el(doc, "li", "wm-faune__petite");
+  const boite = el(doc, "span", "wm-faune__petite-boite");
+  if (image !== null) {
+    const img = doc.createElement("img");
+    img.src = image;
+    img.alt = "";
+    img.loading = "lazy";
+    boite.appendChild(img);
+  }
+  const dit = el(doc, "span", "wm-faune__petite-dit");
+  dit.append(el(doc, "b", "wm-faune__petite-nom", nom), el(doc, "span", "", mot));
+  li.append(boite, dit);
+  return li;
+}
+
+/** LES FOSSILES ET LES ŒUFS, « pour chaque zone » (31 décembre 2026).
+ *
+ *  Les parts au-dessus disaient les chances, pas ce qu'on trouve. Les
+ *  fossiles sont les mêmes partout, et la phrase le dit ; les œufs, eux,
+ *  suivent la zone. */
+function fossilesDuSol(
+  doc: Document,
+  fossiles: readonly Fossile[],
+  depot: string,
+): readonly HTMLElement[] {
+  if (fossiles.length === 0) return [];
+  const liste = el(doc, "ul", "wm-faune__petites");
+  liste.dataset.wmListe = "fossiles";
+  for (const f of fossiles) {
+    liste.appendChild(petiteCase(doc, `${depot}${imageDuFossile(f.clef)}`, f.objet, f.espece));
+  }
+  return [
+    el(doc, "h4", "wm-faune__sol-sous", `Les ${fossiles.length} fossiles`),
+    el(
+      doc,
+      "p",
+      "wm-faune__dit",
+      "Les mêmes dans toutes les zones, avec autant de chances chacun. Il te faut le " +
+        "fossile entier, ou trois morceaux du même, pour le ramener à la vie.",
+    ),
+    liste,
+  ];
+}
+
+function oeufsDuSol(
+  doc: Document,
+  naissances: readonly { readonly espece: number; readonly pct: number }[],
+  nomDe: (id: number) => string,
+  imageDe: (id: number) => string | null,
+): readonly HTMLElement[] {
+  if (naissances.length === 0) return [];
+  const plie = el(doc, "details", "wm-faune__oeufs");
+  plie.appendChild(
+    el(
+      doc,
+      "summary",
+      "wm-faune__oeufs-titre",
+      `Voir les ${naissances.length} Pokémon qui peuvent en éclore`,
+    ),
+  );
+  const liste = el(doc, "ul", "wm-faune__petites");
+  liste.dataset.wmListe = "oeufs";
+  for (const n of naissances) {
+    liste.appendChild(petiteCase(doc, imageDe(n.espece), nomDe(n.espece), pourCent(n.pct)));
+  }
+  plie.appendChild(liste);
+  return [
+    el(doc, "h4", "wm-faune__sol-sous", "Les œufs de cette zone"),
+    el(
+      doc,
+      "p",
+      "wm-faune__dit",
+      "Un œuf trouvé ici donne un Pokémon de cette zone, à son premier stade et au " +
+        "niveau 1. Le pourcentage est sa chance de sortir quand l'œuf éclôt.",
+    ),
+    plie,
+  ];
+}
+
 /**
  * LA CARTE DE VISITE DE LA ZONE : son image, son nom, ce qu'on y
  * trouve, et ce qu'elle est.
@@ -887,6 +979,14 @@ export async function poserLAnnexeDeLaCarte(r: ReglagesDeLaFaune): Promise<boole
     );
   }
 
+  //  LES FOSSILES ET LES LIGNÉES, sans faire attendre la carte : demandés
+  //  maintenant, lus au premier clic. Absents, leur bloc ne se pose pas.
+  const fossiles = lire("fossiles.json").then(fossilesDepuis);
+  const lignees = lire("evolutions.json").then(parentsDepuis);
+  const noms = lire("especes.json").then((d) =>
+    (d as { especes?: Record<string, string> } | null)?.especes ?? {}
+  );
+
   const connues = new Map<number, FichierDeFaune>();
 
   //  ── LE CARNET DU JOUEUR ARRIVE QUAND IL ARRIVE ──────────────────
@@ -984,6 +1084,25 @@ export async function poserLAnnexeDeLaCarte(r: ReglagesDeLaFaune): Promise<boole
       vu.phrase,
     );
 
+    const [lesFossiles, parents, nomsDEspece] = await Promise.all([fossiles, lignees, noms]);
+    const naissances = parents.size === 0 ? [] : naissancesDeLaZone(
+      table,
+      parents,
+      (id) => fiches[String(id)]?.stade ?? null,
+    );
+    const sol = blocDuSol(doc, taux, objetsParZone.get(forumId) ?? [], sprites);
+    if (taux !== undefined) {
+      sol.append(
+        ...oeufsDuSol(
+          doc,
+          naissances,
+          (id) => nomsDEspece[String(id)] ?? "",
+          (id) => adresseDuSprite(sprites, r.depot, id, style),
+        ),
+        ...fossilesDuSol(doc, lesFossiles, r.depot),
+      );
+    }
+
     panneau.hidden = false;
     panneau.dataset.wmFaune = String(forumId);
     zoneAffichee = forumId;
@@ -1004,7 +1123,7 @@ export async function poserLAnnexeDeLaCarte(r: ReglagesDeLaFaune): Promise<boole
         "Les Pokémon qu'on peut rencontrer",
       ),
       listeDeLaZone(doc, table, sprites, r.depot, style, fiches, bases, numeros, dex),
-      blocDuSol(doc, taux, objetsParZone.get(forumId) ?? [], sprites),
+      sol,
     );
   };
 

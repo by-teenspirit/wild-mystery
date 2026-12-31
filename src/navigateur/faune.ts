@@ -33,6 +33,7 @@
 import type { Rarete } from "../domaine/rencontre.ts";
 import type { TauxDeFouille } from "../domaine/fouille.ts";
 import type { EtatDEspece } from "./carnet.ts";
+import { remonterAuStade1 } from "../domaine/oeuf.ts";
 
 /** Une ligne de la table de rencontre d'une zone, telle que
  *  `data/faune/<forumId>.json` l'écrit. */
@@ -323,6 +324,62 @@ export function partsDuSol(taux: TauxDeFouille): IssueDeFouille[] {
     { clef: "entier", mot: "un fossile entier", pct: taux.fossileEntier },
     { clef: "bredouille", mot: "rien du tout", pct: taux.bredouille },
   ];
+}
+
+/** Qui évolue vers qui, à l'envers, depuis `data/evolutions.json`. LE
+ *  PREMIER PARENT GAGNE, comme à la relève (`faune/fichiers.ts`). */
+export function parentsDepuis(donnees: unknown): ReadonlyMap<number, number> {
+  const parents = new Map<number, number>();
+  const d = donnees as {
+    evolutions?: unknown;
+    especeDeLaForme?: Record<string, number>;
+    formesSansParent?: Record<string, number>;
+  } | null;
+  const e = d?.evolutions;
+  if (typeof e !== "object" || e === null) return parents;
+  for (const [de, vers] of Object.entries(e)) {
+    if (!Array.isArray(vers)) continue;
+    for (const v of vers as { vers?: unknown }[]) {
+      if (typeof v.vers === "number" && !parents.has(v.vers)) parents.set(v.vers, Number(de));
+    }
+  }
+  //  Un œuf ne donne pas de forme régionale, sauf d'une forme régionale ;
+  //  une forme qu'aucune évolution ne donne remonte par son espèce.
+  const bases = d?.especeDeLaForme ?? {};
+  for (const [vers, de] of parents) {
+    const base = Number(bases[String(de)]);
+    if (base > 0 && bases[String(vers)] === undefined) parents.set(vers, base);
+  }
+  for (const [forme, espece] of Object.entries(d?.formesSansParent ?? {})) {
+    const f = Number(forme);
+    if (f !== espece && !parents.has(f)) parents.set(f, espece);
+  }
+  return parents;
+}
+
+/** Ce qui peut éclore d'un œuf trouvé dans cette zone, du plus probable
+ *  au moins probable.
+ *
+ *  « il manque les fossiles et les œufs pour chaque zone, non ? » — 31
+ *  décembre 2026. MÊME RÈGLE QUE `especeQuiSort` : chaque espèce de la
+ *  zone remonte à son stade 1, ce qui n'y remonte pas sort du tirage, et
+ *  les parts restantes refont cent. */
+export function naissancesDeLaZone(
+  table: readonly { readonly espece: number; readonly pct: number }[],
+  parents: ReadonlyMap<number, number>,
+  stadeDe: (id: number) => number | null,
+): readonly { readonly espece: number; readonly pct: number }[] {
+  const parts = new Map<number, number>();
+  let total = 0;
+  for (const e of table) {
+    const base = remonterAuStade1(e.espece, (id) => parents.get(id) ?? null);
+    const stade = stadeDe(base);
+    if (stade !== null && stade !== 1) continue;
+    parts.set(base, (parts.get(base) ?? 0) + e.pct);
+    total += e.pct;
+  }
+  return [...parts].map(([espece, pct]) => ({ espece, pct: pct * 100 / total }))
+    .sort((a, b) => b.pct - a.pct || a.espece - b.espece);
 }
 
 /** Les seuils de fréquence des objets, en pour cent ABSOLUS — la chance

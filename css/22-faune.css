@@ -892,6 +892,69 @@
   font-weight: var(--wm-graisse-gras, 700);
 }
 
+/*  LES FOSSILES ET CE QUI ÉCLÔT : des cases courtes, une image et deux
+    mots. Le gabarit des espèces en ferait un second pokédex. */
+#modernbb .wm-faune__petites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-8, 8px);
+  margin: var(--wm-espace-12, 12px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#modernbb .wm-faune__petite {
+  display: flex;
+  flex: 1 1 190px;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--wm-espace-10, 10px);
+  max-width: 280px;
+  min-width: 0;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-fin, #eadacd);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+}
+
+#modernbb .wm-faune__petite-boite {
+  display: flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+}
+
+#modernbb .wm-faune__petite-boite img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+#modernbb .wm-faune__petite-dit {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-faune__petite-nom {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-normal, 13.5px);
+}
+
+#modernbb .wm-faune__oeufs {
+  margin-top: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-faune__oeufs-titre {
+  padding: var(--wm-espace-10, 10px) 0;
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-normal, 13.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  cursor: pointer;
+}
+
 /* ── 7 · le téléphone ─────────────────────────────────────────────── */
 
 /*  « On touche à rien pour la version mobile » vaut pour ce qui EXISTE.
@@ -899,6 +962,19 @@
     ne reste qu'à resserrer les marges et à rendre les sprites plus
     petits, sinon deux colonnes de 96 px débordent sous 390 px. */
 @media (max-width: 760px) {
+  /*  DEUX COLONNES : soixante-six éclosions sur une seule feraient dix
+      écrans. */
+  #modernbb .wm-faune__petite {
+    flex-basis: 130px;
+    gap: var(--wm-espace-6, 6px);
+    padding: var(--wm-espace-6, 6px);
+  }
+
+  #modernbb .wm-faune__petite-boite {
+    flex-basis: 32px;
+    height: 32px;
+  }
+
   /*  LA RÈGLE MOBILE QUI ÉTAIT ICI RESSERRAIT CE REMBOURRAGE à 16.
       Il n'y en a plus du tout, donc il n'y a plus rien à resserrer. Le
       rembourrage de la page est celui de `.wm-annexe__carte`, qui a
