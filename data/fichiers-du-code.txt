@@ -876,6 +876,8 @@ src/navigateur/pokedex-des-formes.test.ts
 src/navigateur/pokedex-des-formes.ts
 src/navigateur/pokedex-du-carnet.test.ts
 src/navigateur/pokedex-du-carnet.ts
+src/navigateur/portes-du-profil.test.ts
+src/navigateur/portes-du-profil.ts
 src/navigateur/pre-lien.test.ts
 src/navigateur/pre-lien.ts
 src/navigateur/preferences.test.ts
@@ -1164,6 +1166,7 @@ supabase/migrations/0206_ou_en_est_ma_validation.sql
 supabase/migrations/0207_la_meme_boite_reprend_ses_personnages.sql
 supabase/migrations/0208_le_personnage_connecte.sql
 supabase/migrations/0209_l_arbre_genealogique.sql
+supabase/migrations/0210_les_portes_du_profil.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1202,6 +1205,7 @@ supabase/tests/garanties-le-personnage-connecte.sql
 supabase/tests/garanties-le-salon.sql
 supabase/tests/garanties-les-formes.sql
 supabase/tests/garanties-les-noms-reserves.sql
+supabase/tests/garanties-les-portes-du-profil.sql
 supabase/tests/garanties-les-roles.sql
 supabase/tests/garanties-ma-validation.sql
 supabase/tests/garanties-marche.sql

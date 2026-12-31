@@ -261,7 +261,10 @@ import { type CarteDeCouverture, Sprites } from "../src/navigateur/sprites.ts";
 import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.ts";
 import { poserLesCopies } from "../src/adaptateurs/navigateur/module-copier-le-code.ts";
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
-import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
+import {
+  poserLesPortes,
+  poserSonJeu,
+} from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { poserLesEquipes } from "../src/adaptateurs/navigateur/module-profil-equipe.ts";
 import { poserLesPnj } from "../src/adaptateurs/navigateur/module-pnj.ts";
 import { lesPnj } from "../src/navigateur/pnj.ts";
@@ -2305,6 +2308,9 @@ async function poserLeJeuDuProfil(): Promise<void> {
   if (document.querySelector(".wm-profil-page__jeu[data-wm-membre]") === null) return;
   const config = await configSupabase();
   if (config === null) return;
+  //  SES SUJETS (0210) : à part de « Son jeu », un membre sans compte de
+  //  jeu peut avoir une présentation en attente.
+  void poserLesPortes(document, config);
   await poserSonJeu(
     document,
     config,

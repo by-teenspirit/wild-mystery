@@ -358,6 +358,9 @@ await p.route("**/*", (r) => {
   }
   const json = (o) => r.fulfill({ contentType: "application/json", body: JSON.stringify(o) });
   if (chemin.endsWith("/rpc/carte_dresseur")) return json(CARTE);
+  if (chemin.endsWith("/rpc/portes_du_profil")) {
+    return json({ presentation: { sujet: 1101, validee: true }, fiche: 1301, carte: 1201 });
+  }
   if (chemin === "/data/especes.json") return json(ESPECES);
   if (chemin === "/data/especes-fiches.json") return json(FICHES);
   //  LA VRAIE CARTE DE COUVERTURE DU DÉPÔT, et pas une invention.
@@ -873,6 +876,39 @@ for (const theme of ["clair", "sombre"]) {
 }
 await p.evaluate(() => document.body.classList.remove("wm-sombre"));
 
+// ── 7 ter · SES SUJETS ────────────────────────────────────────────
+//
+//  « Ce serait cool d'avoir accès facilement à la présentation et à la
+//  fiche de liens de la personne ici : /u8 » — 31 décembre. Trois
+//  portes au-dessus des boutons de la carte, vers les sujets que la
+//  base connaît (0210).
+{
+  const pose = await p.evaluate(() =>
+    globalThis.wmPoserLesPortes("https://exemple.supabase.co", "cle-publiable")
+  );
+  const vu = await p.evaluate(() => {
+    const nav = document.querySelector(".wm-profil-page__portes");
+    return {
+      liens: [...(nav?.querySelectorAll("a") ?? [])].map((
+        a,
+      ) => [a.getAttribute("href"), a.textContent]),
+      avantLesBoutons: nav?.nextElementSibling?.classList.contains("wm-profil-page__actions") ??
+        false,
+    };
+  });
+  ok(
+    "SES SUJETS : sa présentation, sa fiche de liens et sa carte, au-dessus des boutons",
+    pose === true && vu.avantLesBoutons &&
+      JSON.stringify(vu.liens) ===
+        '[["/t1101-","Sa présentationvalidée"],["/t1301-","Sa fiche de liensliens, RP, famille"],["/t1201-","Sa carte dresseuréquipe, sac, badges"]]',
+    vu,
+  );
+  const deux = await p.evaluate(() =>
+    globalThis.wmPoserLesPortes("https://exemple.supabase.co", "cle-publiable")
+  );
+  ok("elles ne se posent qu'une fois", deux === false, deux);
+}
+
 // ── 7 bis · « SON JEU » ───────────────────────────────────────────
 //
 //  La section que `module-profil` laisse vide. Elle n'existe que si
@@ -935,7 +971,11 @@ await p.evaluate(() => document.body.classList.remove("wm-sombre"));
       vu: dl !== null && getComputedStyle(dl).display !== "none",
     };
   });
-  ok("la ligne « ₽okédollars » dit le solde du jeu", solde.dit === "3 240 ₽" && solde.vu, solde);
+  ok(
+    "la ligne « ₽okédollars » dit le solde du jeu",
+    solde.dit === "3 240 ₽" && solde.vu,
+    solde,
+  );
   ok("elle porte son titre", jeu.titre === "Son jeu", jeu.titre);
 
   //  ── ET SON TITRE EST DANS NOTRE TYPO ────────────────────────────
@@ -1398,6 +1438,9 @@ if (Deno.args.includes("--photo")) {
     if (i === 0) {
       await p.evaluate(() =>
         globalThis.wmPoserSonJeu("https://exemple.supabase.co", "cle-publiable")
+      );
+      await p.evaluate(() =>
+        globalThis.wmPoserLesPortes("https://exemple.supabase.co", "cle-publiable")
       );
     }
     await p.evaluate(() => document.activeElement?.blur());

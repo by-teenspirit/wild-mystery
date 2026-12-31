@@ -29865,6 +29865,43 @@ body.wm-sombre #modernbb .wm-carnet__etape--faite::before,
   font-weight: var(--wm-graisse-gras, 700);
 }
 
+#modernbb .wm-profil-page__portes {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  margin-bottom: var(--wm-espace-8, 8px);
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb a.wm-profil-page__porte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--wm-fond-douce, #f3e1d2);
+  color: var(--wm-texte-corps, #4e3b30);
+  text-align: center;
+  text-decoration: none;
+}
+
+#modernbb a.wm-profil-page__porte:hover,
+#modernbb a.wm-profil-page__porte:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-profil-page__porte-nom {
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-profil-page__porte-dit {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 11px;
+}
+
 
 #modernbb .mcp-main table.table1 {
   width: 100%;

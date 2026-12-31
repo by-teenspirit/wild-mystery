@@ -42,6 +42,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { type Acces, appeler } from "./supabase.ts";
+import { portesDepuis } from "../../navigateur/portes-du-profil.ts";
 import { especesDepuis } from "./catalogue.ts";
 import {
   type CarteDresseur,
@@ -159,5 +160,43 @@ export async function poserSonJeu(
     decor,
   );
   section.hidden = false;
+  return true;
+}
+
+/**
+ * SES SUJETS, DEPUIS SON PROFIL (0210) — « ce serait cool d'avoir accès
+ * facilement à la présentation et à la fiche de liens de la personne
+ * ici », 31 décembre. Posées au-dessus des boutons de la carte, et
+ * seulement celles qui existent : un membre sans fiche publiée n'a pas
+ * de porte vers une fiche. Sans réponse de la base, rien ne s'ajoute.
+ */
+export async function poserLesPortes(doc: Document, acces: Acces): Promise<boolean> {
+  const section = doc.querySelector<HTMLElement>(MARQUEUR);
+  const actions = doc.querySelector<HTMLElement>(".wm-profil-page__actions");
+  if (section === null || actions === null) return false;
+  if (doc.querySelector(".wm-profil-page__portes") !== null) return false;
+  const forumUserId = Number(section.dataset.wmMembre);
+  if (!Number.isInteger(forumUserId) || forumUserId <= 0) return false;
+  const portes = portesDepuis(
+    await appeler(acces, "portes_du_profil", { forumUserId }).catch(() => null),
+  );
+  if (portes.length === 0) return false;
+  const bloc = doc.createElement("nav");
+  bloc.className = "wm-profil-page__portes";
+  bloc.setAttribute("aria-label", "Ses sujets");
+  for (const p of portes) {
+    const a = doc.createElement("a");
+    a.className = `wm-profil-page__porte wm-profil-page__porte--${p.cle}`;
+    a.href = p.href;
+    const nom = doc.createElement("span");
+    nom.className = "wm-profil-page__porte-nom";
+    nom.textContent = p.nom;
+    const dit = doc.createElement("span");
+    dit.className = "wm-profil-page__porte-dit";
+    dit.textContent = p.dit;
+    a.append(nom, dit);
+    bloc.append(a);
+  }
+  actions.before(bloc);
   return true;
 }

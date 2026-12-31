@@ -735,7 +735,7 @@
     const nette = adresse2.trim();
     return /^https?:\/\/\S+$/i.test(nette) ? nette : null;
   }
-  function preLienDuSujet(html, sujet) {
+  function preLienDuSujet(html, sujet2) {
     if (!ressembleAUnPreLien(html)) return null;
     const p = lirePreLien(html);
     const moment = p.histoire.mode === "chronologie" ? p.histoire.moments.find((m) => m.texte.trim() !== "") : void 0;
@@ -745,8 +745,8 @@
     ].filter((x) => x !== "").join(" : ");
     const titre2 = debutDe(p.titre, 80);
     return {
-      adresse: sujet.adresse,
-      titre: titre2 === "" ? sujet.titre : titre2,
+      adresse: sujet2.adresse,
+      titre: titre2 === "" ? sujet2.titre : titre2,
       histoire: debutDe(histoire, 320),
       image: image(p.avatar),
       age: p.modele === "groupe" ? "" : debutDe(p.identite["i-age"] ?? "", 40),
@@ -2154,18 +2154,18 @@ ${ecrireLeGeste(g2)}`;
         return "La rencontre a tourn\xE9 court";
     }
   }
-  function blocsDuRecap(sujet, mien) {
+  function blocsDuRecap(sujet2, mien) {
     const blocs = [];
-    if (sujet === null) return [
+    if (sujet2 === null) return [
       {
         quoi: "carnet"
       }
     ];
-    const fini = sujet.fini ?? null;
-    if (sujet !== null && sujet.combat !== null) {
+    const fini = sujet2.fini ?? null;
+    if (sujet2 !== null && sujet2.combat !== null) {
       blocs.push({
         quoi: "combat",
-        combat: sujet.combat
+        combat: sujet2.combat
       });
     } else if (fini !== null) {
       blocs.push({
@@ -2173,18 +2173,18 @@ ${ecrireLeGeste(g2)}`;
         fini
       });
     }
-    if (sujet !== null && sujet.equipe.length > 0) {
+    if (sujet2 !== null && sujet2.equipe.length > 0) {
       blocs.push({
         quoi: "equipe",
-        equipe: sujet.equipe
+        equipe: sujet2.equipe
       });
     }
-    const sections = sacDuRecap(sujet.sac ?? []);
+    const sections = sacDuRecap(sujet2.sac ?? []);
     if (sections.length > 0) blocs.push({
       quoi: "sac",
       sections
     });
-    const gains = mien === null ? [] : gainsDuSujet(sujet.equipe, mien.experience);
+    const gains = mien === null ? [] : gainsDuSujet(sujet2.equipe, mien.experience);
     if (gains.length > 0) blocs.push({
       quoi: "experience",
       gains
@@ -6088,8 +6088,8 @@ ${demande}`;
         if (resultats.length === 0) continue;
         const { slug: slug2, numero, titre: titre2, adresse: adresse2 } = e;
         const nom = plier2(titre2).plat;
-        const sujet = ms.filter((m) => nom.search(m) !== -1).length;
-        const points = resultats[0].points + sujet * 15;
+        const sujet2 = ms.filter((m) => nom.search(m) !== -1).length;
+        const points = resultats[0].points + sujet2 * 15;
         groupes.push({
           slug: slug2,
           numero,
@@ -7024,6 +7024,43 @@ ${demande}`;
     return corps;
   }
 
+  // src/navigateur/portes-du-profil.ts
+  var sujet = (v) => typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null;
+  function portesDepuis(brut) {
+    const o = brut;
+    if (o === null || typeof o !== "object") return [];
+    const portes = [];
+    const pres = o.presentation;
+    const p = sujet(pres?.sujet);
+    if (p !== null) {
+      portes.push({
+        cle: "presentation",
+        href: `/t${p}-`,
+        nom: "Sa pr\xE9sentation",
+        dit: pres?.validee === true ? "valid\xE9e" : "en cours de validation"
+      });
+    }
+    const f = sujet(o.fiche);
+    if (f !== null) {
+      portes.push({
+        cle: "fiche",
+        href: `/t${f}-`,
+        nom: "Sa fiche de liens",
+        dit: "liens, RP, famille"
+      });
+    }
+    const c = sujet(o.carte);
+    if (c !== null) {
+      portes.push({
+        cle: "carte",
+        href: `/t${c}-`,
+        nom: "Sa carte dresseur",
+        dit: "\xE9quipe, sac, badges"
+      });
+    }
+    return portes;
+  }
+
   // src/adaptateurs/navigateur/catalogue.ts
   function especesDepuis(donnees) {
     const vide = /* @__PURE__ */ new Map();
@@ -7589,6 +7626,36 @@ ${demande}`;
       decor
     );
     section.hidden = false;
+    return true;
+  }
+  async function poserLesPortes(doc, acces) {
+    const section = doc.querySelector(MARQUEUR6);
+    const actions = doc.querySelector(".wm-profil-page__actions");
+    if (section === null || actions === null) return false;
+    if (doc.querySelector(".wm-profil-page__portes") !== null) return false;
+    const forumUserId = Number(section.dataset.wmMembre);
+    if (!Number.isInteger(forumUserId) || forumUserId <= 0) return false;
+    const portes = portesDepuis(await appeler(acces, "portes_du_profil", {
+      forumUserId
+    }).catch(() => null));
+    if (portes.length === 0) return false;
+    const bloc2 = doc.createElement("nav");
+    bloc2.className = "wm-profil-page__portes";
+    bloc2.setAttribute("aria-label", "Ses sujets");
+    for (const p of portes) {
+      const a = doc.createElement("a");
+      a.className = `wm-profil-page__porte wm-profil-page__porte--${p.cle}`;
+      a.href = p.href;
+      const nom = doc.createElement("span");
+      nom.className = "wm-profil-page__porte-nom";
+      nom.textContent = p.nom;
+      const dit = doc.createElement("span");
+      dit.className = "wm-profil-page__porte-dit";
+      dit.textContent = p.dit;
+      a.append(nom, dit);
+      bloc2.append(a);
+    }
+    actions.before(bloc2);
     return true;
   }
 
@@ -10236,6 +10303,10 @@ ${texte7}`;
     url,
     clePubliable: cle
   }, "/data/", await decorDesSprites("/data/", "/", STYLE_PAR_DEFAUT));
+  g.wmPoserLesPortes = (url, cle) => poserLesPortes(document, {
+    url,
+    clePubliable: cle
+  });
   g.poserLInfobulle = (r) => poserLInfobulle(r);
   g.poserLePreLien = (r) => poserLePreLien(r);
   g.wmPoserLesPreLiens = async (donnees) => {

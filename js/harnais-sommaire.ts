@@ -66,7 +66,10 @@ import { ancreDe } from "../src/navigateur/recherche-annexes.ts";
 import { poserLeTheme } from "../src/adaptateurs/navigateur/module-theme-annexe.ts";
 import { poserLesAvertissements } from "../src/adaptateurs/navigateur/module-tw.ts";
 import { poserLeProfil } from "../src/adaptateurs/navigateur/module-profil.ts";
-import { poserSonJeu } from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
+import {
+  poserLesPortes,
+  poserSonJeu,
+} from "../src/adaptateurs/navigateur/module-profil-jeu.ts";
 import { decorDesSprites } from "../src/adaptateurs/navigateur/module-tcard.ts";
 import {
   poserLInfobulle,
@@ -380,6 +383,10 @@ g.wmPoserSonJeu = async (url: string, cle: string): Promise<boolean> =>
     "/data/",
     await decorDesSprites("/data/", "/", STYLE_PAR_DEFAUT),
   );
+
+//  SES SUJETS, DEPUIS SON PROFIL (0210), pour `outils/profil.mjs`.
+g.wmPoserLesPortes = (url: string, cle: string): Promise<boolean> =>
+  poserLesPortes(document, { url, clePubliable: cle });
 
 //  L'INFOBULLE, pour `outils/petites-pieces.mjs`. Le harnais sert
 //  lui-même la réponse de `infobulles` : ce qu'on mesure est le
