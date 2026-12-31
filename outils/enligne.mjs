@@ -1044,16 +1044,14 @@ const mesurer = () =>
       vus: [...l.querySelectorAll("a")].filter((a) => a.offsetParent !== null).length,
       haut: Math.round(l.getBoundingClientRect().height),
       bouton: l.querySelector("button")?.textContent ?? null,
+      justifie: getComputedStyle(l).textAlign,
     };
   });
-const plie = await mesurer();
-await p8.click(".wm-enligne__gens-plus");
-const deplie = await mesurer();
+const tous = await mesurer();
 dire(
-  "À CINQUANTE, LA LISTE RESTE COURTE, et le reste s'ouvre d'un clic",
-  plie.vus === 14 && plie.bouton === "+ 36 autres" && plie.haut < 300 &&
-    deplie.vus === 50 && deplie.bouton === null,
-  JSON.stringify({ plie, deplie }),
+  "À CINQUANTE, TOUT LE MONDE SE VOIT, en texte justifié",
+  tous.vus === 50 && tous.bouton === null && tous.justifie === "justify" && tous.haut < 800,
+  JSON.stringify(tous),
 );
 if (Deno.args.includes("--foule")) {
   await p8.locator(".wm-enligne").screenshot({ path: "/tmp/foule-ouverte.png" });

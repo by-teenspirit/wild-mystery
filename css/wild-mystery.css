@@ -11402,8 +11402,8 @@ body.wm-police-dyslexie #modernbb *:not(code):not(pre):not(kbd):not(samp):not(co
   font-family: "OpenDyslexic", "Nunito Sans", system-ui, sans-serif !important;
 }
 
-body.wm-sans-justifier#modernbb :is([style*="justify"], [align="justify"], .wm-annexe p, .wm-annexe .wm-tirets li, .wm-annonce__texte, .wm-annonce__point, .wmf__champ > y + *, .wmf__histoire-corps, .wmf__moment-texte, .wmf__question, .wmf__rencontre > wmf-s-rencontre, .wmf__rencontre > [data-wmf-zone], .wmf__ancienne > wmf-ancienne, .wmf__ancienne > [data-wmf-zone], .wm-sig.wm-sig.wm-sig.wm-sig--cote .wm-sig__cite, .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__cite),
-body.wm-sans-justifier #modernbb :is([style*="justify"], [align="justify"], .wm-annexe p, .wm-annexe .wm-tirets li, .wm-annonce__texte, .wm-annonce__point, .wmf__champ > y + *, .wmf__histoire-corps, .wmf__moment-texte, .wmf__question, .wmf__rencontre > wmf-s-rencontre, .wmf__rencontre > [data-wmf-zone], .wmf__ancienne > wmf-ancienne, .wmf__ancienne > [data-wmf-zone], .wm-sig.wm-sig.wm-sig.wm-sig--cote .wm-sig__cite, .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__cite) {
+body.wm-sans-justifier#modernbb :is([style*="justify"], [align="justify"], .wm-annexe p, .wm-annexe .wm-tirets li, .wm-annonce__texte, .wm-annonce__point, .wm-enligne__gens, .wmf__champ > y + *, .wmf__histoire-corps, .wmf__moment-texte, .wmf__question, .wmf__rencontre > wmf-s-rencontre, .wmf__rencontre > [data-wmf-zone], .wmf__ancienne > wmf-ancienne, .wmf__ancienne > [data-wmf-zone], .wm-sig.wm-sig.wm-sig.wm-sig--cote .wm-sig__cite, .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__cite),
+body.wm-sans-justifier #modernbb :is([style*="justify"], [align="justify"], .wm-annexe p, .wm-annexe .wm-tirets li, .wm-annonce__texte, .wm-annonce__point, .wm-enligne__gens, .wmf__champ > y + *, .wmf__histoire-corps, .wmf__moment-texte, .wmf__question, .wmf__rencontre > wmf-s-rencontre, .wmf__rencontre > [data-wmf-zone], .wmf__ancienne > wmf-ancienne, .wmf__ancienne > [data-wmf-zone], .wm-sig.wm-sig.wm-sig.wm-sig--cote .wm-sig__cite, .wm-sig.wm-sig.wm-sig.wm-sig--colonne .wm-sig__cite) {
   text-align: start !important;
   text-align-last: auto !important;
 }
@@ -19563,61 +19563,48 @@ body.wm-focus-visible #modernbb :focus-visible {
 }
 
 #modernbb .wm-enligne__gens {
-  display: flex;
-  flex-wrap: wrap;
   margin: 0;
   padding: 0;
-  gap: 5px;
+  font-size: 12.5px;
+  line-height: 24px;
   list-style: none;
+  text-align: justify;
 }
 
 #modernbb .wm-enligne__gens-item {
-  position: relative;
-  max-width: 100%;
+  display: inline;
 }
 
-#modernbb .wm-enligne__gens-item[hidden] {
-  display: none;
+#modernbb .wm-enligne__gens-item:not(:last-child)::after {
+  color: var(--wm-texte-doux, #6e5749);
+  content: ",";
 }
 
-#modernbb .wm-enligne__gens-lien,
-#modernbb button.wm-enligne__gens-plus {
-  display: flex;
-  box-sizing: border-box;
-  align-items: center;
-  height: 28px;
-  padding: 0 9px 0 3px;
-  gap: 5px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--wm-fond-surface-haute, #fcf4ec);
+#modernbb .wm-enligne__gens-lien {
   color: var(--wm-accent-fort, #1f5470);
-  font-family: inherit;
-  font-size: 12px;
   text-decoration: none;
 }
 
-#modernbb button.wm-enligne__gens-plus {
-  padding: 0 10px;
-  background: var(--wm-fond-douce, #f3e1d2);
-  color: var(--wm-texte-corps, #4e3b30);
-  font-weight: var(--wm-graisse-gras, 700);
-  cursor: pointer;
+#modernbb .wm-enligne__gens-tete {
+  position: relative;
+  white-space: nowrap;
 }
 
 #modernbb .wm-enligne__gens-rond {
   position: relative;
-  display: flex;
-  flex: 0 0 22px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  height: 22px;
+  width: 18px;
+  height: 18px;
+  margin-right: 4px;
   overflow: hidden;
   border-radius: 50%;
   background: var(--wm-fond-douce, #f3e1d2);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1;
+  vertical-align: middle;
 }
 
 #modernbb .wm-enligne__gens-rond::before {
@@ -19633,21 +19620,14 @@ body.wm-focus-visible #modernbb :focus-visible {
   object-position: top;
 }
 
-#modernbb .wm-enligne__gens-nom {
-  overflow: hidden;
-  min-width: 0;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-#modernbb .wm-enligne__gens-item[data-wm-en-ligne]::after {
+#modernbb .wm-enligne__gens-item[data-wm-en-ligne] .wm-enligne__gens-tete::after {
   position: absolute;
-  bottom: 2px;
-  left: 18px;
+  bottom: -2px;
+  left: 11px;
   box-sizing: border-box;
-  width: 9px;
-  height: 9px;
-  border: 2px solid var(--wm-fond-surface-haute, #fcf4ec);
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--wm-fond-surface, #fffbf7);
   border-radius: 50%;
   background: #3f7d4f;
   content: "";
@@ -19655,7 +19635,6 @@ body.wm-focus-visible #modernbb :focus-visible {
 }
 
 #modernbb .wm-enligne__gens-lien:hover {
-  background: var(--wm-fond-douce, #f3e1d2);
   color: var(--wm-accent-fort, #1f5470);
 }
 

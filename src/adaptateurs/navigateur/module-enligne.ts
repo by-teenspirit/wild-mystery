@@ -294,9 +294,6 @@ function carte(doc: Document, titre: string, classe: string): HTMLElement {
   return c;
 }
 
-/** Au-delà, le reste se replie sous « + n ». */
-export const CONNECTES_VISIBLES = 14;
-
 /** La liste des connectés, ou la phrase qui dit qu'il n'y en a pas. */
 function listeDeConnectes(
   doc: Document,
@@ -321,7 +318,15 @@ function listeDeConnectes(
     //  dès l'affichage ; l'avatar la recouvre quand il arrive.
     const rond = el(doc, "span", "wm-enligne__gens-rond");
     rond.dataset.wmInitiale = g.pseudo.charAt(0).toLocaleUpperCase("fr");
-    a.append(rond, el(doc, "span", "wm-enligne__gens-nom", g.pseudo));
+    //  LE ROND TIENT AU PREMIER MOT, et la ligne se coupe après : un
+    //  paragraphe justifié a besoin de ses espaces pour s'étirer.
+    const [premier, ...suite] = g.pseudo.split(" ");
+    const tete = el(doc, "span", "wm-enligne__gens-tete");
+    tete.append(rond, el(doc, "span", "wm-enligne__gens-nom", premier));
+    a.append(tete);
+    if (suite.length > 0) {
+      a.append(" ", el(doc, "span", "wm-enligne__gens-nom", suite.join(" ")));
+    }
     avatarDe?.(g.url).then((adresse) => {
       if (adresse === null || adresse === "") return;
       const img = doc.createElement("img");
@@ -347,23 +352,8 @@ function listeDeConnectes(
       a.dataset.wmGroupeColore = "";
     }
     li.appendChild(a);
-    ul.appendChild(li);
-  }
-  //  « Imagine si on est 50 ? » (31 décembre 2026). UN SEUL DE TROP NE SE
-  //  REPLIE PAS : le bouton prendrait la place du nom qu'il cache.
-  const caches = Array.from(ul.children).slice(CONNECTES_VISIBLES) as HTMLElement[];
-  if (caches.length > 1) {
-    for (const li of caches) li.hidden = true;
-    const li = el(doc, "li", "wm-enligne__gens-item");
-    const plus = el(doc, "button", "wm-enligne__gens-plus", `+ ${caches.length} autres`);
-    plus.type = "button";
-    plus.addEventListener("click", () => {
-      for (const c of caches) c.hidden = false;
-      li.remove();
-      caches[0].querySelector("a")?.focus();
-    });
-    li.appendChild(plus);
-    ul.appendChild(li);
+    //  L'ESPACE ENTRE DEUX MEMBRES est du texte : c'est lui qui s'étire.
+    ul.append(li, " ");
   }
   return ul;
 }
