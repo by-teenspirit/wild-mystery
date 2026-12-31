@@ -622,8 +622,8 @@ const HISTOIRE_NOTE = "Tu es libre d'écrire avec la forme qu'il te plaît : soi
 const COMPAGNON_NOTE = "Nous avons conscience que votre personnage a eu une vie " +
   "avant d'écrire cette présentation. Dans un soucis de cohérence, nous avons " +
   "décidé qu'il serait possible d'avoir n'importe quel pokémon de départ, tant " +
-  "qu'il est au stade 1. (hors légendaires, fabuleux, fossiles et formes " +
-  "uniques) Vous êtes libre de choisir son talent. Lors de votre validation, " +
+  "qu'il est au stade 1. (hors légendaires, fabuleux, fossiles, " +
+  "Ultra-Chimères et Pokémon Paradoxes) Vous êtes libre de choisir son talent. Lors de votre validation, " +
   "nous lui attribuerons un niveau en fonction de l'âge de votre personnage, de " +
   "son métier et du passé du personnage et du pokémon. Les formes d'Hisui, de " +
   "Galar et d'Alola sont possibles à condition de bien justifier la raison. " +
@@ -637,7 +637,7 @@ const EQUIPE_NOTE = "Toujours dans un soucis de cohérence, nous avons estimé q
   "en récupérez un pokémon (possibilité de choisir un pokémon de stade 2). Quand " +
   "vous passez au palier 3, vous récupérez le 2e (possibilité de choisir un " +
   "pokémon de stade 3). Les conditions ici sont les mêmes : pas de légendaires, " +
-  "fabuleux, formes uniques ou fossiles. Le niveau de votre pokémon sera adapté " +
+  "fabuleux, Ultra-Chimères, Pokémon Paradoxes ou fossiles. Le niveau de votre pokémon sera adapté " +
   "à votre palier et au niveau de vos autres pokémons. Concrètement, cela " +
   "signifie que ces deux pokémons pourront être cités en RP mais ne pourront " +
   "pas faire partie de votre équipe tout de suite et ne vous aideront pas à " +
