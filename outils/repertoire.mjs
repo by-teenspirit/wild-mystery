@@ -795,6 +795,12 @@ const regarderLesBottins = () => {
     lettres: page === null ? [] : dans(page, ".wm-bottin-lettre__titre").map(mot),
     villes: page === null ? [] : dans(page, ".wm-bottin-ville").map((v) => ({
       nom: mot(v.querySelector(".wm-bottin-ville__nom")),
+      //  UNE CARTE ROGNÉE PAR LE CADRE (31 décembre) : son bas passe
+      //  sous le bord de la ville, qui est en `overflow: hidden`.
+      rognes: dans(v, ".wm-bottin-lieu").filter((l) =>
+        l.getBoundingClientRect().height > 0 &&
+        l.getBoundingClientRect().bottom > v.getBoundingClientRect().bottom - 2
+      ).length,
       vides: mot(v.querySelector(".wm-bottin-vides")),
       lieux: dans(v, ".wm-bottin-lieu").map((l) => ({
         nom: mot(l.querySelector(".wm-bottin-lieu__nom")),
@@ -1433,6 +1439,11 @@ console.log("\n── les bottins ──");
       )
     ) && vu.villes.flatMap((v) => v.lieux.flatMap((l) => l.gens)).length === TOUS.length,
     vu.villes.map((v) => [v.nom, v.lieux.map((l) => [l.nom, l.gens.length])]),
+  );
+  ok(
+    "AUCUNE CARTE N'EST ROGNÉE PAR LE BAS DE SA VILLE, même sans lieux vides dessous",
+    vu.villes.every((v) => v.rognes === 0),
+    vu.villes.filter((v) => v.rognes > 0).map((v) => v.nom),
   );
   vu = await presser("Pyrite");
   ok(

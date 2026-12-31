@@ -46382,6 +46382,10 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
   padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px) 0;
 }
 
+#modernbb .wm-bottin-ville > .wm-bottin-lieux:last-child {
+  padding-bottom: var(--wm-espace-18, 18px);
+}
+
 #modernbb .wm-bottin-ville .wm-bottin-lieu {
   background: var(--wm-fond-terre, #f8eae1);
 }

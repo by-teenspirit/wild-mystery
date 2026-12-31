@@ -350,6 +350,14 @@
   padding: var(--wm-espace-16, 16px) var(--wm-espace-18, 18px) 0;
 }
 
+/*  LA GRILLE EN DERNIER (31 décembre) : « tout en bas de ce bloc […]
+    les deux petits blocs du bas sont coupés ». Le bas de la grille
+    comptait sur la liste des lieux vides qui la suit ; « Ailleurs » n'en
+    a pas, et le cadre en `overflow: hidden` rognait la dernière rangée. */
+#modernbb .wm-bottin-ville > .wm-bottin-lieux:last-child {
+  padding-bottom: var(--wm-espace-18, 18px);
+}
+
 #modernbb .wm-bottin-ville .wm-bottin-lieu {
   background: var(--wm-fond-terre, #f8eae1);
 }
