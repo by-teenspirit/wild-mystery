@@ -19589,7 +19589,7 @@ body.wm-focus-visible #modernbb :focus-visible {
   padding: 0 9px 0 3px;
   gap: 5px;
   border: 0;
-  border-radius: var(--wm-rayon-pilule, 999px);
+  border-radius: 999px;
   background: var(--wm-fond-surface-haute, #fcf4ec);
   color: var(--wm-accent-fort, #1f5470);
   font-family: inherit;
