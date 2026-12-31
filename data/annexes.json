@@ -57,6 +57,12 @@
           "slug": "organisations-et-pokemon-obscurs",
           "titre": "Organisations et Pokémon Obscurs",
           "adresse": "/h7-organisations-pokemons-obscurs"
+        },
+        {
+          "numero": "16",
+          "slug": "police-casernes-et-rangers",
+          "titre": "Police, casernes et rangers",
+          "adresse": null
         }
       ]
     },

@@ -59,6 +59,7 @@ import {
   quiTient,
   rangees,
   type Role,
+  villeEtService,
 } from "../../navigateur/roles.ts";
 
 type ClePage = "tout-chercher" | "personnages" | CleDeBottin;
@@ -121,8 +122,8 @@ const TEXTES: Record<ClePage, Texte> = {
   },
   roles: {
     mot: "Les rôles",
-    phrase: "Les champions, les personnages jouables, les pré-liens du contexte et la Team " +
-      "Ombre : ce qui est libre, réservé ou joué.",
+    phrase: "Les champions, les personnages jouables, les pré-liens du contexte, le Groupe " +
+      "Ombre, la police, les casernes et les rangers : ce qui est libre, réservé ou joué.",
     etiquette: "Chercher un rôle",
     exemple: "un rôle, une arène, un personnage…",
     rien: "ne correspond à aucun rôle.",
@@ -753,6 +754,7 @@ const TITRES_DES_FAMILLES: Record<Famille, string> = {
   jouable: "Les personnages jouables",
   "pre-lien": "Les pré-liens du contexte",
   ombre: "Le Groupe Ombre",
+  protection: "Police, casernes et rangers",
 };
 
 /** Une place : son nom, ce qu'elle est, son état, et qui la tient. */
@@ -825,8 +827,52 @@ function pageDesRoles(doc: Document, s: Savoir): HTMLElement {
       }
       blocs.push(bloc);
     }
+    const garde = blocDeLaProtection(doc, vus.filter((r) => r.famille === "protection"), q);
+    if (garde !== null) blocs.push(garde);
     return blocs;
   }).page;
+}
+
+/** La police, les casernes et les rangers, une ville à la fois (0212).
+ *
+ *  SOIXANTE PLACES D'AFFILÉE NE SE LISENT PAS : on ouvre sur les places de
+ *  responsable, celles qu'une seule personne peut prendre, et chaque ville
+ *  montre les siennes. Une recherche, elle, regarde partout. */
+function blocDeLaProtection(
+  doc: Document,
+  roles: readonly Role[],
+  recherche: string,
+): HTMLElement | null {
+  if (roles.length === 0) return null;
+  const bloc = elt(doc, "section", "wm-roles wm-roles--protection");
+  bloc.append(elt(doc, "h2", "wm-roles__titre", TITRES_DES_FAMILLES.protection));
+  const liste = elt(doc, "div", "wm-roles");
+  const peindre = (ville: string): void => {
+    liste.replaceChildren();
+    const vus = recherche !== ""
+      ? roles
+      : ville === ""
+      ? roles.filter((r) => !r.plusieurs && !r.pnj)
+      : roles.filter((r) => villeEtService(r.groupe).ville === ville);
+    for (const rang of rangees(vus, "protection")) {
+      liste.append(elt(doc, "h3", "wm-roles__groupe", rang.groupe));
+      const grille = elt(doc, "div", "wm-roles__grille");
+      grille.append(...rang.roles.map((r) => carteDuRole(doc, r)));
+      liste.append(grille);
+    }
+  };
+  if (recherche === "") {
+    const villes = [...new Set(roles.map((r) => villeEtService(r.groupe).ville))];
+    bloc.append(choix(
+      doc,
+      "Choisir une ville",
+      [["", "Les responsables"], ...villes.map((v) => [v, v] as const)],
+      peindre,
+    ));
+  }
+  peindre("");
+  bloc.append(liste);
+  return bloc;
 }
 
 /** Combien de lignes montre le résumé d'un bottin. Les visages en ont

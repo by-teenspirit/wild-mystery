@@ -81,6 +81,7 @@ css/77-le-bottin-des-roles.css
 css/78-les-signatures.css
 css/79-le-carnet-a-relier.css
 css/80-l-arbre-genealogique.css
+css/81-la-police-les-casernes-et-les-rangers.css
 js/annexes.ts
 js/carnet.ts
 js/carte.ts
@@ -98,6 +99,7 @@ outils/annexe-credits.py
 outils/annexe-formes.py
 outils/annexe-groupes.py
 outils/annexe-personnages.py
+outils/annexe-police.py
 outils/annexe-progression.py
 outils/annexe-staff.py
 outils/annexes.py
@@ -246,6 +248,7 @@ outils/prd-presentation.py
 outils/pre-liens.mjs
 outils/previsualisation.mjs
 outils/profil.mjs
+outils/protection.mjs
 outils/purger.sh
 outils/qui-est-en-ligne.mjs
 outils/recadrer-sprites.py
@@ -441,6 +444,7 @@ src/adaptateurs/navigateur/module-pre-lien.ts
 src/adaptateurs/navigateur/module-profil-equipe.ts
 src/adaptateurs/navigateur/module-profil-jeu.ts
 src/adaptateurs/navigateur/module-profil.ts
+src/adaptateurs/navigateur/module-protection.ts
 src/adaptateurs/navigateur/module-questionnaire.ts
 src/adaptateurs/navigateur/module-rappel-du-carnet.ts
 src/adaptateurs/navigateur/module-recap.test.ts
@@ -1168,6 +1172,7 @@ supabase/migrations/0208_le_personnage_connecte.sql
 supabase/migrations/0209_l_arbre_genealogique.sql
 supabase/migrations/0210_les_portes_du_profil.sql
 supabase/migrations/0211_un_message_corrige_se_relit.sql
+supabase/migrations/0212_la_police_les_casernes_et_les_rangers.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql

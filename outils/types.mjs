@@ -99,11 +99,15 @@ for (const largeur of [320, 480, 1280]) {
 
   //  ── 1. LA PAGE NE DÉBORDE PAS ──────────────────────────────────
   const deborde = await p.evaluate(() =>
-    document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    document.documentElement.scrollWidth > document.documentElement.clientWidth
+  );
   if (deborde) {
     const de = await p.evaluate(() =>
-      document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    soucis.push(`${largeur} px — LA PAGE DÉBORDE de ${de} px : c'est le cadre qui doit défiler`);
+      document.documentElement.scrollWidth - document.documentElement.clientWidth
+    );
+    soucis.push(
+      `${largeur} px — LA PAGE DÉBORDE de ${de} px : c'est le cadre qui doit défiler`,
+    );
   }
 
   //  ── LES COULEURS, ET PAS DE « ? » (26 décembre) ────────────────
@@ -180,7 +184,9 @@ for (const largeur of [320, 480, 1280]) {
   //  ── 4. LES 324 CASES ET LEURS PHRASES ──────────────────────────
   const compte = await p.evaluate(() => {
     const cases = Array.from(document.querySelectorAll(".wm-types__case"));
-    const sansPhrase = cases.filter((c) => !(c.getAttribute("aria-label") ?? "").includes(" : "));
+    const sansPhrase = cases.filter((c) =>
+      !(c.getAttribute("aria-label") ?? "").includes(" : ")
+    );
     return {
       cases: cases.length,
       sansPhrase: sansPhrase.length,
@@ -191,10 +197,14 @@ for (const largeur of [320, 480, 1280]) {
   });
   if (compte.cases !== 324) soucis.push(`${largeur} px — ${compte.cases} cases au lieu de 324`);
   if (compte.sansPhrase > 0) {
-    soucis.push(`${largeur} px — ${compte.sansPhrase} cases sans phrase pour le lecteur d'écran`);
+    soucis.push(
+      `${largeur} px — ${compte.sansPhrase} cases sans phrase pour le lecteur d'écran`,
+    );
   }
   //  19 : les dix-huit lignes d'attaque plus l'en-tête.
-  if (compte.rangees !== 19) soucis.push(`${largeur} px — ${compte.rangees} rangées au lieu de 19`);
+  if (compte.rangees !== 19) {
+    soucis.push(`${largeur} px — ${compte.rangees} rangées au lieu de 19`);
+  }
   if (!compte.table) soucis.push(`${largeur} px — la grille ne se dit pas « table » en ARIA`);
 
   console.log(
@@ -212,3 +222,7 @@ if (soucis.length > 0) {
   Deno.exit(1);
 }
 console.log("\nLa table des types : rien à signaler.");
+
+//  L'ANNEXE 16 SE VÉRIFIE À LA SUITE : même paquet, même navigateur, et
+//  `deno task types` est déjà lancée par le CI (31 décembre 2026).
+await import("./protection.mjs");

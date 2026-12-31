@@ -1,0 +1,266 @@
+/* ════════════════════════════════════════════════════════════════════
+   81 · LA POLICE, LES CASERNES ET LES RANGERS — l'annexe 16 (0212)
+
+   Maquette validée le 31 décembre 2026. Les pastilles sont celles des
+   bottins (27 et 77) : une place dit la même chose ici et là-bas.
+   ════════════════════════════════════════════════════════════════════ */
+
+/* ── 1 · le récap ────────────────────────────────────────────────── */
+
+#modernbb .wm-prot__recap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wm-espace-10, 10px);
+}
+
+#modernbb .wm-prot__ligne {
+  display: flex;
+  overflow: hidden;
+  flex-wrap: wrap;
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-prot__ville,
+#modernbb .wm-prot__bande {
+  display: flex;
+  align-items: flex-end;
+  background-image: linear-gradient(rgb(30 18 12 / 35%), rgb(30 18 12 / 78%)), var(--ville);
+  background-position: center;
+  background-size: cover;
+}
+
+#modernbb .wm-prot a.wm-prot__ville {
+  box-sizing: border-box;
+  min-height: 64px;
+  flex: 1 1 130px;
+  padding: var(--wm-espace-10, 10px);
+  color: #fffbf7;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-gras, 700);
+  text-decoration: none;
+}
+
+#modernbb .wm-prot a.wm-prot__ville:hover span,
+#modernbb .wm-prot a.wm-prot__ville:focus-visible span {
+  color: #ffd9a8;
+  text-decoration: none;
+}
+
+#modernbb .wm-prot__case {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1 1 150px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
+  gap: 2px;
+}
+
+#modernbb .wm-prot__case b,
+#modernbb .wm-prot__mots b {
+  color: var(--wm-encre, #2e2018);
+}
+
+#modernbb .wm-prot__mot,
+#modernbb .wm-prot__court,
+#modernbb .wm-prot__qui {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: var(--wm-taille-petit, 11.5px);
+}
+
+#modernbb .wm-prot__compte {
+  margin-top: var(--wm-espace-4, 4px);
+  color: var(--wm-accent-primaire, #275e7a);
+  font-size: var(--wm-taille-petit, 11.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+/* ── 2 · proposer son système ────────────────────────────────────── */
+
+#modernbb .wm-prot__idee {
+  display: flex;
+  flex-direction: column;
+  margin: var(--wm-espace-18, 18px) 0;
+  padding: var(--wm-espace-16, 16px);
+  border: 2px solid var(--wm-accent-primaire, #275e7a);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-prot__idee p,
+#modernbb .wm-prot__service p {
+  margin: 0;
+}
+
+#modernbb .wm-prot__rappel {
+  margin: var(--wm-espace-20, 20px) 0 0;
+  padding-top: var(--wm-espace-16, 16px);
+  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
+}
+
+#modernbb .wm-prot__deux {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wm-espace-24, 24px);
+}
+
+#modernbb .wm-prot__deux > div {
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+#modernbb .wm-prot__paires {
+  margin: var(--wm-espace-6, 6px) 0 0;
+}
+
+#modernbb .wm-prot__paires dt {
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
+}
+
+#modernbb .wm-prot__paires dd {
+  margin: 0 0 var(--wm-espace-10, 10px);
+}
+
+/* ── 3 · une ville ───────────────────────────────────────────────── */
+
+#modernbb .wm-prot__bande {
+  box-sizing: border-box;
+  height: 130px;
+  margin-bottom: var(--wm-espace-14, 14px);
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .wm-annexe .wm-prot__bande h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #fffbf7;
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-page, 25px);
+}
+
+#modernbb .wm-annexe .wm-prot h3.wm-prot__titre {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-section, 19px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-prot__legende {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--wm-taille-petit, 11.5px);
+  gap: var(--wm-espace-6, 6px) var(--wm-espace-16, 16px);
+}
+
+#modernbb .wm-prot__service {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--wm-espace-20, 20px);
+  padding-top: var(--wm-espace-16, 16px);
+  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-prot__rp {
+  color: var(--wm-accent-terre, #8b4725);
+}
+
+/* ── 4 · la hiérarchie : un rang sous l'autre, reliés par un trait ── */
+
+#modernbb .wm-prot ol.wm-prot__arbre {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 640px;
+  flex-direction: column;
+  align-self: center;
+  margin: var(--wm-espace-10, 10px) 0 0;
+  padding: 0;
+  gap: var(--wm-espace-18, 18px);
+  list-style: none;
+}
+
+#modernbb .wm-prot li.wm-prot__place {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  gap: var(--wm-espace-4, 4px) var(--wm-espace-14, 14px);
+}
+
+#modernbb .wm-prot li.wm-prot__place:first-child {
+  border: 2px solid var(--wm-accent-primaire, #275e7a);
+}
+
+#modernbb .wm-prot li.wm-prot__place + li.wm-prot__place::before {
+  position: absolute;
+  top: calc(-1 * var(--wm-espace-18, 18px));
+  left: 50%;
+  width: 1px;
+  height: var(--wm-espace-18, 18px);
+  background: var(--wm-bord-net, #d9c3b1);
+  content: "";
+}
+
+#modernbb .wm-prot__mots {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 230px;
+  flex-direction: column;
+}
+
+#modernbb .wm-prot__etat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+#modernbb .wm-bottin-pastille--ouvert {
+  background: var(--wm-rarete-commun-fond, #dce4d9);
+  color: var(--wm-rarete-commun-texte, #316f44);
+}
+
+/* ── 5 · au téléphone : la ville en titre, l'état sous le poste ──── */
+
+@media (max-width: 760px) {
+  #modernbb .wm-prot a.wm-prot__ville {
+    flex-basis: 100%;
+  }
+
+  #modernbb .wm-prot__case {
+    flex-basis: 128px;
+  }
+
+  #modernbb .wm-prot li.wm-prot__place {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #modernbb .wm-prot__mots {
+    flex: 0 0 auto;
+  }
+
+  #modernbb .wm-prot__etat {
+    flex-flow: row wrap;
+    align-items: center;
+    gap: var(--wm-espace-6, 6px);
+  }
+}

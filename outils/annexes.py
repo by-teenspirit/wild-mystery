@@ -164,6 +164,8 @@ DECORS = {
     #  titre.
     "trouver-et-capturer": ("foret-marecageuse", 140, "La Forêt Marécageuse"),
     "elever-ses-pokemon": ("lac-souterrain", 133, "Le Lac Souterrain"),
+    #  Arcanin, le Pokémon des agents de police dans les jeux.
+    "police-casernes-et-rangers": ("pyrite", 59, "Pyrite"),
 }
 
 
@@ -468,7 +470,9 @@ def pied_de_page(slug):
     i = next((n for n, e in enumerate(entrees) if e["slug"] == slug), None)
     if i is None:
         raise SystemExit(f"{slug} n'est pas dans data/annexes.json")
-    suite = entrees[(i + 1) % len(entrees)]
+    #  UNE PAGE PAS ENCORE CRÉÉE SE SAUTE : son lien serait mort.
+    apres = entrees[i + 1:] + entrees[:i + 1]
+    suite = next((e for e in apres if e["adresse"]), apres[0])
     return PIED_DE_PAGE.format(
         lien=suite["adresse"] or "#", titre=suite["titre"], faq=FAQ
     )

@@ -12,7 +12,10 @@ import {
   quiTient,
   rangees,
   refusDesRoles,
+  type Role,
   rolesDepuis,
+  tenueDeLaPlace,
+  villeEtService,
   visagesReservesDepuis,
 } from "./roles.ts";
 
@@ -243,4 +246,28 @@ Deno.test("UN LIEN DÉJÀ COLLÉ DIT SON POSTE par le numéro de son forum", () 
   assertEquals(cleDuPosteParAdresse("/f230-autre", arenes), null);
   assertEquals(cleDuPosteParAdresse("/t1002-les-champions", arenes), null);
   assertEquals(arenesDepuis(null), []);
+});
+
+Deno.test("UNE PLACE DE LA PROTECTION dit sa ville et son service, et qui la tient (0212)", () => {
+  assertEquals(villeEtService("Pyrite · Le bureau du shérif"), {
+    ville: "Pyrite",
+    service: "Le bureau du shérif",
+  });
+  const place = (plusieurs: boolean, tenus: unknown[]): Role =>
+    rolesDepuis([{
+      cle: "protection:pyrite:police:sherif",
+      famille: "protection",
+      groupe: "Pyrite · Le bureau du shérif",
+      titre: "Shérif",
+      sousTitre: "",
+      pnj: false,
+      plusieurs,
+      tenus,
+    }])[0]!;
+  assertEquals(tenueDeLaPlace(place(false, [])).etat, "libre");
+  assertEquals(tenueDeLaPlace(place(true, [])).mot, "Ouvert");
+  assertEquals(
+    tenueDeLaPlace(place(false, [{ id: 1, etat: "joue", qui: "Winnifred", compte: 7 }])).qui,
+    ["par Winnifred"],
+  );
 });

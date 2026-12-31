@@ -1,0 +1,490 @@
+{
+ "_": "La police, les casernes et les rangers de Rhode, ville par ville (31 décembre 2026, maquette validée par Callista). Source de l'annexe 16 (outils/annexe-police.py), des places du bottin des rôles (migration 0212) et des lieux de data/lieux.json. QUI TIENT UNE PLACE N'EST PAS ICI : le staff l'écrit dans le coin du staff.",
+ "_places": "Sans rien : une seule place. `plusieurs` : autant de personnages qu'il en vient. `pnj` : tenue par le staff.",
+ "chapo": "Qui protège Rhode, et où. Chaque ville a sa caserne et sa propre façon de faire la police. Les rangers, eux, veillent sur toute la région.",
+ "proposer": {
+  "titre": "Tu as une meilleure idée ? Propose-la",
+  "texte": "Rien n'est figé. Tu peux inventer un autre système pour une ville, une nouvelle brigade, un poste qui manque, une rivalité entre deux services. Si l'idée est intéressante, elle a sa place ici.",
+  "comment": "Écris-la au staff en quelques phrases : qui commande, qui obéit, et ce que ça change dans les RP.",
+  "rappel": "Tu imagines cette ville autrement ? Tu es libre de proposer ton propre système."
+ },
+ "appeler": [
+  [
+   "Un délit en ville",
+   "La police de la ville."
+  ],
+  [
+   "Une affaire sur plusieurs villes, ou le Groupe Ombre",
+   "Le commissariat de Phénacit."
+  ],
+  [
+   "Un Pokémon dangereux ou blessé",
+   "Les rangers. Ils n'arrêtent personne : pour ça, ils appellent la police."
+  ],
+  [
+   "Un feu, un accident, une disparition",
+   "La caserne la plus proche."
+  ]
+ ],
+ "savoir": [
+  [
+   "Ton groupe ne change rien",
+   "Il dépend du caractère, pas du métier. Un shérif peut être Doux."
+  ],
+  [
+   "Une place de responsable est libre ?",
+   "En attendant, le staff la joue si une scène en a besoin."
+  ],
+  [
+   "Station-Service et Île Ténèbra",
+   "Un poste de secours pour la première, personne sur place pour la seconde."
+  ]
+ ],
+ "villes": [
+  {
+   "slug": "pyrite",
+   "nom": "Pyrite",
+   "mot": "La grande ville du désert n'a jamais tout à fait oublié ses années de voleurs. Ici, on règle ses affaires soi-même, et vite.",
+   "services": {
+    "police": {
+     "nom": "Le bureau du shérif",
+     "court": "une petite équipe débrouillarde",
+     "dit": "Le shérif dirige la police de la ville avec quelques adjoints. Ils sont peu nombreux, ils connaissent tout le monde, et les renforts de Phénacit mettent du temps à traverser le désert.",
+     "idee": "Bagarre au Galopa Doré, tricheurs au Jackpot de Ténéfix, disparus de la mine.",
+     "places": [
+      {
+       "titre": "Shérif",
+       "dit": "Décide de tout en ville, et en répond devant le commissariat de Phénacit."
+      },
+      {
+       "titre": "Adjoint en chef",
+       "dit": "Tient le bureau quand le shérif est dehors."
+      },
+      {
+       "titre": "Adjoints",
+       "dit": "Patrouilles, plaintes, gardes à vue.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Volontaires du désert",
+       "dit": "Des habitants qu'on appelle quand il manque du monde.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "caserne": {
+     "nom": "La caserne des Dunes",
+     "court": "tempêtes de sable et mine",
+     "dit": "Elle part chercher les voyageurs coincés dans le sable et surveille les vieilles galeries de la mine.",
+     "idee": "Une tempête se lève, et il manque quelqu'un à l'appel.",
+     "places": [
+      {
+       "titre": "Chef de caserne",
+       "dit": "Donne l'ordre de sortir, même en pleine tempête."
+      },
+      {
+       "titre": "Chefs d'équipe",
+       "dit": "Mènent les recherches dans le désert et la mine.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Pompiers et secouristes",
+       "dit": "Sauvetage, soins, incendies.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Recrues",
+       "dit": "Apprennent à se repérer sans rien voir.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "rangers": {
+     "sans": "Pas d'antenne à Pyrite. Ce sont les rangers de Phénacit qui interviennent.",
+     "vers": "phenacit"
+    }
+   }
+  },
+  {
+   "slug": "tour-titanite",
+   "nom": "Tour Titanite",
+   "mot": "Hôtels, musée, colosseum : la Tour vit de son image. Elle paie sa propre sécurité et n'aime pas voir un uniforme dans ses couloirs.",
+   "services": {
+    "police": {
+     "nom": "La sécurité de la Tour",
+     "court": "privée, payée par la Tour",
+     "dit": "Des agents privés gardent les étages. Ils ne sont pas policiers : pour arrêter quelqu'un, ils doivent passer par le policier de liaison envoyé par Phénacit.",
+     "idee": "Un vol au Palais des Cristaux que la direction préfère étouffer.",
+     "places": [
+      {
+       "titre": "Directeur de la sécurité",
+       "dit": "Rend des comptes à la Tour avant d'en rendre à la police."
+      },
+      {
+       "titre": "Policier de liaison",
+       "dit": "Le seul vrai policier de la Tour, rattaché à Phénacit."
+      },
+      {
+       "titre": "Chefs d'étage",
+       "dit": "Chacun son étage, ses habitués et ses secrets.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Agents de sécurité",
+       "dit": "Rondes, caméras, entrées du colosseum.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "caserne": {
+     "nom": "La caserne haute",
+     "court": "incendies et évacuations",
+     "dit": "Installée à mi-hauteur, elle s'entraîne à vider des étages entiers et à secourir des gens dans le vide.",
+     "idee": "Panne d'ascenseur, fumée au quarantième, et du monde au-dessus.",
+     "places": [
+      {
+       "titre": "Chef de caserne",
+       "dit": "Peut faire évacuer toute la Tour."
+      },
+      {
+       "titre": "Chefs d'équipe",
+       "dit": "Un groupe d'étages chacun.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Pompiers et secouristes",
+       "dit": "Interviennent avec des Pokémon Vol.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Recrues",
+       "dit": "Commencent par monter les escaliers.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "rangers": {
+     "sans": "Pas d'antenne à la Tour. Les rangers de Phénacit s'occupent du désert autour.",
+     "vers": "phenacit"
+    }
+   }
+  },
+  {
+   "slug": "phenacit",
+   "nom": "Phénacit",
+   "mot": "La ville propre et moderne de la région. Son Complexe de Protection des Pokémon réunit un commissariat, un hôpital et une base ranger.",
+   "services": {
+    "police": {
+     "nom": "Le commissariat central",
+     "court": "il reprend les grandes affaires",
+     "dit": "C'est la police la plus classique de Rhode, avec ses enquêtes, ses dossiers et ses règles. Quand une affaire touche plusieurs villes ou le Groupe Ombre, c'est ici qu'elle arrive.",
+     "idee": "Rouvrir le dossier des meurtres du Canyon.",
+     "places": [
+      {
+       "titre": "Commissaire",
+       "dit": "Dirige le commissariat et suit les affaires de toute la région."
+      },
+      {
+       "titre": "Capitaine",
+       "dit": "Répartit les enquêtes et mène les plus délicates."
+      },
+      {
+       "titre": "Inspecteurs et brigadiers",
+       "dit": "Les uns enquêtent, les autres mènent les patrouilles.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Agents et recrues",
+       "dit": "Accueil, terrain, première intervention.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "caserne": {
+     "nom": "La caserne centrale",
+     "court": "à côté de l'hôpital",
+     "dit": "La plus grande caserne de Rhode. Elle forme les recrues des autres villes et tient le poste de secours de la Station-Service.",
+     "idee": "Premier jour d'une recrue, le jour où tout le monde appelle.",
+     "places": [
+      {
+       "titre": "Chef de caserne",
+       "dit": "Coordonne les casernes quand une seule ne suffit pas."
+      },
+      {
+       "titre": "Chefs d'équipe",
+       "dit": "Une équipe en ville, une à la Station-Service.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Pompiers et secouristes",
+       "dit": "Travaillent main dans la main avec l'hôpital.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Recrues",
+       "dit": "Celles et ceux de toute la région passent par ici.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "rangers": {
+     "nom": "La base ranger",
+     "court": "désert, oasis et canyon",
+     "dit": "La maison des rangers de Rhode. On y soigne, on y forme, et on y prépare les missions dans les zones sauvages.",
+     "idee": "Un Pokémon inconnu aperçu près de l'Oasis Perdue.",
+     "places": [
+      {
+       "titre": "Ranger en chef",
+       "dit": "Dirige tous les rangers de la région."
+      },
+      {
+       "titre": "Responsable de la base",
+       "dit": "Organise les sorties dans le désert."
+      },
+      {
+       "titre": "Rangers",
+       "dit": "Toujours en binôme sur le terrain.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Élèves rangers",
+       "dit": "Apprennent avec un binôme expérimenté.",
+       "plusieurs": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "slug": "suerebe",
+   "nom": "Suerebe",
+   "mot": "Sous terre, sous Pyrite, la ville se repeuple depuis trois ans. Personne n'a pensé à y rouvrir un poste de police.",
+   "services": {
+    "police": {
+     "nom": "Les Veilleurs",
+     "court": "des habitants organisés",
+     "dit": "Fatigués d'attendre, des habitants se sont mis à surveiller eux-mêmes les galeries. Personne ne les a nommés, et la vraie police s'en méfie.",
+     "idee": "Que faire de quelqu'un qu'on a attrapé, quand on n'a pas le droit de l'arrêter ?",
+     "places": [
+      {
+       "titre": "Conseil des Veilleurs",
+       "dit": "Quelques voix qui décident ensemble.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Porte-parole",
+       "dit": "Élu par les habitants, il parle avec Pyrite et Phénacit."
+      },
+      {
+       "titre": "Veilleurs de quartier",
+       "dit": "Rondes de nuit et disputes de voisins.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Guetteurs du métro",
+       "dit": "Voient passer tout ce qui entre et sort.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "caserne": {
+     "nom": "La caserne souterraine",
+     "court": "métro, éboulements, fumée",
+     "dit": "Sous terre, un petit feu devient vite un gros problème. Elle connaît chaque tunnel, même ceux qui ne sont plus sur les plans.",
+     "idee": "Un tunnel s'est effondré derrière le Purgatoire.",
+     "places": [
+      {
+       "titre": "Chef de caserne",
+       "dit": "Garde les plans des galeries, et leurs trous."
+      },
+      {
+       "titre": "Chefs d'équipe",
+       "dit": "Une équipe pour le métro, une pour les tunnels.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Pompiers et secouristes",
+       "dit": "Sauvetage dans le noir et dans la fumée.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Recrues",
+       "dit": "Première épreuve : retrouver la sortie.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "rangers": {
+     "sans": "Pas d'antenne sous terre. On appelle les rangers de Phénacit.",
+     "vers": "phenacit"
+    }
+   }
+  },
+  {
+   "slug": "port-amaree",
+   "nom": "Port-Amarée",
+   "mot": "La ville des touristes, des bateaux et de ce qu'ils transportent. Par temps clair, on aperçoit l'Île Ténèbra.",
+   "services": {
+    "police": {
+     "nom": "La police du port",
+     "court": "quais, mer et douanes",
+     "dit": "Elle surveille les quais, fouille les cargaisons et garde un œil sur les bateaux qui partent vers l'Île Ténèbra.",
+     "idee": "Un bateau rentre au port, sans personne à bord.",
+     "places": [
+      {
+       "titre": "Capitaine du port",
+       "dit": "Peut bloquer un bateau, ou tout le port."
+      },
+      {
+       "titre": "Chefs de quart",
+       "dit": "Un pour le jour, un pour la nuit.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Garde-côtes et douaniers",
+       "dit": "En mer ou sur les quais.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Matelots en formation",
+       "dit": "Nettoient le pont avant de toucher la barre.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "caserne": {
+     "nom": "La caserne du port",
+     "court": "avec le sauvetage en mer",
+     "dit": "Des pompiers sur les quais et des sauveteurs sur l'eau, avec leurs Pokémon Eau.",
+     "idee": "Un appel de détresse, au large de l'Océan Mystérieux.",
+     "places": [
+      {
+       "titre": "Chef de caserne",
+       "dit": "Décide si le bateau de secours sort ou non."
+      },
+      {
+       "titre": "Chefs d'équipe",
+       "dit": "Une équipe à terre, une en mer.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Pompiers et secouristes",
+       "dit": "Pompiers, plongeurs, sauveteurs de plage.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Recrues",
+       "dit": "Surveillent l'Anse Dorée l'été.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "rangers": {
+     "nom": "L'antenne du littoral",
+     "court": "plage, océan, Île Ténèbra",
+     "dit": "Elle protège les Pokémon de la côte et surveille l'île depuis la découverte du laboratoire.",
+     "idee": "Retourner sur l'île pour la première fois depuis la découverte.",
+     "places": [
+      {
+       "titre": "Responsable de l'antenne",
+       "dit": "Autorise, ou non, les sorties vers l'île."
+      },
+      {
+       "titre": "Rangers",
+       "dit": "Toujours en binôme sur le terrain.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Élèves rangers",
+       "dit": "Comptent les Pokémon de la plage.",
+       "plusieurs": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "slug": "samaragd",
+   "nom": "Samaragd",
+   "mot": "La ville verte et tranquille, entre la forêt et les montagnes. Tout le monde s'y connaît.",
+   "services": {
+    "police": {
+     "nom": "Les gardes champêtres",
+     "court": "on règle les choses en parlant",
+     "dit": "Pas de commissariat, juste quelques gardes choisis par la mairie. Ils passent plus de temps à écouter qu'à arrêter.",
+     "idee": "Quelqu'un est entré au Manoir Barjok et n'en parle pas.",
+     "places": [
+      {
+       "titre": "Maire",
+       "dit": "Choisit les gardes. Tenu par le staff.",
+       "pnj": true
+      },
+      {
+       "titre": "Garde-chef",
+       "dit": "Connaît chaque famille, et chaque sentier."
+      },
+      {
+       "titre": "Gardes champêtres",
+       "dit": "Rondes en ville et en lisière de forêt.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Habitants volontaires",
+       "dit": "Aident aux battues et aux fêtes.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "caserne": {
+     "nom": "La caserne des volontaires",
+     "court": "forêt et montagne",
+     "dit": "Ici, les pompiers ont tous un autre métier. Quand la sirène sonne, ils quittent leur travail et ils y vont.",
+     "idee": "La sirène sonne en plein service à La Table des Baies.",
+     "places": [
+      {
+       "titre": "Chef élu",
+       "dit": "Choisi par l'équipe, pas par la mairie."
+      },
+      {
+       "titre": "Anciens",
+       "dit": "Ceux qui ont vu le dernier grand feu.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Volontaires",
+       "dit": "Feux de forêt et secours en montagne.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Volontaires en formation",
+       "dit": "Un soir par semaine à la caserne.",
+       "plusieurs": true
+      }
+     ]
+    },
+    "rangers": {
+     "nom": "L'antenne de la forêt",
+     "court": "forêt et montagnes",
+     "dit": "La plus active de la région. Elle suit les Pokémon de la Forêt Marécageuse et des montagnes, et travaille avec le Refuge de Lugia.",
+     "idee": "Des Pokémon blessés arrivent au refuge, toujours du même endroit.",
+     "places": [
+      {
+       "titre": "Responsable de l'antenne",
+       "dit": "Fait le lien avec le refuge et les gardes."
+      },
+      {
+       "titre": "Rangers",
+       "dit": "Toujours en binôme sur le terrain.",
+       "plusieurs": true
+      },
+      {
+       "titre": "Élèves rangers",
+       "dit": "Commencent par les soins et les sentiers.",
+       "plusieurs": true
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 # ════════════════════════════════════════════════════════════════════
 #  outils/roles.py — les places du bottin des rôles
 #
-#  USAGE :  python3 outils/roles.py             réécrit le bloc de la 0201
+#  USAGE :  python3 outils/roles.py             réécrit les blocs des 0201 et 0212
 #           python3 outils/roles.py --verifier  rend 1 s'il a dérivé
 #
 #  « Est-ce que dans le répertoire des personnages, on peut avoir un
@@ -17,7 +17,9 @@
 #                              ou PNJ ;
 #    · data/pre-liens.json     les rôles des pré-liens du contexte (t1009) ;
 #    · data/groupe-ombre.json  les places du Groupe Ombre (annexe 07),
-#                              et le Boss, qui ne se joue pas.
+#                              et le Boss, qui ne se joue pas ;
+#    · data/protection.json    la police, les casernes et les rangers
+#                              (annexe 16), dans la 0212.
 #
 #  QUI TIENT UNE PLACE N'EST PAS ICI : c'est le staff qui l'écrit, depuis
 #  le coin du staff (`role_tenir`). Ce fichier ne pose que les places,
@@ -34,7 +36,6 @@ import sys
 import unicodedata
 
 R = pathlib.Path(__file__).resolve().parent.parent
-MIGRATION = next((R / "supabase/migrations").glob("0201_*.sql"), None)
 DEBUT = "-- ▼ LES PLACES, ÉCRITES PAR outils/roles.py ▼"
 FIN = "-- ▲ FIN DES PLACES ▲"
 
@@ -91,6 +92,18 @@ def places():
     return p
 
 
+def protection():
+    """La police, les casernes et les rangers (0212), même forme."""
+    p = []
+    for v in lire("protection.json")["villes"]:
+        for service, x in v["services"].items():
+            for pl in x.get("places", []):
+                p.append((f"protection:{v['slug']}:{service}:{cle(pl['titre'])}", "protection",
+                          f"{v['nom']} · {x['nom']}", pl["titre"], "", len(p),
+                          pl.get("pnj", False), pl.get("plusieurs", False)))
+    return p
+
+
 def tenus():
     """Les réservations que les données connaissent déjà : (cle, qui)."""
     t = []
@@ -105,20 +118,21 @@ def tenus():
     return t
 
 
-def bloc():
+def bloc(les_places, les_tenus):
     lignes = [DEBUT,
               "insert into role_du_jeu (cle, rubrique, groupe, titre, sous_titre, ordre, pnj, plusieurs)",
               "values"]
     corps = [f"  ({sql(c)}, {sql(f)}, {sql(g)}, {sql(t)}, {sql(s)}, {o}, "
              f"{'true' if pnj else 'false'}, {'true' if pl else 'false'})"
-             for c, f, g, t, s, o, pnj, pl in places()]
+             for c, f, g, t, s, o, pnj, pl in les_places]
     lignes.append(",\n".join(corps))
     lignes.append("on conflict (cle) do update set rubrique = excluded.rubrique, groupe = excluded.groupe,")
     lignes.append("  titre = excluded.titre, sous_titre = excluded.sous_titre, ordre = excluded.ordre,")
     lignes.append("  pnj = excluded.pnj, plusieurs = excluded.plusieurs;")
-    lignes.append("")
-    lignes.append("--  LES RÉSERVATIONS DÉJÀ CONNUES, posées une fois : le staff les tient ensuite.")
-    for c, qui in tenus():
+    if les_tenus:
+        lignes.append("")
+        lignes.append("--  LES RÉSERVATIONS DÉJÀ CONNUES, posées une fois : le staff les tient ensuite.")
+    for c, qui in les_tenus:
         lignes.append(
             "insert into role_tenu (role_cle, etat, qui)\n"
             f"select {sql(c)}, 'reserve', {sql(qui)}\n"
@@ -128,24 +142,29 @@ def bloc():
 
 
 def main():
-    if MIGRATION is None:
-        print("pas de migration 0201")
-        return 1
-    texte = MIGRATION.read_text(encoding="utf-8")
-    i = texte.find(DEBUT)
-    j = texte.find(FIN, i)
-    if i < 0 or j < 0:
-        print("les marqueurs des places manquent dans la 0201")
-        return 1
-    neuf = texte[:i] + bloc() + texte[j + len(FIN):]
-    if "--verifier" in sys.argv:
-        if neuf != texte:
-            print("la 0201 ne correspond plus aux données — lance « python3 outils/roles.py »")
+    #  UNE MIGRATION PAR LOT DE PLACES : la 0201 est passée, on n'y
+    #  ajoute rien ; les places venues après ont la leur.
+    for numero, p, t in (("0201", places(), tenus()), ("0212", protection(), [])):
+        migration = next((R / "supabase/migrations").glob(f"{numero}_*.sql"), None)
+        if migration is None:
+            print(f"pas de migration {numero}")
             return 1
-        print(f"rôles : {len(places())} places, à jour.")
-        return 0
-    MIGRATION.write_text(neuf, encoding="utf-8")
-    print(f"   {MIGRATION.name} — {len(places())} places, {len(tenus())} réservations")
+        texte = migration.read_text(encoding="utf-8")
+        i = texte.find(DEBUT)
+        j = texte.find(FIN, i)
+        if i < 0 or j < 0:
+            print(f"les marqueurs des places manquent dans la {numero}")
+            return 1
+        neuf = texte[:i] + bloc(p, t) + texte[j + len(FIN):]
+        if "--verifier" in sys.argv:
+            if neuf != texte:
+                print(f"la {numero} ne correspond plus aux données — "
+                      "lance « python3 outils/roles.py »")
+                return 1
+            print(f"rôles ({numero}) : {len(p)} places, à jour.")
+        else:
+            migration.write_text(neuf, encoding="utf-8")
+            print(f"   {migration.name} — {len(p)} places, {len(t)} réservations")
     return 0
 
 

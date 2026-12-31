@@ -16,7 +16,7 @@
 //  PURE : ni DOM, ni réseau.
 // ════════════════════════════════════════════════════════════════════
 
-export const FAMILLES = ["champion", "jouable", "pre-lien", "ombre"] as const;
+export const FAMILLES = ["champion", "jouable", "pre-lien", "ombre", "protection"] as const;
 export type Famille = typeof FAMILLES[number];
 
 export type Tenu = {
@@ -347,4 +347,28 @@ export function arenesDepuis(
       ? [{ slug: o.slug, forum: o.forum }]
       : [];
   });
+}
+
+/** La police, les casernes et les rangers : le groupe d'une place est
+ *  « Pyrite · Le bureau du shérif » (0212). */
+export function villeEtService(
+  groupe: string,
+): { readonly ville: string; readonly service: string } {
+  const [ville, ...reste] = groupe.split(" · ");
+  return { ville, service: reste.join(" · ") };
+}
+
+/** Ce que l'annexe 16 écrit en face d'une place : son état, et qui la
+ *  tient. */
+export function tenueDeLaPlace(
+  r: Role,
+): { readonly etat: EtatDuRole; readonly mot: string; readonly qui: readonly string[] } {
+  const etat = etatDuRole(r);
+  return {
+    etat,
+    mot: motDuRole(etat),
+    qui: r.tenus.filter((t) => t.qui !== "").map((t) =>
+      r.plusieurs ? `${t.qui}${t.etat === "reserve" ? " (réservé)" : ""}` : quiTient(t)
+    ),
+  };
 }

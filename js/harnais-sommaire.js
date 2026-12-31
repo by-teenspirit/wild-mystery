@@ -625,7 +625,8 @@
     "champion",
     "jouable",
     "pre-lien",
-    "ombre"
+    "ombre",
+    "protection"
   ];
   var texte = (v) => typeof v === "string" ? v.trim() : "";
   function rolesDepuis(brut) {

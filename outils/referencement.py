@@ -72,6 +72,9 @@ def resumes_des_annexes():
     liste = []
     for section in annexes["sections"]:
         for e in section["entrees"]:
+            #  UNE PAGE PAS ENCORE CRÉÉE N'A PAS D'ADRESSE À RÉFÉRENCER.
+            if e["adresse"] is None:
+                continue
             titre, dit = dits.get(e["adresse"], (e["titre"], par_titre.get(e["titre"], "")))
             liste.append({
                 "numero": e["numero"], "titre": e["titre"], "dit": dit,

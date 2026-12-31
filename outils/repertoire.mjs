@@ -501,6 +501,23 @@ const RETENUS = [
 const GARDES = JSON.parse(readFileSync(`${R}data/reservations-avatars.json`, "utf8"))
   .reservations;
 
+/*  LA POLICE, LES CASERNES ET LES RANGERS (0212) : deux villes, une place
+    de responsable et un poste ouvert. */
+const PROTECTION = [
+  ["pyrite:police:sherif", "Pyrite · Le bureau du shérif", "Shérif", false],
+  ["pyrite:police:adjoints", "Pyrite · Le bureau du shérif", "Adjoints", true],
+  ["suerebe:police:chef", "Suerebe · Les Veilleurs", "Chef des Veilleurs", false],
+].map(([cle, groupe, titre, plusieurs]) => ({
+  cle: `protection:${cle}`,
+  famille: "protection",
+  groupe,
+  titre,
+  sousTitre: "",
+  pnj: false,
+  plusieurs,
+  tenus: [],
+}));
+
 /*  LE BOTTIN DES RÔLES (0201), dans la forme de `les_roles()` relevée
     contre PostgreSQL : une place réservée, une jouée, une de PNJ, et un
     rôle à plusieurs. Et un visage réservé depuis le coin du staff. */
@@ -1403,7 +1420,8 @@ console.log("\n── les bottins ──");
   ok(
     "celui des noms saute ceux qui n'en ont pas",
     vu.rangs.length ===
-      new Set(TOUS.map((g) => g[0].split(" ").slice(1).join(" ")).filter((x) => x !== "")).size +
+      new Set(TOUS.map((g) => g[0].split(" ").slice(1).join(" ")).filter((x) => x !== ""))
+          .size +
         1,
     vu.rangs.length,
   );
@@ -1685,6 +1703,22 @@ console.log("\n── les bottins ──");
     });
     await ph.close();
   }
+  //  LA PROTECTION (0212) : une ville à la fois, les responsables d'abord.
+  const g = await ouvrir(nav, { page: "roles", roles: [...ROLES, ...PROTECTION] });
+  const garde = g.locator(".wm-roles--protection");
+  const postes = () =>
+    garde.locator("[data-wm-role]").evaluateAll((l) =>
+      l.map((e) => e.dataset.wmRole.split(":").pop())
+    );
+  const dabord = await postes();
+  ok("LA PROTECTION OUVRE SUR LES RESPONSABLES", dabord.join() === "sherif,chef", dabord);
+  await garde.getByRole("button", { name: "Pyrite" }).click();
+  const pyrite = await postes();
+  ok("CHOISIR UNE VILLE montre toutes ses places", pyrite.join() === "sherif,adjoints", pyrite);
+  if (Deno.args.includes("--photo")) {
+    await garde.screenshot({ path: `${R}apercu-bottin-protection.png` });
+  }
+  await g.close();
   const sans = await ouvrir(nav, { page: "roles", roles: null });
   const vide = await sans.evaluate(regarderLesBottins);
   ok(

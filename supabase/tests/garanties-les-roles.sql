@@ -1,5 +1,5 @@
 begin;
-select plan(24);
+select plan(27);
 
 --  0201 · le bottin des rôles et les visages réservés par le staff.
 
@@ -14,6 +14,7 @@ select ok(jsonb_array_length(les_roles()) >= 40, 'LES PLACES SONT LÀ, lisibles 
 select is((select r->>'pnj' from jsonb_array_elements(les_roles()) r where r->>'cle' = 'ombre:boss'), 'true', 'LE BOSS NE SE JOUE PAS');
 select is((select r->>'plusieurs' from jsonb_array_elements(les_roles()) r where r->>'cle' = 'ombre:sbires'), 'true', 'LES SBIRES PRENNENT AUTANT DE MONDE QU''IL EN VIENT');
 select is((select r->'tenus'->0->>'qui' from jsonb_array_elements(les_roles()) r where r->>'cle' = 'ombre:admin-premier'), 'Plumtys', 'LES RÉSERVATIONS DÉJÀ CONNUES SONT POSÉES');
+select is((select count(*)::int from jsonb_array_elements(les_roles()) r where r->>'famille' = 'protection'), 58, 'LA POLICE, LES CASERNES ET LES RANGERS SONT AU BOTTIN (0212)');
 select throws_ok($$ select * from role_tenu $$, '42501', NULL, 'LA TABLE NE SE LIT PAS EN DIRECT');
 select is(visages_reserves(), '[]'::jsonb, 'aucun visage réservé pour commencer');
 reset role;
@@ -35,6 +36,8 @@ select ok(role_tenir('{"cle":"ombre:sbires","qui":"Ana"}') ? 'id', 'un deuxième
 select ok(role_tenir('{"cle":"ombre:sbires","etat":"reserve","qui":"zed"}') ? 'id', 'le même sbire, réservé');
 select is((select jsonb_array_length(r->'tenus') from jsonb_array_elements(les_roles()) r where r->>'cle' = 'ombre:sbires'), 2, 'UN RÔLE À PLUSIEURS N''A PAS DE DOUBLON');
 select throws_ok($$ select role_tenir('{"cle":"ombre:boss","qui":"X"}') $$, 'P0001', 'ROLE_PNJ', 'UNE PLACE DE PNJ NE SE DONNE PAS');
+select ok(role_tenir('{"cle":"protection:pyrite:police:sherif","etat":"joue","compte":20102}') ? 'id', 'LE STAFF NOMME UN SHÉRIF');
+select is((select r->'tenus'->0->>'qui' from jsonb_array_elements(les_roles()) r where r->>'cle' = 'protection:pyrite:police:sherif'), 'Ozias', 'et tout le monde lit qui il est');
 select ok(role_lacher(jsonb_build_object('id', (select r->'tenus'->0->>'id' from jsonb_array_elements(les_roles()) r where r->>'cle' = 'ombre:lieutenant-premier'))), 'la place se libère');
 
 select throws_ok($$ select visage_reserver('{"faceclaim":"Dev Patel","pour":"lune"}') $$, 'P0001', 'VISAGE_JOUE', 'UN VISAGE JOUÉ NE SE RÉSERVE PAS');

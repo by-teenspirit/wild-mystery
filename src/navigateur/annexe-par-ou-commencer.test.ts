@@ -15,8 +15,11 @@ Deno.test("LES HUIT ARRÊTS mènent chacun à une étape de la page, dans l'ordr
 
 Deno.test("LE RÉSUMÉ PARLE DE TOUTES LES AUTRES ANNEXES, à la bonne adresse", () => {
   const entrees = sommaire.sections.flatMap(
-    (s: { entrees: { numero: string; adresse: string }[] }) => s.entrees,
-  ).filter((e: { numero: string }) => e.numero !== "01");
+    (s: { entrees: { numero: string; adresse: string | null }[] }) => s.entrees,
+    //  UNE PAGE PAS ENCORE CRÉÉE n'a pas d'adresse : le résumé l'attend.
+  ).filter((e: { numero: string; adresse: string | null }) =>
+    e.numero !== "01" && e.adresse !== null
+  );
   assertEquals(
     tous(/class="wm-resume__numero"[^>]*>(\d+)</g),
     entrees.map((e: { numero: string }) => e.numero),

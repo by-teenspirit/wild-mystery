@@ -1,0 +1,644 @@
+<!-- Annexe 16 · Police, casernes et rangers. Écrite par `outils/annexes.py` : une
+     correction faite ici serait perdue à la prochaine génération.
+     Page HTML en mode avancé, « header et footer du forum » sur NON,
+     adresse finissant par `police-casernes-et-rangers` et reportée dans `data/annexes.json`. -->
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Annexe 16 · Police, casernes et rangers — Wild Mystery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&amp;family=Nunito+Sans:opsz,wght@6..12,300..800&amp;family=Cormorant+Garamond:wght@400;600&amp;display=swap"
+  />
+  <link rel="stylesheet" href="https://by-teenspirit.github.io/wild-mystery/panneau-admin/jetons.css" />
+  <link rel="stylesheet" href="https://by-teenspirit.github.io/wild-mystery/css/wild-mystery.css" />
+</head>
+<body>
+<div id="modernbb">
+    <nav class="wm-retour" aria-label="Retour au forum">
+      <a class="wm-retour__nom" href="/">Wild Mystery</a>
+      <a class="wm-retour__lien" href="/search">Rechercher</a>
+      <a class="wm-retour__lien" href="/memberlist">Membres</a>
+      <a class="wm-retour__lien" href="/privmsg?folder=inbox">Messagerie</a>
+    </nav>
+
+<!-- ▼▼▼ DÉBUT DU CORPS — écrit par `outils/annexe-police.py` ▼▼▼ -->
+<div class="wm-annexe" style="--annexe-fond: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/pyrite.jpg'); --annexe-rendu: url('https://raw.githubusercontent.com/PokeAPI/sprites/bfb75391935310368065096fa08c51e8970bc43e/sprites/pokemon/other/official-artwork/59.png')">
+
+  <nav class="wm-annexe__sommaire" data-wm-sommaire aria-label="Les annexes"></nav>
+
+  <div class="wm-annexe__corps">
+    <div class="wm-annexe__colonne">
+
+      <p class="wm-annexe__surtitre">Annexe 16</p>
+      <h1 class="wm-annexe__titre">Police, casernes et <em>rangers</em></h1>
+      <p class="wm-annexe__chapo">Qui protège Rhode, et où. Chaque ville a sa caserne et sa propre façon de faire la police. Les rangers, eux, veillent sur toute la région.</p>
+
+      <div class="wm-annexe__blocs">
+
+        <div class="wm-annexe__carte wm-sous-onglets wm-prot" data-wm-sous-onglets data-wm-protection>
+          <section data-wm-sous-onglet="le-recap">
+            <h2 class="wm-annexe__carte-titre">Le récap</h2>
+            <div class="wm-prot__recap">
+              <div class="wm-prot__ligne">
+                <a class="wm-prot__ville" href="#pyrite" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/pyrite.jpg')"><span>Pyrite</span></a>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Police</span>
+                  <b>Le bureau du shérif</b>
+                  <span class="wm-prot__court">une petite équipe débrouillarde</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="pyrite:police">2 places de responsable libres</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Caserne</span>
+                  <b>La caserne des Dunes</b>
+                  <span class="wm-prot__court">tempêtes de sable et mine</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="pyrite:caserne">1 place de responsable libre</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Rangers</span>
+                  <b>Pas d'antenne</b>
+                  <span class="wm-prot__court">Phénacit intervient</span>
+                </div>
+              </div>
+              <div class="wm-prot__ligne">
+                <a class="wm-prot__ville" href="#tour-titanite" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/tour-titanite.jpg')"><span>Tour Titanite</span></a>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Police</span>
+                  <b>La sécurité de la Tour</b>
+                  <span class="wm-prot__court">privée, payée par la Tour</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="tour-titanite:police">2 places de responsable libres</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Caserne</span>
+                  <b>La caserne haute</b>
+                  <span class="wm-prot__court">incendies et évacuations</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="tour-titanite:caserne">1 place de responsable libre</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Rangers</span>
+                  <b>Pas d'antenne</b>
+                  <span class="wm-prot__court">Phénacit intervient</span>
+                </div>
+              </div>
+              <div class="wm-prot__ligne">
+                <a class="wm-prot__ville" href="#phenacit" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/phenacit.jpg')"><span>Phénacit</span></a>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Police</span>
+                  <b>Le commissariat central</b>
+                  <span class="wm-prot__court">il reprend les grandes affaires</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="phenacit:police">2 places de responsable libres</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Caserne</span>
+                  <b>La caserne centrale</b>
+                  <span class="wm-prot__court">à côté de l'hôpital</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="phenacit:caserne">1 place de responsable libre</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Rangers</span>
+                  <b>La base ranger</b>
+                  <span class="wm-prot__court">désert, oasis et canyon</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="phenacit:rangers">2 places de responsable libres</span>
+                </div>
+              </div>
+              <div class="wm-prot__ligne">
+                <a class="wm-prot__ville" href="#suerebe" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/suerebe.jpg')"><span>Suerebe</span></a>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Police</span>
+                  <b>Les Veilleurs</b>
+                  <span class="wm-prot__court">des habitants organisés</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="suerebe:police">1 place de responsable libre</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Caserne</span>
+                  <b>La caserne souterraine</b>
+                  <span class="wm-prot__court">métro, éboulements, fumée</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="suerebe:caserne">1 place de responsable libre</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Rangers</span>
+                  <b>Pas d'antenne</b>
+                  <span class="wm-prot__court">Phénacit intervient</span>
+                </div>
+              </div>
+              <div class="wm-prot__ligne">
+                <a class="wm-prot__ville" href="#port-amaree" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/port-amaree.jpg')"><span>Port-Amarée</span></a>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Police</span>
+                  <b>La police du port</b>
+                  <span class="wm-prot__court">quais, mer et douanes</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="port-amaree:police">1 place de responsable libre</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Caserne</span>
+                  <b>La caserne du port</b>
+                  <span class="wm-prot__court">avec le sauvetage en mer</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="port-amaree:caserne">1 place de responsable libre</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Rangers</span>
+                  <b>L'antenne du littoral</b>
+                  <span class="wm-prot__court">plage, océan, Île Ténèbra</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="port-amaree:rangers">1 place de responsable libre</span>
+                </div>
+              </div>
+              <div class="wm-prot__ligne">
+                <a class="wm-prot__ville" href="#samaragd" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/samaragd.jpg')"><span>Samaragd</span></a>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Police</span>
+                  <b>Les gardes champêtres</b>
+                  <span class="wm-prot__court">on règle les choses en parlant</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="samaragd:police">1 place de responsable libre</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Caserne</span>
+                  <b>La caserne des volontaires</b>
+                  <span class="wm-prot__court">forêt et montagne</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="samaragd:caserne">1 place de responsable libre</span>
+                </div>
+                <div class="wm-prot__case">
+                  <span class="wm-prot__mot">Rangers</span>
+                  <b>L'antenne de la forêt</b>
+                  <span class="wm-prot__court">forêt et montagnes</span>
+                  <span class="wm-prot__compte" data-wm-prot-compte="samaragd:rangers">1 place de responsable libre</span>
+                </div>
+              </div>
+            </div>
+            <div class="wm-prot__idee">
+              <h3 class="wm-prot__titre">Tu as une meilleure idée ? Propose-la</h3>
+              <p>Rien n'est figé. Tu peux inventer un autre système pour une ville, une nouvelle brigade, un poste qui manque, une rivalité entre deux services. Si l'idée est intéressante, elle a sa place ici.</p>
+              <p>Écris-la au staff en quelques phrases : qui commande, qui obéit, et ce que ça change dans les RP.</p>
+              <p><a href="/privmsg?mode=post">Écrire au staff</a> ou <a href="https://mysteryinrhode.forumactif.com/t997-faq-suggestions">poster dans Questions &amp; suggestions</a></p>
+            </div>
+            <div class="wm-prot__deux">
+              <div>
+                <h3 class="wm-prot__titre">Qui on appelle ?</h3>
+                <dl class="wm-prot__paires">
+                  <dt>Un délit en ville</dt>
+                  <dd>La police de la ville.</dd>
+                  <dt>Une affaire sur plusieurs villes, ou le Groupe Ombre</dt>
+                  <dd>Le commissariat de Phénacit.</dd>
+                  <dt>Un Pokémon dangereux ou blessé</dt>
+                  <dd>Les rangers. Ils n'arrêtent personne : pour ça, ils appellent la police.</dd>
+                  <dt>Un feu, un accident, une disparition</dt>
+                  <dd>La caserne la plus proche.</dd>
+                </dl>
+              </div>
+              <div>
+                <h3 class="wm-prot__titre">Bon à savoir</h3>
+                <dl class="wm-prot__paires">
+                  <dt>Ton groupe ne change rien</dt>
+                  <dd>Il dépend du caractère, pas du métier. Un shérif peut être Doux.</dd>
+                  <dt>Une place de responsable est libre ?</dt>
+                  <dd>En attendant, le staff la joue si une scène en a besoin.</dd>
+                  <dt>Station-Service et Île Ténèbra</dt>
+                  <dd>Un poste de secours pour la première, personne sur place pour la seconde.</dd>
+                </dl>
+              </div>
+            </div>
+          </section>
+          <section data-wm-sous-onglet="pyrite">
+            <div class="wm-prot__bande" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/pyrite.jpg')">
+              <h2>Pyrite</h2>
+            </div>
+            <p>La grande ville du désert n'a jamais tout à fait oublié ses années de voleurs. Ici, on règle ses affaires soi-même, et vite.</p>
+            <p class="wm-prot__legende"><span><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span> une seule place, personne dessus</span><span><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span> autant de personnages qu'il en vient</span><span><span class="wm-bottin-pastille wm-bottin-pastille--pnj">PNJ</span> tenu par le staff</span></p>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">Le bureau du shérif</h3>
+              <span class="wm-prot__court">Police · une petite équipe débrouillarde</span>
+              <p>Le shérif dirige la police de la ville avec quelques adjoints. Ils sont peu nombreux, ils connaissent tout le monde, et les renforts de Phénacit mettent du temps à traverser le désert.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Bagarre au Galopa Doré, tricheurs au Jackpot de Ténéfix, disparus de la mine.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:pyrite:police:sherif">
+                  <span class="wm-prot__mots"><b>Shérif</b><span>Décide de tout en ville, et en répond devant le commissariat de Phénacit.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:pyrite:police:adjoint-en-chef">
+                  <span class="wm-prot__mots"><b>Adjoint en chef</b><span>Tient le bureau quand le shérif est dehors.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:pyrite:police:adjoints">
+                  <span class="wm-prot__mots"><b>Adjoints</b><span>Patrouilles, plaintes, gardes à vue.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:pyrite:police:volontaires-du-desert">
+                  <span class="wm-prot__mots"><b>Volontaires du désert</b><span>Des habitants qu'on appelle quand il manque du monde.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">La caserne des Dunes</h3>
+              <span class="wm-prot__court">Caserne · tempêtes de sable et mine</span>
+              <p>Elle part chercher les voyageurs coincés dans le sable et surveille les vieilles galeries de la mine.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Une tempête se lève, et il manque quelqu'un à l'appel.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:pyrite:caserne:chef-de-caserne">
+                  <span class="wm-prot__mots"><b>Chef de caserne</b><span>Donne l'ordre de sortir, même en pleine tempête.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:pyrite:caserne:chefs-d-equipe">
+                  <span class="wm-prot__mots"><b>Chefs d'équipe</b><span>Mènent les recherches dans le désert et la mine.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:pyrite:caserne:pompiers-et-secouristes">
+                  <span class="wm-prot__mots"><b>Pompiers et secouristes</b><span>Sauvetage, soins, incendies.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:pyrite:caserne:recrues">
+                  <span class="wm-prot__mots"><b>Recrues</b><span>Apprennent à se repérer sans rien voir.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">Les rangers</h3>
+              <p>Pas d'antenne à Pyrite. Ce sont les rangers de Phénacit qui interviennent. <a href="#phenacit">Voir la base de Phénacit</a></p>
+            </div>
+            <p class="wm-prot__rappel">Tu imagines cette ville autrement ? Tu es libre de proposer ton propre système. <a href="/privmsg?mode=post">Écrire au staff</a></p>
+          </section>
+          <section data-wm-sous-onglet="tour-titanite">
+            <div class="wm-prot__bande" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/tour-titanite.jpg')">
+              <h2>Tour Titanite</h2>
+            </div>
+            <p>Hôtels, musée, colosseum : la Tour vit de son image. Elle paie sa propre sécurité et n'aime pas voir un uniforme dans ses couloirs.</p>
+            <p class="wm-prot__legende"><span><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span> une seule place, personne dessus</span><span><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span> autant de personnages qu'il en vient</span><span><span class="wm-bottin-pastille wm-bottin-pastille--pnj">PNJ</span> tenu par le staff</span></p>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">La sécurité de la Tour</h3>
+              <span class="wm-prot__court">Police · privée, payée par la Tour</span>
+              <p>Des agents privés gardent les étages. Ils ne sont pas policiers : pour arrêter quelqu'un, ils doivent passer par le policier de liaison envoyé par Phénacit.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Un vol au Palais des Cristaux que la direction préfère étouffer.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:tour-titanite:police:directeur-de-la-securite">
+                  <span class="wm-prot__mots"><b>Directeur de la sécurité</b><span>Rend des comptes à la Tour avant d'en rendre à la police.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:tour-titanite:police:policier-de-liaison">
+                  <span class="wm-prot__mots"><b>Policier de liaison</b><span>Le seul vrai policier de la Tour, rattaché à Phénacit.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:tour-titanite:police:chefs-d-etage">
+                  <span class="wm-prot__mots"><b>Chefs d'étage</b><span>Chacun son étage, ses habitués et ses secrets.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:tour-titanite:police:agents-de-securite">
+                  <span class="wm-prot__mots"><b>Agents de sécurité</b><span>Rondes, caméras, entrées du colosseum.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">La caserne haute</h3>
+              <span class="wm-prot__court">Caserne · incendies et évacuations</span>
+              <p>Installée à mi-hauteur, elle s'entraîne à vider des étages entiers et à secourir des gens dans le vide.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Panne d'ascenseur, fumée au quarantième, et du monde au-dessus.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:tour-titanite:caserne:chef-de-caserne">
+                  <span class="wm-prot__mots"><b>Chef de caserne</b><span>Peut faire évacuer toute la Tour.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:tour-titanite:caserne:chefs-d-equipe">
+                  <span class="wm-prot__mots"><b>Chefs d'équipe</b><span>Un groupe d'étages chacun.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:tour-titanite:caserne:pompiers-et-secouristes">
+                  <span class="wm-prot__mots"><b>Pompiers et secouristes</b><span>Interviennent avec des Pokémon Vol.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:tour-titanite:caserne:recrues">
+                  <span class="wm-prot__mots"><b>Recrues</b><span>Commencent par monter les escaliers.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">Les rangers</h3>
+              <p>Pas d'antenne à la Tour. Les rangers de Phénacit s'occupent du désert autour. <a href="#phenacit">Voir la base de Phénacit</a></p>
+            </div>
+            <p class="wm-prot__rappel">Tu imagines cette ville autrement ? Tu es libre de proposer ton propre système. <a href="/privmsg?mode=post">Écrire au staff</a></p>
+          </section>
+          <section data-wm-sous-onglet="phenacit">
+            <div class="wm-prot__bande" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/phenacit.jpg')">
+              <h2>Phénacit</h2>
+            </div>
+            <p>La ville propre et moderne de la région. Son Complexe de Protection des Pokémon réunit un commissariat, un hôpital et une base ranger.</p>
+            <p class="wm-prot__legende"><span><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span> une seule place, personne dessus</span><span><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span> autant de personnages qu'il en vient</span><span><span class="wm-bottin-pastille wm-bottin-pastille--pnj">PNJ</span> tenu par le staff</span></p>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">Le commissariat central</h3>
+              <span class="wm-prot__court">Police · il reprend les grandes affaires</span>
+              <p>C'est la police la plus classique de Rhode, avec ses enquêtes, ses dossiers et ses règles. Quand une affaire touche plusieurs villes ou le Groupe Ombre, c'est ici qu'elle arrive.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Rouvrir le dossier des meurtres du Canyon.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:police:commissaire">
+                  <span class="wm-prot__mots"><b>Commissaire</b><span>Dirige le commissariat et suit les affaires de toute la région.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:police:capitaine">
+                  <span class="wm-prot__mots"><b>Capitaine</b><span>Répartit les enquêtes et mène les plus délicates.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:police:inspecteurs-et-brigadiers">
+                  <span class="wm-prot__mots"><b>Inspecteurs et brigadiers</b><span>Les uns enquêtent, les autres mènent les patrouilles.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:police:agents-et-recrues">
+                  <span class="wm-prot__mots"><b>Agents et recrues</b><span>Accueil, terrain, première intervention.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">La caserne centrale</h3>
+              <span class="wm-prot__court">Caserne · à côté de l'hôpital</span>
+              <p>La plus grande caserne de Rhode. Elle forme les recrues des autres villes et tient le poste de secours de la Station-Service.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Premier jour d'une recrue, le jour où tout le monde appelle.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:caserne:chef-de-caserne">
+                  <span class="wm-prot__mots"><b>Chef de caserne</b><span>Coordonne les casernes quand une seule ne suffit pas.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:caserne:chefs-d-equipe">
+                  <span class="wm-prot__mots"><b>Chefs d'équipe</b><span>Une équipe en ville, une à la Station-Service.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:caserne:pompiers-et-secouristes">
+                  <span class="wm-prot__mots"><b>Pompiers et secouristes</b><span>Travaillent main dans la main avec l'hôpital.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:caserne:recrues">
+                  <span class="wm-prot__mots"><b>Recrues</b><span>Celles et ceux de toute la région passent par ici.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">La base ranger</h3>
+              <span class="wm-prot__court">Rangers · désert, oasis et canyon</span>
+              <p>La maison des rangers de Rhode. On y soigne, on y forme, et on y prépare les missions dans les zones sauvages.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Un Pokémon inconnu aperçu près de l'Oasis Perdue.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:rangers:ranger-en-chef">
+                  <span class="wm-prot__mots"><b>Ranger en chef</b><span>Dirige tous les rangers de la région.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:rangers:responsable-de-la-base">
+                  <span class="wm-prot__mots"><b>Responsable de la base</b><span>Organise les sorties dans le désert.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:rangers:rangers">
+                  <span class="wm-prot__mots"><b>Rangers</b><span>Toujours en binôme sur le terrain.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:phenacit:rangers:eleves-rangers">
+                  <span class="wm-prot__mots"><b>Élèves rangers</b><span>Apprennent avec un binôme expérimenté.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <p class="wm-prot__rappel">Tu imagines cette ville autrement ? Tu es libre de proposer ton propre système. <a href="/privmsg?mode=post">Écrire au staff</a></p>
+          </section>
+          <section data-wm-sous-onglet="suerebe">
+            <div class="wm-prot__bande" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/suerebe.jpg')">
+              <h2>Suerebe</h2>
+            </div>
+            <p>Sous terre, sous Pyrite, la ville se repeuple depuis trois ans. Personne n'a pensé à y rouvrir un poste de police.</p>
+            <p class="wm-prot__legende"><span><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span> une seule place, personne dessus</span><span><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span> autant de personnages qu'il en vient</span><span><span class="wm-bottin-pastille wm-bottin-pastille--pnj">PNJ</span> tenu par le staff</span></p>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">Les Veilleurs</h3>
+              <span class="wm-prot__court">Police · des habitants organisés</span>
+              <p>Fatigués d'attendre, des habitants se sont mis à surveiller eux-mêmes les galeries. Personne ne les a nommés, et la vraie police s'en méfie.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Que faire de quelqu'un qu'on a attrapé, quand on n'a pas le droit de l'arrêter ?</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:suerebe:police:conseil-des-veilleurs">
+                  <span class="wm-prot__mots"><b>Conseil des Veilleurs</b><span>Quelques voix qui décident ensemble.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:suerebe:police:porte-parole">
+                  <span class="wm-prot__mots"><b>Porte-parole</b><span>Élu par les habitants, il parle avec Pyrite et Phénacit.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:suerebe:police:veilleurs-de-quartier">
+                  <span class="wm-prot__mots"><b>Veilleurs de quartier</b><span>Rondes de nuit et disputes de voisins.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:suerebe:police:guetteurs-du-metro">
+                  <span class="wm-prot__mots"><b>Guetteurs du métro</b><span>Voient passer tout ce qui entre et sort.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">La caserne souterraine</h3>
+              <span class="wm-prot__court">Caserne · métro, éboulements, fumée</span>
+              <p>Sous terre, un petit feu devient vite un gros problème. Elle connaît chaque tunnel, même ceux qui ne sont plus sur les plans.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Un tunnel s'est effondré derrière le Purgatoire.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:suerebe:caserne:chef-de-caserne">
+                  <span class="wm-prot__mots"><b>Chef de caserne</b><span>Garde les plans des galeries, et leurs trous.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:suerebe:caserne:chefs-d-equipe">
+                  <span class="wm-prot__mots"><b>Chefs d'équipe</b><span>Une équipe pour le métro, une pour les tunnels.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:suerebe:caserne:pompiers-et-secouristes">
+                  <span class="wm-prot__mots"><b>Pompiers et secouristes</b><span>Sauvetage dans le noir et dans la fumée.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:suerebe:caserne:recrues">
+                  <span class="wm-prot__mots"><b>Recrues</b><span>Première épreuve : retrouver la sortie.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">Les rangers</h3>
+              <p>Pas d'antenne sous terre. On appelle les rangers de Phénacit. <a href="#phenacit">Voir la base de Phénacit</a></p>
+            </div>
+            <p class="wm-prot__rappel">Tu imagines cette ville autrement ? Tu es libre de proposer ton propre système. <a href="/privmsg?mode=post">Écrire au staff</a></p>
+          </section>
+          <section data-wm-sous-onglet="port-amaree">
+            <div class="wm-prot__bande" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/port-amaree.jpg')">
+              <h2>Port-Amarée</h2>
+            </div>
+            <p>La ville des touristes, des bateaux et de ce qu'ils transportent. Par temps clair, on aperçoit l'Île Ténèbra.</p>
+            <p class="wm-prot__legende"><span><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span> une seule place, personne dessus</span><span><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span> autant de personnages qu'il en vient</span><span><span class="wm-bottin-pastille wm-bottin-pastille--pnj">PNJ</span> tenu par le staff</span></p>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">La police du port</h3>
+              <span class="wm-prot__court">Police · quais, mer et douanes</span>
+              <p>Elle surveille les quais, fouille les cargaisons et garde un œil sur les bateaux qui partent vers l'Île Ténèbra.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Un bateau rentre au port, sans personne à bord.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:port-amaree:police:capitaine-du-port">
+                  <span class="wm-prot__mots"><b>Capitaine du port</b><span>Peut bloquer un bateau, ou tout le port.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:port-amaree:police:chefs-de-quart">
+                  <span class="wm-prot__mots"><b>Chefs de quart</b><span>Un pour le jour, un pour la nuit.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:port-amaree:police:garde-cotes-et-douaniers">
+                  <span class="wm-prot__mots"><b>Garde-côtes et douaniers</b><span>En mer ou sur les quais.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:port-amaree:police:matelots-en-formation">
+                  <span class="wm-prot__mots"><b>Matelots en formation</b><span>Nettoient le pont avant de toucher la barre.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">La caserne du port</h3>
+              <span class="wm-prot__court">Caserne · avec le sauvetage en mer</span>
+              <p>Des pompiers sur les quais et des sauveteurs sur l'eau, avec leurs Pokémon Eau.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Un appel de détresse, au large de l'Océan Mystérieux.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:port-amaree:caserne:chef-de-caserne">
+                  <span class="wm-prot__mots"><b>Chef de caserne</b><span>Décide si le bateau de secours sort ou non.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:port-amaree:caserne:chefs-d-equipe">
+                  <span class="wm-prot__mots"><b>Chefs d'équipe</b><span>Une équipe à terre, une en mer.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:port-amaree:caserne:pompiers-et-secouristes">
+                  <span class="wm-prot__mots"><b>Pompiers et secouristes</b><span>Pompiers, plongeurs, sauveteurs de plage.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:port-amaree:caserne:recrues">
+                  <span class="wm-prot__mots"><b>Recrues</b><span>Surveillent l'Anse Dorée l'été.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">L'antenne du littoral</h3>
+              <span class="wm-prot__court">Rangers · plage, océan, Île Ténèbra</span>
+              <p>Elle protège les Pokémon de la côte et surveille l'île depuis la découverte du laboratoire.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Retourner sur l'île pour la première fois depuis la découverte.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:port-amaree:rangers:responsable-de-l-antenne">
+                  <span class="wm-prot__mots"><b>Responsable de l'antenne</b><span>Autorise, ou non, les sorties vers l'île.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:port-amaree:rangers:rangers">
+                  <span class="wm-prot__mots"><b>Rangers</b><span>Toujours en binôme sur le terrain.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:port-amaree:rangers:eleves-rangers">
+                  <span class="wm-prot__mots"><b>Élèves rangers</b><span>Comptent les Pokémon de la plage.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <p class="wm-prot__rappel">Tu imagines cette ville autrement ? Tu es libre de proposer ton propre système. <a href="/privmsg?mode=post">Écrire au staff</a></p>
+          </section>
+          <section data-wm-sous-onglet="samaragd">
+            <div class="wm-prot__bande" style="--ville: url('https://by-teenspirit.github.io/wild-mystery/assets/zones/samaragd.jpg')">
+              <h2>Samaragd</h2>
+            </div>
+            <p>La ville verte et tranquille, entre la forêt et les montagnes. Tout le monde s'y connaît.</p>
+            <p class="wm-prot__legende"><span><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span> une seule place, personne dessus</span><span><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span> autant de personnages qu'il en vient</span><span><span class="wm-bottin-pastille wm-bottin-pastille--pnj">PNJ</span> tenu par le staff</span></p>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">Les gardes champêtres</h3>
+              <span class="wm-prot__court">Police · on règle les choses en parlant</span>
+              <p>Pas de commissariat, juste quelques gardes choisis par la mairie. Ils passent plus de temps à écouter qu'à arrêter.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Quelqu'un est entré au Manoir Barjok et n'en parle pas.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:samaragd:police:maire">
+                  <span class="wm-prot__mots"><b>Maire</b><span>Choisit les gardes. Tenu par le staff.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--pnj">PNJ</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:samaragd:police:garde-chef">
+                  <span class="wm-prot__mots"><b>Garde-chef</b><span>Connaît chaque famille, et chaque sentier.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:samaragd:police:gardes-champetres">
+                  <span class="wm-prot__mots"><b>Gardes champêtres</b><span>Rondes en ville et en lisière de forêt.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:samaragd:police:habitants-volontaires">
+                  <span class="wm-prot__mots"><b>Habitants volontaires</b><span>Aident aux battues et aux fêtes.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">La caserne des volontaires</h3>
+              <span class="wm-prot__court">Caserne · forêt et montagne</span>
+              <p>Ici, les pompiers ont tous un autre métier. Quand la sirène sonne, ils quittent leur travail et ils y vont.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> La sirène sonne en plein service à La Table des Baies.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:samaragd:caserne:chef-elu">
+                  <span class="wm-prot__mots"><b>Chef élu</b><span>Choisi par l'équipe, pas par la mairie.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:samaragd:caserne:anciens">
+                  <span class="wm-prot__mots"><b>Anciens</b><span>Ceux qui ont vu le dernier grand feu.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:samaragd:caserne:volontaires">
+                  <span class="wm-prot__mots"><b>Volontaires</b><span>Feux de forêt et secours en montagne.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:samaragd:caserne:volontaires-en-formation">
+                  <span class="wm-prot__mots"><b>Volontaires en formation</b><span>Un soir par semaine à la caserne.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <div class="wm-prot__service">
+              <h3 class="wm-prot__titre">L'antenne de la forêt</h3>
+              <span class="wm-prot__court">Rangers · forêt et montagnes</span>
+              <p>La plus active de la région. Elle suit les Pokémon de la Forêt Marécageuse et des montagnes, et travaille avec le Refuge de Lugia.</p>
+              <p class="wm-prot__rp"><b>Idée de RP :</b> Des Pokémon blessés arrivent au refuge, toujours du même endroit.</p>
+              <ol class="wm-prot__arbre">
+                <li class="wm-prot__place" data-wm-role="protection:samaragd:rangers:responsable-de-l-antenne">
+                  <span class="wm-prot__mots"><b>Responsable de l'antenne</b><span>Fait le lien avec le refuge et les gardes.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--libre">Libre</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:samaragd:rangers:rangers">
+                  <span class="wm-prot__mots"><b>Rangers</b><span>Toujours en binôme sur le terrain.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+                <li class="wm-prot__place" data-wm-role="protection:samaragd:rangers:eleves-rangers">
+                  <span class="wm-prot__mots"><b>Élèves rangers</b><span>Commencent par les soins et les sentiers.</span></span>
+                  <span class="wm-prot__etat"><span class="wm-bottin-pastille wm-bottin-pastille--ouvert">Ouvert</span></span>
+                </li>
+              </ol>
+            </div>
+            <p class="wm-prot__rappel">Tu imagines cette ville autrement ? Tu es libre de proposer ton propre système. <a href="/privmsg?mode=post">Écrire au staff</a></p>
+          </section>
+        </div>
+
+        <div class="wm-suivante">
+          <a class="wm-suivante__bouton" href="/h8-progresser-dans-rhode">
+            <span class="wm-suivante__etiquette">Annexe suivante</span>
+            Progresser dans Rhode →
+          </a>
+          <div class="wm-question">
+            <span class="wm-question__mot">Une question ?</span>
+            <a class="wm-question__bouton" href="/privmsg?mode=post">Écrire au staff</a>
+            <a class="wm-question__bouton" href="https://mysteryinrhode.forumactif.com/t997-faq-suggestions">Questions &amp; suggestions</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ▲▲▲ FIN DU CORPS ▲▲▲ -->
+
+    <footer class="wm-pied-annexe">
+      Wild Mystery — forum créé avec
+      <a href="https://www.forumactif.com/">Forumactif</a>
+    </footer>
+</div>
+<script src="https://by-teenspirit.github.io/wild-mystery/js/annexes.js"></script>
+</body>
+</html>

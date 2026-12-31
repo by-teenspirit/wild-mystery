@@ -43,6 +43,11 @@ import {
 import { poserLAccessibilite } from "../src/adaptateurs/navigateur/module-confort.ts";
 import { poserLesIcones } from "../src/adaptateurs/navigateur/module-icones-des-annexes.ts";
 import { poserLesInfobulles } from "../src/adaptateurs/navigateur/module-equipe.ts";
+import {
+  poserLaProtection,
+  suivreLesVilles,
+} from "../src/adaptateurs/navigateur/module-protection.ts";
+import { rolesDepuis } from "../src/navigateur/roles.ts";
 import { poserLesFiltres } from "../src/adaptateurs/navigateur/module-personnages.ts";
 import { poserLeQuestionnaire } from "../src/adaptateurs/navigateur/module-questionnaire.ts";
 import {
@@ -272,6 +277,19 @@ async function poserLeRepertoireAJour(): Promise<void> {
     },
   });
 }
+//  L'ANNEXE 16 (0212) : qui tient quelle place. La page se lit déjà sans.
+async function poserLaProtectionAJour(): Promise<void> {
+  if (RACINE === null || document.querySelector("[data-wm-protection]") === null) return;
+  suivreLesVilles(document);
+  const acces = configDepuis(
+    await fetch(`${RACINE}supabase.json`, { credentials: "omit" })
+      .then((r) => (r.ok ? r.json() : null)),
+  );
+  if (acces === null) return;
+  poserLaProtection(document, rolesDepuis(await appeler(acces, "les_roles", {})));
+}
+poserLaProtectionAJour().catch(() => {});
+
 poserLeRepertoireAJour().catch(() => direLEtat(document, "panne"));
 
 //  LA PAGE RESTE LISIBLE SANS CE SCRIPT. Le texte est dans la page, en
