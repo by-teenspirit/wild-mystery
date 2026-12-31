@@ -56,6 +56,14 @@
 #modernbb .wm-fdl--ecorce { --fdl-teinte: #6e5749; }
 #modernbb .wm-fdl--braise { --fdl-teinte: #a64430; }
 #modernbb .wm-fdl--nuit { --fdl-teinte: #4b4f8a; }
+/*  LES MÊMES, ÉCLAIRCIES POUR LE SOMBRE (31 décembre) : la teinte sert de
+    fond ET d'encre, et le violet « nuit » tombait à 2 sur 1 sur le brun
+    de la fiche. « lac » suit déjà le thème par son jeton. */
+#modernbb.wm-sombre .wm-fdl--brique { --fdl-teinte: #e0906a; }
+#modernbb.wm-sombre .wm-fdl--mousse { --fdl-teinte: #8cc79a; }
+#modernbb.wm-sombre .wm-fdl--ecorce { --fdl-teinte: #cbb09d; }
+#modernbb.wm-sombre .wm-fdl--braise { --fdl-teinte: #f0957f; }
+#modernbb.wm-sombre .wm-fdl--nuit { --fdl-teinte: #b0b4ee; }
 
 /* ── 1 · les petites pièces : icônes et bulles ─────────────────────── */
 
@@ -139,18 +147,23 @@
 }
 /*  LE VOILE SUR UNE IMAGE DE FOND (0163) : le nom reste lisible, quel
     que soit le bandeau. Il fonce le côté du texte. */
+/*  SUR UNE IMAGE, LE TEXTE EST CLAIR DANS LES DEUX THÈMES : `inverse`
+    vire au brun foncé dans le sombre, et le nom disparaissait. */
+#modernbb .wm-fdl__bandeau--sur-image {
+  color: #fffbf7;
+}
 #modernbb .wm-fdl__bandeau--sur-image::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(46 32 24 / 45%), rgb(46 32 24 / 10%));
+  background: linear-gradient(90deg, rgb(46 32 24 / 70%) 0 45%, rgb(46 32 24 / 10%));
   content: "";
 }
 #modernbb .wm-fdl__bandeau--droite::after {
-  background: linear-gradient(270deg, rgb(46 32 24 / 45%), rgb(46 32 24 / 10%));
+  background: linear-gradient(270deg, rgb(46 32 24 / 70%) 0 45%, rgb(46 32 24 / 10%));
 }
 #modernbb .wm-fdl__bandeau--gifs::after,
 #modernbb .wm-fdl__bandeau--icone::after {
-  background: rgb(46 32 24 / 32%);
+  background: rgb(46 32 24 / 60%);
 }
 /*  LE FOND NET (0163) : l'image telle quelle, recadrée, sans flou. */
 #modernbb .wm-fdl__flou--net {

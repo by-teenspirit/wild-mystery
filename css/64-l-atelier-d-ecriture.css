@@ -235,6 +235,9 @@
 #modernbb .wm-ecrire__voix[data-wm-ecrire-voix^="pnj"] {
   color: #3d5523;
 }
+#modernbb.wm-sombre .wm-ecrire__voix[data-wm-ecrire-voix^="pnj"] {
+  color: #a9c98a;
+}
 
 #modernbb .wm-ecrire__bascule-code {
   margin-left: auto;

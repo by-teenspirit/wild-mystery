@@ -1663,6 +1663,103 @@ const FAMILLE_DE_JAKE = {
   await p.close();
 }
 
+// ── les contrastes, chaque teinte dans les deux thèmes (31 décembre) ─
+{
+  const mesurer = (p) =>
+    p.evaluate(() => {
+      const toile = document.createElement("canvas").getContext("2d", {
+        willReadFrequently: true,
+      });
+      const lireCouleur = (c) => {
+        toile.clearRect(0, 0, 1, 1);
+        toile.fillStyle = c;
+        toile.fillRect(0, 0, 1, 1);
+        return [...toile.getImageData(0, 0, 1, 1).data];
+      };
+      const poser = (haut, bas) => {
+        const a = haut[3] / 255;
+        return [0, 1, 2].map((i) => haut[i] * a + bas[i] * (1 - a)).concat(255);
+      };
+      const lum = (c) => {
+        const [r, v, b] = c.slice(0, 3).map((x) => {
+          const y = x / 255;
+          return y <= 0.04045 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+      };
+      const pauvres = [];
+      for (const e of document.querySelectorAll(".wm-fdl *")) {
+        const mot = [...e.childNodes].filter((n) => n.nodeType === 3)
+          .map((n) => n.data.trim()).join("");
+        if (mot === "" || e.getClientRects().length === 0) continue;
+        const piles = [];
+        for (let x = e; x !== null; x = x.parentElement) {
+          //  SUR UNE IMAGE, on mesure le pire : une image toute blanche,
+          //  sous le voile du bandeau.
+          if (x.matches(".wm-fdl__bandeau--sur-image")) {
+            const voile = getComputedStyle(x, "::after");
+            const dit = voile.backgroundImage.match(/rgba?\([^)]*\)/)?.[0] ??
+              voile.backgroundColor;
+            piles.push(lireCouleur(dit), [255, 255, 255, 255]);
+            break;
+          }
+          const f = lireCouleur(getComputedStyle(x).backgroundColor);
+          if (f[3] > 0) piles.push(f);
+          if (f[3] === 255) break;
+        }
+        let fond = [255, 255, 255, 255];
+        for (const f of piles.reverse()) fond = poser(f, fond);
+        const s = getComputedStyle(e);
+        const encre = poser(lireCouleur(s.color), fond);
+        const [a, b] = [lum(encre), lum(fond)].sort((x, y) => y - x);
+        const c = (a + 0.05) / (b + 0.05);
+        const grand = parseFloat(s.fontSize) >= 24;
+        if (c < (grand ? 3 : 4.5)) {
+          pauvres.push(`${e.className || e.tagName} « ${mot.slice(0, 20)} » ${c.toFixed(2)}`);
+        }
+      }
+      return [...new Set(pauvres)];
+    });
+  const surImage = (h) =>
+    h.replace(
+      /(class="wm-fdl__bandeau)(?! wm-fdl__bandeau--sur-image)/,
+      "$1 wm-fdl__bandeau--sur-image",
+    );
+  for (
+    const [quoi, html] of [
+      ["EN ONGLETS", EN_TROIS_ONGLETS],
+      ["À PLAT", FICHE],
+      ["SUR UNE IMAGE", surImage(EN_TROIS_ONGLETS)],
+    ]
+  ) {
+    const { p } = await monter({ adresse: "/t1-sa-fiche", html: SUJET(html), large: 860 });
+    for (const theme of ["clair", "sombre"]) {
+      const defauts = {};
+      for (const teinte of ["lac", "brique", "mousse", "ecorce", "braise", "nuit"]) {
+        await p.evaluate(([t, s]) => {
+          document.body.classList.toggle("wm-sombre", s);
+          document.documentElement.classList.toggle("wm-sombre", s);
+          for (const f of document.querySelectorAll(".wm-fdl")) {
+            f.className = f.className.replace(
+              /wm-fdl--(lac|brique|mousse|ecorce|braise|nuit)\b/,
+              `wm-fdl--${t}`,
+            );
+          }
+        }, [teinte, theme === "sombre"]);
+        await p.waitForTimeout(350);
+        const d = await mesurer(p);
+        if (d.length > 0) defauts[teinte] = d;
+      }
+      ok(
+        `LA FICHE ${quoi} SE LIT DANS SES SIX TEINTES (${theme})`,
+        Object.keys(defauts).length === 0,
+        defauts,
+      );
+    }
+    await p.close();
+  }
+}
+
 if (Deno.args.includes("--photo")) {
   const { p } = await monter({ adresse: "/t1-sa-fiche", html: SUJET(FICHE), large: 860 });
   for (const theme of ["clair", "sombre"]) {

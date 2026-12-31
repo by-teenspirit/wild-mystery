@@ -37849,6 +37849,11 @@ body.wm-sombre #modernbb .wm-carnet__etape--faite::before,
 #modernbb .wm-fdl--ecorce { --fdl-teinte: #6e5749; }
 #modernbb .wm-fdl--braise { --fdl-teinte: #a64430; }
 #modernbb .wm-fdl--nuit { --fdl-teinte: #4b4f8a; }
+#modernbb.wm-sombre .wm-fdl--brique { --fdl-teinte: #e0906a; }
+#modernbb.wm-sombre .wm-fdl--mousse { --fdl-teinte: #8cc79a; }
+#modernbb.wm-sombre .wm-fdl--ecorce { --fdl-teinte: #cbb09d; }
+#modernbb.wm-sombre .wm-fdl--braise { --fdl-teinte: #f0957f; }
+#modernbb.wm-sombre .wm-fdl--nuit { --fdl-teinte: #b0b4ee; }
 
 #modernbb .wm-fdl__ic {
   box-sizing: border-box;
@@ -37916,18 +37921,21 @@ body.wm-sombre #modernbb .wm-carnet__etape--faite::before,
   object-fit: cover;
   opacity: 0.85;
 }
+#modernbb .wm-fdl__bandeau--sur-image {
+  color: #fffbf7;
+}
 #modernbb .wm-fdl__bandeau--sur-image::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(46 32 24 / 45%), rgb(46 32 24 / 10%));
+  background: linear-gradient(90deg, rgb(46 32 24 / 70%) 0 45%, rgb(46 32 24 / 10%));
   content: "";
 }
 #modernbb .wm-fdl__bandeau--droite::after {
-  background: linear-gradient(270deg, rgb(46 32 24 / 45%), rgb(46 32 24 / 10%));
+  background: linear-gradient(270deg, rgb(46 32 24 / 70%) 0 45%, rgb(46 32 24 / 10%));
 }
 #modernbb .wm-fdl__bandeau--gifs::after,
 #modernbb .wm-fdl__bandeau--icone::after {
-  background: rgb(46 32 24 / 32%);
+  background: rgb(46 32 24 / 60%);
 }
 #modernbb .wm-fdl__flou--net {
   inset: 0;
@@ -48794,6 +48802,9 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
 
 #modernbb .wm-ecrire__voix[data-wm-ecrire-voix^="pnj"] {
   color: #3d5523;
+}
+#modernbb.wm-sombre .wm-ecrire__voix[data-wm-ecrire-voix^="pnj"] {
+  color: #a9c98a;
 }
 
 #modernbb .wm-ecrire__bascule-code {

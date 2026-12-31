@@ -311,6 +311,13 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
 
   // ── les champs ───────────────────────────────────────────────────
 
+  /** La ligne de CE personnage. « Sa fiche de lien reprend les infos de
+   *  Zed » (31 décembre) : désignée par son seul nom, une ligne se
+   *  corrigeait chez tous les personnages de la même joueuse quand la
+   *  page n'avait pas dit lequel était connecté. */
+  const saLigne = (champ: string) =>
+    `joueur_id=eq.${r.joueurId}&champ=eq.${encodeURIComponent(champ)}`;
+
   const peindreLesChamps = () => {
     champs.textContent = "";
     for (const c of fiche.champs) {
@@ -337,7 +344,7 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
             r.acces,
             r.jeton,
             "fiche_champ",
-            `champ=eq.${encodeURIComponent(c.champ)}`,
+            saLigne(c.champ),
             { valeur: valeur.value },
           );
         }, ATTENTE_MS);
@@ -351,7 +358,7 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
             r.acces,
             r.jeton,
             "fiche_champ",
-            `champ=eq.${encodeURIComponent(c.champ)}`,
+            saLigne(c.champ),
             { affiche: v },
           );
         }),
@@ -369,7 +376,7 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
             r.acces,
             r.jeton,
             "fiche_champ",
-            `champ=eq.${encodeURIComponent(c.champ)}`,
+            saLigne(c.champ),
           );
           if (!fait.ok) return;
           fiche.champs = fiche.champs.filter((x) => x.champ !== c.champ);
@@ -1000,7 +1007,7 @@ export function poserHistoire(r: ReglagesHistoire): boolean {
         r.acces,
         r.jeton,
         "fiche_champ",
-        `champ=eq.${encodeURIComponent(c.champ)}`,
+        saLigne(c.champ),
         { valeur: c.valeur, affiche: true },
       );
       if (ok.ok) fait++;
