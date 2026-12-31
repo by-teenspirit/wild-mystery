@@ -1053,6 +1053,16 @@ dire(
   tous.vus === 50 && tous.bouton === null && tous.justifie === "justify" && tous.haut < 800,
   JSON.stringify(tous),
 );
+//  « QEEL : les blocs sont pas alignés en bas » — 31 décembre.
+const bas = await p8.evaluate(() =>
+  [
+    ".wm-enligne__compteurs",
+    ".wm-enligne__colonne:nth-child(3) > :last-child",
+    ".wm-enligne__groupe",
+    ".wm-enligne__onglet:last-child",
+  ].map((c) => Math.round(document.querySelector(c).getBoundingClientRect().bottom))
+);
+dire("LES COLONNES FINISSENT AU MÊME NIVEAU", new Set(bas).size === 1, JSON.stringify(bas));
 if (Deno.args.includes("--foule")) {
   await p8.locator(".wm-enligne").screenshot({ path: "/tmp/foule-ouverte.png" });
 }

@@ -613,16 +613,23 @@
       c'est la colonne voisine qui décide, et le texte défile. La
       carte ne commande plus rien.
 
-      `height: 0` AVEC `min-height` EST CE QUI LE REND VRAI, et le
-      harnais a refusé la première version sans lui : une carte en
-      `flex: 1 1 auto` et `min-height` seule donne encore sa hauteur de
-      CONTENU à la colonne, donc la colonne grandit, donc la carte
-      grandit, donc le texte ne défile jamais — mesuré à 1 765 px avec
-      une description de trente lignes. Avec `height: 0`, la carte
-      n'apporte à la colonne que son plancher ; le reste lui vient de
-      la rangée, c'est-à-dire des deux autres colonnes. */
-  height: 0;
+      `contain: size` EST CE QUI LE REND VRAI : le contenu ne compte
+      plus dans la hauteur, la carte n'apporte à la colonne que son
+      plancher, et une description de trente lignes défile. C'était
+      `height: 0` jusqu'au 31 décembre, mais une hauteur écrite empêche
+      l'étirement : « QEEL : les blocs sont pas alignés en bas ». */
+  contain: size;
   min-height: 437px;
+}
+
+/*  LA BANDE DESCEND JUSQU'EN BAS ELLE AUSSI : ses six cases se partagent
+    la hauteur, 65 au moins. */
+@media (min-width: 901px) {
+  #modernbb button.wm-enligne__onglet {
+    flex: 1 1 65px;
+    height: auto;
+    min-height: 65px;
+  }
 }
 
 #modernbb .wm-enligne__groupe[data-wm-groupe="serieux"] {

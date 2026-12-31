@@ -19867,8 +19867,16 @@ body.wm-focus-visible #modernbb :focus-visible {
   border-radius: var(--wm-rayon-lg, 10px);
   background: var(--wm-groupe-hardi-fond, #d4e4ed);
   color: var(--wm-groupe-hardi-texte, #21658c);
-  height: 0;
+  contain: size;
   min-height: 437px;
+}
+
+@media (min-width: 901px) {
+  #modernbb button.wm-enligne__onglet {
+    flex: 1 1 65px;
+    height: auto;
+    min-height: 65px;
+  }
 }
 
 #modernbb .wm-enligne__groupe[data-wm-groupe="serieux"] {
