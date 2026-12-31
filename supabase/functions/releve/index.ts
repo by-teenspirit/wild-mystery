@@ -152,7 +152,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-28-le-coin-du-staff";
+const VERSION = "2026-12-31-les-intitules-du-logement";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -177,7 +177,7 @@ const VERSION = "2026-12-28-le-coin-du-staff";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "b968260fe9b863b1";
+const EMPREINTE = "18fe32868a82ec2c";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 

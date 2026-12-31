@@ -32352,6 +32352,21 @@ body.wm-sombre #modernbb .wm-carnet__etape--faite::before,
   display: block;
 }
 
+#modernbb .wmf__infos {
+  flex-flow: row wrap;
+  align-content: flex-start;
+}
+
+#modernbb .wmf__infos > * {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+#modernbb .wmf__infos > .wmf__champ:has(> wmf-h-ville, > #wmf-h-ville, > wmf-h-type, > #wmf-h-type, > wmf-h-numero, > wmf-h-appart) {
+  flex: 1 1 max(150px, calc(50% - 7px));
+  width: auto;
+}
+
 #modernbb .wmf__champ > y + * {
   display: block;
   min-height: 1.65em;
@@ -33051,10 +33066,27 @@ body.wm-sombre #modernbb .wm-carnet__etape--faite::before,
   display: none;
 }
 
-#modernbb .wmf__infos > .wmf__champ,
+#modernbb .wmf__infos > .wmf__champ {
+  display: block;
+}
+
 #modernbb .wmf__infos > .wmf__champ > y + * {
   display: block;
   width: 100%;
+}
+
+#modernbb .wmf__infos > .wmf__champ[hidden] {
+  display: none;
+}
+
+#modernbb .wmf-form__fiche .wmf__infos > .wmf__champ > y + :is(wmf-h-ville, wmf-h-numero, wmf-h-appart) {
+  padding-top: var(--wm-espace-10, 10px);
+  padding-bottom: var(--wm-espace-10, 10px);
+  min-height: 44px;
+}
+
+#modernbb .wmf__infos > :is(.wmf-form__demande, .wmf-form__verdict) {
+  margin-top: -8px;
 }
 
 #modernbb .wmf__tw {

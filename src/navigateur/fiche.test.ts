@@ -14,6 +14,7 @@
 import { assert, assertEquals } from "@std/assert";
 import {
   estUneFicheEntiere,
+  etiquetteDuLogement,
   type Fiche,
   ficheVide,
   IDENTITE,
@@ -753,4 +754,27 @@ Deno.test("L'IMAGE N'EMPÊCHE PAS DE RELIRE LA FICHE", () => {
   //  L'aller-retour qui fait foi, avec le sprite en plus : il ne
   //  porte aucune valeur, donc il ne doit en changer aucune.
   assertEquals(lireUneFiche(publier(COMPLETE, { sprite: GIF })), COMPLETE);
+});
+
+Deno.test("LES NUMÉROS DU LOGEMENT DISENT DE QUOI, pour chaque type du fichier", async () => {
+  //  « Améliorer l'affichage des champs du logement » — 31 décembre 2026.
+  //  Un type d'immeuble ajouté à `data/logements.json` sans son mot dans
+  //  la fiche se voit ici.
+  const { types } = JSON.parse(
+    await Deno.readTextFile(new URL("../../data/logements.json", import.meta.url)),
+  ) as { types: { nom: string; immeuble?: boolean; porte?: string }[] };
+  const numero = IDENTITE.find((c) => c.clef === "h-numero")!;
+  const porte = IDENTITE.find((c) => c.clef === "h-appart")!;
+  for (const t of types) {
+    const attendu = t.porte === "Chambre"
+      ? ["NUMÉRO DE L'HÔTEL", "NUMÉRO DE CHAMBRE"]
+      : t.immeuble === true
+      ? ["NUMÉRO DE L'IMMEUBLE", "NUMÉRO D'APPARTEMENT"]
+      : ["NUMÉRO DU LOGEMENT", "NUMÉRO D'APPARTEMENT"];
+    assertEquals(
+      [etiquetteDuLogement(numero, t.nom), etiquetteDuLogement(porte, t.nom)],
+      attendu,
+      t.nom,
+    );
+  }
 });

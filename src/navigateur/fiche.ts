@@ -123,8 +123,8 @@ export const IDENTITE: readonly Champ[] = [
       LA VILLE ET LE TYPE SE CHOISISSENT dans l'éditeur, comme l'espèce
       du starter : tapés, « Port Amarée » et « Port-Amarée » feraient
       deux villes. */
-  { clef: "h-ville", etiquette: "HABITE À", exemple: "sa ville" },
-  { clef: "h-type", etiquette: "LOGEMENT", exemple: "maison, appartement…" },
+  { clef: "h-ville", etiquette: "VILLE DE RÉSIDENCE", exemple: "sa ville" },
+  { clef: "h-type", etiquette: "TYPE DE LOGEMENT", exemple: "maison, appartement…" },
   { clef: "h-numero", etiquette: "NUMÉRO", exemple: "7" },
   /*  LA PORTE, DANS UN IMMEUBLE OU UN HÔTEL. « un numéro pour le
       building (genre 1007), et ensuite appartement #7 » — 28 décembre
@@ -432,6 +432,27 @@ function numero(clef: string, valeur: number): string {
 /** Les champs qui ne se publient que remplis — voir `bloc`. */
 const SANS_OBJET_SI_VIDE = new Set(["h-appart"]);
 
+/** L'intitulé des deux numéros, selon le logement choisi.
+ *
+ *  « Améliorer l'affichage des champs du logement » — 31 décembre 2026.
+ *  « NUMÉRO » tout court ne disait pas de quoi, et « APPARTEMENT OU
+ *  CHAMBRE » laissait la personne trancher à la place de la fiche. */
+export function etiquetteDuLogement(c: Champ, type: string): string {
+  const hotel = /h[ôo]tel/i.test(type);
+  const immeuble = /^\s*(appartement|duplex|loft)\s*$/i.test(type);
+  if (c.clef === "h-numero") {
+    return hotel
+      ? "NUMÉRO DE L'HÔTEL"
+      : immeuble
+      ? "NUMÉRO DE L'IMMEUBLE"
+      : "NUMÉRO DU LOGEMENT";
+  }
+  if (c.clef === "h-appart") {
+    return hotel ? "NUMÉRO DE CHAMBRE" : "NUMÉRO D'APPARTEMENT";
+  }
+  return c.etiquette;
+}
+
 function bloc(
   champs: readonly Champ[],
   valeurs: Readonly<Record<string, string>>,
@@ -478,7 +499,8 @@ function bloc(
     .filter((c) => ecrire || !SANS_OBJET_SI_VIDE.has(c.clef) || (valeurs[c.clef] ?? "") !== "")
     .map((c) =>
       `<div class="wmf__champ"${c.long === true ? ` data-long="oui"` : ""}>` +
-      `<y>${c.etiquette}</y> ${balise(c.clef, valeurs[c.clef] ?? "", ecrire)}` +
+      `<y>${etiquetteDuLogement(c, valeurs["h-type"] ?? "")}</y> ` +
+      balise(c.clef, valeurs[c.clef] ?? "", ecrire) +
       `</div>`
     )
     .join("");

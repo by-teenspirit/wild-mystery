@@ -922,6 +922,27 @@
   display: block;
 }
 
+/*  ── LE LOGEMENT SE LIT DEUX PAR DEUX ──────────────────────────────
+
+    « Améliorer l'affichage des champs du logement » — 31 décembre. La
+    ville et le type, puis les deux numéros : quatre réponses d'un mot
+    n'ont pas besoin de quatre lignes. Le reste garde sa ligne entière.
+    Par `:has()`, donc les fiches déjà postées se rangent aussi. */
+#modernbb .wmf__infos {
+  flex-flow: row wrap;
+  align-content: flex-start;
+}
+
+#modernbb .wmf__infos > * {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+#modernbb .wmf__infos > .wmf__champ:has(> wmf-h-ville, > #wmf-h-ville, > wmf-h-type, > #wmf-h-type, > wmf-h-numero, > wmf-h-appart) {
+  flex: 1 1 max(150px, calc(50% - 7px));
+  width: auto;
+}
+
 /*  UNE HAUTEUR MINIMUM PAR BLOC. « Si les champs ne sont pas remplis,
     tu dois quand même afficher le label. Et une hauteur minimum pour
     chaque bloc. » — 24 novembre.
@@ -2124,10 +2145,30 @@
     parce qu'une balise inconnue du navigateur est en ligne par
     défaut et s'arrête donc à son texte. Le liseré du champ dessinait
     la longueur du mot, pas celle de la place qu'on a pour écrire. */
-#modernbb .wmf__infos > .wmf__champ,
+#modernbb .wmf__infos > .wmf__champ {
+  display: block;
+}
+
 #modernbb .wmf__infos > .wmf__champ > y + * {
   display: block;
   width: 100%;
+}
+
+#modernbb .wmf__infos > .wmf__champ[hidden] {
+  display: none;
+}
+
+/*  Dans l'éditeur, une réponse d'un mot se centre dans sa case, comme
+    dans les menus d'à côté. */
+#modernbb .wmf-form__fiche .wmf__infos > .wmf__champ > y + :is(wmf-h-ville, wmf-h-numero, wmf-h-appart) {
+  padding-top: var(--wm-espace-10, 10px);
+  padding-bottom: var(--wm-espace-10, 10px);
+  min-height: 44px;
+}
+
+/*  Les phrases d'aide collent à la rangée qu'elles expliquent. */
+#modernbb .wmf__infos > :is(.wmf-form__demande, .wmf-form__verdict) {
+  margin-top: -8px;
 }
 
 /*  ── LES TRIGGER WARNINGS : UNE LIGNE, TOUTE LA LARGEUR ────────────

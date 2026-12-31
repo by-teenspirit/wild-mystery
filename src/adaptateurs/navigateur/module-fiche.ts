@@ -914,8 +914,10 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
       "wmf-verdict-visage",
       verdictDuVisage(vue.joueur["j-avatar"] ?? "", vue.nom, bottinDesVisages(savoir)),
     );
+    //  SOUS LES DEUX NUMÉROS, sur toute la largeur : le verdict parle de
+    //  l'adresse entière.
     direSous(
-      laFiche.querySelector("wmf-h-numero"),
+      laFiche.querySelector("wmf-h-appart")?.closest(".wmf__champ"),
       "wmf-verdict-adresse",
       verdictDeLAdresse(
         {
@@ -1011,7 +1013,7 @@ export function poserLaFiche(d: DependancesDeLaFiche): boolean {
       a.target = "_blank";
       a.rel = "noopener";
       p.appendChild(a);
-      menu.after(p);
+      (menu.closest(".wmf__champ") ?? menu).after(p);
     }
     juger();
   };
