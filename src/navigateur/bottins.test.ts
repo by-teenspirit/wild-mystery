@@ -254,6 +254,19 @@ Deno.test("UN MÉTIER SANS LIEU CONNU NE DISPARAÎT PAS", () => {
   assertEquals(bottinDesMetiers([NORA], VILLES).length, 2, "et le bloc ne paraît qu'au besoin");
 });
 
+Deno.test("« PARTOUT, AILLEURS » EST « PARTOUT » : la ville Ailleurs ne fait pas une case de plus", () => {
+  const xaden = p("Xaden", { metier: "Chanteur", lieuDuMetier: "Partout", villeDuMetier: "" });
+  const phineas = p("Phineas", {
+    metier: "Ranger",
+    lieuDuMetier: "Partout",
+    villeDuMetier: "Ailleurs",
+  });
+  const v = bottinDesMetiers([xaden, phineas], VILLES);
+  assertEquals(v.at(-1)?.lieux.map((l) => [l.nom, l.gens.map((g) => g.nom)]), [
+    ["Partout", ["Phineas", "Xaden"]],
+  ]);
+});
+
 // ── les habitations ─────────────────────────────────────────────────
 
 Deno.test("LES COLOCATAIRES SONT SOUS LE MÊME NUMÉRO", () => {

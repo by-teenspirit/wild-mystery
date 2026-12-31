@@ -536,7 +536,12 @@ export function bottinDesMetiers(
   const ailleurs = new Map<string, PersonnageDuRepertoire[]>();
   for (const p of actifs) {
     if (places.has(p)) continue;
-    const ou = [p.lieuDuMetier, p.villeDuMetier].filter((x) => x !== "").join(", ") ||
+    //  « AILLEURS », C'EST LE BLOC LUI-MÊME (31 décembre) : « mettre
+    //  Phineas dans Partout et enlever "Partout, Ailleurs" ». Une ville
+    //  du métier qui s'appelle Ailleurs ne s'ajoute pas au nom du lieu,
+    //  sinon « Partout » et « Partout, Ailleurs » font deux cases.
+    const ville = cleDuNom(p.villeDuMetier) === cleDuNom("Ailleurs") ? "" : p.villeDuMetier;
+    const ou = [p.lieuDuMetier, ville].filter((x) => x !== "").join(", ") ||
       "Sans lieu précis";
     ailleurs.set(ou, [...(ailleurs.get(ou) ?? []), p]);
   }
