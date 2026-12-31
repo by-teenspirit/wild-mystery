@@ -63,9 +63,13 @@ export type Fossile = {
   readonly id: number;
   /** L'objet « morceau », un par espèce. */
   readonly morceauId: number;
-  /** L'espèce ressuscitée. */
-  readonly especeId: number;
+  /** L'espèce ressuscitée. `null` et `""` pour une moitié. */
+  readonly especeId: number | null;
   readonly espece: string;
+  /** LES QUATRE FOSSILES DE GALAR se raniment par deux, un haut et un
+   *  bas (`fossile_paire`, 0107). Ils sortent d'une fouille comme les
+   *  autres depuis le 31 décembre 2026. */
+  readonly moitie?: "haut" | "bas";
 };
 
 /** Ce qu'une fouille rend en plus des Pokédollars.
@@ -131,8 +135,13 @@ export function fossilesDepuis(donnees: unknown): readonly Fossile[] {
     const id = entier(f.id);
     const morceauId = entier(f.morceauId);
     const especeId = entier(f.especeId);
-    if (clef === "" || objet === "" || espece === "") continue;
-    if (id === null || morceauId === null || especeId === null) continue;
+    const moitie = f.moitie === "haut" || f.moitie === "bas" ? f.moitie : null;
+    if (clef === "" || objet === "") continue;
+    if (id === null || morceauId === null) continue;
+    //  SANS ESPÈCE, il ne ressuscite rien — sauf une moitié, qui attend
+    //  l'autre. Écartées ici, elles ne sortaient jamais d'une fouille, et
+    //  la relève ne les reconnaissait pas au laboratoire.
+    if (moitie === null && (espece === "" || especeId === null)) continue;
     //  UN FOSSILE QUI SERAIT SON PROPRE MORCEAU ferait boucler
     //  l'assemblage : trois morceaux retirés pour en rendre un, et ainsi
     //  de suite. La base le refuse aussi (migration 0016) ; on ne compte
@@ -141,7 +150,15 @@ export function fossilesDepuis(donnees: unknown): readonly Fossile[] {
     //  Deux fossiles de même clef se marcheraient dessus dans le sac.
     if (vues.has(clef)) continue;
     vues.add(clef);
-    sortie.push({ clef, objet, id, morceauId, espece, especeId });
+    sortie.push({
+      clef,
+      objet,
+      id,
+      morceauId,
+      espece,
+      especeId,
+      ...(moitie === null ? {} : { moitie }),
+    });
   }
   return sortie;
 }

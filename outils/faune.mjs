@@ -880,8 +880,10 @@ console.log(`\n── un clic sur ${ZONE.nom} ──`);
     };
   });
   ok(
-    "LES ONZE FOSSILES QU'UNE FOUILLE DONNE SONT NOMMÉS",
-    enPlus.fossiles.length === 11 && enPlus.fossiles.includes("Fossile RacineLilia"),
+    "LES QUINZE FOSSILES QU'UNE FOUILLE DONNE SONT NOMMÉS",
+    enPlus.fossiles.length === 15 &&
+      enPlus.fossiles.includes("Fossile Oiseauavec Dragon ou Aileron") &&
+      enPlus.fossiles.includes("Fossile RacineLilia"),
     enPlus.fossiles,
   );
   ok(

@@ -27,7 +27,13 @@ Deno.test("LE VRAI FICHIER DU DÉPÔT SE LIT", async () => {
   //  que l'adaptateur en tire bien quelque chose.
   const table = new FossilesEnFichiers(() => Promise.resolve(VRAI));
   const fossiles = await table.fossiles();
-  assertEquals(fossiles.length, 11);
+  //  QUINZE, LES QUATRE MOITIÉS DE GALAR COMPRISES (31 décembre 2026) :
+  //  elles étaient écartées, donc introuvables en fouillant.
+  assertEquals(fossiles.length, 15);
+  assertEquals(
+    fossiles.filter((f) => f.moitie !== undefined).map((f) => f.clef),
+    ["oiseau", "poisson", "dragon", "aileron"],
+  );
   assertEquals(fossiles[0].clef, "racine");
   //  LE NOMBRE SE LIT DANS LE FICHIER, il n'est plus recopié ici. Il
   //  l'était — avec `chanceDeMorceau: 0.06` et `chanceDEntier: 0.008` —

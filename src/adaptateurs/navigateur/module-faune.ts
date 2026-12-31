@@ -700,8 +700,14 @@ function fossilesDuSol(
   if (fossiles.length === 0) return [];
   const liste = el(doc, "ul", "wm-faune__petites");
   liste.dataset.wmListe = "fossiles";
+  //  UNE MOITIÉ DIT AVEC QUI ELLE SE MARIE : elle ne ranime rien seule.
+  const court = (f: Fossile) => f.objet.replace(/^Fossile /, "");
+  const moities = fossiles.filter((f) => f.moitie !== undefined);
   for (const f of fossiles) {
-    liste.appendChild(petiteCase(doc, `${depot}${imageDuFossile(f.clef)}`, f.objet, f.espece));
+    const mot = f.moitie === undefined
+      ? f.espece
+      : `avec ${moities.filter((x) => x.moitie !== f.moitie).map(court).join(" ou ")}`;
+    liste.appendChild(petiteCase(doc, `${depot}${imageDuFossile(f.clef)}`, f.objet, mot));
   }
   return [
     el(doc, "h4", "wm-faune__sol-sous", `Les ${fossiles.length} fossiles`),
@@ -710,7 +716,11 @@ function fossilesDuSol(
       "p",
       "wm-faune__dit",
       "Les mêmes dans toutes les zones, avec autant de chances chacun. Il te faut le " +
-        "fossile entier, ou trois morceaux du même, pour le ramener à la vie.",
+        "fossile entier, ou trois morceaux du même, pour le ramener à la vie." +
+        (moities.length > 0
+          ? ` ${moities.map(court).join(", ").replace(/, ([^,]*)$/, " et $1")} se raniment ` +
+            "par deux."
+          : ""),
     ),
     liste,
   ];
