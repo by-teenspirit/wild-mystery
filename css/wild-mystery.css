@@ -50767,6 +50767,44 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   }
 }
 
+#modernbb .postbody .content [data-wm-voix] {
+  font-weight: 700;
+}
+
+#modernbb .postbody .content [data-wm-voix="moi"] {
+  color: var(--wm-accent-terre);
+}
+
+#modernbb .postbody .content [data-wm-voix="autre"] {
+  color: var(--wm-accent-primaire);
+}
+
+#modernbb .postbody .content [data-wm-voix^="pnj"] {
+  color: #3d5523;
+}
+
+#modernbb.wm-sombre .postbody .content [data-wm-voix^="pnj"],
+#modernbb.wm-sombre .wm-ecrire__page [data-wm-voix^="pnj"] {
+  color: #a9c98a;
+}
+
+#modernbb .postbody .content [data-wm-pensee] {
+  font-style: italic;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .postbody .content [data-wm-hrp] {
+  font-family: "Nunito Sans", system-ui, sans-serif;
+  font-size: 0.8em;
+  color: var(--wm-texte-doux);
+}
+
+#modernbb .postbody .content [data-wm-scene] {
+  text-align: center;
+  letter-spacing: 0.4em;
+  color: var(--wm-texte-doux);
+}
+
 
 #modernbb p.wm-avantage {
   display: flex;

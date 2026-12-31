@@ -5460,6 +5460,43 @@ const APRES_CAPTURE = {
   await q.close();
 }
 
+// ── les répliques d'un message sans mise en page (31 décembre) ──────
+{
+  const q = await nav.newPage();
+  await q.setContent(
+    `<body id="modernbb"><div class="post"><div class="postbody"><div class="content">Il dit ` +
+      `<span data-wm-voix="moi">a</span> <span data-wm-voix="autre">b</span> ` +
+      `<span data-wm-voix="pnj:2">c</span> <span data-wm-pensee="">d</span></div></div></div></body>`,
+  );
+  await q.addStyleTag({ content: Deno.readTextFileSync(`${R}css/wild-mystery.css`) });
+  for (const theme of ["clair", "sombre"]) {
+    await q.evaluate((s) => document.body.classList.toggle("wm-sombre", s), theme === "sombre");
+    await q.waitForTimeout(400);
+    const vu = await q.evaluate(() => {
+      const lire = (s) => {
+        const c = getComputedStyle(document.querySelector(s));
+        return { couleur: c.color, gras: c.fontWeight, pente: c.fontStyle };
+      };
+      return {
+        texte: lire(".content"),
+        voix: [...document.querySelectorAll("[data-wm-voix]")].map((e) => {
+          const c = getComputedStyle(e);
+          return { couleur: c.color, gras: c.fontWeight };
+        }),
+        pensee: lire("[data-wm-pensee]"),
+      };
+    });
+    const couleurs = new Set([vu.texte.couleur, ...vu.voix.map((v) => v.couleur)]);
+    dire(
+      `UN DIALOGUE POSTÉ SANS MISE EN PAGE GARDE SA COULEUR (${theme})`,
+      couleurs.size === 4 && vu.voix.every((v) => v.gras === "700") &&
+        vu.pensee.pente === "italic",
+      JSON.stringify(vu),
+    );
+  }
+  await q.close();
+}
+
 await nav.close();
 
 if (soucis.length > 0) console.log("\n-- ce qui reste --\n" + soucis.join("\n"));
