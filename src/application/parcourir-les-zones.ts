@@ -46,6 +46,7 @@ import type {
   LecteurDeForum,
   LieuDeJeu,
   LieuxDeJeu,
+  RefusARelire,
   SuiviDesForums,
   ZoneSauvage,
 } from "./ports.ts";
@@ -96,6 +97,8 @@ export class ParcourirLesZones {
     /** Les villes, le monde, les arènes (0178). Sans eux, on ne se bat
      *  que dans les zones sauvages. */
     private readonly lieux: LieuxDeJeu | null = null,
+    /** Les messages trop courts, à relire une fois corrigés (0211). */
+    private readonly refus: RefusARelire | null = null,
   ) {}
 
   async executer(): Promise<BilanDuPassage> {
@@ -107,9 +110,16 @@ export class ParcourirLesZones {
     //  simplement cliqué sans avoir de fiche.
     const lecture = { inscrites: 0, erreurs: [] as string[] };
 
+    //  UNE LECTURE POUR TOUTES LES ZONES. Sans la 0211 en base, l'appel
+    //  échoue : on le note, et la relève passe comme avant.
+    const aRelire = await this.refus?.aRelire().catch((e: unknown) => {
+      erreurs.push(`refus à relire : ${raison(e)}`);
+      return [];
+    }) ?? [];
+
     for (const zone of await this.faune.zonesSauvages()) {
       try {
-        await this.parcourirUneZone(zone, erreurs, issues, lecture);
+        await this.parcourirUneZone(zone, erreurs, issues, lecture, aRelire);
       } catch (e) {
         // Une zone injoignable ne doit pas emporter les seize autres.
         erreurs.push(`zone ${zone.nom} (f${zone.forumId}) : ${raison(e)}`);
@@ -149,6 +159,7 @@ export class ParcourirLesZones {
     erreurs: string[],
     issues: { sujetId: number; issue: Resultat["issue"] }[],
     lecture: { inscrites: number; erreurs: string[] },
+    aRelire: readonly { readonly messageId: number; readonly sujetId: number }[] = [],
   ): Promise<void> {
     const forumId = zone.forumId;
     const cle = cleDuCurseur(zone);
@@ -197,6 +208,17 @@ export class ParcourirLesZones {
     let plusLoin = curseur;
     let incident = false;
 
+    //  LES MESSAGES CORRIGÉS D'ABORD : ils sont plus anciens que tout ce
+    //  qui va se lire, et leur sujet n'a pas forcément bougé — corriger
+    //  un message ne remue rien.
+    if (!("genre" in zone)) {
+      for (const { sujetId } of remues) {
+        const ids = aRelire.filter((r) => r.sujetId === sujetId && r.messageId <= curseur)
+          .map((r) => r.messageId);
+        if (ids.length > 0) await this.reprendre(zone, sujetId, ids, erreurs, lecture);
+      }
+    }
+
     for (const sujet of remues) {
       if (sujet.dernierMessageId <= curseur) continue;
       try {
@@ -211,6 +233,23 @@ export class ParcourirLesZones {
     // Voir la règle 2 en tête de fichier : en cas d'incident, on préfère
     // relire que perdre.
     if (!incident && plusLoin > curseur) await this.suivi.avancer(cle, plusLoin);
+  }
+
+  private async reprendre(
+    zone: ZoneSauvage,
+    sujetId: number,
+    ids: readonly number[],
+    erreurs: string[],
+    lecture: { inscrites: number; erreurs: string[] },
+  ): Promise<void> {
+    try {
+      const { repris, bilan } = await this.lecture.reprendre(zone, sujetId, ids);
+      lecture.inscrites += bilan.traitees;
+      lecture.erreurs.push(...bilan.erreurs);
+      for (const id of repris) await this.refus?.relu(id);
+    } catch (e) {
+      erreurs.push(`sujet ${sujetId} (${zone.nom}), relecture : ${raison(e)}`);
+    }
   }
 
   private async traiterUnSujet(

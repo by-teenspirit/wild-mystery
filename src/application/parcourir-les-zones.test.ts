@@ -30,6 +30,7 @@ import {
 import type {
   DemandeDeClotureLue,
   LecteurDeDemandes,
+  RefusARelire,
   TableDeButin,
   TableDesFossiles,
   ZoneSauvage,
@@ -96,6 +97,7 @@ function monter(
   zones: readonly ZoneSauvage[] = [FORET],
   demandes?: LecteurDeDemandes,
   curseurs: ReadonlyMap<number, number> = new Map(),
+  refus: RefusARelire | null = null,
 ): Chantier {
   const forum = new ForumEnMemoire();
   const registre = new RegistreEnMemoire();
@@ -117,6 +119,18 @@ function monter(
   );
 
   const faune = new FauneEnMemoire(zones);
+  //  UN POKÉMON À CROISER, pour qui relit un message corrigé.
+  if (refus !== null) {
+    faune.conditionsDe = () => Promise.resolve(["jour"]);
+    faune.tableDe = () =>
+      Promise.resolve([{
+        especeId: 129,
+        pourcentage: 100,
+        rarete: "commun",
+        niveauMin: 5,
+        niveauMax: 7,
+      }]);
+  }
   const lecture = new LireLesNouveauxMessages(
     faune,
     forum,
@@ -144,6 +158,8 @@ function monter(
     cloturer,
     lecture,
     journal,
+    null,
+    refus,
   );
 
   return { tache, forum, registre, suivi, journal, cloture };
@@ -511,4 +527,70 @@ Deno.test("une action d'un joueur sans fiche va dans le journal des messages, pa
   assertEquals(messages?.erreurs.length, 1);
   assert(messages?.erreurs[0].includes("n'est lié à aucun joueur"));
   assertEquals(clotures?.erreurs, []);
+});
+
+// ── un message trop court, puis corrigé (0211) ──────────────────────
+
+/** La file des refus à relire, réduite à un message. */
+function unARelire(
+  messageId: number,
+  sujetId: number,
+): RefusARelire & { relus: number[] } {
+  const relus: number[] = [];
+  return {
+    relus,
+    aRelire: () => Promise.resolve(relus.length > 0 ? [] : [{ messageId, sujetId }]),
+    relu: (id: number) => {
+      relus.push(id);
+      return Promise.resolve();
+    },
+  };
+}
+
+function unMessage(c: Chantier, mots: number): void {
+  c.forum.forumDuSujet.set(7000, 9);
+  c.forum.ajouter({
+    id: 8001,
+    sujetId: 7000,
+    auteurId: COMPTE_ANNA,
+    auteurPseudo: "Anna",
+    corps: `${"mot ".repeat(mots)}[[WM-ACTION:chercher]]`,
+  });
+}
+
+Deno.test("UN MESSAGE CORRIGÉ APRÈS UN REFUS SE RELIT, même si rien n'a bougé", async () => {
+  //  « J'ai relancé comme si de rien était et il ne veut plus passer » —
+  //  31 décembre. Le curseur est DÉJÀ sur ce message.
+  const refus = unARelire(8001, 7000);
+  const c = monter([FORET], undefined, new Map([[9, 8001]]), refus);
+  unMessage(c, 150);
+
+  await c.tache.executer();
+  assertEquals(refus.relus, [8001]);
+  assertEquals((await c.registre.lignesDuSujet(7000, ANNA)).length, 1);
+
+  //  UNE SEULE FOIS : le passage d'après n'y revient pas.
+  await c.tache.executer();
+  assertEquals((await c.registre.lignesDuSujet(7000, ANNA)).length, 1);
+});
+
+Deno.test("   et tant qu'il est trop court, il attend sans rien redire", async () => {
+  const refus = unARelire(8001, 7000);
+  const c = monter([FORET], undefined, new Map([[9, 8001]]), refus);
+  unMessage(c, 40);
+  const bilan = await c.tache.executer();
+  assertEquals(refus.relus, []);
+  assertEquals((await c.registre.lignesDuSujet(7000, ANNA)).length, 0);
+  assertEquals(bilan.erreurs, []);
+});
+
+Deno.test("   et une base sans la 0211 n'arrête pas la relève", async () => {
+  const c = monter([FORET], undefined, new Map([[9, 8000]]), {
+    aRelire: () => Promise.reject(new Error("refus_a_relire n'existe pas")),
+    relu: () => Promise.resolve(),
+  });
+  unMessage(c, 150);
+  const bilan = await c.tache.executer();
+  assertEquals((await c.registre.lignesDuSujet(7000, ANNA)).length, 1);
+  assertEquals(bilan.erreurs.length, 1);
 });

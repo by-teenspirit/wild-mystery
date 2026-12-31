@@ -15,6 +15,7 @@
 
 import type {
   RefusALire,
+  RefusARelire,
   RefusDuJeu,
   RefusEnAttente,
   RefusEnAttenteFile,
@@ -62,7 +63,7 @@ export function refusDepuis(brut: unknown): RefusEnAttente {
   };
 }
 
-export class RefusSupabase implements RefusEnAttenteFile, RefusDuJeu {
+export class RefusSupabase implements RefusEnAttenteFile, RefusDuJeu, RefusARelire {
   constructor(private readonly appeler: AppelSql) {}
 
   async aPoster(combien: number): Promise<readonly RefusEnAttente[]> {
@@ -99,5 +100,17 @@ export class RefusSupabase implements RefusEnAttenteFile, RefusDuJeu {
       motif: r.motif,
       phrase: r.phrase,
     });
+  }
+
+  async aRelire(): Promise<readonly { messageId: number; sujetId: number }[]> {
+    const recu = await this.appeler("refus_a_relire", {});
+    if (!Array.isArray(recu)) {
+      throw new AppelEchoue("refus_a_relire", `tableau attendu, reçu ${JSON.stringify(recu)}`);
+    }
+    return recu.map((x) => ({ messageId: Number(x.messageId), sujetId: Number(x.sujetId) }));
+  }
+
+  async relu(messageId: number): Promise<void> {
+    await this.appeler("refus_relu", { messageId });
   }
 }

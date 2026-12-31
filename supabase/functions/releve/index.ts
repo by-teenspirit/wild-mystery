@@ -152,7 +152,7 @@ import { ReleverLesRp } from "../../../src/application/relever-les-rp.ts";
  *
  * À incrémenter à chaque envoi. Vu le 2 octobre 2026.
  */
-const VERSION = "2026-12-31-les-fossiles-de-galar";
+const VERSION = "2026-12-31-un-message-corrige-se-relit";
 
 /** L'empreinte du code que cette fonction emporte vraiment.
  *
@@ -177,7 +177,7 @@ const VERSION = "2026-12-31-les-fossiles-de-galar";
  *  de `src/`, et résume leur contenu. Un import qui change change
  *  l'empreinte, donc ce fichier, donc le CLI voit un changement.
  *  La règle 50 du garde-fou refuse qu'elle prenne du retard. */
-const EMPREINTE = "b518efcf6027742a";
+const EMPREINTE = "487ffe08285a87ad";
 
 // ── les secrets, tous lus au même endroit ───────────────────────────
 
@@ -553,6 +553,8 @@ function assembler(reglages: Reglages): Montage {
     new JournalSupabase(appeler),
     //  LES VILLES, LE MONDE, LES ARÈNES ET LES COLOSSEUMS (0178).
     faune,
+    //  LES MESSAGES TROP COURTS, UNE FOIS CORRIGÉS (0211).
+    refus,
   );
 
   const bilans = new PosterLesBilans(

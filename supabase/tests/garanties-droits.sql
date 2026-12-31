@@ -13,7 +13,7 @@
 --  joueur, sans message.
 
 begin;
-select plan(349);
+select plan(353);
 
 --  ── 1 · LE NAVIGATEUR PEUT APPELER CE QU'IL APPELLE ───────────
 select ok(has_function_privilege('authenticated', p.oid, 'execute'),
@@ -1169,6 +1169,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'refus_a_poster' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'refus_a_relire reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refus_a_relire' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'refus_a_relire reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refus_a_relire' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'refus_inscrire reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'refus_inscrire' limit 1;
@@ -1184,6 +1192,14 @@ select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
           'refus_poste reste fermée à authenticated')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname = 'refus_poste' limit 1;
+select ok(not has_function_privilege('anon', p.oid, 'execute'),
+          'refus_relu reste fermée à anon')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refus_relu' limit 1;
+select ok(not has_function_privilege('authenticated', p.oid, 'execute'),
+          'refus_relu reste fermée à authenticated')
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public' and p.proname = 'refus_relu' limit 1;
 select ok(not has_function_privilege('anon', p.oid, 'execute'),
           'refuser_un_defi reste fermée à anon')
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace

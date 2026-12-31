@@ -401,6 +401,35 @@ export class LireLesNouveauxMessages {
     });
   }
 
+  /** Reprend les messages refusés pour leur longueur, s'ils ont été
+   *  corrigés depuis (0211). Rend ceux qui l'ont été : les autres se
+   *  reliront au passage suivant. */
+  async reprendre(
+    zone: ZoneSauvage,
+    sujetId: number,
+    messageIds: readonly number[],
+  ): Promise<{ readonly repris: readonly number[]; readonly bilan: BilanDeLecture }> {
+    const erreurs: string[] = [];
+    const lignes: LigneEcrite[] = [];
+    const repris: number[] = [];
+    const depuis = Math.min(...messageIds) - 1;
+    for (const lue of await this.actions.actionsDuSujet(sujetId, depuis)) {
+      if (!messageIds.includes(lue.messageId)) continue;
+      if (lue.action.type !== "chercher" && lue.action.type !== "breche") continue;
+      if ((lue.mots ?? 0) < MOTS_POUR_UNE_RENCONTRE) continue;
+      try {
+        lignes.push(...await this.inscrireUneAction(zone, sujetId, lue, erreurs));
+        repris.push(lue.messageId);
+      } catch (e) {
+        erreurs.push(`message ${lue.messageId} (sujet ${sujetId}), relu : ${raison(e)}`);
+      }
+    }
+    return {
+      repris,
+      bilan: { traitees: lignes.length, erreurs, lignes, dernierLu: depuis },
+    };
+  }
+
   /**
    * Lit un sujet et inscrit ce qu'il contient.
    *
@@ -862,8 +891,8 @@ export class LireLesNouveauxMessages {
     ) {
       erreurs.push(
         `message ${lue.messageId} : il faut ${MOTS_POUR_UNE_RENCONTRE} mots pour croiser ` +
-          `un Pokémon, et ton message en compte ${lue.mots}. Écris la suite de ta scène, ` +
-          `puis relance ta recherche`,
+          `un Pokémon, et ton message en compte ${lue.mots}. Complète-le en l'éditant, ` +
+          `je le relirai dans les trois jours : pas besoin de reposter`,
       );
       await this.direLeRefus(lue, joueurId, erreurs, avant);
       return { evenements: [], fouille: null };

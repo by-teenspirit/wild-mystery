@@ -10,7 +10,10 @@ Deno.test("les mots se comptent sans les balises ni les tirets", () => {
 Deno.test("une citation et un marqueur du jeu ne comptent pas", () => {
   assertEquals(
     motsDuMessage(
-      page("<blockquote>Dix mots des autres</blockquote>Les miens [[WM-ACTION:fouiller]]"),
+      page(
+        "<blockquote><cite>Noor a écrit:</cite><div>Dix mots des autres</div></blockquote>" +
+          "Les miens [[WM-ACTION:fouiller]]",
+      ),
     ),
     2,
   );
@@ -25,4 +28,16 @@ Deno.test("la signature ne gonfle pas un message court", () => {
 
 Deno.test("un message vide fait zéro", () => {
   assertEquals(motsDuMessage(""), 0);
+});
+
+Deno.test("un blockquote de mise en page est écrit par la joueuse : il compte", () => {
+  assertEquals(motsDuMessage(page("<blockquote>Quatre mots à moi</blockquote>")), 4);
+  assertEquals(
+    motsDuMessage(
+      page(
+        "<blockquote>À moi <blockquote><cite>Noor a écrit:</cite>pas à moi</blockquote></blockquote>",
+      ),
+    ),
+    2,
+  );
 });

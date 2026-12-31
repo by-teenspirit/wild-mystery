@@ -212,3 +212,52 @@ essai("UN SUJET CLOS VIDE SA FILE AU LIEU DE S'ACHARNER", async (url) => {
     "sujet clos",
   );
 });
+
+// ── un message corrigé se relit (0211) ──────────────────────────────
+
+const COURT = "il faut 100 mots pour croiser un Pokémon, et ton message en compte 0";
+
+function refuser(url: string, phrase: string): Promise<string> {
+  return psql(
+    url,
+    `select refus_inscrire(jsonb_build_object(
+       'messageId', ${MESSAGE}, 'sujetId', ${SUJET}, 'joueurId', '${JAKE}',
+       'motif', 'chercher', 'phrase', ${litteral(phrase)}))::text;`,
+  );
+}
+
+async function mienARelire(url: string): Promise<boolean> {
+  const tous = JSON.parse(await psql(url, "select refus_a_relire('{}'::jsonb)::text;"));
+  return tous.some((x: { messageId: number }) => x.messageId === MESSAGE);
+}
+
+essai("UN MESSAGE TROP COURT RESTE À RELIRE, UNE FOIS REPRIS NON", async (url) => {
+  await refuser(url, COURT);
+  assertEquals(await mienARelire(url), true);
+  await psql(url, `select refus_relu('{"messageId":${MESSAGE}}'::jsonb)::text;`);
+  assertEquals(await mienARelire(url), false);
+  //  Et son refus pas encore posté ne part plus : il ne serait plus vrai.
+  assertEquals((await aPoster(url)).includes(String(MESSAGE)), false);
+});
+
+essai("   au bout de trois jours, on n'y revient plus", async (url) => {
+  await refuser(url, COURT);
+  await psql(
+    url,
+    `update refus set refuse_le = now() - interval '4 days' where message_id = ${MESSAGE};`,
+  );
+  assertEquals(await mienARelire(url), false);
+});
+
+essai("   un autre refus ne se relit pas", async (url) => {
+  await refuser(url, "un Pokémon sauvage est déjà là");
+  assertEquals(await mienARelire(url), false);
+});
+
+essai("   et corrigé puis refusé pour autre chose, il le dit", async (url) => {
+  await refuser(url, COURT);
+  await psql(url, `update refus set poste_le = now() where message_id = ${MESSAGE};`);
+  await refuser(url, "un Pokémon sauvage est déjà là");
+  await psql(url, `select refus_relu('{"messageId":${MESSAGE}}'::jsonb)::text;`);
+  assertStringIncludes(await aPoster(url), "déjà là");
+});

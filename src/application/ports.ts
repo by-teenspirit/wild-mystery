@@ -1145,6 +1145,14 @@ export interface RefusDuJeu {
   inscrire(r: RefusALire): Promise<void>;
 }
 
+/** Les messages refusés parce que trop courts, que leur auteur a pu
+ *  corriger depuis (0211). */
+export interface RefusARelire {
+  aRelire(): Promise<readonly { readonly messageId: number; readonly sujetId: number }[]>;
+  /** Repris : on ne le relit plus. */
+  relu(messageId: number): Promise<void>;
+}
+
 // ── la boutique ─────────────────────────────────────────────────────
 
 /** Un panier posé par un joueur, tel qu'on le lit dans son message.

@@ -1167,6 +1167,7 @@ supabase/migrations/0207_la_meme_boite_reprend_ses_personnages.sql
 supabase/migrations/0208_le_personnage_connecte.sql
 supabase/migrations/0209_l_arbre_genealogique.sql
 supabase/migrations/0210_les_portes_du_profil.sql
+supabase/migrations/0211_un_message_corrige_se_relit.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
