@@ -94,6 +94,26 @@ export function adresseDePublication(e: EtatDeLaFiche | null): string {
   return `/post?f=${FORUM_DES_FICHES}&mode=newtopic&wm=fiche`;
 }
 
+/** Le sujet de la fiche n'est plus sur le forum.
+ *
+ *  « J'ai supprimé ma fiche […] ça ne détecte pas le fait que je n'ai
+ *  plus de sujet à mettre à jour » (31 décembre). Le forum répond 404
+ *  pour un sujet supprimé. TOUTE AUTRE RÉPONSE, panne comprise, laisse
+ *  la fiche publiée : à tort, on en ferait poster une deuxième. */
+export async function leSujetADisparu(
+  sujetId: number,
+  demander: (adresse: string) => Promise<{ status: number }> = (a) =>
+    fetch(a, { credentials: "same-origin" }),
+): Promise<boolean> {
+  return await demander(adresseDuSujet(sujetId)).then((r) => r.status === 404)
+    .catch(() => false);
+}
+
+/** L'état d'une fiche dont le sujet n'existe plus : à publier. */
+export function sansSonSujet(e: EtatDeLaFiche): EtatDeLaFiche {
+  return { ...e, sujetId: null, messageId: null, publieLe: null, aChange: false };
+}
+
 /** Ce que le bandeau dit, selon l'état. */
 export function motDeLEtat(e: EtatDeLaFiche | null): string {
   if (e === null || e.publieLe === null) return "Ta fiche n'est pas encore publiée.";
@@ -191,6 +211,8 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     return a.startsWith("https://") ? a : "";
   };
   let etat: EtatDeLaFiche | null = null;
+  /** Le sujet que le carnet connaissait et que le forum n'a plus. */
+  let disparu: number | null = null;
 
   const pas = doc.createElement("ol");
   pas.className = "wm-liens__pas";
@@ -215,7 +237,9 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
   }
 
   const peindreLEtat = () => {
-    etatDit.textContent = motDeLEtat(etat);
+    etatDit.textContent = disparu !== null && etat?.publieLe === null
+      ? "Ton ancienne fiche n'est plus sur le forum : tu peux en publier une nouvelle."
+      : motDeLEtat(etat);
     publier.textContent = motDuBouton(etat);
     const sujet = etat === null ? null : etat.sujetId;
     voir.hidden = sujet === null;
@@ -693,6 +717,20 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     if (reponse === null || !reponse.ok) return;
     const lu = await reponse.json().catch(() => null);
     etat = (lu ?? null) as EtatDeLaFiche | null;
+    const sujet = etat?.sujetId ?? null;
+    if (etat !== null && sujet !== null && sujet === disparu) etat = sansSonSujet(etat);
+    peindreLEtat();
+  };
+
+  /** ET LE SUJET EST-IL ENCORE LÀ ? Demandé au forum à l'ouverture et
+   *  au clic, pas à chaque retouche. */
+  const relireEtVerifier = async () => {
+    disparu = null;
+    await relireLEtat();
+    const sujet = etat?.sujetId ?? null;
+    if (etat === null || sujet === null || !await leSujetADisparu(sujet)) return;
+    disparu = sujet;
+    etat = sansSonSujet(etat);
     peindreLEtat();
   };
 
@@ -954,7 +992,7 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
 
   publier.addEventListener("click", () => {
     void (async () => {
-      await relireLEtat();
+      await relireEtVerifier();
       if (etat === null) return;
       //  LE TEXTE EST AUSSI COPIÉ, au cas où l'éditeur ne se laisserait
       //  pas remplir : la page d'édition et celle d'un nouveau sujet
@@ -994,7 +1032,7 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
       const ligne = Array.isArray(forme.corps) ? forme.corps[0] : null;
       rangees = Array.isArray(ligne?.liens_categories) ? ligne.liens_categories : [];
       peindreLesCartes();
-      await relireLEtat();
+      await relireEtVerifier();
     })();
   };
 

@@ -275,6 +275,7 @@ Deno.test("LE MODE DE L'HISTOIRE SE LIT SUR LES INTERRUPTEURS", () => {
   assertEquals(interrupteursDuMode("texte"), { histoire: true, chronologie: false });
   assertEquals(interrupteursDuMode("chronologie"), { histoire: false, chronologie: true });
   assertEquals(interrupteursDuMode("deux"), { histoire: true, chronologie: true });
+  assertEquals(interrupteursDuMode("rien"), { histoire: false, chronologie: false });
 });
 
 Deno.test("CHAQUE PARTIE A SON BLOC, ET CEUX QUI MANQUENT SE NOMMENT", () => {

@@ -236,6 +236,17 @@ export function poserLesBlocs(r: ReglagesDesBlocs): boolean {
     });
   }
 
+  //  « nous ne pouvons pas décider de ne pas afficher l'histoire » (31
+  //  décembre). Le bouton se pose ici si la page collée ne l'a pas encore.
+  const lesDeux = doc.querySelector<HTMLElement>('[data-wm-histoire-montre="deux"]');
+  if (lesDeux !== null && doc.querySelector('[data-wm-histoire-montre="rien"]') === null) {
+    const rien = el(doc, "button", "wm-forme__seg", "Rien");
+    rien.type = "button";
+    rien.dataset.wmHistoireMontre = "rien";
+    rien.setAttribute("aria-pressed", "false");
+    lesDeux.after(rien);
+  }
+
   //  « on peut afficher une histoire en bloc, une chronologie ou les
   //  deux » : un clic écrit l'histoire et TOUTES les chronologies.
   for (const b of doc.querySelectorAll<HTMLElement>("[data-wm-histoire-montre]")) {

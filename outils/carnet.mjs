@@ -3728,6 +3728,26 @@ const FICHE = {
     JSON.stringify(ecrits),
   );
 
+  //  « nous ne pouvons pas décider de ne pas afficher l'histoire » — 31
+  //  décembre.
+  await q.click('[data-wm-histoire-montre="rien"]');
+  await q.waitForTimeout(300);
+  const rien = await q.evaluate(() => ({
+    mode: document.querySelector('[data-wm-histoire-montre][aria-pressed="true"]')?.dataset
+      .wmHistoireMontre,
+    boutons: document.querySelectorAll('[data-wm-histoire-montre="rien"]').length,
+    eteints: [...document.querySelectorAll("[data-wm-histoire-morceau]")].every((m) =>
+      m.dataset.wmEteint === "oui"
+    ),
+  }));
+  const dernier = appels.filter((a) => a.ou === "PATCH-fiche_bloc").at(-1);
+  dire(
+    "« Rien » éteint l'histoire et la chronologie",
+    rien.mode === "rien" && rien.boutons === 1 && rien.eteints &&
+      dernier?.vise === "b-chrono" && dernier.corps.affiche === false,
+    JSON.stringify(rien),
+  );
+
   //  ── L'IDENTITÉ S'AFFICHE OU NON, SANS TITRE À RÉÉCRIRE ─────────
   await q.click('[data-wm-partie-bascule="identite"]');
   await q.waitForTimeout(250);
@@ -4825,6 +4845,40 @@ const PUBLIEE_ET_CHANGEE = {
     /a changé depuis/.test(vu.etat ?? "") && vu.bouton === "Mettre à jour ma fiche" &&
       vu.lien === "/t1500-",
     JSON.stringify(vu),
+  );
+  await q.close();
+}
+
+{
+  //  « J'ai supprimé ma fiche de lien […] ça ne détecte pas le fait que
+  //  je n'ai plus de sujet a mettre a jour » — 31 décembre.
+  const { q } = await monter({
+    lesLiens: LIENS,
+    etatDeLaFiche: PUBLIEE_ET_CHANGEE,
+    titreMuet: true,
+  });
+  await q.evaluate(() => {
+    globalThis.ouvertures = [];
+    globalThis.open = (a) => {
+      globalThis.ouvertures.push(a);
+      return null;
+    };
+  });
+  await q.click('[data-wm-carnet-onglet="mes-liens"]');
+  await q.waitForTimeout(500);
+  const vu = await q.evaluate(() => ({
+    etat: document.querySelector("[data-wm-liens-etat]")?.textContent?.trim(),
+    bouton: document.querySelector("[data-wm-liens-publier]")?.textContent?.trim(),
+    voir: document.querySelector("[data-wm-liens-voir]")?.hidden,
+  }));
+  await q.click("[data-wm-liens-publier]");
+  await q.waitForTimeout(500);
+  const ouvertures = await q.evaluate(() => globalThis.ouvertures);
+  dire(
+    "UNE FICHE SUPPRIMÉE DU FORUM SE REPUBLIE DANS UN NOUVEAU SUJET",
+    /n'est plus sur le forum/.test(vu.etat ?? "") && vu.bouton === "Publier ma fiche" &&
+      vu.voir === true && ouvertures.length === 1 && /mode=newtopic/.test(ouvertures[0]),
+    JSON.stringify({ ...vu, ouvertures }),
   );
   await q.close();
 }

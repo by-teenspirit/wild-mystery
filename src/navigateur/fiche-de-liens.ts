@@ -307,7 +307,7 @@ export function remplacerLaFiche(message: string, fiche: string): string | null 
 /** Ce que l'histoire montre : le texte, la chronologie, les deux, ou
  *  rien. Lu sur les interrupteurs des blocs, qui restent la vérité. */
 export type ModeDeLHistoire = "texte" | "chronologie" | "deux" | "rien";
-export const MODES_DE_L_HISTOIRE = ["texte", "chronologie", "deux"] as const;
+export const MODES_DE_L_HISTOIRE = ["texte", "chronologie", "deux", "rien"] as const;
 
 export function modeDeLHistoire(blocs: readonly Bloc[]): ModeDeLHistoire {
   const texte = blocs.some((b) => b.genre === "histoire" && b.affiche);
@@ -324,7 +324,10 @@ export function modeDeLHistoire(blocs: readonly Bloc[]): ModeDeLHistoire {
 export function interrupteursDuMode(
   mode: typeof MODES_DE_L_HISTOIRE[number],
 ): { readonly histoire: boolean; readonly chronologie: boolean } {
-  return { histoire: mode !== "chronologie", chronologie: mode !== "texte" };
+  return {
+    histoire: mode === "texte" || mode === "deux",
+    chronologie: mode === "chronologie" || mode === "deux",
+  };
 }
 
 /** Les genres qui doivent exister pour que chaque partie ait son
