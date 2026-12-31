@@ -847,6 +847,20 @@ dire(
   JSON.stringify(unSeul.gens),
 );
 
+const ronds = await p6.evaluate(() =>
+  [...document.querySelectorAll(".wm-enligne__gens-item")].map((li) => ({
+    initiale: li.querySelector("[data-wm-initiale]")?.dataset.wmInitiale,
+    enLigne: li.hasAttribute("data-wm-en-ligne"),
+    deborde: li.scrollWidth > li.clientWidth,
+  }))
+);
+dire(
+  "CHAQUE MEMBRE A SON ROND, et le point dit qui est encore là",
+  ronds.length === 6 && ronds.every((r) => /^[A-Z]$/.test(r.initiale) && !r.deborde) &&
+    ronds.map((r) => r.enLigne).join() === "false,false,false,false,true,false",
+  JSON.stringify(ronds),
+);
+
 // ── LA COULEUR DE GROUPE, DANS SES TROIS ÉCRITURES ─────────────────
 //
 //  « Les joueurs connectés, on doit voir la couleur de leur groupe. »

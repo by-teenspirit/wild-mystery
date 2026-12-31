@@ -295,7 +295,12 @@ function carte(doc: Document, titre: string, classe: string): HTMLElement {
 }
 
 /** La liste des connectés, ou la phrase qui dit qu'il n'y en a pas. */
-function listeDeConnectes(doc: Document, gens: readonly Connecte[]): HTMLElement {
+function listeDeConnectes(
+  doc: Document,
+  gens: readonly Connecte[],
+  avatarDe?: (urlDuProfil: string) => Promise<string | null>,
+  enLigne: ReadonlySet<string> = new Set(),
+): HTMLElement {
   if (gens.length === 0) {
     //  « Personne pour l'instant » plutôt que rien : une carte vide
     //  sans un mot laisse croire que le chargement a échoué.
@@ -308,7 +313,25 @@ function listeDeConnectes(doc: Document, gens: readonly Connecte[]): HTMLElement
     a.className = "wm-enligne__gens-lien";
     for (const c of g.groupes) a.classList.add(c);
     a.href = g.url;
-    a.textContent = g.pseudo;
+    //  ── UN VISAGE, PUIS UN NOM (31 décembre 2026) ────────────────
+    //  « Améliore l'affichage des membres ». Le rond porte l'initiale
+    //  dès l'affichage ; l'avatar la recouvre quand il arrive.
+    const rond = el(doc, "span", "wm-enligne__gens-rond");
+    rond.dataset.wmInitiale = g.pseudo.charAt(0).toLocaleUpperCase("fr");
+    a.append(rond, el(doc, "span", "wm-enligne__gens-nom", g.pseudo));
+    avatarDe?.(g.url).then((adresse) => {
+      if (adresse === null || adresse === "") return;
+      const img = doc.createElement("img");
+      img.src = adresse;
+      img.alt = "";
+      img.loading = "lazy";
+      img.addEventListener("error", () => img.remove());
+      rond.appendChild(img);
+    }).catch(() => {});
+    if (enLigne.has(g.url)) {
+      li.dataset.wmEnLigne = "";
+      li.title = "En ligne en ce moment";
+    }
     //  ── LA COULEUR DU GROUPE, EN LIGNE ───────────────────────────
     //  Elle ne peut pas venir de la feuille : les groupes sont créés
     //  dans le panneau d'administration et leurs couleurs avec, donc
@@ -569,7 +592,8 @@ export function poserQuiEstEnLigne(
   // ── colonne 1 : en ligne maintenant, et les deux compteurs ───────
   const col1 = el(doc, "div", "wm-enligne__colonne");
   const maintenant = carte(doc, "Actuellement en ligne", "wm-enligne__carte--haute");
-  maintenant.appendChild(listeDeConnectes(doc, connectesDe(doc, SOURCES_MAINTENANT)));
+  const presents = connectesDe(doc, SOURCES_MAINTENANT);
+  maintenant.appendChild(listeDeConnectes(doc, presents, avatarDe));
   col1.appendChild(maintenant);
   const compteurs = el(doc, "div", "wm-enligne__compteurs");
   compteurs.appendChild(compteur(doc, chiffres.messages, "messages"));
@@ -634,7 +658,14 @@ export function poserQuiEstEnLigne(
     "Connectés dans les 24 dernières heures",
     "wm-enligne__carte--haute",
   );
-  vingtQuatre.appendChild(listeDeConnectes(doc, connectesDe(doc, SOURCES_24H)));
+  vingtQuatre.appendChild(
+    listeDeConnectes(
+      doc,
+      connectesDe(doc, SOURCES_24H),
+      avatarDe,
+      new Set(presents.map((g) => g.url)),
+    ),
+  );
   col2.appendChild(vingtQuatre);
   panneau.appendChild(col2);
 

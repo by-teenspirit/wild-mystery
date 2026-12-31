@@ -190,6 +190,7 @@ import { poserLePanneauDuStaff } from "../src/adaptateurs/navigateur/module-pann
 import { poserLesEvenementsDeRhode } from "../src/adaptateurs/navigateur/module-coin-du-staff.ts";
 import { poserLeSignalement } from "../src/adaptateurs/navigateur/module-signalement.ts";
 import { poserLaValidation } from "../src/adaptateurs/navigateur/module-validation.ts";
+import { avatarsPortes } from "../src/adaptateurs/navigateur/avatars-portes.ts";
 import { poserQuiEstEnLigne } from "../src/adaptateurs/navigateur/module-enligne.ts";
 import { poserLaJaugeDeQuota } from "../src/adaptateurs/navigateur/module-messagerie.ts";
 import { avatarParmi } from "../src/navigateur/enligne.ts";
@@ -2540,12 +2541,23 @@ async function poserLesPresents(): Promise<void> {
   //  à côté de `data/` : une seule coupe donne les deux racines, donc
   //  elles ne peuvent pas se désaccorder.
   const images = IMAGES;
+  //  LES AVATARS D'UN COUP, dans la liste des membres : une demande pour
+  //  tout le monde, et l'image du jour. Sans réponse, le profil un par un.
+  const portes = avatarsPortes(async (chemin) => {
+    const r = await fetch(chemin, { credentials: "same-origin" });
+    if (!r.ok) return null;
+    return new DOMParser().parseFromString(await r.text(), "text/html");
+  }).catch(() => new Map<number, string>());
   poserQuiEstEnLigne({
     doc: document,
     groupes,
     icone: (cle) => images === null ? null : `${images}groupes/${cle}.png`,
     mascotte: images === null ? null : `${images}groupes/sabelette.png`,
-    avatarDe,
+    avatarDe: async (url) => {
+      const tous = await portes;
+      if (tous.size === 0) return await avatarDe(url);
+      return tous.get(Number(/\/u(\d+)/.exec(url)?.[1])) ?? null;
+    },
   });
 }
 

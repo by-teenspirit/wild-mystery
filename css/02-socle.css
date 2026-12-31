@@ -659,7 +659,7 @@ body,
     clair : 3,7 à 4,3 de contraste de nuit. Le filtre les remonte
     toutes, sans liste de groupes à tenir à jour ici. */
 #modernbb.wm-sombre .usr_grp_clr,
-#modernbb.wm-sombre .wm-enligne__gens-lien[class*="group-"],
+#modernbb.wm-sombre .wm-enligne__gens-lien[class*="group-"] .wm-enligne__gens-nom,
 #modernbb.wm-sombre .wm-enligne__arrive-nom {
   filter: brightness(1.28);
 }
