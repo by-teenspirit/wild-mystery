@@ -41,6 +41,7 @@ import {
   poserLaRechercheDesAnnexes,
 } from "../src/adaptateurs/navigateur/module-recherche-annexes.ts";
 import { poserLAccessibilite } from "../src/adaptateurs/navigateur/module-confort.ts";
+import { poserLesIcones } from "../src/adaptateurs/navigateur/module-icones-des-annexes.ts";
 import { poserLesInfobulles } from "../src/adaptateurs/navigateur/module-equipe.ts";
 import { poserLesFiltres } from "../src/adaptateurs/navigateur/module-personnages.ts";
 import { poserLeQuestionnaire } from "../src/adaptateurs/navigateur/module-questionnaire.ts";
@@ -145,6 +146,7 @@ void poserLaTableDesTypes({
 //  La fonction ne fait rien sur les treize autres annexes : elle ne
 //  touche que les cases qui portent `data-wm-bulle`.
 poserLesInfobulles(document);
+poserLesIcones(document);
 
 //  LES SOUS-ONGLETS NE DÉPENDENT D'AUCUN FICHIER non plus : les
 //  sections sont dans la page. On les pose tout de suite, avant la

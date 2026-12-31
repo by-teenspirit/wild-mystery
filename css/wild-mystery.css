@@ -54968,7 +54968,9 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   box-shadow: 0 0 0 3px #e2a77f;
   white-space: nowrap;
 }
-#modernbb .wm-arrivee-barre__carnet .material-symbols-outlined { font-size: 16px; }
+#modernbb .wm-arrivee-barre__carnet .material-symbols-outlined,
+#modernbb .wm-arrivee-carnet__icone.material-symbols-outlined { font-size: 0; }
+#modernbb .wm-arrivee-barre__carnet svg { display: block; width: 16px; height: 16px; }
 #modernbb .wm-arrivee-barre__nom { white-space: nowrap; }
 #modernbb .wm-arrivee-barre figcaption {
   margin-top: 8px;
@@ -55026,7 +55028,6 @@ html[data-wm-ecrire-focus] #modernbb .wm-retour {
   border-radius: 10px;
   background: var(--wm-accent-primaire, #275e7a);
   color: #fffbf7;
-  font-size: 19px;
 }
 body.wm-sombre #modernbb p.wm-arrivee-carnet__une-fois,
 #modernbb.wm-sombre p.wm-arrivee-carnet__une-fois { background: color-mix(in srgb, #3f7d4f 25%, transparent); color: #bfe0c6; }

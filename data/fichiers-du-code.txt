@@ -416,6 +416,8 @@ src/adaptateurs/navigateur/module-fiche.test.ts
 src/adaptateurs/navigateur/module-fiche.ts
 src/adaptateurs/navigateur/module-forum.ts
 src/adaptateurs/navigateur/module-fossiles.ts
+src/adaptateurs/navigateur/module-icones-des-annexes.test.ts
+src/adaptateurs/navigateur/module-icones-des-annexes.ts
 src/adaptateurs/navigateur/module-infobulle.ts
 src/adaptateurs/navigateur/module-marche.test.ts
 src/adaptateurs/navigateur/module-marche.ts
