@@ -28,6 +28,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from annexes import (  # noqa: E402
+    ARTWORK,
     DEBUT,
     FAQ,
     FIN,
@@ -115,90 +116,120 @@ def encart(d):
     ]
 
 
+def teinte(x):
+    #  UNE CLASSE, PAS UN STYLE : la page tient sous la limite de Forumactif.
+    return f"wm-prot-ton--{x['type']}"
+
+
+def dessin(x, cote):
+    return (f'<img class="wm-prot__dessin" src="{ARTWORK}/{x["espece"]}.png" alt="" '
+            f'width="{cote}" height="{cote}" loading="lazy">')
+
+
 def recap(d):
-    o = ['          <section data-wm-sous-onglet="le-recap">',
-         '            <h2 class="wm-annexe__carte-titre">Le récap</h2>',
-         '            <div class="wm-prot__recap">']
+    o = ['<section data-wm-sous-onglet="le-recap">',
+         '<h2 class="wm-annexe__carte-titre">Le récap</h2>',
+         '<div class="wm-prot__recap">']
     for v in d["villes"]:
-        o.append('              <div class="wm-prot__ligne">')
-        o.append(f'                <a class="wm-prot__ville" href="#{v["slug"]}" '
+        o.append('<div class="wm-prot__ligne">')
+        o.append(f'<a class="wm-prot__ville" href="#{v["slug"]}" '
                  f'style="{bande(v)}"><span>{e(v["nom"])}</span></a>')
-        o.append('                <div class="wm-prot__cases">')
+        o.append('<div class="wm-prot__cases">')
         for s, x in v["services"].items():
-            mot = SERVICES[s]
-            o.append('                <div class="wm-prot__case">')
-            o.append(f'                  <span class="wm-prot__mot">{mot}</span>')
             if "sans" in x:
-                o.append(f"                  <b>{e(x['mot'])}</b>")
-            else:
-                o.append(f"                  <b>{e(x['nom'])}</b>")
-                o.append(f"                  {compte(v, s)}")
-            o.append("                </div>")
-        o.append("                </div>")
-        o.append("              </div>")
-    o.append("            </div>")
+                continue
+            o.append(f'<div class="wm-prot__case {teinte(x)}">{dessin(x, 48)}')
+            o.append(f'<span class="wm-prot__mots"><span class="wm-prot__mot">{SERVICES[s]}</span>'
+                     f"<b>{e(x['nom'])}</b>{compte(v, s)}</span></div>")
+        o.append("</div>")
+        o.append("</div>")
+    o.append("</div>")
     o += encart(d)
-    o.append('            <div class="wm-prot__deux">')
+    o.append('<div class="wm-prot__deux">')
     for titre, paires in (("Qui on appelle ?", d["appeler"]), ("Bon à savoir", d["savoir"])):
-        o.append("              <div>")
-        o.append(f'                <h3 class="wm-prot__titre">{titre}</h3>')
-        o.append('                <dl class="wm-prot__paires">')
+        o.append("<div>")
+        o.append(f'<h3 class="wm-prot__titre">{titre}</h3>')
+        o.append('<dl class="wm-prot__paires">')
         for q, r in paires:
-            o.append(f"                  <dt>{e(q)}</dt>")
-            o.append(f"                  <dd>{e(r)}</dd>")
-        o.append("                </dl>")
-        o.append("              </div>")
-    o.append("            </div>")
-    o.append("          </section>")
+            o.append(f"<dt>{e(q)}</dt>")
+            o.append(f"<dd>{e(r)}</dd>")
+        o.append("</dl>")
+        o.append("</div>")
+    o.append("</div>")
+    o.append("</section>")
     return o
 
 
+def rangs(service, places):
+    """L'organigramme, rang par rang. Une écurie a ses pilotes, puis leur
+    encadrement ; deux champions sont côte à côte ; les postes ouverts à
+    plusieurs font le dernier rang."""
+    if service == "ecurie":
+        return [places[:2], places[2:]]
+    champions = [p for p in places if "role" in p]
+    seuls = [p for p in places if "role" not in p and not p.get("plusieurs")]
+    plusieurs = [p for p in places if p.get("plusieurs")]
+    return [r for r in [champions, *([p] for p in seuls), plusieurs] if r]
+
+
+def siege(etat_, qui):
+    """Le rond d'une place : « + » quand on peut la prendre, sinon l'initiale."""
+    mot = {"libre": "+", "ouvert": "+", "pnj": "★"}.get(etat_) or qui.split(" ", 1)[1][:1].upper()
+    return (f'<span class="wm-prot__siege" data-etat="{etat_}" aria-hidden="true">'
+            f"{e(mot)}</span>")
+
+
 def ville(d, v):
-    o = [f'          <section data-wm-sous-onglet="{v["slug"]}">',
-         f'            <div class="wm-prot__bande" style="{bande(v)}">',
-         f"              <h2>{e(v['nom'])}</h2>",
-         "            </div>",
-         f"            <p>{e(v['mot'])}</p>",
-         '            <p class="wm-prot__legende">'
+    o = [f'<section data-wm-sous-onglet="{v["slug"]}">',
+         f'<div class="wm-prot__bande" style="{bande(v)}">',
+         f"<h2>{e(v['nom'])}</h2>",
+         f"<p>{e(v['mot'])}</p>",
+         "</div>",
+         '<p class="wm-prot__legende">'
          f"<span>{pastille('libre')} une seule place, personne dessus</span>"
          f"<span>{pastille('ouvert')} autant de personnages qu'il en vient</span>"
          f"<span>{pastille('pnj')} tenu par le staff</span></p>"]
     noms = {x["slug"]: x["nom"] for x in d["villes"]}
+    absents = []
     for s, x in v["services"].items():
         mot = SERVICES[s]
         if "sans" in x:
-            o.append('            <div class="wm-prot__service wm-prot__service--sans">')
             lien = ("" if x["vers"] is None else
                     f' <a href="#{x["vers"]}">Voir {e(noms[x["vers"]])}</a>')
-            o.append(f"              <p><b>{mot}.</b> {e(x['sans'])}{lien}</p>")
-            o.append("            </div>")
+            absents.append(f"<p><b>{mot}.</b> {e(x['sans'])}{lien}</p>")
             continue
         #  DÉPLIÉ OU NON, tout est dans la page : on lit la ville d'un coup
         #  d'œil, puis on ouvre ce qui intéresse. Le premier est ouvert.
         ouvert = " open" if s == next(iter(v["services"])) else ""
-        o.append(f'            <details class="wm-prot__service"{ouvert}>')
-        o.append('              <summary class="wm-prot__tete">')
-        o.append(f'                <span class="wm-prot__mots"><span class="wm-prot__mot">{mot}</span>'
+        o.append(f'<details class="wm-prot__service {teinte(x)}"{ouvert}>')
+        o.append(f'<summary class="wm-prot__tete">{dessin(x, 104)}')
+        o.append(f'<span class="wm-prot__mots"><span class="wm-prot__mot">{mot}</span>'
                  f'<b class="wm-prot__titre">{e(x["nom"])}</b>'
                  f'<span class="wm-prot__court">{e(x["court"])}</span></span>')
-        o.append(f"                {compte(v, s)}")
-        o.append("              </summary>")
-        o.append(f"              <p>{e(x['dit'])}</p>")
-        o.append(f'              <p class="wm-prot__rp"><b>Idée de RP :</b> {e(x["idee"])}</p>')
-        o.append('              <ol class="wm-prot__arbre">')
-        for p in x["places"]:
-            c = cle_de(v, s, p)
-            qui = f'<span class="wm-prot__qui">{e(TENUS[c][1])}</span>' if c in TENUS else ""
-            o.append(f'                <li class="wm-prot__place" data-wm-role="{c}">')
-            o.append(f'                  <span class="wm-prot__mots"><b>{e(p["titre"])}</b>'
-                     f"<span>{e(p['dit'])}</span></span>")
-            o.append(f'                  <span class="wm-prot__etat">{pastille(etat(c, p))}{qui}</span>')
-            o.append("                </li>")
-        o.append("              </ol>")
-        o.append("            </details>")
-    o.append(f'            <p class="wm-prot__rappel">{e(d["proposer"]["rappel"])} '
+        o.append(f"{compte(v, s)}</summary>")
+        o.append('<div class="wm-prot__fond">')
+        o.append(f'<div class="wm-prot__dit"><p>{e(x["dit"])}</p>')
+        o.append(f'<p class="wm-prot__rp"><b>Idée de RP</b>{e(x["idee"])}</p></div>')
+        o.append('<div class="wm-prot__arbre">')
+        for rang in rangs(s, x["places"]):
+            o.append('<div class="wm-prot__rang">')
+            for p in rang:
+                c = cle_de(v, s, p)
+                son = etat(c, p)
+                tenu = TENUS[c][1] if c in TENUS else ""
+                qui = f'<span class="wm-prot__qui">{e(tenu)}</span>' if tenu else ""
+                o.append(f'<div class="wm-prot__place" data-wm-role="{c}">{siege(son, tenu)}')
+                o.append(f"<b>{e(p['titre'])}</b><span class=\"wm-prot__role\">{e(p['dit'])}</span>")
+                o.append(f'<span class="wm-prot__etat">{pastille(son)}{qui}</span></div>')
+            o.append("</div>")
+        o.append("</div>")
+        o.append("</div>")
+        o.append("</details>")
+    if absents:
+        o += ['<div class="wm-prot__absents">', *absents, "</div>"]
+    o.append(f'<p class="wm-prot__rappel">{e(d["proposer"]["rappel"])} '
              '<a href="/privmsg?mode=post">Écrire au staff</a></p>')
-    o.append("          </section>")
+    o.append("</section>")
     return o
 
 

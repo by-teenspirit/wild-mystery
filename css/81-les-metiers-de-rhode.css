@@ -1,43 +1,127 @@
 /* ════════════════════════════════════════════════════════════════════
    81 · LES MÉTIERS DE RHODE — l'annexe 16 (0212, 0213)
 
-   Maquette validée le 31 décembre 2026. Les pastilles sont celles des
-   bottins (27 et 77) : une place dit la même chose ici et là-bas.
+   « Ce serait bien que tu améliores les blocs visuellement quand même » —
+   31 décembre 2026. Chaque métier a son Pokémon et la teinte d'un type
+   (`--teinte`, `--ton`, plus bas), et l'équipe se lit comme un
+   organigramme. Les pastilles sont celles des bottins (27 et 77).
    ════════════════════════════════════════════════════════════════════ */
 
-/* ── 1 · le récap ────────────────────────────────────────────────── */
+#modernbb .wm-prot-ton--acier {
+  --teinte: var(--wm-type-acier-fond);
+  --ton: var(--wm-type-acier-texte);
+}
+
+#modernbb .wm-prot-ton--combat {
+  --teinte: var(--wm-type-combat-fond);
+  --ton: var(--wm-type-combat-texte);
+}
+
+#modernbb .wm-prot-ton--dragon {
+  --teinte: var(--wm-type-dragon-fond);
+  --ton: var(--wm-type-dragon-texte);
+}
+
+#modernbb .wm-prot-ton--eau {
+  --teinte: var(--wm-type-eau-fond);
+  --ton: var(--wm-type-eau-texte);
+}
+
+#modernbb .wm-prot-ton--electrik {
+  --teinte: var(--wm-type-electrik-fond);
+  --ton: var(--wm-type-electrik-texte);
+}
+
+#modernbb .wm-prot-ton--fee {
+  --teinte: var(--wm-type-fee-fond);
+  --ton: var(--wm-type-fee-texte);
+}
+
+#modernbb .wm-prot-ton--feu {
+  --teinte: var(--wm-type-feu-fond);
+  --ton: var(--wm-type-feu-texte);
+}
+
+#modernbb .wm-prot-ton--glace {
+  --teinte: var(--wm-type-glace-fond);
+  --ton: var(--wm-type-glace-texte);
+}
+
+#modernbb .wm-prot-ton--normal {
+  --teinte: var(--wm-type-normal-fond);
+  --ton: var(--wm-type-normal-texte);
+}
+
+#modernbb .wm-prot-ton--plante {
+  --teinte: var(--wm-type-plante-fond);
+  --ton: var(--wm-type-plante-texte);
+}
+
+#modernbb .wm-prot-ton--psy {
+  --teinte: var(--wm-type-psy-fond);
+  --ton: var(--wm-type-psy-texte);
+}
+
+#modernbb .wm-prot-ton--roche {
+  --teinte: var(--wm-type-roche-fond);
+  --ton: var(--wm-type-roche-texte);
+}
+
+#modernbb .wm-prot-ton--sol {
+  --teinte: var(--wm-type-sol-fond);
+  --ton: var(--wm-type-sol-texte);
+}
+
+#modernbb .wm-prot-ton--spectre {
+  --teinte: var(--wm-type-spectre-fond);
+  --ton: var(--wm-type-spectre-texte);
+}
+
+#modernbb .wm-prot-ton--tenebres {
+  --teinte: var(--wm-type-tenebres-fond);
+  --ton: var(--wm-type-tenebres-texte);
+}
+
+#modernbb .wm-prot-ton--vol {
+  --teinte: var(--wm-type-vol-fond);
+  --ton: var(--wm-type-vol-texte);
+}
+
+/* ── 1 · le récap : une ville par carte ──────────────────────────── */
 
 #modernbb .wm-prot__recap {
   display: flex;
-  flex-direction: column;
-  gap: var(--wm-espace-10, 10px);
+  flex-wrap: wrap;
+  gap: var(--wm-espace-16, 16px);
 }
 
 #modernbb .wm-prot__ligne {
   display: flex;
   overflow: hidden;
+  min-width: 0;
+  flex: 1 1 340px;
+  flex-direction: column;
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface, #fffbf7);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
 }
 
 #modernbb .wm-prot__ville,
 #modernbb .wm-prot__bande {
   display: flex;
-  align-items: flex-end;
-  background-image: linear-gradient(rgb(30 18 12 / 35%), rgb(30 18 12 / 78%)), var(--ville);
+  background-image: linear-gradient(rgb(30 18 12 / 8%), rgb(30 18 12 / 80%)), var(--ville);
   background-position: center;
   background-size: cover;
 }
 
 #modernbb .wm-prot a.wm-prot__ville {
   box-sizing: border-box;
-  min-height: 64px;
-  flex: 0 0 150px;
-  padding: var(--wm-espace-10, 10px);
+  height: 104px;
+  align-items: flex-end;
+  padding: var(--wm-espace-12, 12px) var(--wm-espace-16, 16px);
   color: #fffbf7;
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-titre-carte, 16px);
+  font-size: var(--wm-taille-titre-section, 19px);
   font-weight: var(--wm-graisse-gras, 700);
   text-decoration: none;
 }
@@ -50,62 +134,78 @@
 
 #modernbb .wm-prot__cases {
   display: flex;
-  min-width: 0;
-  flex: 1 1 0;
   flex-wrap: wrap;
+  padding: var(--wm-espace-10, 10px);
+  gap: var(--wm-espace-6, 6px);
 }
 
 #modernbb .wm-prot__case {
   display: flex;
   box-sizing: border-box;
   min-width: 0;
-  flex: 0 1 33.33%;
+  flex: 1 1 calc(50% - var(--wm-espace-6, 6px));
+  align-items: center;
+  padding: var(--wm-espace-6, 6px) var(--wm-espace-8, 8px);
+  border-radius: var(--wm-rayon-md, 8px);
+  background: var(--teinte);
+  gap: var(--wm-espace-8, 8px);
+}
+
+#modernbb .wm-prot img.wm-prot__dessin {
+  display: block;
+  height: auto;
+  flex: 0 0 auto;
+  margin: 0;
+  object-fit: contain;
+}
+
+#modernbb .wm-prot__mots {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
   flex-direction: column;
-  align-items: flex-start;
-  padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
-  gap: 2px;
 }
 
-#modernbb .wm-prot__case b,
-#modernbb .wm-prot__mots b {
+#modernbb .wm-prot__case b {
   color: var(--wm-encre, #2e2018);
+  line-height: 1.25;
 }
 
-#modernbb .wm-prot__mot,
-#modernbb .wm-prot__court,
-#modernbb .wm-prot__qui {
-  color: var(--wm-texte-doux, #6e5749);
-  font-size: var(--wm-taille-petit, 11.5px);
+#modernbb .wm-prot__mot {
+  color: var(--ton);
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  font-weight: var(--wm-graisse-gras, 700);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 #modernbb .wm-prot__compte {
-  margin-top: var(--wm-espace-4, 4px);
-  color: var(--wm-accent-primaire, #275e7a);
+  color: var(--wm-encre, #2e2018);
   font-size: var(--wm-taille-petit, 11.5px);
-  font-weight: var(--wm-graisse-gras, 700);
 }
 
-/* ── 2 · proposer son système ────────────────────────────────────── */
+/* ── 2 · proposer son système, et les réponses rapides ───────────── */
 
 #modernbb .wm-prot__idee {
   display: flex;
   flex-direction: column;
-  margin: var(--wm-espace-18, 18px) 0;
-  padding: var(--wm-espace-16, 16px);
+  margin: var(--wm-espace-24, 24px) 0;
+  padding: var(--wm-espace-20, 20px);
   border: 2px solid var(--wm-accent-primaire, #275e7a);
   border-radius: var(--wm-rayon-lg, 10px);
   background: var(--wm-fond-surface-haute, #fcf4ec);
   gap: var(--wm-espace-6, 6px);
+  text-align: center;
 }
 
 #modernbb .wm-prot__idee p {
   margin: 0;
+  text-align: center;
 }
 
 #modernbb .wm-prot__rappel {
   margin: var(--wm-espace-20, 20px) 0 0;
-  padding-top: var(--wm-espace-16, 16px);
-  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
+  text-align: center;
 }
 
 #modernbb .wm-prot__deux {
@@ -120,26 +220,31 @@
 }
 
 #modernbb .wm-prot__paires {
-  margin: var(--wm-espace-6, 6px) 0 0;
+  margin: var(--wm-espace-10, 10px) 0 0;
 }
 
 #modernbb .wm-prot__paires dt {
+  padding-top: var(--wm-espace-8, 8px);
+  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
   color: var(--wm-encre, #2e2018);
   font-weight: var(--wm-graisse-gras, 700);
 }
 
 #modernbb .wm-prot__paires dd {
-  margin: 0 0 var(--wm-espace-10, 10px);
+  margin: 0 0 var(--wm-espace-8, 8px);
 }
 
-/* ── 3 · une ville ───────────────────────────────────────────────── */
+/* ── 3 · une ville : son image, puis un bandeau par métier ───────── */
 
 #modernbb .wm-prot__bande {
   box-sizing: border-box;
-  height: 130px;
-  margin-bottom: var(--wm-espace-14, 14px);
-  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
+  min-height: 210px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--wm-espace-20, 20px);
   border-radius: var(--wm-rayon-lg, 10px);
+  text-align: center;
 }
 
 #modernbb .wm-annexe .wm-prot__bande h2 {
@@ -148,7 +253,14 @@
   border: 0;
   color: #fffbf7;
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-titre-page, 25px);
+  font-size: 34px;
+}
+
+#modernbb .wm-annexe .wm-prot .wm-prot__bande p {
+  max-width: 560px;
+  margin: var(--wm-espace-4, 4px) 0 0;
+  color: #fffbf7;
+  text-align: center;
 }
 
 #modernbb .wm-annexe .wm-prot h3.wm-prot__titre {
@@ -164,37 +276,28 @@
 #modernbb .wm-prot__legende {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  margin: var(--wm-espace-14, 14px) 0;
   font-size: var(--wm-taille-petit, 11.5px);
   gap: var(--wm-espace-6, 6px) var(--wm-espace-16, 16px);
 }
 
-/* Un service se déplie : fermé, il dit son nom et ce qui reste à
-   prendre ; ouvert, il montre toute l'équipe. */
 #modernbb .wm-prot__service {
-  margin-top: var(--wm-espace-10, 10px);
-  padding: 0 var(--wm-espace-16, 16px);
+  overflow: hidden;
+  margin-top: var(--wm-espace-12, 12px);
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
-}
-
-#modernbb .wm-prot__service > p {
-  margin: 0 0 var(--wm-espace-6, 6px);
-}
-
-#modernbb .wm-prot__service--sans {
-  padding-block: var(--wm-espace-12, 12px);
-}
-
-#modernbb .wm-prot__service--sans > p {
-  margin: 0;
+  background: var(--wm-fond-surface, #fffbf7);
 }
 
 #modernbb .wm-prot summary.wm-prot__tete {
   display: flex;
+  min-height: 104px;
   align-items: center;
-  padding: var(--wm-espace-12, 12px) 0;
+  padding: 0 var(--wm-espace-20, 20px) 0 var(--wm-espace-14, 14px);
+  background: var(--teinte);
   cursor: pointer;
-  gap: var(--wm-espace-14, 14px);
+  gap: var(--wm-espace-16, 16px);
   list-style: none;
 }
 
@@ -203,12 +306,11 @@
 }
 
 #modernbb .wm-prot summary.wm-prot__tete::after {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   flex: 0 0 auto;
-  border-right: 2px solid var(--wm-accent-primaire, #275e7a);
-  border-bottom: 2px solid var(--wm-accent-primaire, #275e7a);
-  margin-right: var(--wm-espace-4, 4px);
+  border-right: 2px solid var(--ton);
+  border-bottom: 2px solid var(--ton);
   content: "";
   transform: rotate(45deg);
 }
@@ -220,72 +322,203 @@
 #modernbb .wm-prot__tete .wm-prot__titre {
   color: var(--wm-encre, #2e2018);
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
-  font-size: var(--wm-taille-titre-carte, 16px);
+  font-size: 21px;
   font-weight: var(--wm-graisse-demi, 600);
+  line-height: 1.25;
+}
+
+#modernbb .wm-prot summary.wm-prot__tete:hover .wm-prot__titre {
+  color: var(--ton);
+}
+
+#modernbb .wm-prot__court {
+  color: var(--wm-encre, #2e2018);
 }
 
 #modernbb .wm-prot__tete .wm-prot__compte {
   flex: 0 0 auto;
-  margin: 0;
+  padding: var(--wm-espace-4, 4px) var(--wm-espace-12, 12px);
+  border-radius: 999px;
+  background: var(--wm-fond-surface, #fffbf7);
+  color: var(--wm-encre, #2e2018);
+  font-weight: var(--wm-graisse-gras, 700);
 }
 
-#modernbb .wm-prot__rp {
-  color: var(--wm-accent-terre, #8b4725);
+#modernbb .wm-prot__fond {
+  padding: var(--wm-espace-20, 20px);
 }
 
-/* ── 4 · la hiérarchie : un rang sous l'autre, reliés par un trait ── */
-
-#modernbb .wm-prot ol.wm-prot__arbre {
-  display: flex;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: 640px;
-  flex-direction: column;
-  margin: var(--wm-espace-12, 12px) auto var(--wm-espace-16, 16px);
-  padding: 0;
-  gap: var(--wm-espace-18, 18px);
-  list-style: none;
-}
-
-#modernbb .wm-prot li.wm-prot__place {
-  position: relative;
+#modernbb .wm-prot__dit {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  gap: var(--wm-espace-12, 12px) var(--wm-espace-24, 24px);
+}
+
+#modernbb .wm-prot__dit p {
+  min-width: 0;
+  flex: 3 1 300px;
   margin: 0;
+}
+
+#modernbb .wm-prot__dit p.wm-prot__rp {
+  box-sizing: border-box;
+  flex: 2 1 220px;
+  align-self: flex-start;
   padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
-  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border: 1px dashed var(--ton);
+  border-radius: var(--wm-rayon-md, 8px);
+  text-align: left;
+}
+
+#modernbb .wm-prot__rp b {
+  display: block;
+  color: var(--ton);
+  font-size: var(--wm-taille-surtitre, 10.5px);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#modernbb .wm-prot__absents {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--wm-espace-12, 12px);
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-16, 16px);
+  border: 1px dashed var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
-  background: var(--wm-fond-surface-haute, #fcf4ec);
-  gap: var(--wm-espace-4, 4px) var(--wm-espace-14, 14px);
+  gap: var(--wm-espace-4, 4px);
 }
 
-#modernbb .wm-prot li.wm-prot__place:first-child {
-  border: 2px solid var(--wm-accent-primaire, #275e7a);
+#modernbb .wm-prot__absents p {
+  margin: 0;
 }
 
-#modernbb .wm-prot li.wm-prot__place + li.wm-prot__place::before {
+/* ── 4 · l'organigramme : un rang sous l'autre, reliés par des traits ─
+
+   Le trait descend du rang du dessus jusqu'à une barre, et chaque place
+   s'accroche à cette barre. `--creux` est la hauteur entre deux rangs. */
+
+#modernbb .wm-prot__arbre {
+  --creux: 28px;
+
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--wm-espace-20, 20px);
+  gap: var(--creux);
+}
+
+#modernbb .wm-prot__rang {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+#modernbb .wm-prot__rang + .wm-prot__rang::before {
   position: absolute;
-  top: calc(-1 * var(--wm-espace-18, 18px));
+  top: calc(-1 * var(--creux));
   left: 50%;
-  width: 1px;
-  height: var(--wm-espace-18, 18px);
-  background: var(--wm-bord-net, #d9c3b1);
+  width: 2px;
+  height: calc(var(--creux) / 2);
+  background: var(--ton);
   content: "";
 }
 
-#modernbb .wm-prot__mots {
+#modernbb .wm-prot__place {
+  position: relative;
   display: flex;
+  box-sizing: border-box;
+  max-width: 300px;
   min-width: 0;
-  flex: 1 1 230px;
+  flex: 1 1 0;
   flex-direction: column;
+  align-items: center;
+  margin: 0 var(--wm-espace-6, 6px);
+  padding: var(--wm-espace-14, 14px) var(--wm-espace-12, 12px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--wm-fond-surface-haute, #fcf4ec);
+  gap: var(--wm-espace-4, 4px);
+  text-align: center;
+}
+
+#modernbb .wm-prot__rang:first-child .wm-prot__place {
+  border: 2px solid var(--ton);
+}
+
+#modernbb .wm-prot__rang + .wm-prot__rang .wm-prot__place::before {
+  position: absolute;
+  top: calc(-1 * var(--creux) / 2 - 1px);
+  left: 50%;
+  width: 2px;
+  height: calc(var(--creux) / 2);
+  background: var(--ton);
+  content: "";
+}
+
+#modernbb .wm-prot__rang + .wm-prot__rang .wm-prot__place:not(:only-child)::after {
+  position: absolute;
+  top: calc(-1 * var(--creux) / 2 - 1px);
+  right: calc(-1 * var(--wm-espace-6, 6px) - 1px);
+  left: calc(-1 * var(--wm-espace-6, 6px) - 1px);
+  height: 2px;
+  background: var(--ton);
+  content: "";
+}
+
+#modernbb .wm-prot__rang + .wm-prot__rang .wm-prot__place:first-child:not(:only-child)::after {
+  left: 50%;
+}
+
+#modernbb .wm-prot__rang + .wm-prot__rang .wm-prot__place:last-child:not(:only-child)::after {
+  right: calc(50% - 2px);
+}
+
+#modernbb .wm-prot__siege {
+  display: flex;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--ton);
+  border-radius: 50%;
+  background: var(--teinte);
+  color: var(--ton);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: 20px;
+  font-weight: var(--wm-graisse-gras, 700);
+  line-height: 1;
+}
+
+#modernbb .wm-prot__siege[data-etat="libre"] {
+  border-style: dashed;
+  background: transparent;
+}
+
+#modernbb .wm-prot__siege[data-etat="joue"],
+#modernbb .wm-prot__siege[data-etat="reserve"] {
+  background: var(--ton);
+  color: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-prot__place b {
+  color: var(--wm-encre, #2e2018);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  line-height: 1.25;
+}
+
+#modernbb .wm-prot__role,
+#modernbb .wm-prot__qui {
+  color: var(--wm-texte-doux, #6e5749);
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 #modernbb .wm-prot__etat {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
+  margin-top: auto;
+  padding-top: var(--wm-espace-6, 6px);
   gap: 2px;
 }
 
@@ -294,42 +527,83 @@
   color: var(--wm-rarete-commun-texte, #316f44);
 }
 
-/* ── 5 · au téléphone : la ville en titre, l'état sous le poste ──── */
+/* ── 5 · au téléphone : une place par ligne, le rond à gauche ────── */
 
 @media (max-width: 760px) {
   #modernbb .wm-prot__ligne {
-    flex-direction: column;
-  }
-
-  #modernbb .wm-prot a.wm-prot__ville {
-    flex-basis: auto;
+    flex-basis: 100%;
   }
 
   #modernbb .wm-prot__case {
-    flex-basis: 50%;
+    flex-basis: 100%;
   }
 
-  #modernbb .wm-prot__tete .wm-prot__mots {
-    flex: 1 1 0;
+  #modernbb .wm-prot__bande {
+    min-height: 180px;
+    padding: var(--wm-espace-14, 14px);
+  }
+
+  #modernbb .wm-prot summary.wm-prot__tete {
+    padding: var(--wm-espace-8, 8px) var(--wm-espace-14, 14px) var(--wm-espace-8, 8px)
+      var(--wm-espace-8, 8px);
+    flex-wrap: wrap;
+    gap: 0 var(--wm-espace-10, 10px);
+  }
+
+  #modernbb .wm-prot__tete img.wm-prot__dessin {
+    width: 64px;
+  }
+
+  #modernbb .wm-prot__tete .wm-prot__titre {
+    font-size: 17px;
   }
 
   #modernbb .wm-prot__tete .wm-prot__compte {
-    max-width: 76px;
-    text-align: right;
+    flex-basis: 100%;
+    order: 1;
+    padding: 0 0 0 74px;
+    background: transparent;
   }
 
-  #modernbb .wm-prot li.wm-prot__place {
+  #modernbb .wm-prot__fond {
+    padding: var(--wm-espace-14, 14px);
+  }
+
+  #modernbb .wm-prot__arbre {
+    --creux: 16px;
+  }
+
+  #modernbb .wm-prot__rang {
     flex-direction: column;
-    align-items: stretch;
+    gap: var(--wm-espace-8, 8px);
   }
 
-  #modernbb .wm-prot__mots {
+  #modernbb .wm-prot__rang + .wm-prot__rang::before {
+    height: var(--creux);
+  }
+
+  #modernbb .wm-prot__place {
+    max-width: none;
     flex: 0 0 auto;
+    align-items: flex-start;
+    margin: 0;
+    padding-left: 70px;
+    text-align: left;
+  }
+
+  #modernbb .wm-prot__siege {
+    position: absolute;
+    top: var(--wm-espace-14, 14px);
+    left: var(--wm-espace-14, 14px);
   }
 
   #modernbb .wm-prot__etat {
     flex-flow: row wrap;
-    align-items: center;
     gap: var(--wm-espace-6, 6px);
+  }
+
+  #modernbb .wm-prot__rang + .wm-prot__rang .wm-prot__place::before,
+  #modernbb .wm-prot__rang + .wm-prot__rang .wm-prot__place:not(:only-child)::after {
+    display: none;
   }
 }

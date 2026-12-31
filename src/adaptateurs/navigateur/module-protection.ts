@@ -34,6 +34,17 @@ export function poserLaProtection(doc: Document, roles: readonly Role[]): number
     pastille.className = `wm-bottin-pastille wm-bottin-pastille--${t.etat}`;
     pastille.textContent = t.mot;
     boite.replaceChildren(pastille);
+    //  LE ROND : « + » tant qu'on peut la prendre, sinon l'initiale de qui
+    //  la tient.
+    const siege = ligne.querySelector<HTMLElement>(".wm-prot__siege");
+    if (siege !== null) {
+      siege.dataset.etat = t.etat;
+      siege.textContent = t.etat === "pnj"
+        ? "★"
+        : t.etat === "libre" || t.etat === "ouvert"
+        ? "+"
+        : (r.tenus[0]?.qui.slice(0, 1).toUpperCase() ?? "");
+    }
     if (t.qui.length > 0) {
       const qui = doc.createElement("span");
       qui.className = "wm-prot__qui";
