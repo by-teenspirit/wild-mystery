@@ -165,7 +165,7 @@ DECORS = {
     "trouver-et-capturer": ("foret-marecageuse", 140, "La Forêt Marécageuse"),
     "elever-ses-pokemon": ("lac-souterrain", 133, "Le Lac Souterrain"),
     #  Arcanin, le Pokémon des agents de police dans les jeux.
-    "police-casernes-et-rangers": ("pyrite", 59, "Pyrite"),
+    "les-metiers-de-rhode": ("pyrite", 59, "Pyrite"),
 }
 
 

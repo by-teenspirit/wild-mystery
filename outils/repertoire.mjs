@@ -1703,7 +1703,7 @@ console.log("\n── les bottins ──");
     });
     await ph.close();
   }
-  //  LA PROTECTION (0212) : une ville à la fois, les responsables d'abord.
+  //  LA PROTECTION (0212) : une ville à la fois.
   const g = await ouvrir(nav, { page: "roles", roles: [...ROLES, ...PROTECTION] });
   const garde = g.locator(".wm-roles--protection");
   const postes = () =>
@@ -1711,10 +1711,10 @@ console.log("\n── les bottins ──");
       l.map((e) => e.dataset.wmRole.split(":").pop())
     );
   const dabord = await postes();
-  ok("LA PROTECTION OUVRE SUR LES RESPONSABLES", dabord.join() === "sherif,chef", dabord);
-  await garde.getByRole("button", { name: "Pyrite" }).click();
-  const pyrite = await postes();
-  ok("CHOISIR UNE VILLE montre toutes ses places", pyrite.join() === "sherif,adjoints", pyrite);
+  ok("LES MÉTIERS OUVRENT SUR LA PREMIÈRE VILLE", dabord.join() === "sherif,adjoints", dabord);
+  await garde.getByRole("button", { name: "Suerebe" }).click();
+  const suerebe = await postes();
+  ok("CHOISIR UNE VILLE montre toutes ses places", suerebe.join() === "chef", suerebe);
   if (Deno.args.includes("--photo")) {
     await garde.screenshot({ path: `${R}apercu-bottin-protection.png` });
   }

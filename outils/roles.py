@@ -2,7 +2,7 @@
 # ════════════════════════════════════════════════════════════════════
 #  outils/roles.py — les places du bottin des rôles
 #
-#  USAGE :  python3 outils/roles.py             réécrit les blocs des 0201 et 0212
+#  USAGE :  python3 outils/roles.py             réécrit les blocs des 0201, 0212 et 0213
 #           python3 outils/roles.py --verifier  rend 1 s'il a dérivé
 #
 #  « Est-ce que dans le répertoire des personnages, on peut avoir un
@@ -18,8 +18,9 @@
 #    · data/pre-liens.json     les rôles des pré-liens du contexte (t1009) ;
 #    · data/groupe-ombre.json  les places du Groupe Ombre (annexe 07),
 #                              et le Boss, qui ne se joue pas ;
-#    · data/protection.json    la police, les casernes et les rangers
-#                              (annexe 16), dans la 0212.
+#    · data/metiers.json       les métiers de l'annexe 16 : la police, les
+#                              casernes et les rangers dans la 0212, les
+#                              écuries, arènes et laboratoires dans la 0213.
 #
 #  QUI TIENT UNE PLACE N'EST PAS ICI : c'est le staff qui l'écrit, depuis
 #  le coin du staff (`role_tenir`). Ce fichier ne pose que les places,
@@ -92,16 +93,43 @@ def places():
     return p
 
 
-def protection():
-    """La police, les casernes et les rangers (0212), même forme."""
+PROTECTION = ("police", "caserne", "rangers")
+
+
+def metiers():
+    """Les places de l'annexe 16 : (service, place), dans l'ordre des villes.
+    Celles qui portent `role` sont déjà au bottin (les champions)."""
     p = []
-    for v in lire("protection.json")["villes"]:
+    for v in lire("metiers.json")["villes"]:
         for service, x in v["services"].items():
             for pl in x.get("places", []):
-                p.append((f"protection:{v['slug']}:{service}:{cle(pl['titre'])}", "protection",
-                          f"{v['nom']} · {x['nom']}", pl["titre"], "", len(p),
-                          pl.get("pnj", False), pl.get("plusieurs", False)))
+                if "role" not in pl:
+                    p.append((service, (f"protection:{v['slug']}:{service}:{cle(pl['titre'])}",
+                                        f"{v['nom']} · {x['nom']}", pl)))
     return p
+
+
+def protection(du_lot, debut=0):
+    choisies = [x for service, x in metiers() if (service in PROTECTION) == du_lot]
+    return [(c, "protection", g, pl["titre"], "", debut + i,
+             pl.get("pnj", False), pl.get("plusieurs", False))
+            for i, (c, g, pl) in enumerate(choisies)]
+
+
+def tenus_des_ecuries():
+    """Qui l'annexe 04 donne déjà dans une écurie : (cle, etat, qui, compte)."""
+    villes = {cle(v["nom"]): v for v in lire("metiers.json")["villes"]}
+    t = []
+    for bloc_ in lire("region.json")["evenements"]["blocs"]:
+        for d in bloc_.get("disciplines", []):
+            for eq in d["equipes"]:
+                v = villes[cle(eq["ville"])]
+                for i, x in enumerate(eq["pilotes"] + eq["encadrement"]):
+                    if x.get("nom"):
+                        pl = v["services"]["ecurie"]["places"][i]
+                        t.append((f"protection:{v['slug']}:ecurie:{cle(pl['titre'])}", "joue",
+                                  x["nom"], int(x.get("lien", "/u0").lstrip("/u"))))
+    return t
 
 
 def tenus():
@@ -132,7 +160,15 @@ def bloc(les_places, les_tenus):
     if les_tenus:
         lignes.append("")
         lignes.append("--  LES RÉSERVATIONS DÉJÀ CONNUES, posées une fois : le staff les tient ensuite.")
-    for c, qui in les_tenus:
+    for c, *reste in les_tenus:
+        if len(reste) == 3:
+            etat, qui, compte = reste
+            lignes.append(
+                "insert into role_tenu (role_cle, etat, qui, compte)\n"
+                f"select {sql(c)}, {sql(etat)}, {sql(qui)}, {compte or 'null'}\n"
+                f" where not exists (select 1 from role_tenu where role_cle = {sql(c)});")
+            continue
+        qui = reste[0]
         lignes.append(
             "insert into role_tenu (role_cle, etat, qui)\n"
             f"select {sql(c)}, 'reserve', {sql(qui)}\n"
@@ -144,7 +180,9 @@ def bloc(les_places, les_tenus):
 def main():
     #  UNE MIGRATION PAR LOT DE PLACES : la 0201 est passée, on n'y
     #  ajoute rien ; les places venues après ont la leur.
-    for numero, p, t in (("0201", places(), tenus()), ("0212", protection(), [])):
+    garde = protection(True)
+    for numero, p, t in (("0201", places(), tenus()), ("0212", garde, []),
+                         ("0213", protection(False, len(garde)), tenus_des_ecuries())):
         migration = next((R / "supabase/migrations").glob(f"{numero}_*.sql"), None)
         if migration is None:
             print(f"pas de migration {numero}")

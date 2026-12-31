@@ -9,7 +9,7 @@
 //
 //  La page porte déjà tout le texte, et « Libre » ou « Ouvert » en face
 //  de chaque place. Ce module y écrit ce que le staff a posé dans le coin
-//  du staff (`les_roles()`, 0212). SANS RÉPONSE, ON NE TOUCHE À RIEN.
+//  du staff (`les_roles()`, 0212 et 0213). SANS RÉPONSE, ON NE TOUCHE À RIEN.
 // ════════════════════════════════════════════════════════════════════
 
 import { parCle, type Role, tenueDeLaPlace } from "../../navigateur/roles.ts";
@@ -23,6 +23,7 @@ export function poserLaProtection(doc: Document, roles: readonly Role[]): number
   if (page === null || roles.length === 0) return 0;
   const places = parCle(roles);
   const libres = new Map<string, number>();
+  const ouverts = new Set<string>();
   let n = 0;
   for (const ligne of page.querySelectorAll<HTMLElement>("[data-wm-role]")) {
     const r = places.get(ligne.dataset.wmRole ?? "");
@@ -39,18 +40,23 @@ export function poserLaProtection(doc: Document, roles: readonly Role[]): number
       qui.textContent = t.qui.join(", ");
       boite.append(qui);
     }
-    const [, ville, service] = r.cle.split(":");
-    const ici = `${ville}:${service}`;
+    //  LE CHAMPION D'UNE ARÈNE garde sa clé du bottin (« champion:eau ») :
+    //  c'est la page, pas la clé, qui dit dans quel service il compte.
+    const ici = ligne.closest("details")
+      ?.querySelector<HTMLElement>("[data-wm-prot-compte]")?.dataset.wmProtCompte ?? "";
     libres.set(ici, (libres.get(ici) ?? 0) + (t.etat === "libre" ? 1 : 0));
+    if (t.etat === "ouvert") ouverts.add(ici);
     n++;
   }
   for (const c of page.querySelectorAll<HTMLElement>("[data-wm-prot-compte]")) {
     const reste = libres.get(c.dataset.wmProtCompte ?? "");
     if (reste === undefined) continue;
     const s = reste > 1 ? "s" : "";
-    c.textContent = reste === 0
-      ? "Responsables déjà pris"
-      : `${reste} place${s} de responsable libre${s}`;
+    c.textContent = reste > 0
+      ? `${reste} place${s} libre${s}`
+      : ouverts.has(c.dataset.wmProtCompte ?? "")
+      ? "Postes ouverts"
+      : "Complet";
   }
   return n;
 }

@@ -3,8 +3,8 @@
 //  outils/protection.mjs — l'annexe 16 dans un vrai navigateur
 //
 //  COUVRE : src/adaptateurs/navigateur/module-protection.ts
-//           outils/annexe-police.py
-//           css/81-la-police-les-casernes-et-les-rangers.css
+//           outils/annexe-metiers.py
+//           css/81-les-metiers-de-rhode.css
 //
 //      deno task types          (à la suite de la table des types)
 //      deno run -A outils/protection.mjs
@@ -21,8 +21,8 @@ import { readFileSync } from "node:fs";
 const R = new URL("..", import.meta.url).pathname;
 const lire = (f) => readFileSync(R + f);
 const HOTE = "http://wild-mystery.test";
-const CORPS = lire("pages/annexe-police-casernes-et-rangers.html").toString();
-const donnees = JSON.parse(lire("data/protection.json"));
+const CORPS = lire("pages/annexe-les-metiers-de-rhode.html").toString();
+const donnees = JSON.parse(lire("data/metiers.json"));
 
 const TYPES = { js: "text/javascript", json: "application/json", css: "text/css" };
 const place = (cle, plusieurs, tenus) => ({
@@ -44,6 +44,7 @@ const nombreux = [
 ]
   .find((m) => m[2] === "ouvert")[1];
 const ROLES = [
+  place("champion:roche", false, [{ id: 3, etat: "joue", qui: "Tobias", compte: 14 }]),
   place(libre, false, [{ id: 1, etat: "reserve", qui: "Winnifred", compte: null }]),
   place(nombreux, true, [{ id: 2, etat: "joue", qui: "Phineas Holloway", compte: 10 }]),
 ];
@@ -116,12 +117,12 @@ ok(
   onglets,
 );
 ok(
-  "le récap montre les six villes et l'invitation à proposer son système",
+  "le récap montre toutes les villes et l'invitation à proposer son système",
   await p.locator(".wm-prot__ligne:visible").count() === donnees.villes.length &&
     await p.locator(".wm-prot__idee").isVisible(),
 );
 const compteur = await mot(p, '[data-wm-prot-compte="pyrite:police"]');
-ok("le récap suit les places prises", compteur === "Responsables déjà pris", compteur);
+ok("le récap suit les places prises", compteur === "Complet", compteur);
 await p.locator('.wm-prot__ville[href="#pyrite"]').click();
 ok(
   "CLIQUER UNE VILLE DU RÉCAP OUVRE SON ONGLET",
@@ -134,7 +135,12 @@ ok(
   /Réservé/.test(shérif) && /Winnifred/.test(shérif),
   shérif,
 );
+await p.locator('.wm-prot__service:visible:has([data-wm-role="champion:roche"]) summary')
+  .click();
+const champion = await mot(p, '[data-wm-role="champion:roche"] .wm-prot__etat');
+ok("LE CHAMPION D'UNE ARÈNE suit sa place du bottin", /par Tobias/.test(champion), champion);
 await p.locator("#wm-onglet-samaragd").click();
+await p.locator(`.wm-prot__service:visible:has([data-wm-role="${nombreux}"]) summary`).click();
 const ranger = await mot(p, `[data-wm-role="${nombreux}"] .wm-prot__etat`);
 ok("un poste ouvert nomme qui le joue", /Phineas Holloway/.test(ranger), ranger);
 await p.close();
@@ -152,16 +158,32 @@ for (const [largeur, sombre] of [[1280, false], [1280, true], [390, false], [320
   const nom = `${largeur} px${sombre ? ", en sombre" : ""}`;
   for (const o of ["le-recap", ...donnees.villes.map((v) => v.slug)]) {
     await q.locator(`#wm-onglet-${o}`).click();
+    //  TOUT DÉPLIÉ : c'est ouvert qu'un service peut déborder.
+    if (o !== "le-recap") {
+      await q.evaluate(() => {
+        for (const d of document.querySelectorAll("details.wm-prot__service")) d.open = true;
+      });
+    }
     const trop = await q.evaluate(() =>
       document.documentElement.scrollWidth - document.documentElement.clientWidth
     );
     if (trop > 0) soucis.push(`${nom} · ${o} déborde de ${trop} px`);
-    if (Deno.args.includes("--photo") && ["le-recap", "pyrite", "phenacit"].includes(o)) {
+    if (Deno.args.includes("--photo") && ["le-recap", "tour-titanite"].includes(o)) {
       await q.screenshot({
         path: `${R}protection-${o}-${largeur}${sombre ? "-sombre" : ""}.png`,
         fullPage: true,
       });
     }
+  }
+  if (Deno.args.includes("--photo")) {
+    await q.reload();
+    await q.addScriptTag({ url: HOTE + "/js/annexes.js" });
+    await q.locator("#wm-onglet-pyrite").click();
+    await q.waitForTimeout(500);
+    await q.screenshot({
+      path: `${R}protection-pyrite-${largeur}${sombre ? "-sombre" : ""}.png`,
+      fullPage: true,
+    });
   }
   passes += 1;
   await q.close();

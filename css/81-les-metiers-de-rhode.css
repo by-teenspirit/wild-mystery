@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════════
-   81 · LA POLICE, LES CASERNES ET LES RANGERS — l'annexe 16 (0212)
+   81 · LES MÉTIERS DE RHODE — l'annexe 16 (0212, 0213)
 
    Maquette validée le 31 décembre 2026. Les pastilles sont celles des
    bottins (27 et 77) : une place dit la même chose ici et là-bas.
@@ -16,7 +16,6 @@
 #modernbb .wm-prot__ligne {
   display: flex;
   overflow: hidden;
-  flex-wrap: wrap;
   border: 1px solid var(--wm-bord-net, #d9c3b1);
   border-radius: var(--wm-rayon-lg, 10px);
   background: var(--wm-fond-surface, #fffbf7);
@@ -34,7 +33,7 @@
 #modernbb .wm-prot a.wm-prot__ville {
   box-sizing: border-box;
   min-height: 64px;
-  flex: 1 1 130px;
+  flex: 0 0 150px;
   padding: var(--wm-espace-10, 10px);
   color: #fffbf7;
   font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
@@ -49,11 +48,18 @@
   text-decoration: none;
 }
 
+#modernbb .wm-prot__cases {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+}
+
 #modernbb .wm-prot__case {
   display: flex;
   box-sizing: border-box;
   min-width: 0;
-  flex: 1 1 150px;
+  flex: 0 1 33.33%;
   flex-direction: column;
   align-items: flex-start;
   padding: var(--wm-espace-10, 10px) var(--wm-espace-12, 12px);
@@ -92,8 +98,7 @@
   gap: var(--wm-espace-6, 6px);
 }
 
-#modernbb .wm-prot__idee p,
-#modernbb .wm-prot__service p {
+#modernbb .wm-prot__idee p {
   margin: 0;
 }
 
@@ -163,13 +168,65 @@
   gap: var(--wm-espace-6, 6px) var(--wm-espace-16, 16px);
 }
 
+/* Un service se déplie : fermé, il dit son nom et ce qui reste à
+   prendre ; ouvert, il montre toute l'équipe. */
 #modernbb .wm-prot__service {
+  margin-top: var(--wm-espace-10, 10px);
+  padding: 0 var(--wm-espace-16, 16px);
+  border: 1px solid var(--wm-bord-net, #d9c3b1);
+  border-radius: var(--wm-rayon-lg, 10px);
+}
+
+#modernbb .wm-prot__service > p {
+  margin: 0 0 var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-prot__service--sans {
+  padding-block: var(--wm-espace-12, 12px);
+}
+
+#modernbb .wm-prot__service--sans > p {
+  margin: 0;
+}
+
+#modernbb .wm-prot summary.wm-prot__tete {
   display: flex;
-  flex-direction: column;
-  margin-top: var(--wm-espace-20, 20px);
-  padding-top: var(--wm-espace-16, 16px);
-  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
-  gap: var(--wm-espace-6, 6px);
+  align-items: center;
+  padding: var(--wm-espace-12, 12px) 0;
+  cursor: pointer;
+  gap: var(--wm-espace-14, 14px);
+  list-style: none;
+}
+
+#modernbb .wm-prot summary.wm-prot__tete::-webkit-details-marker {
+  display: none;
+}
+
+#modernbb .wm-prot summary.wm-prot__tete::after {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-right: 2px solid var(--wm-accent-primaire, #275e7a);
+  border-bottom: 2px solid var(--wm-accent-primaire, #275e7a);
+  margin-right: var(--wm-espace-4, 4px);
+  content: "";
+  transform: rotate(45deg);
+}
+
+#modernbb .wm-prot__service[open] > summary.wm-prot__tete::after {
+  transform: rotate(-135deg);
+}
+
+#modernbb .wm-prot__tete .wm-prot__titre {
+  color: var(--wm-encre, #2e2018);
+  font-family: var(--wm-police-titre, "Fraunces", Georgia, "Times New Roman", serif);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  font-weight: var(--wm-graisse-demi, 600);
+}
+
+#modernbb .wm-prot__tete .wm-prot__compte {
+  flex: 0 0 auto;
+  margin: 0;
 }
 
 #modernbb .wm-prot__rp {
@@ -184,8 +241,7 @@
   width: 100%;
   max-width: 640px;
   flex-direction: column;
-  align-self: center;
-  margin: var(--wm-espace-10, 10px) 0 0;
+  margin: var(--wm-espace-12, 12px) auto var(--wm-espace-16, 16px);
   padding: 0;
   gap: var(--wm-espace-18, 18px);
   list-style: none;
@@ -241,12 +297,25 @@
 /* ── 5 · au téléphone : la ville en titre, l'état sous le poste ──── */
 
 @media (max-width: 760px) {
+  #modernbb .wm-prot__ligne {
+    flex-direction: column;
+  }
+
   #modernbb .wm-prot a.wm-prot__ville {
-    flex-basis: 100%;
+    flex-basis: auto;
   }
 
   #modernbb .wm-prot__case {
-    flex-basis: 128px;
+    flex-basis: 50%;
+  }
+
+  #modernbb .wm-prot__tete .wm-prot__mots {
+    flex: 1 1 0;
+  }
+
+  #modernbb .wm-prot__tete .wm-prot__compte {
+    max-width: 76px;
+    text-align: right;
   }
 
   #modernbb .wm-prot li.wm-prot__place {

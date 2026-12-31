@@ -123,7 +123,7 @@ const TEXTES: Record<ClePage, Texte> = {
   roles: {
     mot: "Les rôles",
     phrase: "Les champions, les personnages jouables, les pré-liens du contexte, le Groupe " +
-      "Ombre, la police, les casernes et les rangers : ce qui est libre, réservé ou joué.",
+      "Ombre et les métiers de Rhode : ce qui est libre, réservé ou joué.",
     etiquette: "Chercher un rôle",
     exemple: "un rôle, une arène, un personnage…",
     rien: "ne correspond à aucun rôle.",
@@ -754,7 +754,7 @@ const TITRES_DES_FAMILLES: Record<Famille, string> = {
   jouable: "Les personnages jouables",
   "pre-lien": "Les pré-liens du contexte",
   ombre: "Le Groupe Ombre",
-  protection: "Police, casernes et rangers",
+  protection: "Les métiers de Rhode",
 };
 
 /** Une place : son nom, ce qu'elle est, son état, et qui la tient. */
@@ -833,11 +833,11 @@ function pageDesRoles(doc: Document, s: Savoir): HTMLElement {
   }).page;
 }
 
-/** La police, les casernes et les rangers, une ville à la fois (0212).
+/** Les métiers de l'annexe 16, une ville à la fois (0212, 0213).
  *
- *  SOIXANTE PLACES D'AFFILÉE NE SE LISENT PAS : on ouvre sur les places de
- *  responsable, celles qu'une seule personne peut prendre, et chaque ville
- *  montre les siennes. Une recherche, elle, regarde partout. */
+ *  PLUS DE CENT PLACES D'AFFILÉE NE SE LISENT PAS : on ouvre sur la
+ *  première ville, et chaque bouton montre la sienne. Une recherche, elle,
+ *  regarde partout. */
 function blocDeLaProtection(
   doc: Document,
   roles: readonly Role[],
@@ -851,8 +851,6 @@ function blocDeLaProtection(
     liste.replaceChildren();
     const vus = recherche !== ""
       ? roles
-      : ville === ""
-      ? roles.filter((r) => !r.plusieurs && !r.pnj)
       : roles.filter((r) => villeEtService(r.groupe).ville === ville);
     for (const rang of rangees(vus, "protection")) {
       liste.append(elt(doc, "h3", "wm-roles__groupe", rang.groupe));
@@ -861,16 +859,16 @@ function blocDeLaProtection(
       liste.append(grille);
     }
   };
+  const villes = [...new Set(roles.map((r) => villeEtService(r.groupe).ville))];
   if (recherche === "") {
-    const villes = [...new Set(roles.map((r) => villeEtService(r.groupe).ville))];
     bloc.append(choix(
       doc,
       "Choisir une ville",
-      [["", "Les responsables"], ...villes.map((v) => [v, v] as const)],
+      villes.map((v) => [v, v] as const),
       peindre,
     ));
   }
-  peindre("");
+  peindre(villes[0] ?? "");
   bloc.append(liste);
   return bloc;
 }

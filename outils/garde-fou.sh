@@ -1026,7 +1026,7 @@ else
                annexe-credits \
                ct carte-zones carte-vignettes \
                equipes-de-champions hors-nature \
-               vignettes-objets logo-annexes formes annexe-formes types-du-jeu roles annexe-police; do
+               vignettes-objets logo-annexes formes annexe-formes types-du-jeu roles annexe-metiers; do
     # LA PHRASE NE DEVINE PLUS LA CAUSE.
     #
     # Elle disait « un fichier dérivé a été modifié à la main » pour

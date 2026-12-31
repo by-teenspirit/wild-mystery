@@ -6,7 +6,7 @@
 --
 --  Une cinquième rubrique du bottin (0201), avec les mêmes gestes pour le
 --  staff : réserver, donner, libérer. Les places viennent de
---  `data/protection.json`. Aucune n'est donnée ici.
+--  `data/metiers.json`. Aucune n'est donnée ici.
 -- ════════════════════════════════════════════════════════════════════
 
 alter table role_du_jeu drop constraint if exists role_du_jeu_rubrique_check;
