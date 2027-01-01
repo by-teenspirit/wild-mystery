@@ -4871,7 +4871,19 @@ const PUBLIEE_ET_CHANGEE = {
     bouton: document.querySelector("[data-wm-liens-publier]")?.textContent?.trim(),
     voir: document.querySelector("[data-wm-liens-voir]")?.hidden,
   }));
-  await q.click("[data-wm-liens-publier]");
+  //  « je ne peux pas reposter ma fiche de lien » (Ekko, 1er janvier) :
+  //  l'onglet s'ouvrait après deux allers-retours, et le navigateur le
+  //  bloquait. Il s'ouvre maintenant PENDANT le clic : compté dès que
+  //  `click()` rend la main, sans rien attendre.
+  const dansLeClic = await q.evaluate(() => {
+    document.querySelector("[data-wm-liens-publier]")?.click();
+    return globalThis.ouvertures.length;
+  });
+  dire(
+    "PUBLIER OUVRE L'ONGLET DANS LE CLIC, avant toute réponse du réseau",
+    dansLeClic === 1,
+    JSON.stringify({ dansLeClic }),
+  );
   await q.waitForTimeout(500);
   const ouvertures = await q.evaluate(() => globalThis.ouvertures);
   dire(

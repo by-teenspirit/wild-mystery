@@ -990,22 +990,40 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
 
   // ── publier ──────────────────────────────────────────────────────
 
+  //  L'ONGLET S'OUVRE DANS LE CLIC, SANS RIEN ATTENDRE. « je ne peux pas
+  //  reposter ma fiche de lien » (Ekko, 1er janvier) : depuis qu'on
+  //  demandait au forum, au clic, si l'ancien sujet existait encore, deux
+  //  allers-retours passaient avant `open`, et le navigateur ne voyait
+  //  plus un clic mais une fenêtre surgie toute seule. Il la bloquait
+  //  sans rien dire. L'état est lu et vérifié à l'ouverture de l'onglet
+  //  et au retour sur la page : au clic, il est déjà là.
   publier.addEventListener("click", () => {
-    void (async () => {
-      await relireEtVerifier();
-      if (etat === null) return;
-      //  LE TEXTE EST AUSSI COPIÉ, au cas où l'éditeur ne se laisserait
-      //  pas remplir : la page d'édition et celle d'un nouveau sujet
-      //  l'écrivent elles-mêmes dans le message.
-      await navigator.clipboard?.writeText(etat.texte).catch(() => {});
+    if (etat === null) {
       etatSous.hidden = false;
-      etatSous.textContent = "Regarde l'onglet qui vient de s'ouvrir : ta fiche y est déjà " +
-        "écrite. Il te reste à cliquer sur « Envoyer ».";
-      pas.hidden = true;
-      //  PLUS DE NUMÉROS À TAPER : la page du sujet dit au carnet où la
-      //  fiche est partie, quand son auteur l'ouvre.
-      globalThis.open(adresseDePublication(etat), "_blank", "noopener");
-    })();
+      etatSous.textContent = "Ta fiche n'a pas encore pu être lue. Attends un instant et " +
+        "clique de nouveau, ou recharge la page.";
+      void relireEtVerifier();
+      return;
+    }
+    const adresse = adresseDePublication(etat);
+    //  LE TEXTE EST AUSSI COPIÉ, au cas où l'éditeur ne se laisserait
+    //  pas remplir : la page d'édition et celle d'un nouveau sujet
+    //  l'écrivent elles-mêmes dans le message.
+    void navigator.clipboard?.writeText(etat.texte).catch(() => {});
+    //  PLUS DE NUMÉROS À TAPER : la page du sujet dit au carnet où la
+    //  fiche est partie, quand son auteur l'ouvre.
+    globalThis.open(adresse, "_blank", "noopener");
+    etatSous.hidden = false;
+    etatSous.textContent = "Regarde l'onglet qui vient de s'ouvrir : ta fiche y est déjà " +
+      "écrite. Il te reste à cliquer sur « Envoyer ».";
+    pas.hidden = true;
+  });
+
+  //  ON REVIENT SUR LE CARNET après avoir envoyé, ou supprimé, sa fiche
+  //  dans un autre onglet : l'état se relit, pour que le prochain clic
+  //  ouvre la bonne page.
+  doc.addEventListener("visibilitychange", () => {
+    if (charge && doc.visibilityState === "visible") void relireEtVerifier();
   });
 
   // ── et on charge, à la première ouverture ────────────────────────
