@@ -2,7 +2,7 @@
 # ════════════════════════════════════════════════════════════════════
 #  outils/roles.py — les places du bottin des rôles
 #
-#  USAGE :  python3 outils/roles.py             réécrit les blocs des 0201, 0212 et 0213
+#  USAGE :  python3 outils/roles.py             réécrit les blocs des 0201 et 0212 à 0214
 #           python3 outils/roles.py --verifier  rend 1 s'il a dérivé
 #
 #  « Est-ce que dans le répertoire des personnages, on peut avoir un
@@ -110,7 +110,11 @@ def metiers():
 
 
 def protection(du_lot, debut=0):
-    choisies = [x for service, x in metiers() if (service in PROTECTION) == du_lot]
+    """Les places d'un lot : `True` la 0212, `False` la 0213, ou le numéro
+    de la migration écrit sur la place (`lot`)."""
+    def le_sien(service, pl):
+        return pl.get("lot", service in PROTECTION) == du_lot
+    choisies = [x for service, x in metiers() if le_sien(service, x[2])]
     return [(c, "protection", g, pl["titre"], "", debut + i,
              pl.get("pnj", False), pl.get("plusieurs", False))
             for i, (c, g, pl) in enumerate(choisies)]
@@ -181,8 +185,12 @@ def main():
     #  UNE MIGRATION PAR LOT DE PLACES : la 0201 est passée, on n'y
     #  ajoute rien ; les places venues après ont la leur.
     garde = protection(True)
+    reste = protection(False, len(garde))
+    detective = [("protection:pyrite:police:" + cle("Détectives privés"), "joue",
+                  "Winnifred Sinclair", 7)]
     for numero, p, t in (("0201", places(), tenus()), ("0212", garde, []),
-                         ("0213", protection(False, len(garde)), tenus_des_ecuries())):
+                         ("0213", reste, tenus_des_ecuries()),
+                         ("0214", protection("0214", len(garde) + len(reste)), detective)):
         migration = next((R / "supabase/migrations").glob(f"{numero}_*.sql"), None)
         if migration is None:
             print(f"pas de migration {numero}")

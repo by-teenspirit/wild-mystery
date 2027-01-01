@@ -6,6 +6,7 @@
  "_aSignaler": "« L'Atelier des Poké Balls » de Samaragd porte le genre « Saloon », comme « Le Galopa Doré » de Pyrite. C'est relevé tel quel, sans correction : le texte du sujet est celui de Callista, et un atelier étiqueté saloon est peut-être voulu.",
  "_protection": "LA POLICE, LES CASERNES, LES RANGERS ET LES LABORATOIRES portent leurs métiers depuis le 31 décembre 2026. Ils viennent de `data/metiers.json`, et `outils/annexe-metiers.py --verifier` refuse qu'ils s'en écartent.",
  "_ecuries": "LES SIX ÉCURIES DU GRAND PRIX sont aussi des lieux, depuis le 28 décembre 2026 : « ajoute ces métiers possibles dans le bottin des métiers ». Elles ne viennent pas d'un sujet « Liste des commerces et lieux » mais de `data/region.json`, où chaque écurie dit sa ville. Avec les lieux de `_protection`, ce sont les seuls qui portent `metiers` : les métiers possibles, que le bottin affiche même quand personne n'y travaille.",
+ "_arenes": "LES ARÈNES ET LES COLOSSEUMS, pour le seul bottin des métiers (1er janvier 2027). À PART DES VILLES : la Station-Service et l'Île Ténèbra n'ont pas de sujet « Liste des commerces et lieux », et `villes` sert aussi aux logements. Ils viennent de `data/metiers.json`.",
  "villes": [
   {
    "nom": "Pyrite",
@@ -19,8 +20,8 @@
     { "nom": "Le Métang Fumé", "genre": "restaurant miteux" },
     { "nom": "Le Jackpot de Ténéfix", "genre": "grand casino" },
     { "nom": "La Station Pharamp", "genre": "station électrique" },
-    { "nom": "Écurie Entei", "genre": "écurie de monoplace", "metiers": ["Pilote", "Coach de performance / kiné", "Coach mental", "Ingénieur de course / simulateur"] },
-    { "nom": "Le bureau du shérif", "genre": "police", "metiers": ["Shérif", "Adjoint en chef", "Adjoints", "Volontaires du désert"] },
+    { "nom": "Écurie Entei", "genre": "écurie de monoplace", "metiers": ["Premier pilote", "Second pilote", "Coach de performance / kiné", "Coach mental", "Ingénieur de course / simulateur"] },
+    { "nom": "Le bureau du shérif", "genre": "police", "metiers": ["Shérif", "Adjoint en chef", "Adjoints", "Volontaires du désert", "Détectives privés"] },
     { "nom": "La caserne des Dunes", "genre": "caserne", "metiers": ["Chef de caserne", "Chefs d'équipe", "Pompiers et secouristes", "Recrues"] }
    ]
   },
@@ -36,7 +37,7 @@
     { "nom": "Le Noctali Sky Lounge", "genre": "bar panoramique" },
     { "nom": "L'Arcade Motisma", "genre": "espace jeux vidéos" },
     { "nom": "Le Palais des Cristaux", "genre": "musée artistique" },
-    { "nom": "Écurie Raikou", "genre": "écurie de monoplace", "metiers": ["Pilote", "Coach de performance / kiné", "Coach mental", "Ingénieur de course / simulateur"] },
+    { "nom": "Écurie Raikou", "genre": "écurie de monoplace", "metiers": ["Premier pilote", "Second pilote", "Coach de performance / kiné", "Coach mental", "Ingénieur de course / simulateur"] },
     { "nom": "La sécurité de la Tour", "genre": "police", "metiers": ["Directeur de la sécurité", "Policier de liaison", "Chefs d'étage", "Agents de sécurité"] },
     { "nom": "La caserne haute", "genre": "caserne", "metiers": ["Chef de caserne", "Chefs d'équipe", "Pompiers et secouristes", "Recrues"] }
    ]
@@ -53,7 +54,7 @@
     { "nom": "Le Ranch Tiboudet", "genre": "ranch équestre" },
     { "nom": "Le Bazar de Miaouss", "genre": "marché hebdomadaire" },
     { "nom": "Le Ronflex Resort", "genre": "hôtel" },
-    { "nom": "Écurie Boréas", "genre": "écurie de moto", "metiers": ["Pilote", "Préparateur physique", "Préparateur mental", "Coach de pilotage / performance"] },
+    { "nom": "Écurie Boréas", "genre": "écurie de moto", "metiers": ["Premier pilote", "Second pilote", "Préparateur physique", "Préparateur mental", "Coach de pilotage / performance"] },
     { "nom": "Le commissariat central", "genre": "police", "metiers": ["Commissaire", "Capitaine", "Inspecteurs et brigadiers", "Agents et recrues"] },
     { "nom": "La caserne centrale", "genre": "caserne", "metiers": ["Chef de caserne", "Chefs d'équipe", "Pompiers et secouristes", "Recrues"] },
     { "nom": "La base ranger", "genre": "rangers", "metiers": ["Ranger en chef", "Responsable de la base", "Rangers", "Élèves rangers"] }
@@ -71,7 +72,7 @@
     { "nom": "La Soupape", "genre": "hôtel" },
     { "nom": "Le Purgatoire", "genre": "discothèque & sous-sol illégal" },
     { "nom": "Le Smogogo", "genre": "bar" },
-    { "nom": "Écurie Fulguris", "genre": "écurie de moto", "metiers": ["Pilote", "Préparateur physique", "Préparateur mental", "Coach de pilotage / performance"] },
+    { "nom": "Écurie Fulguris", "genre": "écurie de moto", "metiers": ["Premier pilote", "Second pilote", "Préparateur physique", "Préparateur mental", "Coach de pilotage / performance"] },
     { "nom": "Les Veilleurs", "genre": "police", "metiers": ["Conseil des Veilleurs", "Porte-parole", "Veilleurs de quartier", "Guetteurs du métro"] },
     { "nom": "La caserne souterraine", "genre": "caserne", "metiers": ["Chef de caserne", "Chefs d'équipe", "Pompiers et secouristes", "Recrues"] }
    ]
@@ -88,7 +89,7 @@
     { "nom": "La Jetée des Retrouvailles", "genre": "balade populaire" },
     { "nom": "L'Anse Dorée", "genre": "plage de sable fin" },
     { "nom": "L'Auberge du P'tit Matelot", "genre": "auberge ancienne" },
-    { "nom": "Écurie Suicune", "genre": "écurie de monoplace", "metiers": ["Pilote", "Coach de performance / kiné", "Coach mental", "Ingénieur de course / simulateur"] },
+    { "nom": "Écurie Suicune", "genre": "écurie de monoplace", "metiers": ["Premier pilote", "Second pilote", "Coach de performance / kiné", "Coach mental", "Ingénieur de course / simulateur"] },
     { "nom": "La police du port", "genre": "police", "metiers": ["Capitaine du port", "Chefs de quart", "Garde-côtes et douaniers", "Matelots en formation"] },
     { "nom": "La caserne du port", "genre": "caserne", "metiers": ["Chef de caserne", "Chefs d'équipe", "Pompiers et secouristes", "Recrues"] },
     { "nom": "L'antenne du littoral", "genre": "rangers", "metiers": ["Responsable de l'antenne", "Rangers", "Élèves rangers"] }
@@ -107,10 +108,60 @@
     { "nom": "Le Pain Doré", "genre": "boulangerie-pâtisserie" },
     { "nom": "Le Pont des Amours", "genre": "pont animé" },
     { "nom": "Le Laboratoire du Professeur Syrus", "genre": "laboratoire", "metiers": ["Assistant du professeur", "Chercheurs", "Étudiants"] },
-    { "nom": "Écurie Démétéros", "genre": "écurie de moto", "metiers": ["Pilote", "Préparateur physique", "Préparateur mental", "Coach de pilotage / performance"] },
+    { "nom": "Écurie Démétéros", "genre": "écurie de moto", "metiers": ["Premier pilote", "Second pilote", "Préparateur physique", "Préparateur mental", "Coach de pilotage / performance"] },
     { "nom": "Les gardes champêtres", "genre": "police", "metiers": ["Garde-chef", "Gardes champêtres", "Habitants volontaires"] },
     { "nom": "La caserne des volontaires", "genre": "caserne", "metiers": ["Chef élu", "Anciens", "Volontaires", "Volontaires en formation"] },
     { "nom": "L'antenne de la forêt", "genre": "rangers", "metiers": ["Responsable de l'antenne", "Rangers", "Élèves rangers"] }
+   ]
+  }
+ ],
+ "arenes": [
+  {
+   "nom": "Pyrite",
+   "lieux": [
+    { "nom": "L'arène Roche", "genre": "arène", "metiers": ["Champion de l'arène", "Second du champion", "Dresseurs maison", "Arbitres et soigneurs"] }
+   ]
+  },
+  {
+   "nom": "Tour Titanite",
+   "lieux": [
+    { "nom": "L'arène Vol et le Colosseum de Titanite", "genre": "arène et colosseum", "metiers": ["Champion de l'arène", "Champion du Colosseum", "Second des champions", "Dresseurs maison", "Arbitres et soigneurs"] }
+   ]
+  },
+  {
+   "nom": "Phénacit",
+   "lieux": [
+    { "nom": "Le Colosseum de Phénacit", "genre": "colosseum", "metiers": ["Champion du Colosseum", "Second du champion", "Dresseurs maison", "Arbitres et soigneurs"] }
+   ]
+  },
+  {
+   "nom": "Suerebe",
+   "lieux": [
+    { "nom": "L'arène Acier et le Colosseum de Targare", "genre": "arène et colosseum", "metiers": ["Champion de l'arène", "Champion du Colosseum", "Second des champions", "Dresseurs maison", "Arbitres et soigneurs"] }
+   ]
+  },
+  {
+   "nom": "Port-Amarée",
+   "lieux": [
+    { "nom": "L'arène Eau et le Colosseum de Rhode", "genre": "arène et colosseum", "metiers": ["Champion de l'arène", "Champion du Colosseum", "Second des champions", "Dresseurs maison", "Arbitres et soigneurs"] }
+   ]
+  },
+  {
+   "nom": "Samaragd",
+   "lieux": [
+    { "nom": "L'arène Plante", "genre": "arène", "metiers": ["Champion de l'arène", "Second du champion", "Dresseurs maison", "Arbitres et soigneurs"] }
+   ]
+  },
+  {
+   "nom": "Station-Service",
+   "lieux": [
+    { "nom": "L'arène Feu", "genre": "arène", "metiers": ["Champion de l'arène", "Second du champion", "Dresseurs maison", "Arbitres et soigneurs"] }
+   ]
+  },
+  {
+   "nom": "Île Ténèbra",
+   "lieux": [
+    { "nom": "L'arène Ténèbres", "genre": "arène", "metiers": ["Champion de l'arène", "Second du champion", "Dresseurs maison", "Arbitres et soigneurs"] }
    ]
   }
  ]

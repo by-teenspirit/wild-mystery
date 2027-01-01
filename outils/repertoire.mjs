@@ -1428,7 +1428,17 @@ console.log("\n── les bottins ──");
 
   // ── les métiers ──────────────────────────────────────────────────
   vu = await aller("metiers");
-  const LIEUX_JSON = JSON.parse(readFileSync(`${R}data/lieux.json`, "utf8")).villes;
+  //  LES ARÈNES S'AJOUTENT À LEUR VILLE, et deux villes n'ont qu'elles.
+  const BRUT = JSON.parse(readFileSync(`${R}data/lieux.json`, "utf8"));
+  const LIEUX_JSON = BRUT.villes.map((v) => ({
+    ...v,
+    nom: v.nom === "Phenacit" ? "Phénacit" : v.nom,
+  }));
+  for (const a of BRUT.arenes) {
+    const la = LIEUX_JSON.find((v) => v.nom === a.nom);
+    if (la === undefined) LIEUX_JSON.push(a);
+    else la.lieux = [...la.lieux, ...a.lieux];
+  }
   ok(
     "les villes du forum sont là, dans l'ordre du fichier",
     JSON.stringify(vu.villes.map((v) => v.nom)) ===
@@ -1452,7 +1462,8 @@ console.log("\n── les bottins ──");
     vu.villes.slice(0, -1).every((v) =>
       v.lieux.every((l) =>
         l.gens.every(([qui, metier]) =>
-          JSON.stringify(travail.get(qui)) === JSON.stringify([metier, v.nom, l.nom])
+          JSON.stringify(travail.get(qui)) ===
+            JSON.stringify([metier, v.nom === "Phénacit" ? "Phenacit" : v.nom, l.nom])
         )
       )
     ) && vu.villes.flatMap((v) => v.lieux.flatMap((l) => l.gens)).length === TOUS.length,

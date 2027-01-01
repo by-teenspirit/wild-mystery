@@ -1,6 +1,6 @@
 {
  "_": "Les métiers de Rhode, ville par ville (31 décembre 2026). La police, les casernes et les rangers d'abord (maquette validée par Callista), puis, le même jour, « une annexe des métiers avec les écuries, les arènes, les scientifiques ». Source de l'annexe 16 (outils/annexe-metiers.py), des places du bottin des rôles (0212 et 0213) et des métiers de data/lieux.json. QUI TIENT UNE PLACE N'EST PAS ICI : le staff l'écrit dans le coin du staff.",
- "_places": "Sans rien : une seule place. `plusieurs` : autant de personnages qu'il en vient. `pnj` : tenue par le staff. `role` : la place existe déjà au bottin sous cette clé (les champions), on ne la crée pas deux fois.",
+ "_places": "Sans rien : une seule place. `plusieurs` : autant de personnages qu'il en vient. `pnj` : tenue par le staff. `role` : la place existe déjà au bottin sous cette clé (les champions), on ne la crée pas deux fois. `lot` : la migration qui crée la place, quand elle est venue après les 0212 et 0213.",
  "chapo": "Où travailler à Rhode, ville par ville : police, casernes, rangers, écuries du Grand Prix, arènes et laboratoires. Qui fait quoi, et quelles places sont encore libres.",
  "proposer": {
   "titre": "Tu as une meilleure idée ? Propose-la",
@@ -73,6 +73,12 @@
        "titre": "Volontaires du désert",
        "dit": "Des habitants qu'on appelle quand il manque du monde.",
        "plusieurs": true
+      },
+      {
+       "titre": "Détectives privés",
+       "dit": "Mènent leurs propres enquêtes, et aident le shérif quand ça les arrange.",
+       "plusieurs": true,
+       "lot": "0214"
       }
      ],
      "espece": 128,

@@ -71,6 +71,12 @@ export function villesDepuis(brut: unknown): VilleConnue[] {
   });
 }
 
+/** Les arènes et les colosseums, ville par ville (1er janvier 2027) : pour
+ *  le seul bottin des métiers, parce qu'on n'y habite pas. */
+export function arenesDepuis(brut: unknown): VilleConnue[] {
+  return villesDepuis({ villes: champ(brut, "arenes") });
+}
+
 export type TypeDeLogement = {
   readonly nom: string;
   readonly pluriel: string;
@@ -247,6 +253,8 @@ export type Savoir = {
   readonly retenus: readonly VisageRetenu[];
   readonly reservations: readonly Reservation[];
   readonly villes: readonly VilleConnue[];
+  /** Les arènes, pour le bottin des métiers. */
+  readonly arenes?: readonly VilleConnue[];
   readonly logements: Logements;
   /** Les prénoms et noms gardés par le staff (0204). */
   readonly nomsReserves?: readonly NomReserve[];
@@ -507,6 +515,12 @@ export type VilleDesMetiers = {
   readonly lieux: readonly LieuDuBottin[];
 };
 
+/** Les données suivent le nom du forum, « Phenacit » ; les textes de
+ *  Callista écrivent « Phénacit », et c'est eux qu'on affiche. */
+export function nomAvecAccent(ville: string): string {
+  return ville === "Phenacit" ? "Phénacit" : ville;
+}
+
 /** Qui travaille où, ville par ville, lieux vides compris.
  *
  *  LA CLÉ EST LE COUPLE VILLE + LIEU : « Le Ronflex Resort » existe à
@@ -518,21 +532,35 @@ export type VilleDesMetiers = {
 export function bottinDesMetiers(
   gens: readonly PersonnageDuRepertoire[],
   villes: readonly VilleConnue[],
+  arenes: readonly VilleConnue[] = [],
 ): readonly VilleDesMetiers[] {
   const actifs = gens.filter((p) => p.metier !== "")
     .sort((a, b) => parOrdre(a.nom, b.nom));
   const places = new Set<PersonnageDuRepertoire>();
-  const sortie: VilleDesMetiers[] = villes.map((v) => ({
-    nom: v.nom,
-    lieux: v.lieux.map((l) => {
-      const siens = actifs.filter((p) =>
-        cleDuNom(p.villeDuMetier) === cleDuNom(v.nom) &&
-        cleDuNom(p.lieuDuMetier) === cleDuNom(l.nom)
-      );
+  const ranger = (v: VilleConnue, estLa: (p: PersonnageDuRepertoire, l: string) => boolean) =>
+    v.lieux.map((l) => {
+      const siens = actifs.filter((p) => !places.has(p) && estLa(p, l.nom));
       for (const p of siens) places.add(p);
       return { ...l, metiers: l.metiers ?? [], gens: siens };
-    }),
+    });
+  const sortie: VilleDesMetiers[] = villes.map((v) => ({
+    nom: nomAvecAccent(v.nom),
+    lieux: ranger(v, (p, l) =>
+      cleDuNom(p.villeDuMetier) === cleDuNom(v.nom) &&
+      cleDuNom(p.lieuDuMetier) === cleDuNom(l)),
   }));
+  //  UNE ARÈNE SE RECONNAÎT À SA VILLE : « Arène, Île Ténébra » s'écrit à la
+  //  main sur la fiche, et il n'y a qu'une arène par ville.
+  for (const v of arenes) {
+    const lieux = ranger(v, (p) => {
+      const ou = cleDuNom(`${p.lieuDuMetier} ${p.villeDuMetier}`);
+      return /\b(arene|colosseum)\b/.test(ou) && ou.includes(cleDuNom(v.nom));
+    });
+    const i = sortie.findIndex((x) => cleDuNom(x.nom) === cleDuNom(v.nom));
+    const la = sortie[i];
+    if (la === undefined) sortie.push({ nom: v.nom, lieux });
+    else sortie[i] = { ...la, lieux: [...la.lieux, ...lieux] };
+  }
   const ailleurs = new Map<string, PersonnageDuRepertoire[]>();
   for (const p of actifs) {
     if (places.has(p)) continue;

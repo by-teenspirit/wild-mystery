@@ -14,7 +14,7 @@ select ok(jsonb_array_length(les_roles()) >= 40, 'LES PLACES SONT LÀ, lisibles 
 select is((select r->>'pnj' from jsonb_array_elements(les_roles()) r where r->>'cle' = 'ombre:boss'), 'true', 'LE BOSS NE SE JOUE PAS');
 select is((select r->>'plusieurs' from jsonb_array_elements(les_roles()) r where r->>'cle' = 'ombre:sbires'), 'true', 'LES SBIRES PRENNENT AUTANT DE MONDE QU''IL EN VIENT');
 select is((select r->'tenus'->0->>'qui' from jsonb_array_elements(les_roles()) r where r->>'cle' = 'ombre:admin-premier'), 'Plumtys', 'LES RÉSERVATIONS DÉJÀ CONNUES SONT POSÉES');
-select is((select count(*)::int from jsonb_array_elements(les_roles()) r where r->>'famille' = 'protection'), 128, 'LES MÉTIERS DE RHODE SONT AU BOTTIN (0212, 0213)');
+select is((select count(*)::int from jsonb_array_elements(les_roles()) r where r->>'famille' = 'protection'), 129, 'LES MÉTIERS DE RHODE SONT AU BOTTIN (0212 à 0214)');
 select throws_ok($$ select * from role_tenu $$, '42501', NULL, 'LA TABLE NE SE LIT PAS EN DIRECT');
 select is(visages_reserves(), '[]'::jsonb, 'aucun visage réservé pour commencer');
 reset role;

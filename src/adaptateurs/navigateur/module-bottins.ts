@@ -187,7 +187,11 @@ function poserLaPhoto(
 ): void {
   //  STATION SERVICE a sa photo sans être dans `data/lieux.json` : une
   //  ville décrite par `data/logements.json` y a droit aussi.
-  if (images === null || (!habitable && !s.villes.some((v) => v.nom === ville))) return;
+  if (
+    images === null ||
+    (!habitable &&
+      ![...s.villes, ...(s.arenes ?? [])].some((v) => cleDuNom(v.nom) === cleDuNom(ville)))
+  ) return;
   const nom = cleDuNom(ville).replaceAll(" ", "-");
   tete.classList.add("wm-bottin-tete-ville--photo");
   tete.style.setProperty("--photo", `url("${images}zones/${nom}.jpg")`);
@@ -365,7 +369,7 @@ function pageDesVisages(doc: Document, s: Savoir): HTMLElement {
 }
 
 function pageDesMetiers(doc: Document, s: Savoir, images: string | null): HTMLElement {
-  const villes = bottinDesMetiers(s.personnages, s.villes);
+  const villes = bottinDesMetiers(s.personnages, s.villes, s.arenes);
   let ville = "";
   const filtre = choix(
     doc,

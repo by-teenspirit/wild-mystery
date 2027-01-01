@@ -1,5 +1,6 @@
 import { assertEquals } from "@std/assert";
 import {
+  arenesDepuis,
   bottinDesHabitations,
   bottinDesMetiers,
   bottinDesMulticomptes,
@@ -143,7 +144,11 @@ Deno.test("LES ÉCURIES DU GRAND PRIX SONT DES LIEUX, avec leurs métiers possib
     const lieu = villes.find((v) => v.nom === ec.ville)?.lieux.find((l) => l.nom === ec.nom);
     assertEquals(
       lieu?.metiers,
-      ["Pilote", ...ec.encadrement.map((r: { role: string }) => r.role)],
+      [
+        "Premier pilote",
+        "Second pilote",
+        ...ec.encadrement.map((r: { role: string }) => r.role),
+      ],
       `${ec.nom} est un lieu de ${ec.ville}, avec ses métiers`,
     );
   }
@@ -506,4 +511,30 @@ Deno.test("LA FICHE PRÉVIENT QUI ÉCRIT UN NOM GARDÉ, sauf la personne attendu
   assertEquals(verdictDuNom("Jeanne", [], GARDES), null);
   assertEquals(verdictDuNom("", [], GARDES), null);
   assertEquals(nomsGardesDepuis([{ sorte: "prenom", nom: "Lune", pour: "x" }]), []);
+});
+
+Deno.test("UN CHAMPION EST DANS SON ARÈNE, même écrite à la main sur sa fiche", async () => {
+  const brut = await lire("data/lieux.json");
+  const arenes = arenesDepuis(brut);
+  assertEquals(arenes.length, 8, "les six villes, la Station-Service et l'Île Ténèbra");
+  const ozias = p("Ozias", {
+    metier: "Champion de l'Arène Ténèbres",
+    lieuDuMetier: "Arène, Île Ténébra",
+    villeDuMetier: "",
+  });
+  const v = bottinDesMetiers([ozias, NORA], villesDepuis(brut), arenes);
+  assertEquals(v.map((x) => x.nom), [
+    "Pyrite",
+    "Tour Titanite",
+    "Phénacit",
+    "Suerebe",
+    "Port-Amarée",
+    "Samaragd",
+    "Station-Service",
+    "Île Ténèbra",
+  ]);
+  assertEquals(v.at(-1)?.lieux.map((l) => [l.nom, l.gens.map((g) => g.nom)]), [
+    ["L'arène Ténèbres", ["Ozias"]],
+  ]);
+  assertEquals(v[0]?.lieux.at(-1)?.nom, "L'arène Roche");
 });

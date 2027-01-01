@@ -45,9 +45,9 @@ from roles import cle, tenus_des_ecuries  # noqa: E402
 SLUG = "les-metiers-de-rhode"
 SERVICES = {"police": "Police", "caserne": "Caserne", "rangers": "Rangers",
             "ecurie": "Écurie", "arene": "Arène", "science": "Sciences"}
-#  Les services dont `lieux.json` porte les métiers. Les écuries y étaient
-#  avant (data/region.json), et les arènes ne sont pas des commerces.
-DES_LIEUX = ("police", "caserne", "rangers", "science")
+#  Les services qui sont des lieux d'une ville. Les arènes sont à part, sous
+#  `arenes` : deux d'entre elles sont hors des six villes.
+DES_LIEUX = ("police", "caserne", "rangers", "science", "ecurie")
 #  La ville de l'annexe → son nom dans `lieux.json`, qui suit les sujets.
 NOMS_DES_LIEUX = {"Phénacit": "Phenacit"}
 
@@ -257,17 +257,18 @@ def corps():
 
 def lieux_en_retard():
     """Les services qui manquent à `lieux.json`, ou dont les métiers ont bougé."""
-    par_ville = {v["nom"]: {x["nom"]: x for x in v["lieux"]} for v in lire("lieux.json")["villes"]}
+    les_lieux = lire("lieux.json")
+    par_ville = {v["nom"]: {x["nom"]: x for x in v["lieux"]} for v in les_lieux["villes"]}
+    arenes = {x["nom"]: x for v in les_lieux["arenes"] for x in v["lieux"]}
     retard = []
     for v in lire("metiers.json")["villes"]:
-        la = par_ville.get(NOMS_DES_LIEUX.get(v["nom"], v["nom"]))
-        if la is None:
-            continue
+        la = par_ville.get(NOMS_DES_LIEUX.get(v["nom"], v["nom"]), {})
         for s, x in v["services"].items():
-            if "places" not in x or s not in DES_LIEUX:
+            if "places" not in x or s not in (*DES_LIEUX, "arene"):
                 continue
             metiers = [p["titre"] for p in x["places"] if not p.get("pnj")]
-            if la.get(x["nom"], {}).get("metiers") != metiers:
+            ou = arenes if s == "arene" else la
+            if ou.get(x["nom"], {}).get("metiers") != metiers:
                 retard.append(f"{v['nom']} · {x['nom']}")
     return retard
 

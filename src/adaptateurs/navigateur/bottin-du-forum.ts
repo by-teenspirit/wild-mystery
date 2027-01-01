@@ -15,6 +15,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import {
+  arenesDepuis,
   logementsDepuis,
   nomsReservesDepuis,
   reservationsDepuis,
@@ -62,6 +63,7 @@ export async function lireLeBottin(s: SourcesDuBottin): Promise<Savoir> {
     nomsReserves: nomsReservesDepuis(noms),
     roles: rolesDepuis(roles),
     villes: villesDepuis(lieux),
+    arenes: arenesDepuis(lieux),
     logements: logementsDepuis(logements),
   };
 }
