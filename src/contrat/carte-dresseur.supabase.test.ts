@@ -393,6 +393,9 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
   //  une pension au nom d'un autre ou fermait la sienne ; `est_staff`
   //  demande un jeton par nature, et le panneau le lui donne.
   assertEquals(vu.split("\n").map((l) => l.trim()).filter((l) => l !== ""), [
+    //  `arbre_de` et `famille_sur_le_forum` (0209) : la fiche de liens
+    //  publiée les lit, un invité aussi. Seulement les arbres montrés.
+    "arbre_de",
     //  `breche_ouverte` (0180) : l'accueil et la zone l'annoncent aux
     //  invités aussi. La région, la zone, deux dates ; ce qui est à moi
     //  (entrées, formes) demande un jeton.
@@ -408,6 +411,7 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     "defi_du_sujet",
     //  Qui l'on peut défier : pseudo, compte, et combien de Pokémon.
     "dresseurs_a_defier",
+    "famille_sur_le_forum",
     //  `infobulles` (0096) : elle rend le palier, le nombre de badges
     //  et rien d'autre, pour les comptes dont la page parle déjà. La
     //  bulle de Forumactif s'ouvre pour un invité comme pour un
@@ -468,6 +472,9 @@ essai("AUCUNE AUTRE FONCTION `SECURITY DEFINER` N'EST OUVERTE À `anon`", async 
     //  fois. Il ne juge pas si l'ouverture est bonne : il oblige à la
     //  défendre par écrit, et la défense est dans la migration.
     "pensionnaires_du_sujet",
+    //  `portes_du_profil` (0210) : trois numéros de sujets que le forum
+    //  montre déjà à tout le monde. Rien d'autre ne sort.
+    "portes_du_profil",
     //  `refuge_du_mois` (0155) : les pensionnaires du mois de t215, sujet
     //  ouvert à tous — on regarde le refuge avant de s'inscrire. Espèce,
     //  niveau, prix, et le pseudo de qui a adopté : ce que le Maître du
