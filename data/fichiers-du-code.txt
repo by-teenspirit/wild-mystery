@@ -438,6 +438,7 @@ src/adaptateurs/navigateur/module-pagination.ts
 src/adaptateurs/navigateur/module-panneau-staff.ts
 src/adaptateurs/navigateur/module-pension.ts
 src/adaptateurs/navigateur/module-personnages.ts
+src/adaptateurs/navigateur/module-places-des-annexes.ts
 src/adaptateurs/navigateur/module-pnj.ts
 src/adaptateurs/navigateur/module-postes-des-roles.ts
 src/adaptateurs/navigateur/module-pre-lien.ts

@@ -47,6 +47,10 @@ import {
   poserLaProtection,
   suivreLesVilles,
 } from "../src/adaptateurs/navigateur/module-protection.ts";
+import {
+  PLACES_DES_ANNEXES,
+  poserLesPlacesDesAnnexes,
+} from "../src/adaptateurs/navigateur/module-places-des-annexes.ts";
 import { rolesDepuis } from "../src/navigateur/roles.ts";
 import { poserLesFiltres } from "../src/adaptateurs/navigateur/module-personnages.ts";
 import { poserLeQuestionnaire } from "../src/adaptateurs/navigateur/module-questionnaire.ts";
@@ -278,17 +282,30 @@ async function poserLeRepertoireAJour(): Promise<void> {
   });
 }
 //  L'ANNEXE 16 (0212) : qui tient quelle place. La page se lit déjà sans.
-async function poserLaProtectionAJour(): Promise<void> {
-  if (RACINE === null || document.querySelector("[data-wm-protection]") === null) return;
-  suivreLesVilles(document);
+//  Et les places des annexes 04, 06, 07 et 13, depuis le 1er janvier 2027.
+async function poserLesPlacesAJour(): Promise<void> {
+  if (RACINE === null) return;
   const acces = configDepuis(
     await fetch(`${RACINE}supabase.json`, { credentials: "omit" })
       .then((r) => (r.ok ? r.json() : null)),
   );
   if (acces === null) return;
-  poserLaProtection(document, rolesDepuis(await appeler(acces, "les_roles", {})));
+  const roles = rolesDepuis(await appeler(acces, "les_roles", {}));
+  poserLaProtection(document, roles);
+  poserLesPlacesDesAnnexes(document, roles);
 }
-poserLaProtectionAJour().catch(() => {});
+if (document.querySelector(`[data-wm-protection], ${PLACES_DES_ANNEXES}`) !== null) {
+  suivreLesVilles(document);
+  poserLesPlacesAJour().catch(() => {});
+  //  ON REVIENT SUR LA PAGE restée ouverte : une place a pu être donnée
+  //  entre-temps. Pas plus d'une lecture toutes les trente secondes.
+  let lu = Date.now();
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || Date.now() - lu < 30_000) return;
+    lu = Date.now();
+    poserLesPlacesAJour().catch(() => {});
+  });
+}
 
 poserLeRepertoireAJour().catch(() => direLEtat(document, "panne"));
 
