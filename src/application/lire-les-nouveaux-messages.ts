@@ -50,7 +50,6 @@
 // ════════════════════════════════════════════════════════════════════
 
 import { MOTIF_ANNONCE } from "./message-de-refus.ts";
-import { MOTS_POUR_UNE_RENCONTRE } from "../domaine/reponse-de-rp.ts";
 import type { Evenement } from "../domaine/cloture.ts";
 import { codeDepuisEmpreinte } from "../domaine/code.ts";
 import { lireLesDepots } from "../domaine/depot-en-pension.ts";
@@ -401,9 +400,9 @@ export class LireLesNouveauxMessages {
     });
   }
 
-  /** Reprend les messages refusés pour leur longueur, s'ils ont été
-   *  corrigés depuis (0211). Rend ceux qui l'ont été : les autres se
-   *  reliront au passage suivant. */
+  /** Reprend les messages refusés pour leur longueur (0211). Depuis le
+   *  1er janvier 2027 il n'y a plus de minimum : un refus des trois
+   *  derniers jours est repris tel quel, au passage suivant. */
   async reprendre(
     zone: ZoneSauvage,
     sujetId: number,
@@ -416,7 +415,6 @@ export class LireLesNouveauxMessages {
     for (const lue of await this.actions.actionsDuSujet(sujetId, depuis)) {
       if (!messageIds.includes(lue.messageId)) continue;
       if (lue.action.type !== "chercher" && lue.action.type !== "breche") continue;
-      if ((lue.mots ?? 0) < MOTS_POUR_UNE_RENCONTRE) continue;
       try {
         lignes.push(...await this.inscrireUneAction(zone, sujetId, lue, erreurs));
         repris.push(lue.messageId);
@@ -878,25 +876,12 @@ export class LireLesNouveauxMessages {
       return await this.resoudreUneFouille(lue, zone, joueurId, erreurs);
     }
 
-    //  ── CENT MOTS POUR CROISER UN POKÉMON ───────────────────────────
+    //  ── PLUS DE MINIMUM DE MOTS ─────────────────────────────────────
     //
-    //  « Cent mots minimum pour déclencher une rencontre » — le
-    //  règlement, et le jeu depuis le 27 décembre. La fouille, elle,
-    //  n'est pas une rencontre : elle n'a pas de minimum. Le refus est
-    //  posté sous le message, pour que le joueur sache pourquoi rien
-    //  n'est sorti.
-    if (
-      (lue.action.type === "breche" || lue.action.type === "chercher") &&
-      lue.mots !== undefined && lue.mots < MOTS_POUR_UNE_RENCONTRE
-    ) {
-      erreurs.push(
-        `message ${lue.messageId} : il faut ${MOTS_POUR_UNE_RENCONTRE} mots pour croiser ` +
-          `un Pokémon, et ton message en compte ${lue.mots}. Complète-le en l'éditant, ` +
-          `je le relirai dans les trois jours : pas besoin de reposter`,
-      );
-      await this.direLeRefus(lue, joueurId, erreurs, avant);
-      return { evenements: [], fouille: null };
-    }
+    //  « Annule le truc des 100 mots, c'est chiant » — 1er janvier 2027.
+    //  Les cent mots du 27 décembre refusaient des RP écrits, et un refus
+    //  suivi d'une édition laissait le joueur sans action. Une recherche
+    //  sort, quelle que soit la longueur du message.
 
     //  FOUILLER LA BRÈCHE, comme fouiller la zone : pas de minimum de mots.
     if (lue.action.type === "sonder") {

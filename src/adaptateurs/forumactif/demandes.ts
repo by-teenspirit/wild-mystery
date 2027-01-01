@@ -374,8 +374,8 @@ export type ActionLue = {
   readonly auteurId: number;
   readonly auteurPseudo: string;
   readonly action: Action;
-  /** Les mots du message (`motsDuMessage`), pour les cent mots d'une
-   *  rencontre. */
+  /** Les mots du message (`motsDuMessage`). Plus de minimum pour une
+   *  rencontre depuis le 1er janvier 2027 ; le compte reste lu. */
   readonly mots: number;
 };
 

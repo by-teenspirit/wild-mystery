@@ -148,8 +148,8 @@ Deno.test("une action est rattachée à son message et à son auteur", () => {
     auteurId: 4,
     auteurPseudo: "Compte de test",
     action: { type: "fouiller" },
-    //  LES MOTS DU MESSAGE, sans le marqueur : la règle des cent mots
-    //  d'une rencontre les lit (27 décembre).
+    //  LES MOTS DU MESSAGE, sans le marqueur : toujours comptés, même
+    //  sans minimum pour une rencontre (1er janvier 2027).
     mots: 4,
   });
 });

@@ -13,11 +13,6 @@ import { texteDuMessage } from "./entraide.ts";
 
 export const MOTS_D_UNE_REPONSE = 300;
 
-/** « Cent mots minimum pour déclencher une rencontre. En dessous, tu
- *  écris quand même, tu ne croises simplement personne. » — le règlement,
- *  porté au jeu le 27 décembre 2026. */
-export const MOTS_POUR_UNE_RENCONTRE = 100;
-
 /** Le corps, sans les citations des autres, mais avec les `<blockquote>`
  *  de mise en page.
  *

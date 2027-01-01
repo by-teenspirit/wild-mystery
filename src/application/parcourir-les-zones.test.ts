@@ -574,13 +574,15 @@ Deno.test("UN MESSAGE CORRIGÉ APRÈS UN REFUS SE RELIT, même si rien n'a boug�
   assertEquals((await c.registre.lignesDuSujet(7000, ANNA)).length, 1);
 });
 
-Deno.test("   et tant qu'il est trop court, il attend sans rien redire", async () => {
+Deno.test("   et un ancien refus pour manque de mots est repris tel quel", async () => {
+  //  Plus de minimum depuis le 1er janvier 2027 : un message refusé dans
+  //  les trois jours d'avant sort au passage suivant, même court.
   const refus = unARelire(8001, 7000);
   const c = monter([FORET], undefined, new Map([[9, 8001]]), refus);
-  unMessage(c, 40);
+  unMessage(c, 4);
   const bilan = await c.tache.executer();
-  assertEquals(refus.relus, []);
-  assertEquals((await c.registre.lignesDuSujet(7000, ANNA)).length, 0);
+  assertEquals(refus.relus, [8001]);
+  assertEquals((await c.registre.lignesDuSujet(7000, ANNA)).length, 1);
   assertEquals(bilan.erreurs, []);
 });
 

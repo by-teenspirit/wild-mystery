@@ -101,8 +101,8 @@ export type ActionLue = {
   readonly auteurPseudo: string;
   readonly action: Action;
   /** Les mots du message publié, sans citations ni marqueurs du jeu.
-   *  Absent quand l'adaptateur ne sait pas les compter : la règle des
-   *  cent mots ne s'applique alors pas. */
+   *  Absent quand l'adaptateur ne sait pas les compter. Plus aucune
+   *  action n'exige de minimum depuis le 1er janvier 2027. */
   readonly mots?: number;
 };
 
