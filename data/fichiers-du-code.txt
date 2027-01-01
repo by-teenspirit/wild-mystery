@@ -1176,6 +1176,7 @@ supabase/migrations/0211_un_message_corrige_se_relit.sql
 supabase/migrations/0212_la_police_les_casernes_et_les_rangers.sql
 supabase/migrations/0213_les_metiers_de_rhode.sql
 supabase/migrations/0214_les_detectives_prives.sql
+supabase/migrations/0215_phineas_a_la_base_erin_independante.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
