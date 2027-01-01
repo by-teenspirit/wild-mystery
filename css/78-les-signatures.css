@@ -186,5 +186,5 @@
 #modernbb .wm-codes-sig .wm-codes-fiche__nom{color:var(--wm-encre,#2e2018)}
 #modernbb .wm-codes-sig .wm-codes-fiche__dit{color:var(--wm-texte-doux,#6e5749)}
 #modernbb .wm-codes-sig__rendu{padding:16px 0 4px;border-top:1px solid var(--wm-bord-fin,#eadacd)}
-#modernbb .wm-codes-code--sig code:empty::before{content:"Le code s'affiche une fois la page chargée.";font-family:"Nunito Sans",system-ui,sans-serif;font-style:italic;color:#6e5749}
+#modernbb .wm-codes-code--sig code:empty::before{content:"Le code s'affiche une fois la page chargée.";font-family:"Nunito Sans",system-ui,sans-serif;font-style:italic;color:var(--wm-texte-doux,#6e5749)}
 @media (max-width:640px){#modernbb .wm-codes-sig{padding:12px 10px}}
