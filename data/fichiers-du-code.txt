@@ -1179,6 +1179,7 @@ supabase/migrations/0212_la_police_les_casernes_et_les_rangers.sql
 supabase/migrations/0213_les_metiers_de_rhode.sql
 supabase/migrations/0214_les_detectives_prives.sql
 supabase/migrations/0215_phineas_a_la_base_erin_independante.sql
+supabase/migrations/0216_arriver_avec_l_experience_de_son_niveau.sql
 supabase/ou-en-est-la-base.sql
 supabase/seeds/capacites.sql
 supabase/seeds/ct.sql
@@ -1204,6 +1205,7 @@ supabase/tests/garanties-demandes-de-rp.sql
 supabase/tests/garanties-droits.sql
 supabase/tests/garanties-duel-en-face.sql
 supabase/tests/garanties-duel-toute-l-equipe.sql
+supabase/tests/garanties-experience-de-son-niveau.sql
 supabase/tests/garanties-fiche-du-membre.sql
 supabase/tests/garanties-fiche-retrouvee.sql
 supabase/tests/garanties-gestes-et-evolutions.sql
