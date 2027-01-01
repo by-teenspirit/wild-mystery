@@ -586,6 +586,9 @@ async function monter(
     //  où elle ne vient pas du tout (sujet supprimé, forum en panne).
     sujetLent = 0,
     titreMuet = false,
+    //  La page que rend un sujet, et les sujets que liste `/f78`.
+    pageDuSujet = null,
+    fichesListees = [],
     //  Les cartes déjà postées dans `/f45`, chacune `{compte, sujet,
     //  titre}`. `null` fait répondre 404 — section absente ou forum
     //  qui ne répond pas.
@@ -1990,6 +1993,21 @@ async function monter(
       });
     }
 
+    //  ── LA LISTE DES FICHES DE LIENS ─────────────────────────────────
+    //  Ce qui départage une fiche supprimée d'un 404 passager.
+    if (u.pathname.startsWith("/f78")) {
+      demandes.push(u.pathname);
+      return route.fulfill({
+        contentType: "text/html; charset=utf-8",
+        body: `<html><body><ul>${
+          fichesListees.map((n) =>
+            `<li><a class="topictitle" href="/t${n}-fiche">Fiche</a></li>`
+          )
+            .join("")
+        }</ul></body></html>`,
+      });
+    }
+
     //  ── LA PAGE D'UN SUJET, POUR EN LIRE LE TITRE ────────────────────
     //
     //  `/t1450-` : c'est ce que la page va chercher quand on ajoute une
@@ -2001,14 +2019,18 @@ async function monter(
     if (sujet !== null) {
       demandes.push(u.pathname);
       const rendre = () =>
-        titreMuet ? route.fulfill({ status: 404, body: "" }) : route.fulfill({
-          contentType: "text/html; charset=utf-8",
-          //  L'ENTITÉ EST DANS LE DÉCOR EXPRÈS : Forumactif écrit
-          //  « L&#039;auberge », et l'afficher brut serait pire que
-          //  rien.
-          body:
-            `<html><head><title>L&#039;auberge du pont — Wild Mystery</title></head><body></body></html>`,
-        });
+        titreMuet
+          ? route.fulfill({ status: 404, body: "" })
+          : pageDuSujet !== null
+          ? route.fulfill({ contentType: "text/html; charset=utf-8", body: pageDuSujet })
+          : route.fulfill({
+            contentType: "text/html; charset=utf-8",
+            //  L'ENTITÉ EST DANS LE DÉCOR EXPRÈS : Forumactif écrit
+            //  « L&#039;auberge », et l'afficher brut serait pire que
+            //  rien.
+            body:
+              `<html><head><title>L&#039;auberge du pont — Wild Mystery</title></head><body></body></html>`,
+          });
       if (sujetLent > 0) return setTimeout(rendre, sujetLent);
       return rendre();
     }
@@ -4893,6 +4915,44 @@ const PUBLIEE_ET_CHANGEE = {
     JSON.stringify({ ...vu, ouvertures }),
   );
   await q.close();
+}
+
+{
+  //  « quand je clique sur mettre à jour, ça m'emporte dans mon RP »
+  //  (Xaden, 1er janvier) : le forum a redonné le numéro de sa fiche
+  //  supprimée à son RP. ET L'INVERSE : un 404 passager, quand la liste
+  //  montre encore le sujet, ne fait pas poster une deuxième fiche.
+  const page = (forum, contenu) =>
+    `<html><body><div class="wm-sujet__ariane"><a href="${forum}">ici</a></div>` +
+    `<div class="post" id="p15932"><div class="postprofile-name"><a href="/u42">Lui</a></div>` +
+    `<div class="content">${contenu}</div></div></body></html>`;
+  for (
+    const [quoi, reglages, attendu] of [
+      ["LE NUMÉRO REDONNÉ À UN RP NE SE PREND PLUS POUR LA FICHE", {
+        pageDuSujet: page("/f100-fleuve-paisible", "Un RP."),
+      }, "Publier ma fiche"],
+      ["une vraie fiche se met toujours à jour", {
+        pageDuSujet: page("/f78-repertoires-liens-rp", '<div class="wm-fdl">Moi</div>'),
+      }, "Mettre à jour ma fiche"],
+      ["UN « INTROUVABLE » PASSAGER NE FAIT PAS POSTER UNE DEUXIÈME FICHE", {
+        titreMuet: true,
+        fichesListees: [1500],
+      }, "Mettre à jour ma fiche"],
+    ]
+  ) {
+    const { q } = await monter({
+      lesLiens: LIENS,
+      etatDeLaFiche: PUBLIEE_ET_CHANGEE,
+      ...reglages,
+    });
+    await q.click('[data-wm-carnet-onglet="mes-liens"]');
+    await q.waitForTimeout(600);
+    const bouton = await q.evaluate(() =>
+      document.querySelector("[data-wm-liens-publier]")?.textContent?.trim()
+    );
+    dire(quoi, bouton === attendu, JSON.stringify({ bouton }));
+    await q.close();
+  }
 }
 
 {

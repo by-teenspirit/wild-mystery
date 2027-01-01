@@ -227,6 +227,31 @@ export function estSaFiche(moi: number | null, vu: PremierMessageVu): boolean {
     vu.ariane.some((h) => new RegExp(`^/f${FORUM_DES_FICHES}-`).test(h));
 }
 
+/** La liste du forum des fiches, où un sujet vivant figure. */
+export const ADRESSE_DES_FICHES = `/f${FORUM_DES_FICHES}-repertoires-liens-rp`;
+
+/** Ce sujet, qui répond, est-il autre chose que la fiche de `moi` ?
+ *
+ *  FORUMACTIF REDONNE LES NUMÉROS. Xaden supprime sa fiche, la dernière
+ *  créée, puis ouvre un RP : le RP reçoit le numéro de la fiche, 1060, et
+ *  celui de son message. « Quand je clique sur mettre à jour, ça
+ *  m'emporte dans mon RP » — 1er janvier. Un sujet qui répond ne prouve
+ *  donc rien : il faut regarder ce qu'il est.
+ *
+ *  DANS LE DOUTE, NON : une page qu'on ne sait pas lire garde la fiche
+ *  publiée, à tort on en ferait poster une deuxième. */
+export function estUnAutreSujet(moi: number, vu: PremierMessageVu): boolean {
+  if (vu.messageId === null || vu.auteurId === null) return false;
+  if (vu.auteurId !== moi) return true;
+  return !vu.estUneFiche &&
+    !vu.ariane.some((h) => new RegExp(`^/f${FORUM_DES_FICHES}-`).test(h));
+}
+
+/** La liste du forum montre-t-elle ce sujet ? */
+export function laListeMontre(html: string, sujetId: number): boolean {
+  return new RegExp(`/t${sujetId}-`).test(html);
+}
+
 /** Ce que le carnet sait déjà de la fiche. */
 export type CeQueLeCarnetSait = {
   readonly sujetId: number | null;

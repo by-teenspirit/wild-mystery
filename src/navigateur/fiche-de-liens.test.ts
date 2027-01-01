@@ -22,6 +22,7 @@ import {
   deplacer,
   envoiRecent,
   estSaFiche,
+  estUnAutreSujet,
   etatsDuBloc,
   FORUM_DES_FICHES,
   GENRES,
@@ -29,6 +30,7 @@ import {
   genresAAjouter,
   genresManquants,
   interrupteursDuMode,
+  laListeMontre,
   modeDeLHistoire,
   quoiFaireDeSaFiche,
   remplacerLaFiche,
@@ -198,6 +200,29 @@ Deno.test("SEUL L'AUTEUR RETROUVE SA FICHE, et seulement dans le forum des fiche
   assertEquals(estSaFiche(4, { ...SA_FICHE, ariane: ["/f7-presentations"] }), false);
   //  « /f780- » n'est pas f78.
   assertEquals(estSaFiche(4, { ...SA_FICHE, ariane: ["/f780-autre"] }), false);
+});
+
+Deno.test("LE NUMÉRO D'UNE FICHE SUPPRIMÉE, REDONNÉ À UN RP, N'EST PLUS LA FICHE", () => {
+  assertEquals(estUnAutreSujet(4, SA_FICHE), false);
+  const rp = {
+    ...SA_FICHE,
+    estUneFiche: false,
+    ariane: ["/f96-zones", "/f100-fleuve-paisible"],
+  };
+  assertEquals(estUnAutreSujet(4, rp), true);
+  //  La fiche de quelqu'un d'autre n'est pas la sienne.
+  assertEquals(estUnAutreSujet(5, SA_FICHE), true);
+  //  Abîmée mais dans son forum, ou déplacée mais entière : c'est elle.
+  assertEquals(estUnAutreSujet(4, { ...SA_FICHE, estUneFiche: false }), false);
+  assertEquals(estUnAutreSujet(4, { ...SA_FICHE, ariane: [] }), false);
+  //  Une page illisible ne prouve rien.
+  assertEquals(estUnAutreSujet(4, { ...rp, messageId: null }), false);
+  assertEquals(estUnAutreSujet(4, { ...rp, auteurId: null }), false);
+});
+
+Deno.test("LA LISTE DU FORUM MONTRE UN SUJET PAR SON NUMÉRO ENTIER", () => {
+  assertEquals(laListeMontre('<a href="/t1060-xaden">', 1060), true);
+  assertEquals(laListeMontre('<a href="/t10600-autre">', 1060), false);
 });
 
 Deno.test("UN MESSAGE INCONNU SE RETROUVE, UN ENVOI SE PUBLIE, UN MESSAGE CONNU NE FAIT RIEN", () => {

@@ -34,10 +34,14 @@ import type { ConfigSupabase } from "./registre.ts";
 import { appelerAvecLeJeton } from "./auth-supabase.ts";
 import { adresseDuSujet } from "../../navigateur/tableau-des-rp.ts";
 import {
+  ADRESSE_DES_FICHES,
   adresseDActualisation,
+  estUnAutreSujet,
   FORUM_DES_FICHES as FORUM_DU_DEPOT,
+  laListeMontre,
 } from "../../navigateur/fiche-de-liens.ts";
 import { signalerLaFicheEcrite } from "./fiche-ecrite.ts";
+import { premierMessageDe } from "./fiche-publiee.ts";
 import {
   ajouterLaCategorie,
   categoriesDansLOrdre,
@@ -97,16 +101,32 @@ export function adresseDePublication(e: EtatDeLaFiche | null): string {
 /** Le sujet de la fiche n'est plus sur le forum.
  *
  *  « J'ai supprimé ma fiche […] ça ne détecte pas le fait que je n'ai
- *  plus de sujet à mettre à jour » (31 décembre). Le forum répond 404
- *  pour un sujet supprimé. TOUTE AUTRE RÉPONSE, panne comprise, laisse
- *  la fiche publiée : à tort, on en ferait poster une deuxième. */
-export async function leSujetADisparu(
-  sujetId: number,
-  demander: (adresse: string) => Promise<{ status: number }> = (a) =>
-    fetch(a, { credentials: "same-origin" }),
-): Promise<boolean> {
-  return await demander(adresseDuSujet(sujetId)).then((r) => r.status === 404)
-    .catch(() => false);
+ *  plus de sujet à mettre à jour » (31 décembre). DEUX FAÇONS DE LE
+ *  SAVOIR :
+ *
+ *  · le sujet répond, mais c'est un autre (`estUnAutreSujet`) : le forum
+ *    a redonné son numéro ;
+ *  · il répond 404 ET la liste du forum des fiches ne le montre plus.
+ *    Le 404 seul ne suffit pas : quand on ouvre trop de pages d'affilée,
+ *    Forumactif répond « n'existe pas » pour des sujets bien vivants
+ *    (mesuré le 1er janvier), alors que les listes restent lisibles.
+ *
+ *  TOUTE AUTRE RÉPONSE, panne comprise, laisse la fiche publiée : à
+ *  tort, on en ferait poster une deuxième. */
+export async function leSujetADisparu(sujetId: number, moi: number): Promise<boolean> {
+  const demander = (adresse: string) => fetch(adresse, { credentials: "same-origin" });
+  try {
+    const r = await demander(adresseDuSujet(sujetId));
+    if (r.ok) {
+      const page = new DOMParser().parseFromString(await r.text(), "text/html");
+      return estUnAutreSujet(moi, premierMessageDe(page));
+    }
+    if (r.status !== 404) return false;
+    const liste = await demander(ADRESSE_DES_FICHES);
+    return liste.ok && !laListeMontre(await liste.text(), sujetId);
+  } catch {
+    return false;
+  }
 }
 
 /** L'état d'une fiche dont le sujet n'existe plus : à publier. */
@@ -728,7 +748,7 @@ export function poserLesLiens(r: ReglagesLiens): boolean {
     disparu = null;
     await relireLEtat();
     const sujet = etat?.sujetId ?? null;
-    if (etat === null || sujet === null || !await leSujetADisparu(sujet)) return;
+    if (etat === null || sujet === null || !await leSujetADisparu(sujet, r.forumUserId)) return;
     disparu = sujet;
     etat = sansSonSujet(etat);
     peindreLEtat();
