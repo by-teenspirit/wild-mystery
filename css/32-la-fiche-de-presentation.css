@@ -525,6 +525,42 @@
   min-width: 0;
 }
 
+/*  LA PLANCHE DES SMILEYS (1er janvier 2027) : une ligne à elle, dans la
+    barre. Au-delà de trois rangées elle défile, pour ne pas repousser le
+    texte qu'on écrit. */
+#modernbb .wmf-form__smileys {
+  display: flex;
+  overflow-y: auto;
+  max-height: 112px;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  padding-top: var(--wm-espace-4, 4px);
+  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
+  gap: var(--wm-espace-2, 2px);
+}
+
+#modernbb .wmf-form__smileys button.wmf-form__smiley {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+#modernbb .wmf-form__smileys button.wmf-form__smiley:hover,
+#modernbb .wmf-form__smileys button.wmf-form__smiley:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
 /*  ET LE CADRE DIT CE QU'IL ATTEND tant qu'aucune image n'y est.
     Sans ça, une fiche neuve n'a là qu'une adresse vide, et rien ne
     laisse deviner que c'est la place du visage.

@@ -250,6 +250,23 @@ ok(
   liens.every((l) => l.defile === "auto"),
   liens.map((l) => l.defile),
 );
+//  « On ne voit pas la barre dans les cases de description » (1er janvier) :
+//  sur Mac elle flotte, sauf si elle est dessinée.
+const barres = await p.evaluate(() =>
+  ["#classique", "#groupe"].map((q) => {
+    const e = document.querySelector(`${q} .wmp__lien-description`);
+    return [
+      getComputedStyle(e, "::-webkit-scrollbar").width,
+      getComputedStyle(e).scrollbarWidth,
+      getComputedStyle(e).scrollbarColor,
+    ].join();
+  })
+);
+ok(
+  "ET SA BARRE EST DESSINÉE, donc visible sans défiler, dans les deux modèles",
+  barres.every((b) => b === "6px,auto,auto"),
+  barres,
+);
 //  LE CAS QUI COMPTE : une description longue doit DÉBORDER, sinon on
 //  ne mesure rien. Un gabarit d'essai écrit court passerait sans rien
 //  prouver.
@@ -624,6 +641,45 @@ const frappe = await p.evaluate(async () => {
 });
 ok("le titre tapé part dans le message", frappe.ecrit, frappe);
 ok("et il y part en balise, donc il se relira", frappe.balise, frappe);
+
+console.log("\n── les smileys ──");
+const smileys = await p.evaluate(async () => {
+  const z = document.querySelector('#wm-prelien [data-wmp-zone="attentes"]');
+  const barre = z.previousElementSibling;
+  const b = [...barre.querySelectorAll(".wmf-form__balise")]
+    .find((x) => x.getAttribute("aria-label") === "Insérer un smiley");
+  if (b === undefined) return null;
+  z.textContent = "Deux joueurs";
+  z.focus();
+  getSelection().selectAllChildren(z);
+  getSelection().collapseToEnd();
+  b.click();
+  const planche = barre.querySelector(".wmf-form__smileys");
+  const large = planche.getBoundingClientRect().width / barre.getBoundingClientRect().width;
+  for (const s of ["🥳", "✨"]) {
+    [...planche.children].find((x) => x.textContent === s).click();
+  }
+  await new Promise((r) => setTimeout(r, 30));
+  const ecrit = globalThis.etatDuBrouillon.texte.match(/<wmp-attentes>([^<]*)/)?.[1];
+  b.click();
+  const ferme = barre.querySelector(".wmf-form__smileys") === null;
+  z.textContent = "";
+  z.dispatchEvent(new Event("input", { bubbles: true }));
+  const d = document.querySelector("#wm-prelien .wmp__lien-description [data-wmp-zone]");
+  const barreDuChamp = getComputedStyle(d, "::-webkit-scrollbar").width;
+  return { large, ecrit, ferme, barreDuChamp };
+});
+ok(
+  "et la barre d'une description se voit aussi pendant qu'on l'écrit",
+  smileys?.barreDuChamp === "6px",
+  smileys,
+);
+ok(
+  "« CE QUE J'ATTENDS » PREND DES SMILEYS, à l'endroit du curseur",
+  smileys?.ecrit === "Deux joueurs🥳✨",
+  smileys,
+);
+ok("la planche a sa ligne, et se referme", smileys?.large > 0.9 && smileys?.ferme, smileys);
 
 console.log("\n── on change de modèle sans rien perdre ──");
 const bascule = await p.evaluate(async () => {

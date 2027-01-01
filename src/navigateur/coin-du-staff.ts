@@ -581,48 +581,9 @@ export function nomDuSignalement(s: Readonly<Record<string, string>>, repli: str
 //  pas les images de Forumactif : ils passent tels quels dans le message
 //  copié, dans l'aperçu, et dans n'importe quel éditeur.
 
-export const SMILEYS = [
-  "😊",
-  "😄",
-  "😁",
-  "🥰",
-  "😍",
-  "😉",
-  "😎",
-  "🤩",
-  "🥳",
-  "😇",
-  "🤗",
-  "😌",
-  "😂",
-  "😅",
-  "🥹",
-  "😢",
-  "😮",
-  "🤔",
-  "😏",
-  "😈",
-  "❤️",
-  "💖",
-  "✨",
-  "🌟",
-  "🎉",
-  "🎊",
-  "🔥",
-  "🌙",
-  "🌸",
-  "🍀",
-  "👋",
-  "👏",
-  "🙌",
-  "💪",
-  "🙏",
-  "👀",
-  "⚡",
-  "🌊",
-  "🍂",
-  "❄️",
-] as const;
+//  LA LISTE EST DANS `smileys.ts` : la barre de mise en forme s'en sert aussi.
+
+export { SMILEYS } from "./smileys.ts";
 
 /** Pose `ajout` à la place de la sélection, et rend le texte et la place
  *  du curseur, juste après ce qu'on a posé. */

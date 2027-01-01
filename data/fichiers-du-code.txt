@@ -921,6 +921,8 @@ src/navigateur/signalement-bouton.test.ts
 src/navigateur/signalement-bouton.ts
 src/navigateur/signalement.test.ts
 src/navigateur/signalement.ts
+src/navigateur/smileys.test.ts
+src/navigateur/smileys.ts
 src/navigateur/sous-onglets.test.ts
 src/navigateur/sous-onglets.ts
 src/navigateur/sprite-net.test.ts

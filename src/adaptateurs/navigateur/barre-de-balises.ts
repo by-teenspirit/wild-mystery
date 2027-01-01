@@ -31,6 +31,8 @@
 //  différence entre les deux, et elle tient en deux fonctions.
 // ════════════════════════════════════════════════════════════════════
 
+import { SMILEYS } from "../../navigateur/smileys.ts";
+
 /** Ce que la barre a besoin de savoir faire d'une zone de saisie.
  *
  *  LES DEUX MÉTHODES DE SÉLECTION NE SONT PAS DU CONFORT. Ouvrir le
@@ -582,6 +584,60 @@ function ouvrirLAdresse(
   champ.focus();
 }
 
+/** Le bouton des smileys, et sa planche.
+ *
+ *  « Je trouve un peu dommage de ne pas pouvoir mettre de smiley ?
+ *  histoire de rendre le texte un peu plus "joyeux" ? » — un membre, sur
+ *  « Ce que j'attends » d'un pré-lien de groupe, 1er janvier 2027.
+ *
+ *  LA PLANCHE S'OUVRE DANS LA BARRE, sur sa propre ligne : la barre vit
+ *  tantôt dans une grille, tantôt dans une carte de hauteur fixe, et un
+ *  bloc posé à côté d'elle y prendrait la place d'une colonne. ELLE RESTE
+ *  OUVERTE : on en met souvent deux. */
+function boutonDesSmileys(doc: Document, zone: ZoneDeTexte, barre: HTMLElement): HTMLElement {
+  const bouton = el<HTMLButtonElement>(doc, "button", "wmf-form__balise");
+  bouton.type = "button";
+  bouton.title = "Insérer un smiley";
+  bouton.setAttribute("aria-label", "Insérer un smiley");
+  bouton.setAttribute("aria-expanded", "false");
+  bouton.appendChild(icone(
+    doc,
+    `<circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3" fill="none"/>` +
+      `<circle cx="5.8" cy="6.6" r="1"/><circle cx="10.2" cy="6.6" r="1"/>` +
+      `<path d="M5.2 9.8c.7 1.100 1.700 1.600 2.800 1.600s2.100-.5 2.800-1.600" ` +
+      `stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/>`,
+  ));
+  const fermer = (): void => {
+    barre.querySelector(".wmf-form__smileys")?.remove();
+    bouton.setAttribute("aria-expanded", "false");
+  };
+  bouton.addEventListener("mousedown", (e) => e.preventDefault());
+  bouton.addEventListener("click", () => {
+    if (bouton.getAttribute("aria-expanded") === "true") return fermer();
+    const planche = el(doc, "div", "wmf-form__smileys");
+    planche.setAttribute("role", "group");
+    planche.setAttribute("aria-label", "Les smileys");
+    for (const s of SMILEYS) {
+      const b = el<HTMLButtonElement>(doc, "button", "wmf-form__smiley", s);
+      b.type = "button";
+      b.setAttribute("aria-label", `Ajouter ${s}`);
+      //  LE CURSEUR NE PART PAS de la zone : le smiley se pose où il est.
+      b.addEventListener("mousedown", (e) => e.preventDefault());
+      b.addEventListener("click", () => zone.entourer(s, ""));
+      planche.appendChild(b);
+    }
+    planche.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      fermer();
+      bouton.focus();
+    });
+    barre.appendChild(planche);
+    bouton.setAttribute("aria-expanded", "true");
+  });
+  return bouton;
+}
+
 /** La barre de mise en forme d'une zone. À poser au-dessus d'elle.
  *
  *  `mousedown` EST ANNULÉ SUR CHAQUE BOUTON, ET C'EST TOUTE L'ASTUCE.
@@ -619,6 +675,7 @@ export function poserLaBarreDeBalises(doc: Document, zone: ZoneDeTexte): HTMLEle
     );
     barre.appendChild(bouton);
   }
+  barre.appendChild(boutonDesSmileys(doc, zone, barre));
 
   barre.appendChild(menu(
     doc,

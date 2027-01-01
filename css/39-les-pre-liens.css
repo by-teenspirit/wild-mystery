@@ -679,6 +679,66 @@
   line-height: 1.5;
 }
 
+/* ── 7 bis · la barre de défilement se voit ─────────────────────────
+
+   « On ne voit pas la barre dans les cases de description si le texte est
+   trop long pour chaque personnage » — un membre, 1er janvier 2027.
+
+   SUR MAC, UNE BARRE FLOTTE : elle n'apparaît qu'en défilant, et rien ne
+   disait qu'il y avait une suite. `::-webkit-scrollbar` la rend
+   permanente, comme pour les descriptions de forum (03). Les propriétés
+   standard, qui l'annuleraient, ne vont qu'à Firefox. */
+#modernbb .wmp :is(
+    .wmp__lien-description,
+    .wmp__lien-description [data-wmp-zone],
+    .wmp__infos,
+    .wmp__info > wmp-caractere,
+    .wmp__info > [data-wmp-zone]
+  )::-webkit-scrollbar {
+  width: 6px;
+}
+
+#modernbb .wmp :is(
+    .wmp__lien-description,
+    .wmp__lien-description [data-wmp-zone],
+    .wmp__infos,
+    .wmp__info > wmp-caractere,
+    .wmp__info > [data-wmp-zone]
+  )::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wmp :is(
+    .wmp__lien-description,
+    .wmp__lien-description [data-wmp-zone],
+    .wmp__infos,
+    .wmp__info > wmp-caractere,
+    .wmp__info > [data-wmp-zone]
+  )::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--wm-texte-doux, #6e5749);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  #modernbb .wmp :is(
+      .wmp__lien-description,
+      .wmp__lien-description [data-wmp-zone],
+      .wmp__infos,
+      .wmp__info > wmp-caractere,
+      .wmp__info > [data-wmp-zone]
+    ) {
+    scrollbar-color: var(--wm-texte-doux, #6e5749) var(--wm-fond-douce, #f3e1d2);
+    scrollbar-width: thin;
+  }
+}
+
+/*  Le texte ne touche pas la barre. Dans le formulaire, c'est le champ
+    qui défile, et il a déjà son rembourrage. */
+#modernbb .wmp:not(.wmp-form *) .wmp__lien-description {
+  padding-right: var(--wm-espace-4, 4px);
+}
+
 /* ── 8 · au téléphone ─────────────────────────────────────────────── */
 
 @media (max-width: 760px) {
@@ -1286,6 +1346,11 @@
 #modernbb .wmp-form .wmp__info--large > .wmf-form__balises {
   flex: 0 0 auto;
   margin-bottom: var(--wm-espace-6, 6px);
+}
+
+/*  La carte des informations ne grandit pas : une rangée, qui défile. */
+#modernbb .wmp-form .wmp__info--large .wmf-form__smileys {
+  max-height: 40px;
 }
 
 #modernbb .wmp-form .wmp__info--large > wmp-caractere {

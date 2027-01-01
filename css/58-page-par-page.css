@@ -1221,11 +1221,21 @@
     overflow-x: auto;
   }
 
+  /*  La planche des smileys ouverte : la barre se remet sur plusieurs
+      lignes, sinon elle serait au bout du défilement. */
+  #modernbb .wmf-form__balises:has(> .wmf-form__smileys) {
+    flex-wrap: wrap;
+  }
+
+  #modernbb .wmf-form__balises > .wmf-form__smileys {
+    flex: 1 0 100%;
+  }
+
   #modernbb .wmf-form__balises::-webkit-scrollbar {
     display: none;
   }
 
-  #modernbb .wmf-form__balises > * {
+  #modernbb .wmf-form__balises > :not(.wmf-form__smileys) {
     flex: none;
   }
 

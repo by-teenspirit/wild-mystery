@@ -32286,6 +32286,39 @@ body.wm-sombre #modernbb .wm-carnet__etape--faite::before,
   min-width: 0;
 }
 
+#modernbb .wmf-form__smileys {
+  display: flex;
+  overflow-y: auto;
+  max-height: 112px;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  padding-top: var(--wm-espace-4, 4px);
+  border-top: 1px solid var(--wm-bord-net, #d9c3b1);
+  gap: var(--wm-espace-2, 2px);
+}
+
+#modernbb .wmf-form__smileys button.wmf-form__smiley {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--wm-rayon-sm, 6px);
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+}
+
+#modernbb .wmf-form__smileys button.wmf-form__smiley:hover,
+#modernbb .wmf-form__smileys button.wmf-form__smiley:focus-visible {
+  border-color: var(--wm-accent-primaire, #275e7a);
+}
+
 #modernbb .wmf-form__fiche .wmf__cadre:not(:has(img))::before {
   display: flex;
   align-items: center;
@@ -35928,6 +35961,55 @@ body.wm-sombre #modernbb .wm-carnet__etape--faite::before,
   line-height: 1.5;
 }
 
+#modernbb .wmp :is(
+    .wmp__lien-description,
+    .wmp__lien-description [data-wmp-zone],
+    .wmp__infos,
+    .wmp__info > wmp-caractere,
+    .wmp__info > [data-wmp-zone]
+  )::-webkit-scrollbar {
+  width: 6px;
+}
+
+#modernbb .wmp :is(
+    .wmp__lien-description,
+    .wmp__lien-description [data-wmp-zone],
+    .wmp__infos,
+    .wmp__info > wmp-caractere,
+    .wmp__info > [data-wmp-zone]
+  )::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: var(--wm-fond-douce, #f3e1d2);
+}
+
+#modernbb .wmp :is(
+    .wmp__lien-description,
+    .wmp__lien-description [data-wmp-zone],
+    .wmp__infos,
+    .wmp__info > wmp-caractere,
+    .wmp__info > [data-wmp-zone]
+  )::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--wm-texte-doux, #6e5749);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  #modernbb .wmp :is(
+      .wmp__lien-description,
+      .wmp__lien-description [data-wmp-zone],
+      .wmp__infos,
+      .wmp__info > wmp-caractere,
+      .wmp__info > [data-wmp-zone]
+    ) {
+    scrollbar-color: var(--wm-texte-doux, #6e5749) var(--wm-fond-douce, #f3e1d2);
+    scrollbar-width: thin;
+  }
+}
+
+#modernbb .wmp:not(.wmp-form *) .wmp__lien-description {
+  padding-right: var(--wm-espace-4, 4px);
+}
+
 @media (max-width: 760px) {
   #modernbb .wmp {
     padding: var(--wm-espace-14, 14px);
@@ -36402,6 +36484,10 @@ body.wm-sombre #modernbb .wm-carnet__etape--faite::before,
 #modernbb .wmp-form .wmp__info--large > .wmf-form__balises {
   flex: 0 0 auto;
   margin-bottom: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wmp-form .wmp__info--large .wmf-form__smileys {
+  max-height: 40px;
 }
 
 #modernbb .wmp-form .wmp__info--large > wmp-caractere {
@@ -45799,11 +45885,19 @@ body.wm-sombre#modernbb .postbody .content .wm-prl__etat--libre {
     overflow-x: auto;
   }
 
+  #modernbb .wmf-form__balises:has(> .wmf-form__smileys) {
+    flex-wrap: wrap;
+  }
+
+  #modernbb .wmf-form__balises > .wmf-form__smileys {
+    flex: 1 0 100%;
+  }
+
   #modernbb .wmf-form__balises::-webkit-scrollbar {
     display: none;
   }
 
-  #modernbb .wmf-form__balises > * {
+  #modernbb .wmf-form__balises > :not(.wmf-form__smileys) {
     flex: none;
   }
 

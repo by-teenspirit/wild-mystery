@@ -7777,6 +7777,50 @@ ${demande}`;
     return () => observateur.disconnect();
   }
 
+  // src/navigateur/smileys.ts
+  var SMILEYS = [
+    "\u{1F60A}",
+    "\u{1F604}",
+    "\u{1F601}",
+    "\u{1F970}",
+    "\u{1F60D}",
+    "\u{1F609}",
+    "\u{1F60E}",
+    "\u{1F929}",
+    "\u{1F973}",
+    "\u{1F607}",
+    "\u{1F917}",
+    "\u{1F60C}",
+    "\u{1F602}",
+    "\u{1F605}",
+    "\u{1F979}",
+    "\u{1F622}",
+    "\u{1F62E}",
+    "\u{1F914}",
+    "\u{1F60F}",
+    "\u{1F608}",
+    "\u2764\uFE0F",
+    "\u{1F496}",
+    "\u2728",
+    "\u{1F31F}",
+    "\u{1F389}",
+    "\u{1F38A}",
+    "\u{1F525}",
+    "\u{1F319}",
+    "\u{1F338}",
+    "\u{1F340}",
+    "\u{1F44B}",
+    "\u{1F44F}",
+    "\u{1F64C}",
+    "\u{1F4AA}",
+    "\u{1F64F}",
+    "\u{1F440}",
+    "\u26A1",
+    "\u{1F30A}",
+    "\u{1F342}",
+    "\u2744\uFE0F"
+  ];
+
   // src/adaptateurs/navigateur/barre-de-balises.ts
   var BALISES = [
     {
@@ -8069,6 +8113,42 @@ ${demande}`;
     barre.after(boite);
     champ4.focus();
   }
+  function boutonDesSmileys(doc, zone, barre) {
+    const bouton4 = el8(doc, "button", "wmf-form__balise");
+    bouton4.type = "button";
+    bouton4.title = "Ins\xE9rer un smiley";
+    bouton4.setAttribute("aria-label", "Ins\xE9rer un smiley");
+    bouton4.setAttribute("aria-expanded", "false");
+    bouton4.appendChild(icone2(doc, `<circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3" fill="none"/><circle cx="5.8" cy="6.6" r="1"/><circle cx="10.2" cy="6.6" r="1"/><path d="M5.2 9.8c.7 1.100 1.700 1.600 2.800 1.600s2.100-.5 2.800-1.600" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/>`));
+    const fermer = () => {
+      barre.querySelector(".wmf-form__smileys")?.remove();
+      bouton4.setAttribute("aria-expanded", "false");
+    };
+    bouton4.addEventListener("mousedown", (e) => e.preventDefault());
+    bouton4.addEventListener("click", () => {
+      if (bouton4.getAttribute("aria-expanded") === "true") return fermer();
+      const planche = el8(doc, "div", "wmf-form__smileys");
+      planche.setAttribute("role", "group");
+      planche.setAttribute("aria-label", "Les smileys");
+      for (const s of SMILEYS) {
+        const b = el8(doc, "button", "wmf-form__smiley", s);
+        b.type = "button";
+        b.setAttribute("aria-label", `Ajouter ${s}`);
+        b.addEventListener("mousedown", (e) => e.preventDefault());
+        b.addEventListener("click", () => zone.entourer(s, ""));
+        planche.appendChild(b);
+      }
+      planche.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        e.preventDefault();
+        fermer();
+        bouton4.focus();
+      });
+      barre.appendChild(planche);
+      bouton4.setAttribute("aria-expanded", "true");
+    });
+    return bouton4;
+  }
   function poserLaBarreDeBalises(doc, zone) {
     const barre = el8(doc, "div", "wmf-form__balises");
     barre.setAttribute("role", "group");
@@ -8090,6 +8170,7 @@ ${demande}`;
       bouton4.addEventListener("click", b.demande === void 0 ? () => zone.entourer(b.ouvre, b.ferme) : () => ouvrirLAdresse(doc, zone, barre, b));
       barre.appendChild(bouton4);
     }
+    barre.appendChild(boutonDesSmileys(doc, zone, barre));
     barre.appendChild(menu(
       doc,
       zone,

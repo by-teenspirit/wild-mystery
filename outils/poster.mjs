@@ -2181,6 +2181,8 @@ const OUTILS = () => {
     "Insérer un tableau",
     "Insérer un lien",
     "Insérer une image",
+    //  LE NÔTRE, pas celui de Forumactif : des emoji (1er janvier).
+    "Insérer un smiley",
     "Supprimer le formatage du texte",
   ];
   dire(
