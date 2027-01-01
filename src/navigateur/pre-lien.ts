@@ -58,6 +58,7 @@
 // ════════════════════════════════════════════════════════════════════
 
 import type { Histoire, Moment } from "./fiche.ts";
+import { decouper } from "./texte-riche.ts";
 
 export type { Histoire, Moment };
 
@@ -285,6 +286,74 @@ function sur(texte: string): string {
   return echappe(texte).replace(/\r\n|\r|\n/g, "<br />");
 }
 
+/** Les champs où la mise en forme compte : ceux qui ont la barre, et la
+ *  description d'un lien, où les balises s'écrivent à la main. */
+const RICHES: ReadonlySet<string> = new Set([
+  "h-texte",
+  "m-texte",
+  "caractere",
+  "attentes",
+  "p-description",
+]);
+
+/** Les balises qui n'ont pas de fermeture. */
+const SEULES: ReadonlySet<string> = new Set(["br", "hr", "img"]);
+
+/** Celles qui n'ont rien à faire dans un message. */
+const REFUSEES: ReadonlySet<string> = new Set([
+  "script",
+  "style",
+  "iframe",
+  "object",
+  "embed",
+  "link",
+  "meta",
+  "base",
+  "form",
+  //  Les nôtres : `decouper` lit `<wmp-nom>` comme « wmp ».
+  "wmp",
+  "wmf",
+]);
+
+/** Le texte d'un champ riche, avec ses balises VIVANTES.
+ *
+ *  « Le justify ne fonctionne pas » — 1er janvier, t1067 :
+ *  `<div style="text-align:justify">` se lisait en toutes lettres, et les
+ *  `<b>` avec. Tout était échappé, alors que la barre écrit des balises.
+ *
+ *  UNE BALISE SANS SA MOITIÉ RESTE DU TEXTE : un `</div>` de trop
+ *  fermerait la carte, un `<div>` oublié avalerait la suite. Elle se voit
+ *  donc telle qu'écrite, et la relecture la rend intacte. */
+function vivant(texte: string): string {
+  const jetons = decouper(texte);
+  const gardes = new Set<number>();
+  const pile: { readonly nom: string; readonly i: number }[] = [];
+  jetons.forEach((j, i) => {
+    if (j.t === "texte" || j.t === "autre" || REFUSEES.has(j.nom)) return;
+    if (SEULES.has(j.nom)) {
+      if (j.t === "ouvre") gardes.add(i);
+      return;
+    }
+    if (j.t === "ouvre") {
+      pile.push({ nom: j.nom, i });
+      return;
+    }
+    const k = pile.findLastIndex((x) => x.nom === j.nom);
+    if (k < 0) return;
+    gardes.add(pile[k].i).add(i);
+    pile.length = k;
+  });
+  return jetons.map((j, i) => {
+    if (j.t === "texte") {
+      //  CE QUE LA RELECTURE DÉFERAIT SE PROTÈGE : sinon un « &lt; » écrit
+      //  exprès reviendrait en balise.
+      return j.v === "&lt;" ? j.v : j.v.replace(/&(?=(?:lt|gt|quot|amp);)/g, "&amp;");
+    }
+    if (j.t === "autre") return echappe(j.v);
+    return gardes.has(i) ? j.brut : echappe(j.brut);
+  }).join("").replace(/\r\n|\r|\n/g, "<br />");
+}
+
 function debalise(html: string): string {
   return html
     .replace(/<br\s*\/?>/gi, "\n")
@@ -297,7 +366,9 @@ function debalise(html: string): string {
 }
 
 function balise(clef: string, valeur: string, pourEcrire: boolean): string {
-  const dedans = pourEcrire ? echappe(valeur) : sur(valeur);
+  //  DANS LE FORMULAIRE, TOUT EST DU TEXTE : une balise vivante dans la
+  //  zone se perdrait à la relecture (voir `echappe` dans `fiche.ts`).
+  const dedans = pourEcrire ? echappe(valeur) : RICHES.has(clef) ? vivant(valeur) : sur(valeur);
   return `<wmp-${clef}>${dedans}</wmp-${clef}>`;
 }
 

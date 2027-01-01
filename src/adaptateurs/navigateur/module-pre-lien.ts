@@ -820,5 +820,8 @@ export function poserLePreLien(d: DependancesDuPreLien): boolean {
   //  change d'avis et ferme la page laisserait un message à moitié
   //  posté dans ses brouillons Forumactif.
   if (avant !== "") dernier = publier(vue);
+  //  UN PRÉ-LIEN D'AVANT LE 1er JANVIER porte ses balises en toutes
+  //  lettres. Le rouvrir le remet d'aplomb : il reste à envoyer.
+  if (/&lt;\/?[a-z]/i.test(avant) && dernier !== avant) brouillon.ecrire(dernier);
   return true;
 }

@@ -354,6 +354,51 @@
     return poses;
   }
 
+  // src/navigateur/texte-riche.ts
+  function decouper(code) {
+    const sortie = [];
+    const motif2 = /<!--[\s\S]*?-->|<!\w[^>]*>|<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b((?:[^>"']|"[^"]*"|'[^']*')*)>|<|[^<]+/g;
+    for (const m of code.matchAll(motif2)) {
+      const tout = m[0];
+      if (m[2] !== void 0) {
+        const nom = m[2].toLowerCase();
+        const attrs = [];
+        const motifAttr = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+))?/g;
+        const reste = (m[3] ?? "").replace(/\/\s*$/, "");
+        for (const a of reste.matchAll(motifAttr)) {
+          let v = a[2] ?? "";
+          if (v.startsWith('"') || v.startsWith("'")) v = v.slice(1, -1);
+          attrs.push([
+            a[1].toLowerCase(),
+            v
+          ]);
+        }
+        sortie.push({
+          t: m[1] === "/" ? "ferme" : "ouvre",
+          nom,
+          attrs,
+          brut: tout
+        });
+      } else if (tout.startsWith("<!--") || tout.startsWith("<!")) {
+        sortie.push({
+          t: "autre",
+          v: tout
+        });
+      } else if (tout === "<") {
+        sortie.push({
+          t: "texte",
+          v: "&lt;"
+        });
+      } else {
+        sortie.push({
+          t: "texte",
+          v: tout
+        });
+      }
+    }
+    return sortie;
+  }
+
   // src/navigateur/pre-lien.ts
   var IDENTITE = [
     {
@@ -474,11 +519,67 @@
   function sur(texte7) {
     return echappe(texte7).replace(/\r\n|\r|\n/g, "<br />");
   }
+  var RICHES = /* @__PURE__ */ new Set([
+    "h-texte",
+    "m-texte",
+    "caractere",
+    "attentes",
+    "p-description"
+  ]);
+  var SEULES = /* @__PURE__ */ new Set([
+    "br",
+    "hr",
+    "img"
+  ]);
+  var REFUSEES = /* @__PURE__ */ new Set([
+    "script",
+    "style",
+    "iframe",
+    "object",
+    "embed",
+    "link",
+    "meta",
+    "base",
+    "form",
+    //  Les nôtres : `decouper` lit `<wmp-nom>` comme « wmp ».
+    "wmp",
+    "wmf"
+  ]);
+  function vivant(texte7) {
+    const jetons = decouper(texte7);
+    const gardes = /* @__PURE__ */ new Set();
+    const pile = [];
+    jetons.forEach((j, i) => {
+      if (j.t === "texte" || j.t === "autre" || REFUSEES.has(j.nom)) return;
+      if (SEULES.has(j.nom)) {
+        if (j.t === "ouvre") gardes.add(i);
+        return;
+      }
+      if (j.t === "ouvre") {
+        pile.push({
+          nom: j.nom,
+          i
+        });
+        return;
+      }
+      const k = pile.findLastIndex((x) => x.nom === j.nom);
+      if (k < 0) return;
+      gardes.add(pile[k].i).add(i);
+      pile.length = k;
+    });
+    return jetons.map((j, i) => {
+      if (j.t === "texte") {
+        return j.v === "&lt;" ? j.v : j.v.replace(/&(?=(?:lt|gt|quot|amp);)/g, "&amp;");
+      }
+      if (j.t === "autre") return echappe(j.v);
+      return gardes.has(i) ? j.brut : echappe(j.brut);
+    }).join("").replace(/\r\n|\r|\n/g, "<br />");
+  }
   function debalise(html) {
     return html.replace(/<br\s*\/?>/gi, "\n").replace(/&quot;/g, '"').replace(/&gt;/g, ">").replace(/&lt;/g, "<").replace(/&amp;/g, "&");
   }
   function balise(clef, valeur, pourEcrire) {
-    const dedans = pourEcrire ? echappe(valeur) : sur(valeur);
+    const dedans = pourEcrire ? echappe(valeur) : RICHES.has(clef) ? vivant(valeur) : sur(valeur);
     return `<wmp-${clef}>${dedans}</wmp-${clef}>`;
   }
   function lire(html, clef) {
@@ -6000,7 +6101,7 @@ ${demande}`;
   function placesDans(texte7, mots, mode) {
     return places(plier2(texte7), motifs(mots, mode));
   }
-  function decouper(texte7, ou, de = 0, a = texte7.length) {
+  function decouper2(texte7, ou, de = 0, a = texte7.length) {
     const sortie = [];
     let ici = de;
     for (const [debut, fin] of ou) {
@@ -6031,7 +6132,7 @@ ${demande}`;
       const espace = texte7.lastIndexOf(" ", a);
       if (espace > (ou[0]?.[1] ?? de)) a = espace;
     }
-    const morceaux2 = decouper(texte7, ou, de, a);
+    const morceaux2 = decouper2(texte7, ou, de, a);
     if (de > 0) morceaux2.unshift({
       texte: "\u2026 ",
       trouve: false
@@ -6069,7 +6170,7 @@ ${demande}`;
     const dansLeTexte = r.titresSeuls ? [] : places(texte7, ms);
     return {
       bloc: bloc2,
-      titre: decouper(bloc2.titre, dansLeTitre),
+      titre: decouper2(bloc2.titre, dansLeTitre),
       extrait: extraire(bloc2.texte, dansLeTexte),
       points: trouves.length * 20 + ms.filter((m) => dedans(m, titre2)).length * 12 + Math.min(dansLeTexte.length, 8)
     };
@@ -8772,6 +8873,7 @@ ${demande}`;
     marquerLOnglet();
     peindre();
     if (avant !== "") dernier = publier(vue);
+    if (/&lt;\/?[a-z]/i.test(avant) && dernier !== avant) brouillon.ecrire(dernier);
     return true;
   }
 

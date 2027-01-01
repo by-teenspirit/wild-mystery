@@ -336,3 +336,72 @@ Deno.test("LE CARACTÈRE EST DANS LA CARTE D'IDENTITÉ, PLUS UN BLOC À PART", (
   const finDuHaut = html.indexOf('class="wmp__histoire');
   assert(infos !== -1 && caractere > infos && caractere < finDuHaut, html.slice(0, 400));
 });
+
+// ── LA MISE EN FORME VIT, 1er JANVIER ───────────────────────────────
+//
+//  « Le justify ne fonctionne pas » — t1067 : les balises de la barre
+//  s'affichaient en toutes lettres.
+
+const JUSTIFIE =
+  '<div style="text-align:justify">Née en <b>2011</b>.\n\nPuis <i>ailleurs</i>.</div>';
+
+Deno.test("LES BALISES DE LA BARRE PARTENT VIVANTES DANS LES CINQ CHAMPS DE TEXTE", () => {
+  const p: PreLien = {
+    ...unClassique(),
+    caractere: JUSTIFIE,
+    attentes: JUSTIFIE,
+    histoire: { mode: "pave", texte: JUSTIFIE },
+    personnes: [{ ...unLien(1), description: JUSTIFIE }],
+  };
+  const html = publier(p);
+  const vivant = JUSTIFIE.replace(/\n/g, "<br />");
+  for (const c of ["caractere", "attentes", "h-texte", "p-description"]) {
+    assertStringIncludes(html, `<wmp-${c}>${vivant}</wmp-${c}>`);
+  }
+  assertEquals(lirePreLien(html), p);
+  const chrono: PreLien = {
+    ...p,
+    histoire: {
+      mode: "chronologie",
+      moments: [{ date: "2011", texte: JUSTIFIE, image: "", credit: "" }],
+    },
+  };
+  assertStringIncludes(publier(chrono), `<wmp-m-texte>${vivant}</wmp-m-texte>`);
+  assertEquals(lirePreLien(publier(chrono)), chrono);
+});
+
+Deno.test("UN NOM RESTE DU TEXTE, et le formulaire ne rend rien vivant", () => {
+  const p = { ...unClassique(), titre: "<b>Sloane</b>", attentes: JUSTIFIE };
+  assertStringIncludes(publier(p), "<wmp-titre>&lt;b&gt;Sloane&lt;/b&gt;</wmp-titre>");
+  assertStringIncludes(publier(p, { pourEcrire: true }), "&lt;div style=");
+});
+
+Deno.test("UNE BALISE SANS SA MOITIÉ NE CASSE PAS LA CARTE, et se relit telle quelle", () => {
+  for (
+    const [ecrit, parti] of [
+      ["a</div>b", "a&lt;/div&gt;b"],
+      ["<div>a", "&lt;div&gt;a"],
+      ["<b><i>a</b></i>", "<b>&lt;i&gt;a</b>&lt;/i&gt;"],
+      ["<script>x</script>", "&lt;script&gt;x&lt;/script&gt;"],
+      ["</wmp-attentes>", "&lt;/wmp-attentes&gt;"],
+      ["je t'aime <3 & toi", "je t'aime &lt;3 & toi"],
+      ["&lt;b&gt;", "&amp;lt;b&amp;gt;"],
+      ['<img src="https://x.test/a.png">', '<img src="https://x.test/a.png">'],
+    ]
+  ) {
+    const html = publier({ ...unClassique(), attentes: ecrit });
+    assertStringIncludes(html, `<wmp-attentes>${parti}</wmp-attentes>`);
+    assertEquals(lirePreLien(html).attentes, ecrit);
+  }
+});
+
+Deno.test("UN PRÉ-LIEN DÉJÀ POSTÉ EN TOUTES LETTRES SE RÉPARE EN REPASSANT", () => {
+  const ancien = publier(unClassique()).replace(
+    /<wmp-attentes>[\s\S]*?<\/wmp-attentes>/,
+    "<wmp-attentes>&lt;div style=&quot;text-align:justify&quot;&gt;Déjà, merci&lt;/div&gt;</wmp-attentes>",
+  );
+  assertStringIncludes(
+    publier(lirePreLien(ancien)),
+    '<wmp-attentes><div style="text-align:justify">Déjà, merci</div></wmp-attentes>',
+  );
+});

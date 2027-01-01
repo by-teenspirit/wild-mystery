@@ -1658,6 +1658,62 @@ if (Deno.args.includes("--photo")) {
   ok("t28 : le rôle d'intrigue dit qui l'a pris", vu.includes("Pris par Ana, Zed"));
 }
 
+// ── LA MISE EN FORME VIT (1er janvier, t1067) ───────────────────────
+//
+//  « Le justify ne fonctionne pas » : les balises de la barre se lisaient
+//  en toutes lettres. ON PART DU MESSAGE D'AVANT, on le rouvre, et on
+//  regarde ce qui en repart : c'est le geste qui répare.
+{
+  const dit = '<div style="text-align:justify">Née en <b>2011</b>, puis ailleurs.</div>';
+  const ancien = publier({
+    ...LE_CLASSIQUE,
+    histoire: { mode: "pave", texte: "ICI" },
+    attentes: dit + "</div>",
+  }).replace("ICI", dit.replace(/</g, "&lt;").replace(/>/g, "&gt;"));
+  const m = await nav.newPage({ viewport: { width: 1200, height: 1200 } });
+  m.on("pageerror", (e) => soucis.push("erreur JS : " + e.message));
+  await m.route(
+    "**/*",
+    (q) => q.fulfill({ contentType: "text/html; charset=utf-8", body: PAGE }),
+  );
+  await m.goto("https://exemple.test/preliens", { waitUntil: "load" });
+  await m.addScriptTag({ path: R + "js/harnais-sommaire.js" });
+  const vu = await m.evaluate((avant) => {
+    let texte = avant;
+    globalThis.poserLePreLien({
+      doc: document,
+      brouillon: { lire: () => texte, ecrire: (t) => (texte = t), surChangement: () => {} },
+    });
+    const dansLeFormulaire = document.querySelector('#wm-prelien [data-wmp-zone="h-texte"]')
+      .textContent;
+    const boite = document.createElement("div");
+    boite.innerHTML = texte;
+    document.body.append(boite);
+    const h = boite.querySelector("wmp-h-texte");
+    return {
+      dansLeFormulaire,
+      aligne: getComputedStyle(h.querySelector("div") ?? h).textAlign,
+      gras: h.querySelector("b")?.textContent,
+      lu: h.textContent,
+      //  LE `</div>` DE TROP RESTE DANS SON CHAMP : la carte tient.
+      attentes: boite.querySelector(".wmp > .wmp__attentes wmp-attentes")?.textContent,
+      racines: boite.children.length,
+    };
+  }, ancien);
+  ok(
+    "ROUVRIR UN ANCIEN PRÉ-LIEN RÉPARE SA MISE EN FORME : justifié, gras, plus de code visible",
+    vu.aligne === "justify" && vu.gras === "2011" && vu.lu === "Née en 2011, puis ailleurs.",
+    vu,
+  );
+  ok("le formulaire, lui, montre les balises à corriger", vu.dansLeFormulaire === dit, vu);
+  ok(
+    "UNE BALISE DE TROP NE CASSE PAS LA CARTE",
+    vu.racines === 1 && vu.attentes === "Née en 2011, puis ailleurs.</div>",
+    vu,
+  );
+  await m.close();
+}
+
 await nav.close();
 console.log(
   soucis.length === 0 ? `\nTOUT PASSE (${passes}).` : `\n${soucis.length} DÉFAUT(S).`,
