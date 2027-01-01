@@ -99,7 +99,6 @@
      "nom": "Le bureau du shérif",
      "court": "une petite équipe débrouillarde",
      "dit": "Le shérif dirige la police de la ville avec quelques adjoints. Ils sont peu nombreux, ils connaissent tout le monde, et les renforts de Phénacit mettent du temps à traverser le désert.",
-     "idee": "Bagarre au Galopa Doré, tricheurs au Jackpot de Ténéfix, disparus de la mine.",
      "places": [
       {
        "titre": "Shérif",
@@ -131,7 +130,6 @@
      "nom": "La caserne des Dunes",
      "court": "tempêtes de sable et mine",
      "dit": "Elle part chercher les voyageurs coincés dans le sable et surveille les vieilles galeries de la mine.",
-     "idee": "Une tempête se lève, et il manque quelqu'un à l'appel.",
      "places": [
       {
        "titre": "Chef de caserne",
@@ -163,7 +161,6 @@
      "nom": "Écurie Entei",
      "court": "monoplace, première championne",
      "dit": "Elle a gagné le tout premier Grand Prix, en 2015, et plus rien depuis. Elle s'entraîne dans le désert, autour de la ville.",
-     "idee": "Une pièce de la monoplace disparaît la veille de la course de Pyrite.",
      "places": [
       {
        "titre": "Premier pilote",
@@ -192,7 +189,6 @@
      "nom": "L'arène Roche",
      "court": "un vaste stade métallique",
      "dit": "Elle a pris la place de l'ancien Colosseum de Pyrite, au cœur de la ville. Les gradins se remplissent les jours de défi.",
-     "idee": "Un ancien habitué du Colosseum veut sa revanche.",
      "places": [
       {
        "titre": "Champion de l'arène",
@@ -231,7 +227,6 @@
      "nom": "La sécurité de la Tour",
      "court": "privée, payée par la Tour",
      "dit": "Des agents privés gardent les étages. Ils ne sont pas policiers : pour arrêter quelqu'un, ils doivent passer par le policier de liaison envoyé par Phénacit.",
-     "idee": "Un vol au Palais des Cristaux que la direction préfère étouffer.",
      "places": [
       {
        "titre": "Directeur de la sécurité",
@@ -257,7 +252,6 @@
      "nom": "La caserne haute",
      "court": "incendies et évacuations",
      "dit": "Installée à mi-hauteur, elle s'entraîne à vider des étages entiers et à secourir des gens dans le vide.",
-     "idee": "Panne d'ascenseur, fumée au quarantième, et du monde au-dessus.",
      "places": [
       {
        "titre": "Chef de caserne",
@@ -289,7 +283,6 @@
      "nom": "Écurie Raikou",
      "court": "monoplace, l'écurie à battre",
      "dit": "Elle gagne le Grand Prix chaque année depuis 2016, et elle a encore remporté l'édition 2026. Tout le monde veut y entrer, et tout le monde veut la battre.",
-     "idee": "Quelqu'un d'une autre écurie est surpris près du garage.",
      "places": [
       {
        "titre": "Premier pilote",
@@ -318,7 +311,6 @@
      "nom": "L'arène Vol et le Colosseum de Titanite",
      "court": "Vol dans la Tour, Dragon au sommet",
      "dit": "L'arène est au cœur de la Tour, le Colosseum tout en haut, au-dessus des nuages. Ce sont deux des défis les plus durs de Rhode.",
-     "idee": "Un dresseur trop sûr de lui veut enchaîner les deux le même jour.",
      "places": [
       {
        "titre": "Champion de l'arène",
@@ -350,7 +342,6 @@
      "nom": "La Tour Porygon",
      "court": "technologie et innovation",
      "dit": "Un immense centre technologique, d'où sortent les plus grandes innovations de la région. La sécurité y a été renforcée depuis qu'on reparle du Groupe Ombre.",
-     "idee": "Un prototype se met en marche tout seul, en pleine nuit.",
      "places": [
       {
        "titre": "Directeur de la recherche",
@@ -384,7 +375,6 @@
      "nom": "Le commissariat central",
      "court": "il reprend les grandes affaires",
      "dit": "C'est la police la plus classique de Rhode, avec ses enquêtes, ses dossiers et ses règles. Quand une affaire touche plusieurs villes ou le Groupe Ombre, c'est ici qu'elle arrive.",
-     "idee": "Rouvrir le dossier des meurtres du Canyon.",
      "places": [
       {
        "titre": "Commissaire",
@@ -410,7 +400,6 @@
      "nom": "La caserne centrale",
      "court": "à côté de l'hôpital",
      "dit": "La plus grande caserne de Rhode. Elle forme les recrues des autres villes et tient le poste de secours de la Station-Service.",
-     "idee": "Premier jour d'une recrue, le jour où tout le monde appelle.",
      "places": [
       {
        "titre": "Chef de caserne",
@@ -437,7 +426,6 @@
      "nom": "La base ranger",
      "court": "désert, oasis et canyon",
      "dit": "La maison des rangers de Rhode. On y soigne, on y forme, et on y prépare les missions dans les zones sauvages.",
-     "idee": "Un Pokémon inconnu aperçu près de l'Oasis Perdue.",
      "places": [
       {
        "titre": "Ranger en chef",
@@ -463,7 +451,6 @@
      "nom": "Écurie Boréas",
      "court": "moto, dans le vent du désert",
      "dit": "Une des trois écuries de moto de Rhode. Elle s'entraîne sur les pistes de sable, là où le vent change tout.",
-     "idee": "Une tempête se lève en plein entraînement.",
      "places": [
       {
        "titre": "Premier pilote",
@@ -492,7 +479,6 @@
      "nom": "Le Colosseum de Phénacit",
      "court": "Spectre, sous un grand dôme",
      "dit": "Pas d'arène à Phénacit, mais un majestueux Colosseum de pierre claire, avec ses cascades intérieures et ses lueurs violettes.",
-     "idee": "Des bruits étranges dans les gradins, une fois tout le monde parti.",
      "places": [
       {
        "titre": "Champion du Colosseum",
@@ -519,7 +505,6 @@
      "nom": "Le Musée de Rhode",
      "court": "histoire, fossiles et géologie",
      "dit": "On y raconte l'histoire de la région, et son laboratoire ramène les fossiles à la vie. Il a récemment été couvert de graffitis.",
-     "idee": "Une pièce de la réserve ne correspond plus à son étiquette.",
      "places": [
       {
        "titre": "Conservateur",
@@ -552,7 +537,6 @@
      "nom": "Les Veilleurs",
      "court": "des habitants organisés",
      "dit": "Fatigués d'attendre, des habitants se sont mis à surveiller eux-mêmes les galeries. Personne ne les a nommés, et la vraie police s'en méfie.",
-     "idee": "Que faire de quelqu'un qu'on a attrapé, quand on n'a pas le droit de l'arrêter ?",
      "places": [
       {
        "titre": "Conseil des Veilleurs",
@@ -579,7 +563,6 @@
      "nom": "La caserne souterraine",
      "court": "métro, éboulements, fumée",
      "dit": "Sous terre, un petit feu devient vite un gros problème. Elle connaît chaque tunnel, même ceux qui ne sont plus sur les plans.",
-     "idee": "Un tunnel s'est effondré derrière le Purgatoire.",
      "places": [
       {
        "titre": "Chef de caserne",
@@ -611,7 +594,6 @@
      "nom": "Écurie Fulguris",
      "court": "moto, sous la terre",
      "dit": "Une des trois écuries de moto de Rhode. Elle s'entraîne dans les grands tunnels, à la lumière des phares.",
-     "idee": "Une course de nuit, pas du tout autorisée, dans les tunnels du métro.",
      "places": [
       {
        "titre": "Premier pilote",
@@ -640,7 +622,6 @@
      "nom": "L'arène Acier et le Colosseum de Targare",
      "court": "Acier au-dessus, Électrik en dessous",
      "dit": "Les deux sont dans les profondeurs, l'un au-dessus de l'autre. Le Colosseum servait autrefois au Groupe Ombre, et tout le monde s'en souvient.",
-     "idee": "Un passage muré, découvert pendant des travaux.",
      "places": [
       {
        "titre": "Champion de l'arène",
@@ -684,7 +665,6 @@
      "nom": "La police du port",
      "court": "quais, mer et douanes",
      "dit": "Elle surveille les quais, fouille les cargaisons et garde un œil sur les bateaux qui partent vers l'Île Ténèbra.",
-     "idee": "Un bateau rentre au port, sans personne à bord.",
      "places": [
       {
        "titre": "Capitaine du port",
@@ -711,7 +691,6 @@
      "nom": "La caserne du port",
      "court": "avec le sauvetage en mer",
      "dit": "Des pompiers sur les quais et des sauveteurs sur l'eau, avec leurs Pokémon Eau.",
-     "idee": "Un appel de détresse, au large de l'Océan Mystérieux.",
      "places": [
       {
        "titre": "Chef de caserne",
@@ -738,7 +717,6 @@
      "nom": "L'antenne du littoral",
      "court": "plage, océan, Île Ténèbra",
      "dit": "Elle protège les Pokémon de la côte et surveille l'île depuis la découverte du laboratoire.",
-     "idee": "Retourner sur l'île pour la première fois depuis la découverte.",
      "places": [
       {
        "titre": "Responsable de l'antenne",
@@ -760,7 +738,6 @@
      "nom": "Écurie Suicune",
      "court": "monoplace, face à la mer",
      "dit": "Elle n'a encore jamais gagné le championnat, et elle compte bien que ça change. Elle s'entraîne le long de la côte.",
-     "idee": "Une offre d'une écurie rivale, à refuser ou pas.",
      "places": [
       {
        "titre": "Premier pilote",
@@ -789,7 +766,6 @@
      "nom": "L'arène Eau et le Colosseum de Rhode",
      "court": "Eau sur le port, Fée dans le désert",
      "dit": "L'arène est face à l'océan, à l'écart du phare. Le Colosseum est au nord-ouest de la ville, dans le désert.",
-     "idee": "Le premier défi d'un jeune dresseur, mort de trac.",
      "places": [
       {
        "titre": "Champion de l'arène",
@@ -821,7 +797,6 @@
      "nom": "L'Odyssée Bleue",
      "court": "le grand aquarium",
      "dit": "On y étudie et on y soigne les Pokémon aquatiques de Rhode, et quelques-uns venus d'ailleurs. Les visiteurs voient les bassins, rarement ce qu'il y a derrière.",
-     "idee": "Un Pokémon blessé, rejeté sur l'Anse Dorée après une tempête.",
      "places": [
       {
        "titre": "Directeur de l'aquarium",
@@ -855,7 +830,6 @@
      "nom": "Les gardes champêtres",
      "court": "on règle les choses en parlant",
      "dit": "Pas de commissariat, juste quelques gardes choisis par la mairie. Ils passent plus de temps à écouter qu'à arrêter.",
-     "idee": "Quelqu'un est entré au Manoir Barjok et n'en parle pas.",
      "places": [
       {
        "titre": "Maire",
@@ -882,7 +856,6 @@
      "nom": "La caserne des volontaires",
      "court": "forêt et montagne",
      "dit": "Ici, les pompiers ont tous un autre métier. Quand la sirène sonne, ils quittent leur travail et ils y vont.",
-     "idee": "La sirène sonne en plein service à La Table des Baies.",
      "places": [
       {
        "titre": "Chef élu",
@@ -909,7 +882,6 @@
      "nom": "L'antenne de la forêt",
      "court": "forêt et montagnes",
      "dit": "La plus active de la région. Elle suit les Pokémon de la Forêt Marécageuse et des montagnes, et travaille avec le Refuge de Lugia.",
-     "idee": "Des Pokémon blessés arrivent au refuge, toujours du même endroit.",
      "places": [
       {
        "titre": "Responsable de l'antenne",
@@ -931,7 +903,6 @@
      "nom": "Écurie Démétéros",
      "court": "moto, en pleine forêt",
      "dit": "Une des trois écuries de moto de Rhode. Elle s'entraîne sur les routes de montagne et les chemins de forêt.",
-     "idee": "Un pilote sort de la route et disparaît entre les arbres.",
      "places": [
       {
        "titre": "Premier pilote",
@@ -960,7 +931,6 @@
      "nom": "L'arène Plante",
      "court": "un jardin sous des serres",
      "dit": "Elle est installée dans un grand jardin botanique, entre les serres, les bassins et les cascades, près de l'ancien autel.",
-     "idee": "Quelqu'un vole des plantes rares dans les serres.",
      "places": [
       {
        "titre": "Champion de l'arène",
@@ -987,7 +957,6 @@
      "nom": "Le Laboratoire du Professeur Syrus",
      "court": "premiers Pokémon et purification",
      "dit": "C'est ici qu'on forme les futurs scientifiques de Rhode. Les jeunes dresseurs y reçoivent leur premier Pokémon, et on y purifie les Pokémon obscurs.",
-     "idee": "Un Pokémon obscur arrive au laboratoire, et personne ne sait d'où il vient.",
      "places": [
       {
        "titre": "Professeur Syrus",
@@ -1021,7 +990,6 @@
      "nom": "L'arène Feu",
      "court": "dans un ancien garage",
      "dit": "La première arène ouverte à Rhode, entre les vieux pneus et les réservoirs. C'est elle qui a fait grandir la ville.",
-     "idee": "Une panne de courant, un soir de défi.",
      "places": [
       {
        "titre": "Champion de l'arène",
@@ -1055,7 +1023,6 @@
      "nom": "L'arène Ténèbres",
      "court": "au milieu de la lave",
      "dit": "La dernière arène du tour de Rhode, et la plus redoutée. Sa première championne est morte dans d'étranges circonstances.",
-     "idee": "Un dresseur maison entend du bruit sous le sol de l'arène.",
      "places": [
       {
        "titre": "Champion de l'arène",

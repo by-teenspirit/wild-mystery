@@ -235,8 +235,7 @@ def ville(d, v):
         o.append('<div class="wm-prot__fond">')
         #  UNE ÉCURIE PORTE LE NOM D'UN LÉGENDAIRE : il reste, à l'intérieur.
         sien = dessin(x["espece"], 84) if "espece" in x else ""
-        o.append(f'<div class="wm-prot__dit">{sien}<p>{e(x["dit"])}</p>')
-        o.append(f'<p class="wm-prot__rp"><b>Idée de RP</b>{e(x["idee"])}</p></div>')
+        o.append(f'<div class="wm-prot__dit">{sien}<p>{e(x["dit"])}</p></div>')
         o.append('<div class="wm-prot__arbre">')
         for rang in rangs(s, x["places"]):
             o.append('<div class="wm-prot__rang">')

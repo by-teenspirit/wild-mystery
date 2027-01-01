@@ -57549,24 +57549,6 @@ html[data-wm-carnet="a-relier"] #modernbb .wm-nav__carnet-pastille { display: in
   margin: 0;
 }
 
-#modernbb .wm-prot__dit p.wm-prot__rp {
-  box-sizing: border-box;
-  flex: 2 1 220px;
-  align-self: flex-start;
-  padding: var(--wm-espace-10, 10px) var(--wm-espace-14, 14px);
-  border: 1px dashed var(--ton);
-  border-radius: var(--wm-rayon-md, 8px);
-  text-align: left;
-}
-
-#modernbb .wm-prot__rp b {
-  display: block;
-  color: var(--ton);
-  font-size: var(--wm-taille-surtitre, 10.5px);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 #modernbb .wm-prot__absents {
   display: flex;
   flex-direction: column;
