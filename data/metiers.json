@@ -44,6 +44,51 @@
    "Prends-le quand même. Boulanger, serveur ou artiste : cette page montre seulement les équipes à plusieurs."
   ]
  ],
+ "types": {
+  "_": "UNE COULEUR, UN POKÉMON ET UNE ICÔNE PAR TYPE DE MÉTIER, les mêmes dans toutes les villes (Callista, 1er janvier 2027). `type` : la teinte d'un type du jeu. `icone` : le contenu d'un SVG de 24 sur 24. Une écurie garde en plus son Pokémon légendaire (`espece` sur le service), montré à l'intérieur.",
+  "police": {
+   "mot": "Police",
+   "dit": "Enquêtes, plaintes et ordre en ville.",
+   "espece": 59,
+   "type": "eau",
+   "icone": "<path d=\"M12 3l7 3v5.5c0 4.3-2.9 7.6-7 9.5-4.1-1.9-7-5.2-7-9.5V6z\"/><path d=\"M12 8.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6L8.2 11l2.6-.4z\"/>"
+  },
+  "caserne": {
+   "mot": "Pompiers",
+   "dit": "Incendies, secours et recherches.",
+   "espece": 9,
+   "type": "feu",
+   "icone": "<path d=\"M12 21c3.7 0 6.5-2.6 6.5-6.2 0-3.1-1.8-4.9-3.2-6.8-.5 1.3-1.1 2-2.1 2.5.3-3-.9-5.7-3.7-7.5.2 3-1 4.7-2.3 6.5-1 1.4-1.7 3-1.7 5.3C5.5 18.4 8.3 21 12 21z\"/><path d=\"M12 21c-1.7 0-2.9-1.2-2.9-2.9 0-1.6 1.2-2.4 2.9-4.1 1.7 1.7 2.9 2.5 2.9 4.1 0 1.7-1.2 2.9-2.9 2.9z\"/>"
+  },
+  "rangers": {
+   "mot": "Rangers",
+   "dit": "Pokémon sauvages et zones naturelles.",
+   "espece": 234,
+   "type": "plante",
+   "icone": "<path d=\"M12 3l4.5 6H14l4 5h-3l3.5 4.5h-13L9 14H6l4-5H7.5z\"/><path d=\"M12 18.5V21.5\"/>"
+  },
+  "ecurie": {
+   "mot": "Écurie",
+   "dit": "Pilotes et équipes du Grand Prix.",
+   "espece": 78,
+   "type": "acier",
+   "icone": "<path d=\"M5 21V4\"/><path d=\"M5 4.5h14v9.5H5\"/><path d=\"M9.7 4.5V14M14.3 4.5V14M5 9.2h14\"/>"
+  },
+  "arene": {
+   "mot": "Arène",
+   "dit": "Champions, badges et combats.",
+   "espece": 448,
+   "type": "electrik",
+   "icone": "<path d=\"M7.5 4h9v5.5a4.5 4.5 0 0 1-9 0z\"/><path d=\"M7.5 5.5H4.5c0 3 1 4.7 3.3 5M16.5 5.5h3c0 3-1 4.7-3.3 5\"/><path d=\"M12 14v3.5M8.5 20.5h7M9.7 20.5c0-2 1-3 2.3-3s2.3 1 2.3 3\"/>"
+  },
+  "science": {
+   "mot": "Science",
+   "dit": "Recherche, fossiles et soins.",
+   "espece": 137,
+   "type": "spectre",
+   "icone": "<path d=\"M9.5 3.5h5M10.5 3.5v6L5 18.3c-.8 1.4 0 2.7 1.6 2.7h10.8c1.6 0 2.4-1.3 1.6-2.7l-5.5-8.8v-6\"/><path d=\"M7.8 14.5h8.4\"/>"
+  }
+ },
  "villes": [
   {
    "slug": "pyrite",
@@ -80,9 +125,7 @@
        "plusieurs": true,
        "lot": "0214"
       }
-     ],
-     "espece": 128,
-     "type": "sol"
+     ]
     },
     "caserne": {
      "nom": "La caserne des Dunes",
@@ -109,9 +152,7 @@
        "dit": "Apprennent à se repérer sans rien voir.",
        "plusieurs": true
       }
-     ],
-     "espece": 450,
-     "type": "roche"
+     ]
     },
     "rangers": {
      "sans": "Pas d'antenne à Pyrite. Ce sont les rangers de Phénacit qui interviennent.",
@@ -145,8 +186,7 @@
        "dit": "Règle la monoplace et prépare chaque circuit au simulateur."
       }
      ],
-     "espece": 244,
-     "type": "feu"
+     "espece": 244
     },
     "arene": {
      "nom": "L'arène Roche",
@@ -173,9 +213,7 @@
        "dit": "Lancent les combats et s'occupent des Pokémon après.",
        "plusieurs": true
       }
-     ],
-     "espece": 526,
-     "type": "roche"
+     ]
     },
     "science": {
      "sans": "Pas de laboratoire à Pyrite. Les géologues du Musée de Rhode viennent y étudier le désert.",
@@ -213,9 +251,7 @@
        "dit": "Rondes, caméras, entrées du colosseum.",
        "plusieurs": true
       }
-     ],
-     "espece": 448,
-     "type": "combat"
+     ]
     },
     "caserne": {
      "nom": "La caserne haute",
@@ -242,9 +278,7 @@
        "dit": "Commencent par monter les escaliers.",
        "plusieurs": true
       }
-     ],
-     "espece": 334,
-     "type": "vol"
+     ]
     },
     "rangers": {
      "sans": "Pas d'antenne à la Tour. Les rangers de Phénacit s'occupent du désert autour.",
@@ -278,8 +312,7 @@
        "dit": "Règle la monoplace et prépare chaque circuit au simulateur."
       }
      ],
-     "espece": 243,
-     "type": "electrik"
+     "espece": 243
     },
     "arene": {
      "nom": "L'arène Vol et le Colosseum de Titanite",
@@ -311,9 +344,7 @@
        "dit": "Lancent les combats et s'occupent des Pokémon après.",
        "plusieurs": true
       }
-     ],
-     "espece": 149,
-     "type": "dragon"
+     ]
     },
     "science": {
      "nom": "La Tour Porygon",
@@ -340,9 +371,7 @@
        "dit": "Apprennent, rangent, et voient parfois ce qu'il ne faudrait pas.",
        "plusieurs": true
       }
-     ],
-     "espece": 137,
-     "type": "psy"
+     ]
     }
    }
   },
@@ -375,9 +404,7 @@
        "dit": "Accueil, terrain, première intervention.",
        "plusieurs": true
       }
-     ],
-     "espece": 59,
-     "type": "feu"
+     ]
     },
     "caserne": {
      "nom": "La caserne centrale",
@@ -404,9 +431,7 @@
        "dit": "Celles et ceux de toute la région passent par ici.",
        "plusieurs": true
       }
-     ],
-     "espece": 9,
-     "type": "eau"
+     ]
     },
     "rangers": {
      "nom": "La base ranger",
@@ -432,9 +457,7 @@
        "dit": "Apprennent avec un binôme expérimenté.",
        "plusieurs": true
       }
-     ],
-     "espece": 330,
-     "type": "sol"
+     ]
     },
     "ecurie": {
      "nom": "Écurie Boréas",
@@ -463,8 +486,7 @@
        "dit": "Travaille les trajectoires et les réglages avec eux."
       }
      ],
-     "espece": 641,
-     "type": "vol"
+     "espece": 641
     },
     "arene": {
      "nom": "Le Colosseum de Phénacit",
@@ -491,9 +513,7 @@
        "dit": "Lancent les combats et s'occupent des Pokémon après.",
        "plusieurs": true
       }
-     ],
-     "espece": 94,
-     "type": "spectre"
+     ]
     },
     "science": {
      "nom": "Le Musée de Rhode",
@@ -519,9 +539,7 @@
        "dit": "Accueillent les visiteurs et aident aux fouilles.",
        "plusieurs": true
       }
-     ],
-     "espece": 141,
-     "type": "roche"
+     ]
     }
    }
   },
@@ -555,9 +573,7 @@
        "dit": "Voient passer tout ce qui entre et sort.",
        "plusieurs": true
       }
-     ],
-     "espece": 197,
-     "type": "tenebres"
+     ]
     },
     "caserne": {
      "nom": "La caserne souterraine",
@@ -584,9 +600,7 @@
        "dit": "Première épreuve : retrouver la sortie.",
        "plusieurs": true
       }
-     ],
-     "espece": 530,
-     "type": "acier"
+     ]
     },
     "rangers": {
      "sans": "Pas d'antenne sous terre. On appelle les rangers de Phénacit.",
@@ -620,8 +634,7 @@
        "dit": "Travaille les trajectoires et les réglages avec eux."
       }
      ],
-     "espece": 642,
-     "type": "electrik"
+     "espece": 642
     },
     "arene": {
      "nom": "L'arène Acier et le Colosseum de Targare",
@@ -653,9 +666,7 @@
        "dit": "Lancent les combats et s'occupent des Pokémon après.",
        "plusieurs": true
       }
-     ],
-     "espece": 376,
-     "type": "acier"
+     ]
     },
     "science": {
      "sans": "Pas de laboratoire à Suerebe. Les chercheurs de la Tour Porygon descendent quand il le faut.",
@@ -694,9 +705,7 @@
        "dit": "Nettoient le pont avant de toucher la barre.",
        "plusieurs": true
       }
-     ],
-     "espece": 503,
-     "type": "eau"
+     ]
     },
     "caserne": {
      "nom": "La caserne du port",
@@ -723,9 +732,7 @@
        "dit": "Surveillent l'Anse Dorée l'été.",
        "plusieurs": true
       }
-     ],
-     "espece": 131,
-     "type": "glace"
+     ]
     },
     "rangers": {
      "nom": "L'antenne du littoral",
@@ -747,9 +754,7 @@
        "dit": "Comptent les Pokémon de la plage.",
        "plusieurs": true
       }
-     ],
-     "espece": 226,
-     "type": "vol"
+     ]
     },
     "ecurie": {
      "nom": "Écurie Suicune",
@@ -778,8 +783,7 @@
        "dit": "Règle la monoplace et prépare chaque circuit au simulateur."
       }
      ],
-     "espece": 245,
-     "type": "eau"
+     "espece": 245
     },
     "arene": {
      "nom": "L'arène Eau et le Colosseum de Rhode",
@@ -811,9 +815,7 @@
        "dit": "Lancent les combats et s'occupent des Pokémon après.",
        "plusieurs": true
       }
-     ],
-     "espece": 700,
-     "type": "fee"
+     ]
     },
     "science": {
      "nom": "L'Odyssée Bleue",
@@ -840,9 +842,7 @@
        "dit": "Commencent par nettoyer les bassins.",
        "plusieurs": true
       }
-     ],
-     "espece": 350,
-     "type": "eau"
+     ]
     }
    }
   },
@@ -876,9 +876,7 @@
        "dit": "Aident aux battues et aux fêtes.",
        "plusieurs": true
       }
-     ],
-     "espece": 508,
-     "type": "normal"
+     ]
     },
     "caserne": {
      "nom": "La caserne des volontaires",
@@ -905,9 +903,7 @@
        "dit": "Un soir par semaine à la caserne.",
        "plusieurs": true
       }
-     ],
-     "espece": 260,
-     "type": "eau"
+     ]
     },
     "rangers": {
      "nom": "L'antenne de la forêt",
@@ -929,9 +925,7 @@
        "dit": "Commencent par les soins et les sentiers.",
        "plusieurs": true
       }
-     ],
-     "espece": 234,
-     "type": "plante"
+     ]
     },
     "ecurie": {
      "nom": "Écurie Démétéros",
@@ -960,8 +954,7 @@
        "dit": "Travaille les trajectoires et les réglages avec eux."
       }
      ],
-     "espece": 645,
-     "type": "sol"
+     "espece": 645
     },
     "arene": {
      "nom": "L'arène Plante",
@@ -988,9 +981,7 @@
        "dit": "Lancent les combats et s'occupent des Pokémon après.",
        "plusieurs": true
       }
-     ],
-     "espece": 3,
-     "type": "plante"
+     ]
     },
     "science": {
      "nom": "Le Laboratoire du Professeur Syrus",
@@ -1017,9 +1008,7 @@
        "dit": "Sont des scientifiques à part entière dès la première année.",
        "plusieurs": true
       }
-     ],
-     "espece": 133,
-     "type": "fee"
+     ]
     }
    }
   },
@@ -1053,9 +1042,7 @@
        "dit": "Lancent les combats et s'occupent des Pokémon après.",
        "plusieurs": true
       }
-     ],
-     "espece": 157,
-     "type": "feu"
+     ]
     }
    }
   },
@@ -1089,9 +1076,7 @@
        "dit": "Lancent les combats et s'occupent des Pokémon après.",
        "plusieurs": true
       }
-     ],
-     "espece": 229,
-     "type": "tenebres"
+     ]
     },
     "science": {
      "sans": "Un laboratoire secret y a été découvert en juin 2026. L'accès est refusé à presque tout le monde.",
@@ -1101,6 +1086,5 @@
    }
   }
  ],
- "_ecuries": "LES CINQ POSTES D'UNE ÉCURIE SONT CEUX DE CALLISTA (data/region.json, 28 décembre 2026) : deux pilotes et trois rôles d'encadrement. On n'en ajoute pas.",
- "_embleme": "`espece` : le Pokémon dessiné sur la fiche (artwork officiel, comme en haut des annexes). `type` : la teinte de la fiche, celle du type du jeu."
+ "_ecuries": "LES CINQ POSTES D'UNE ÉCURIE SONT CEUX DE CALLISTA (data/region.json, 28 décembre 2026) : deux pilotes et trois rôles d'encadrement. On n'en ajoute pas."
 }

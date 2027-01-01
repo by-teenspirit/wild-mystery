@@ -2,89 +2,117 @@
    81 · LES MÉTIERS DE RHODE — l'annexe 16 (0212, 0213)
 
    « Ce serait bien que tu améliores les blocs visuellement quand même » —
-   31 décembre 2026. Chaque métier a son Pokémon et la teinte d'un type
+   31 décembre 2026. Chaque type de métier a son Pokémon, son icône et sa teinte
    (`--teinte`, `--ton`, plus bas), et l'équipe se lit comme un
    organigramme. Les pastilles sont celles des bottins (27 et 77).
    ════════════════════════════════════════════════════════════════════ */
 
-#modernbb .wm-prot-ton--acier {
-  --teinte: var(--wm-type-acier-fond);
-  --ton: var(--wm-type-acier-texte);
-}
-
-#modernbb .wm-prot-ton--combat {
-  --teinte: var(--wm-type-combat-fond);
-  --ton: var(--wm-type-combat-texte);
-}
-
-#modernbb .wm-prot-ton--dragon {
-  --teinte: var(--wm-type-dragon-fond);
-  --ton: var(--wm-type-dragon-texte);
-}
-
-#modernbb .wm-prot-ton--eau {
+#modernbb .wm-prot-ton--police {
   --teinte: var(--wm-type-eau-fond);
   --ton: var(--wm-type-eau-texte);
 }
 
-#modernbb .wm-prot-ton--electrik {
-  --teinte: var(--wm-type-electrik-fond);
-  --ton: var(--wm-type-electrik-texte);
-}
-
-#modernbb .wm-prot-ton--fee {
-  --teinte: var(--wm-type-fee-fond);
-  --ton: var(--wm-type-fee-texte);
-}
-
-#modernbb .wm-prot-ton--feu {
+#modernbb .wm-prot-ton--caserne {
   --teinte: var(--wm-type-feu-fond);
   --ton: var(--wm-type-feu-texte);
 }
 
-#modernbb .wm-prot-ton--glace {
-  --teinte: var(--wm-type-glace-fond);
-  --ton: var(--wm-type-glace-texte);
-}
-
-#modernbb .wm-prot-ton--normal {
-  --teinte: var(--wm-type-normal-fond);
-  --ton: var(--wm-type-normal-texte);
-}
-
-#modernbb .wm-prot-ton--plante {
+#modernbb .wm-prot-ton--rangers {
   --teinte: var(--wm-type-plante-fond);
   --ton: var(--wm-type-plante-texte);
 }
 
-#modernbb .wm-prot-ton--psy {
-  --teinte: var(--wm-type-psy-fond);
-  --ton: var(--wm-type-psy-texte);
+#modernbb .wm-prot-ton--ecurie {
+  --teinte: var(--wm-type-acier-fond);
+  --ton: var(--wm-type-acier-texte);
 }
 
-#modernbb .wm-prot-ton--roche {
-  --teinte: var(--wm-type-roche-fond);
-  --ton: var(--wm-type-roche-texte);
+#modernbb .wm-prot-ton--arene {
+  --teinte: var(--wm-type-electrik-fond);
+  --ton: var(--wm-type-electrik-texte);
 }
 
-#modernbb .wm-prot-ton--sol {
-  --teinte: var(--wm-type-sol-fond);
-  --ton: var(--wm-type-sol-texte);
-}
-
-#modernbb .wm-prot-ton--spectre {
+#modernbb .wm-prot-ton--science {
   --teinte: var(--wm-type-spectre-fond);
   --ton: var(--wm-type-spectre-texte);
 }
 
-#modernbb .wm-prot-ton--tenebres {
-  --teinte: var(--wm-type-tenebres-fond);
-  --ton: var(--wm-type-tenebres-texte);
+/* ── 0 · une icône, une teinte et un Pokémon par type de métier ──── */
+
+#modernbb .wm-prot svg.wm-prot__dessins {
+  position: absolute;
+  width: 0;
+  height: 0;
 }
 
-#modernbb .wm-prot-ton--vol {
-  --teinte: var(--wm-type-vol-fond);
-  --ton: var(--wm-type-vol-texte);
+#modernbb .wm-prot svg.wm-prot__icone {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: var(--ton);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+#modernbb .wm-prot ul.wm-prot__types {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 var(--wm-espace-20, 20px);
+  padding: 0;
+  gap: var(--wm-espace-10, 10px);
+  list-style: none;
+}
+
+#modernbb .wm-prot li.wm-prot__type {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  flex: 1 1 calc(33.33% - var(--wm-espace-10, 10px));
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: var(--wm-espace-12, 12px);
+  border-radius: var(--wm-rayon-lg, 10px);
+  background: var(--teinte);
+  text-align: center;
+}
+
+#modernbb .wm-prot__type b {
+  display: flex;
+  align-items: center;
+  margin-top: var(--wm-espace-6, 6px);
+  color: var(--ton);
+  font-size: var(--wm-taille-titre-carte, 16px);
+  gap: var(--wm-espace-6, 6px);
+}
+
+#modernbb .wm-prot__type b svg.wm-prot__icone {
+  width: 20px;
+  height: 20px;
+}
+
+#modernbb .wm-prot__type > span {
+  text-align: center;
+  color: var(--wm-encre, #2e2018);
+  font-size: 13px;
+}
+
+#modernbb .wm-prot__rond {
+  display: flex;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--wm-fond-surface, #fffbf7);
+}
+
+#modernbb .wm-prot__rond svg.wm-prot__icone {
+  width: 21px;
+  height: 21px;
 }
 
 /* ── 1 · le récap : une ville par carte ──────────────────────────── */
@@ -172,6 +200,9 @@
 }
 
 #modernbb .wm-prot__mot {
+  display: flex;
+  align-items: center;
+  gap: var(--wm-espace-6, 6px);
   color: var(--ton);
   font-size: var(--wm-taille-surtitre, 10.5px);
   font-weight: var(--wm-graisse-gras, 700);
@@ -392,6 +423,11 @@
   margin: 0;
 }
 
+#modernbb .wm-prot__absents svg.wm-prot__icone {
+  margin-right: var(--wm-espace-6, 6px);
+  vertical-align: -3px;
+}
+
 /* ── 4 · l'organigramme : un rang sous l'autre, reliés par des traits ─
 
    Le trait descend du rang du dessus jusqu'à une barre, et chaque place
@@ -536,6 +572,14 @@
 
   #modernbb .wm-prot__case {
     flex-basis: 100%;
+  }
+
+  #modernbb .wm-prot li.wm-prot__type {
+    flex-basis: calc(50% - var(--wm-espace-10, 10px));
+  }
+
+  #modernbb .wm-prot__type img.wm-prot__dessin {
+    width: 68px;
   }
 
   #modernbb .wm-prot__bande {

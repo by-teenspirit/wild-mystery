@@ -43,8 +43,6 @@ from annexes import (  # noqa: E402
 from roles import cle, tenus_des_ecuries  # noqa: E402
 
 SLUG = "les-metiers-de-rhode"
-SERVICES = {"police": "Police", "caserne": "Caserne", "rangers": "Rangers",
-            "ecurie": "Écurie", "arene": "Arène", "science": "Sciences"}
 #  Les services qui sont des lieux d'une ville. Les arènes sont à part, sous
 #  `arenes` : deux d'entre elles sont hors des six villes.
 DES_LIEUX = ("police", "caserne", "rangers", "science", "ecurie")
@@ -116,20 +114,46 @@ def encart(d):
     ]
 
 
-def teinte(x):
+TYPES = {k: t for k, t in lire("metiers.json")["types"].items() if k != "_"}
+
+
+def mot_du(service, x):
+    """« Arène », sauf quand la ville n'a qu'un Colosseum."""
+    if service == "arene" and "arène" not in x.get("nom", "arène"):
+        return "Colosseum"
+    return TYPES[service]["mot"]
+
+
+def icone(service):
+    return (f'<svg class="wm-prot__icone" aria-hidden="true"><use href="#wm-m-{service}"/></svg>')
+
+
+def les_icones():
+    """Les six dessins, une fois pour toutes ; chaque `icone()` y renvoie."""
+    return ('<svg class="wm-prot__dessins" aria-hidden="true">'
+            + "".join(f'<symbol id="wm-m-{k}" viewBox="0 0 24 24">{t["icone"]}</symbol>'
+                      for k, t in TYPES.items()) + "</svg>")
+
+
+def teinte(service):
     #  UNE CLASSE, PAS UN STYLE : la page tient sous la limite de Forumactif.
-    return f"wm-prot-ton--{x['type']}"
+    return f"wm-prot-ton--{service}"
 
 
-def dessin(x, cote):
-    return (f'<img class="wm-prot__dessin" src="{ARTWORK}/{x["espece"]}.png" alt="" '
+def dessin(espece, cote):
+    return (f'<img class="wm-prot__dessin" src="{ARTWORK}/{espece}.png" alt="" '
             f'width="{cote}" height="{cote}" loading="lazy">')
 
 
 def recap(d):
     o = ['<section data-wm-sous-onglet="le-recap">',
          '<h2 class="wm-annexe__carte-titre">Le récap</h2>',
-         '<div class="wm-prot__recap">']
+         '<ul class="wm-prot__types">']
+    for s, t in TYPES.items():
+        o.append(f'<li class="wm-prot__type {teinte(s)}">{dessin(t["espece"], 92)}'
+                 f'<b>{icone(s)}{"Arène et Colosseum" if s == "arene" else e(t["mot"])}</b>'
+                 f"<span>{e(t['dit'])}</span></li>")
+    o += ["</ul>", '<div class="wm-prot__recap">']
     for v in d["villes"]:
         o.append('<div class="wm-prot__ligne">')
         o.append(f'<a class="wm-prot__ville" href="#{v["slug"]}" '
@@ -138,8 +162,9 @@ def recap(d):
         for s, x in v["services"].items():
             if "sans" in x:
                 continue
-            o.append(f'<div class="wm-prot__case {teinte(x)}">{dessin(x, 48)}')
-            o.append(f'<span class="wm-prot__mots"><span class="wm-prot__mot">{SERVICES[s]}</span>'
+            o.append(f'<div class="wm-prot__case {teinte(s)}">'
+                     f'<span class="wm-prot__rond">{icone(s)}</span>')
+            o.append(f'<span class="wm-prot__mots"><span class="wm-prot__mot">{mot_du(s, x)}</span>'
                      f"<b>{e(x['nom'])}</b>{compte(v, s)}</span></div>")
         o.append("</div>")
         o.append("</div>")
@@ -192,23 +217,25 @@ def ville(d, v):
     noms = {x["slug"]: x["nom"] for x in d["villes"]}
     absents = []
     for s, x in v["services"].items():
-        mot = SERVICES[s]
+        mot = mot_du(s, x)
         if "sans" in x:
             lien = ("" if x["vers"] is None else
                     f' <a href="#{x["vers"]}">Voir {e(noms[x["vers"]])}</a>')
-            absents.append(f"<p><b>{mot}.</b> {e(x['sans'])}{lien}</p>")
+            absents.append(f"<p class=\"{teinte(s)}\">{icone(s)}<b>{mot}.</b> {e(x['sans'])}{lien}</p>")
             continue
         #  DÉPLIÉ OU NON, tout est dans la page : on lit la ville d'un coup
         #  d'œil, puis on ouvre ce qui intéresse. Le premier est ouvert.
         ouvert = " open" if s == next(iter(v["services"])) else ""
-        o.append(f'<details class="wm-prot__service {teinte(x)}"{ouvert}>')
-        o.append(f'<summary class="wm-prot__tete">{dessin(x, 104)}')
-        o.append(f'<span class="wm-prot__mots"><span class="wm-prot__mot">{mot}</span>'
+        o.append(f'<details class="wm-prot__service {teinte(s)}"{ouvert}>')
+        o.append(f'<summary class="wm-prot__tete">{dessin(TYPES[s]["espece"], 104)}')
+        o.append(f'<span class="wm-prot__mots"><span class="wm-prot__mot">{icone(s)}{mot}</span>'
                  f'<b class="wm-prot__titre">{e(x["nom"])}</b>'
                  f'<span class="wm-prot__court">{e(x["court"])}</span></span>')
         o.append(f"{compte(v, s)}</summary>")
         o.append('<div class="wm-prot__fond">')
-        o.append(f'<div class="wm-prot__dit"><p>{e(x["dit"])}</p>')
+        #  UNE ÉCURIE PORTE LE NOM D'UN LÉGENDAIRE : il reste, à l'intérieur.
+        sien = dessin(x["espece"], 84) if "espece" in x else ""
+        o.append(f'<div class="wm-prot__dit">{sien}<p>{e(x["dit"])}</p>')
         o.append(f'<p class="wm-prot__rp"><b>Idée de RP</b>{e(x["idee"])}</p></div>')
         o.append('<div class="wm-prot__arbre">')
         for rang in rangs(s, x["places"]):
@@ -246,7 +273,7 @@ def corps():
          f'      <p class="wm-annexe__chapo">{e(d["chapo"])}</p>', "",
          '      <div class="wm-annexe__blocs">', "",
          '        <div class="wm-annexe__carte wm-sous-onglets wm-prot" data-wm-sous-onglets '
-         "data-wm-protection>"]
+         "data-wm-protection>", les_icones()]
     o += recap(d)
     for v in d["villes"]:
         o += ville(d, v)
